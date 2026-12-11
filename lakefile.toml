@@ -1,0 +1,21 @@
+name = "LeanSFIT"
+version = "0.1.0"
+defaultTargets = ["SFIT"]
+buildDir = ".lake/build-SFIT"
+
+[leanOptions]
+autoImplicit = false
+relaxedAutoImplicit = false
+
+[[lean_lib]]
+name = "SFIT"
+
+[[require]]
+name = "mathlib"
+scope = "leanprover-community"
+rev = "v4.36.0"
+
+[[require]]
+name = "TauCeti"
+git = "https://github.com/TauCetiProject/TauCeti"
+rev = "v4.36.0"
