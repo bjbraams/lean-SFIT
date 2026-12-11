@@ -38,8 +38,9 @@ declarations use namespace `SFIT`.
 ## Build
 
 Build from the project root with `lake build > /tmp/SFIT-build.log 2>&1`.
-The Lean build depends on Mathlib and TauCeti; the toolchain and dependency
-pins are recorded in [lakefile.toml](lakefile.toml),
+The Lean build depends on Mathlib and TauCeti, and on the sibling project
+[lean-DLMF](../lean-DLMF/README.md) as a Lake path dependency for its special
+functions and transforms; the toolchain and dependency pins are recorded in [lakefile.toml](lakefile.toml),
 [lean-toolchain](lean-toolchain) and [lake-manifest.json](lake-manifest.json).
 Contributor and agent instructions are in [AGENTS.md](AGENTS.md).
 

@@ -36,6 +36,22 @@ Mathlib and TauCeti are allowed throughout the SFIT library, including when fill
 existing admissions. Preserve complex branches, normalizations, exceptional parameters
 and the meaning of totalized series and integrals when adopting upstream statements.
 
+- lean-DLMF is a Lake path dependency (package `LeanDLMF`, `../lean-DLMF`), approved
+  2026-12-11. Use its special functions and transforms (`DLMF.Bessel.besselK`,
+  `DLMF.Legendre.*`, `DLMF.AlgebraicAnalytic.*`, `DLMFMathlib.*`, …) with their DLMF
+  normalizations instead of local copies; state any other normalization, such as the
+  synopsis's Fourier normalization $e^{-2\pi i x\xi}$ or Hilbert kernel $1/(\pi(x-y))$,
+  through a conversion theorem. Never copy lean-DLMF code here and never edit lean-DLMF
+  from this project. The library search order is Mathlib → pinned TauCeti → lean-DLMF →
+  local project code.
+- Many lean-DLMF modules import admitted modules. Before relying on a lean-DLMF declaration
+  in a completed proof, check it with `#print axioms`; an SFIT result counts as proved only
+  if its own axiom check shows no `sorryAx`.
+- lean-DLMF is built in its own build directory, which SFIT must not write to. Before the
+  first SFIT build that imports a lean-DLMF module, run
+  `lake build --no-build <DLMF modules>` from this root; if it reports targets that need
+  rebuilding, stop and ask rather than letting the SFIT build rebuild them.
+
 ## Namespaces and names
 
 In general we follow the style of sibling projects ~/lean-DLMF and ~/lean-SFVK.

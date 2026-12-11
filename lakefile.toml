@@ -19,3 +19,8 @@ rev = "v4.36.0"
 name = "TauCeti"
 git = "https://github.com/TauCetiProject/TauCeti"
 rev = "v4.36.0"
+
+[[require]]
+# Sibling project lean-DLMF, user-approved 2026-12-11.
+name = "LeanDLMF"
+path = "../lean-DLMF"
