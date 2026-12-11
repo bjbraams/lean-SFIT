@@ -6,6 +6,14 @@ Authors: Bastiaan J Braams
 module -- shake: keep-all
 
 public import SFIT.Hankel.Basic
+public import SFIT.Hankel.Boundedness
+public import SFIT.Hankel.Convolution
+public import SFIT.Hankel.FiniteHankel
+public import SFIT.Hankel.Integrals
+public import SFIT.Hankel.Inversion
+public import SFIT.Hankel.Operational
+public import SFIT.Hankel.RadialFourier
+public import SFIT.Hankel.Sonine
 
 /-!
 # The Hankel transform (synopsis section 10)

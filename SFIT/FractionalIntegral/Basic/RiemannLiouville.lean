@@ -1,0 +1,237 @@
+/-
+Copyright (c) 2026 Bastiaan J Braams. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Bastiaan J Braams
+-/
+module
+
+public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
+public import Mathlib.Analysis.Calculus.IteratedDeriv.Defs
+public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
+public import DLMF.AlgebraicAnalytic.Summability.Basic
+
+/-!
+# Riemann–Liouville and Weyl fractional integrals
+
+For a complex order `α`, a lower limit `a` and a function `f : ℝ → E` with values in a complex
+normed space, the left-sided Riemann–Liouville fractional integral is
+`I^α_{a+} f (x) = Γ(α)⁻¹ • ∫ y in a..x, (x - y) ^ (α - 1) • f y`, the right-sided integral is
+`I^α_{b-} f (x) = Γ(α)⁻¹ • ∫ y in x..b, (y - x) ^ (α - 1) • f y`, and the Weyl integral is
+`I^α_- f (x) = Γ(α)⁻¹ • ∫ t in Ioi 0, t ^ (α - 1) • f (x + t)`. All powers are the principal
+complex powers of a real base. The Riemann–Liouville derivative is
+`D^α_{a+} = (d/dx)^{m+1} I^{m+1-α}_{a+}` with `m = ⌊re α⌋₊`.
+
+Synopsis 13.1, 13.2 and 13.4; GAPS entries 13.1, 13.2 and 13.4. Rubin, §2.1, (2.1.1)–(2.1.2),
+pp. 35–36, definitions (2.1.5)–(2.1.10), p. 37, and (2.2.1)–(2.2.2), p. 40.
+
+## Main definitions
+
+* `SFIT.FractionalIntegral.riemannLiouvilleIntegral`: `I^α_{a+}`.
+* `SFIT.FractionalIntegral.riemannLiouvilleIntegralRight`: `I^α_{b-}`.
+* `SFIT.FractionalIntegral.weylIntegral`: `I^α_-`.
+* `SFIT.FractionalIntegral.riemannLiouvilleDeriv`: `D^α_{a+}`.
+
+## Main results
+
+* `riemannLiouvilleIntegral_eq_reflect`: `I^α_{a+} = A I^α_{b-} A` with `A f (x) = f (a + b - x)`
+  (GAPS entry 13.1(iii)).
+* `riemannLiouvilleIntegral_one`: order `1` is ordinary integration.
+* `riemannLiouvilleIntegral_congr_ae`: the value at `x ∈ [a, b]` depends only on the class of
+  `f` on `(a, b)`.
+* Bridges to lean-DLMF for `E = ℂ`: `riemannLiouvilleIntegral_eq_dlmf`,
+  `riemannLiouvilleIntegralRight_eq_dlmf`, `weylIntegral_eq_dlmf`,
+  `riemannLiouvilleDeriv_zero_eq_dlmf` (to `DLMF.AlgebraicAnalytic.riemannLiouvilleIntegralFrom`,
+  `riemannLiouvilleIntegralUpper`, `weylFractionalIntegral` and `fractionalDerivative`).
+
+## Junk values
+
+The integrals are Bochner integrals, hence `0` off integrability. For `x < a` the interval
+integral in `I^α_{a+}` has reversed orientation and the powers have negative bases; theorems
+restrict to `a ≤ x`. At `α ∈ {0, -1, -2, …}`, `Complex.Gamma α = 0`, so `Γ(α)⁻¹ = 0` and the
+operators vanish; theorems assume `0 < re α`. The derivative uses the global `iteratedDeriv`,
+which is `0` where the function is not differentiable.
+-/
+
+public noncomputable section
+
+open MeasureTheory Set Filter
+open scoped Topology
+
+namespace SFIT.FractionalIntegral
+
+variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
+
+/-- The left-sided Riemann–Liouville fractional integral
+`I^α_{a+} f (x) = Γ(α)⁻¹ • ∫ y in a..x, (x - y) ^ (α - 1) • f y`, with the principal power of the
+real `x - y`. It is meant for `0 < re α` and `a ≤ x`; for `x < a` it is a reversed-orientation
+junk value, and for `α ∈ {0, -1, …}` it is `0` because `Γ(α)⁻¹ = 0`. Synopsis 13.1; Rubin,
+(2.1.1), p. 35. -/
+@[expose]
+def riemannLiouvilleIntegral (α : ℂ) (a : ℝ) (f : ℝ → E) (x : ℝ) : E :=
+  (Complex.Gamma α)⁻¹ • ∫ y in a..x, ((x - y : ℝ) : ℂ) ^ (α - 1) • f y
+
+/-- The defining formula of `riemannLiouvilleIntegral`. -/
+theorem riemannLiouvilleIntegral_def (α : ℂ) (a : ℝ) (f : ℝ → E) (x : ℝ) :
+    riemannLiouvilleIntegral α a f x =
+      (Complex.Gamma α)⁻¹ • ∫ y in a..x, ((x - y : ℝ) : ℂ) ^ (α - 1) • f y := rfl
+
+/-- The right-sided Riemann–Liouville fractional integral
+`I^α_{b-} f (x) = Γ(α)⁻¹ • ∫ y in x..b, (y - x) ^ (α - 1) • f y`, meant for `0 < re α` and
+`x ≤ b`, with the same junk conventions as `riemannLiouvilleIntegral`. Synopsis 13.1; Rubin,
+(2.1.2), p. 35. -/
+@[expose]
+def riemannLiouvilleIntegralRight (α : ℂ) (b : ℝ) (f : ℝ → E) (x : ℝ) : E :=
+  (Complex.Gamma α)⁻¹ • ∫ y in x..b, ((y - x : ℝ) : ℂ) ^ (α - 1) • f y
+
+/-- The defining formula of `riemannLiouvilleIntegralRight`. -/
+theorem riemannLiouvilleIntegralRight_def (α : ℂ) (b : ℝ) (f : ℝ → E) (x : ℝ) :
+    riemannLiouvilleIntegralRight α b f x =
+      (Complex.Gamma α)⁻¹ • ∫ y in x..b, ((y - x : ℝ) : ℂ) ^ (α - 1) • f y := rfl
+
+/-- The Weyl (Liouville) fractional integral
+`I^α_- f (x) = Γ(α)⁻¹ • ∫ t in Ioi 0, t ^ (α - 1) • f (x + t)`, a set integral over `(0, ∞)`. It
+is `0` where the integrand is not integrable, so finiteness statements are phrased with
+`IntegrableOn` or `∫⁻`. Synopsis 13.4; Rubin, (2.2.2), p. 40. -/
+@[expose]
+def weylIntegral (α : ℂ) (f : ℝ → E) (x : ℝ) : E :=
+  (Complex.Gamma α)⁻¹ • ∫ t in Ioi (0 : ℝ), ((t : ℝ) : ℂ) ^ (α - 1) • f (x + t)
+
+/-- The defining formula of `weylIntegral`. -/
+theorem weylIntegral_def (α : ℂ) (f : ℝ → E) (x : ℝ) :
+    weylIntegral α f x =
+      (Complex.Gamma α)⁻¹ • ∫ t in Ioi (0 : ℝ), ((t : ℝ) : ℂ) ^ (α - 1) • f (x + t) := rfl
+
+/-- The Riemann–Liouville fractional derivative
+`D^α_{a+} f = (d/dx)^{m+1} I^{m+1-α}_{a+} f` with `m = ⌊re α⌋₊`, for `0 < re α`. It uses the
+global `iteratedDeriv`, so it is `0` where the iterated derivative does not exist; theorems
+about it are almost-everywhere or pointwise statements on `(a, ∞)`. Synopsis 13.2; Rubin,
+(2.1.5)–(2.1.10), p. 37. -/
+@[expose]
+def riemannLiouvilleDeriv (α : ℂ) (a : ℝ) (f : ℝ → E) : ℝ → E :=
+  iteratedDeriv (⌊α.re⌋₊ + 1) (riemannLiouvilleIntegral ((⌊α.re⌋₊ + 1 : ℕ) - α) a f)
+
+/-- The defining formula of `riemannLiouvilleDeriv`. -/
+theorem riemannLiouvilleDeriv_def (α : ℂ) (a : ℝ) (f : ℝ → E) :
+    riemannLiouvilleDeriv α a f =
+      iteratedDeriv (⌊α.re⌋₊ + 1) (riemannLiouvilleIntegral ((⌊α.re⌋₊ + 1 : ℕ) - α) a f) :=
+  rfl
+
+/-- The fractional integral vanishes at its lower limit. -/
+@[simp]
+theorem riemannLiouvilleIntegral_self (α : ℂ) (a : ℝ) (f : ℝ → E) :
+    riemannLiouvilleIntegral α a f a = 0 := by
+  simp [riemannLiouvilleIntegral_def]
+
+/-- The right-sided fractional integral vanishes at its upper limit. -/
+@[simp]
+theorem riemannLiouvilleIntegralRight_self (α : ℂ) (b : ℝ) (f : ℝ → E) :
+    riemannLiouvilleIntegralRight α b f b = 0 := by
+  simp [riemannLiouvilleIntegralRight_def]
+
+/-- The fractional integral of the zero function is zero. -/
+@[simp]
+theorem riemannLiouvilleIntegral_zero (α : ℂ) (a x : ℝ) :
+    riemannLiouvilleIntegral α a (0 : ℝ → E) x = 0 := by
+  simp [riemannLiouvilleIntegral_def]
+
+/-- Order `1` is ordinary integration: `I^1_{a+} f (x) = ∫ y in a..x, f y`, for every `x`.
+Synopsis 13.1; Rubin, p. 36. -/
+theorem riemannLiouvilleIntegral_one (a : ℝ) (f : ℝ → E) (x : ℝ) :
+    riemannLiouvilleIntegral 1 a f x = ∫ y in a..x, f y := by
+  simp [riemannLiouvilleIntegral_def]
+
+/-- Order `1` of the right-sided integral: `I^1_{b-} f (x) = ∫ y in x..b, f y`. -/
+theorem riemannLiouvilleIntegralRight_one (b : ℝ) (f : ℝ → E) (x : ℝ) :
+    riemannLiouvilleIntegralRight 1 b f x = ∫ y in x..b, f y := by
+  simp [riemannLiouvilleIntegralRight_def]
+
+/-- At a nonpositive integer order, `Γ(α)⁻¹ = 0` and the fractional integral is the junk `0`. -/
+theorem riemannLiouvilleIntegral_neg_natCast (n : ℕ) (a : ℝ) (f : ℝ → E) (x : ℝ) :
+    riemannLiouvilleIntegral (-(n : ℂ)) a f x = 0 := by
+  simp [riemannLiouvilleIntegral_def, Complex.Gamma_neg_nat_eq_zero]
+
+/-- Reflection: `I^α_{a+} f (x) = (I^α_{b-} (A f)) (a + b - x)` with `A f (y) = f (a + b - y)`,
+for every `x`. Synopsis 13.1; GAPS entry 13.1(iii); Rubin, p. 36. -/
+theorem riemannLiouvilleIntegral_eq_reflect (α : ℂ) (a b : ℝ) (f : ℝ → E) (x : ℝ) :
+    riemannLiouvilleIntegral α a f x =
+      riemannLiouvilleIntegralRight α b (fun y ↦ f (a + b - y)) (a + b - x) := by
+  rw [riemannLiouvilleIntegral_def, riemannLiouvilleIntegralRight_def]
+  congr 1
+  have h := intervalIntegral.integral_comp_sub_left
+    (fun z : ℝ ↦ ((x - z : ℝ) : ℂ) ^ (α - 1) • f z) (a := a + b - x) (b := b) (a + b)
+  simp only [add_sub_cancel_right, sub_sub_cancel] at h
+  rw [← h]
+  refine intervalIntegral.integral_congr fun y _ ↦ ?_
+  congr 3
+  ring
+
+/-- Reflection in the other direction: `I^α_{b-} f (x) = (I^α_{a+} (A f)) (a + b - x)`. -/
+theorem riemannLiouvilleIntegralRight_eq_reflect (α : ℂ) (a b : ℝ) (f : ℝ → E) (x : ℝ) :
+    riemannLiouvilleIntegralRight α b f x =
+      riemannLiouvilleIntegral α a (fun y ↦ f (a + b - y)) (a + b - x) := by
+  rw [riemannLiouvilleIntegral_eq_reflect α a b]
+  simp only [sub_sub_cancel]
+
+/-- The value of `I^α_{a+} f` at `x ∈ [a, b]` depends only on the class of `f` on `(a, b)`. -/
+theorem riemannLiouvilleIntegral_congr_ae {α : ℂ} {a b x : ℝ} {f g : ℝ → E}
+    (h : f =ᵐ[volume.restrict (Ioo a b)] g) (hx : x ∈ Icc a b) :
+    riemannLiouvilleIntegral α a f x = riemannLiouvilleIntegral α a g x := by
+  rw [riemannLiouvilleIntegral_def, riemannLiouvilleIntegral_def]
+  congr 1
+  refine intervalIntegral.integral_congr_ae ?_
+  rw [uIoc_of_le hx.1]
+  have h' : f =ᵐ[volume.restrict (Ioc a x)] g := by
+    rw [← restrict_Ioo_eq_restrict_Ioc]
+    exact ae_restrict_of_ae_restrict_of_subset (Ioo_subset_Ioo_right hx.2) h
+  filter_upwards [(ae_restrict_iff' measurableSet_Ioc).mp h'] with y hy hyI
+  rw [hy hyI]
+
+/-- Bridge to lean-DLMF: for `E = ℂ`, `I^α_{a+}` is
+`DLMF.AlgebraicAnalytic.riemannLiouvilleIntegralFrom a α`. -/
+theorem riemannLiouvilleIntegral_eq_dlmf (α : ℂ) (a : ℝ) (f : ℝ → ℂ) (x : ℝ) :
+    riemannLiouvilleIntegral α a f x =
+      DLMF.AlgebraicAnalytic.riemannLiouvilleIntegralFrom a α f x := by
+  simp [riemannLiouvilleIntegral_def, DLMF.AlgebraicAnalytic.riemannLiouvilleIntegralFrom_def]
+
+/-- Bridge to lean-DLMF: for `E = ℂ`, `I^α_{b-}` is
+`DLMF.AlgebraicAnalytic.riemannLiouvilleIntegralUpper b α`. -/
+theorem riemannLiouvilleIntegralRight_eq_dlmf (α : ℂ) (b : ℝ) (f : ℝ → ℂ) (x : ℝ) :
+    riemannLiouvilleIntegralRight α b f x =
+      DLMF.AlgebraicAnalytic.riemannLiouvilleIntegralUpper b α f x := by
+  simp [riemannLiouvilleIntegralRight_def,
+    DLMF.AlgebraicAnalytic.riemannLiouvilleIntegralUpper_def]
+
+/-- At lower limit `0` and `E = ℂ`, `I^α_{0+}` is lean-DLMF's
+`DLMF.AlgebraicAnalytic.fractionalIntegral α`. -/
+theorem riemannLiouvilleIntegral_zero_eq_dlmf (α : ℂ) (f : ℝ → ℂ) :
+    riemannLiouvilleIntegral α 0 f = DLMF.AlgebraicAnalytic.fractionalIntegral α f := by
+  funext x
+  simp [riemannLiouvilleIntegral_def, DLMF.AlgebraicAnalytic.fractionalIntegral_def]
+
+/-- Bridge to lean-DLMF: at lower limit `0` and `E = ℂ`, `D^α_{0+}` is
+`DLMF.AlgebraicAnalytic.fractionalDerivative α`. -/
+theorem riemannLiouvilleDeriv_zero_eq_dlmf (α : ℂ) (f : ℝ → ℂ) :
+    riemannLiouvilleDeriv α 0 f = DLMF.AlgebraicAnalytic.fractionalDerivative α f := by
+  funext x
+  rw [riemannLiouvilleDeriv_def, DLMF.AlgebraicAnalytic.fractionalDerivative_def,
+    DLMF.AlgebraicAnalytic.fractionalDerivativeOrder_def, riemannLiouvilleIntegral_zero_eq_dlmf]
+
+/-- Bridge to lean-DLMF: for `E = ℂ`, the Weyl integral `I^α_-` is
+`DLMF.AlgebraicAnalytic.weylFractionalIntegral α`, which integrates over `(x, ∞)`. -/
+theorem weylIntegral_eq_dlmf (α : ℂ) (f : ℝ → ℂ) (x : ℝ) :
+    weylIntegral α f x = DLMF.AlgebraicAnalytic.weylFractionalIntegral α f x := by
+  rw [weylIntegral_def, DLMF.AlgebraicAnalytic.weylFractionalIntegral_def, smul_eq_mul]
+  congr 1
+  rw [← integral_indicator measurableSet_Ioi, ← integral_indicator measurableSet_Ioi]
+  conv_rhs => rw [← integral_add_right_eq_self _ x]
+  congr 1
+  funext t
+  by_cases ht : 0 < t
+  · have ht' : x < t + x := by linarith
+    rw [indicator_of_mem (mem_Ioi.mpr ht), indicator_of_mem (mem_Ioi.mpr ht')]
+    simp [add_comm]
+  · have ht' : ¬ x < t + x := by linarith
+    rw [indicator_of_notMem (show t ∉ Ioi 0 from ht),
+      indicator_of_notMem (show t + x ∉ Ioi x from ht')]
+
+end SFIT.FractionalIntegral

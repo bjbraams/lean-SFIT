@@ -5,6 +5,12 @@ Authors: Bastiaan J Braams
 -/
 module -- shake: keep-all
 
+public import SFIT.Fourier.Basic.L1
+public import SFIT.Fourier.Basic.CosineSine
+public import SFIT.Fourier.Basic.Kernels
+public import SFIT.Fourier.Basic.ExponentialType
+public import SFIT.Fourier.Basic.Distribution
+
 /-!
 # The Fourier transform (synopsis sections 1–3): foundational layer
 

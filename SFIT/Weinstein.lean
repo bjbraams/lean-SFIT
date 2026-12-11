@@ -6,9 +6,12 @@ Authors: Bastiaan J Braams
 module -- shake: keep-all
 
 public import SFIT.Weinstein.Basic
+public import SFIT.Weinstein.Transform
 
 /-!
 # The Weinstein transform (synopsis section 16)
 
-Area umbrella: imports the foundational layer `SFIT.Weinstein.Basic` and the theorem-layer files.
+Area umbrella: imports the foundational layer `SFIT.Weinstein.Basic` and the theorem-layer files:
+the normalized Bessel function, kernel, transform, inversion, Plancherel, translation and
+convolution (16.1–16.11).
 -/

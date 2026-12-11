@@ -6,6 +6,10 @@ Authors: Bastiaan J Braams
 module -- shake: keep-all
 
 public import SFIT.Stieltjes.Basic
+public import SFIT.Stieltjes.Analytic
+public import SFIT.Stieltjes.Inversion
+public import SFIT.Stieltjes.Pairs
+public import SFIT.Stieltjes.FiniteHilbert
 
 /-!
 # The Stieltjes transform and the finite Hilbert transform (synopsis section 9)

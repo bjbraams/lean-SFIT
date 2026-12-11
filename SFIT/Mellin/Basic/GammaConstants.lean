@@ -1,0 +1,95 @@
+/-
+Copyright (c) 2026 Bastiaan J Braams. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Bastiaan J Braams
+-/
+module
+
+public import Mathlib.Analysis.SpecialFunctions.Pow.Real
+public import Mathlib.Analysis.SpecialFunctions.Complex.Log
+public import Mathlib.Algebra.BigOperators.Fin
+
+/-!
+# The constants of the asymptotics of gamma products
+
+For `P(s) = ∏_{r ≤ p} Γ(α_r s + a_r) / ∏_{r ≤ q} Γ(β_r s + b_r)` with `α_r, β_r > 0`, Paris and
+Kaminski put
+`κ = ∑ β_r - ∑ α_r`, `h = ∏ α_r^{α_r} ∏ β_r^{-β_r}`, `ϑ = ∑ a_r - ∑ b_r + (q - p + 1)/2`,
+and the constant `A₀ = (2π)^{(p-q)/2} ∏ α_r^{a_r - 1/2} ∏ β_r^{1/2 - b_r}`, so that
+`log P(s) = -κ s log s + s (κ + log h) + (ϑ - 1/2) log s + log A₀ + O(1/s)` on closed
+subsectors of `|arg s| < π`. These are small explicit definitions; the expansion itself is
+GAPS entry 7.1. The value of `log A₀` is recorded as an explicit sum of logarithms.
+
+GAPS.md, entry 7.1 (synopsis 7.1): PK, §2.2.1, pp. 35–36, with the parameters (2.2.2).
+
+## Main definitions
+
+* `SFIT.Mellin.gammaKappa`, `SFIT.Mellin.gammaH`, `SFIT.Mellin.gammaTheta`,
+  `SFIT.Mellin.gammaLogA₀`.
+-/
+
+public section
+
+open Complex
+
+namespace SFIT.Mellin
+
+variable {p q : ℕ}
+
+/-- The constant `κ = ∑_{r ≤ q} β_r - ∑_{r ≤ p} α_r` (PK, (2.2.2), p. 35). -/
+@[expose]
+noncomputable def gammaKappa (α : Fin p → ℝ) (β : Fin q → ℝ) : ℝ :=
+  ∑ r, β r - ∑ r, α r
+
+theorem gammaKappa_def (α : Fin p → ℝ) (β : Fin q → ℝ) :
+    gammaKappa α β = ∑ r, β r - ∑ r, α r :=
+  rfl
+
+/-- The constant `h = ∏_{r ≤ p} α_r^{α_r} ∏_{r ≤ q} β_r^{-β_r}` (PK, (2.2.2), p. 35). -/
+@[expose]
+noncomputable def gammaH (α : Fin p → ℝ) (β : Fin q → ℝ) : ℝ :=
+  (∏ r, α r ^ α r) * ∏ r, β r ^ (-β r)
+
+theorem gammaH_def (α : Fin p → ℝ) (β : Fin q → ℝ) :
+    gammaH α β = (∏ r, α r ^ α r) * ∏ r, β r ^ (-β r) :=
+  rfl
+
+/-- `h > 0` for positive weights. -/
+theorem gammaH_pos {α : Fin p → ℝ} {β : Fin q → ℝ} (hα : ∀ r, 0 < α r) (hβ : ∀ r, 0 < β r) :
+    0 < gammaH α β :=
+  mul_pos (Finset.prod_pos fun r _ => Real.rpow_pos_of_pos (hα r) _)
+    (Finset.prod_pos fun r _ => Real.rpow_pos_of_pos (hβ r) _)
+
+/-- The constant `ϑ = ∑_{r ≤ p} a_r - ∑_{r ≤ q} b_r + (q - p + 1)/2` (PK, (2.2.2), p. 35). -/
+@[expose]
+noncomputable def gammaTheta (a : Fin p → ℂ) (b : Fin q → ℂ) : ℂ :=
+  ∑ r, a r - ∑ r, b r + ((q : ℂ) - p + 1) / 2
+
+theorem gammaTheta_def (a : Fin p → ℂ) (b : Fin q → ℂ) :
+    gammaTheta a b = ∑ r, a r - ∑ r, b r + ((q : ℂ) - p + 1) / 2 :=
+  rfl
+
+/-- The constant `log A₀ = ((p - q)/2) log 2π + ∑ (a_r - 1/2) log α_r - ∑ (b_r - 1/2) log β_r`,
+the logarithm of `A₀ = (2π)^{(p-q)/2} ∏ α_r^{a_r - 1/2} ∏ β_r^{1/2 - b_r}` (PK, §2.2.1,
+pp. 35–36). -/
+@[expose]
+noncomputable def gammaLogA₀ (α : Fin p → ℝ) (a : Fin p → ℂ) (β : Fin q → ℝ) (b : Fin q → ℂ) :
+    ℂ :=
+  ((p : ℂ) - q) / 2 * Real.log (2 * Real.pi) + ∑ r, (a r - 1 / 2) * Real.log (α r) -
+    ∑ r, (b r - 1 / 2) * Real.log (β r)
+
+theorem gammaLogA₀_def (α : Fin p → ℝ) (a : Fin p → ℂ) (β : Fin q → ℝ) (b : Fin q → ℂ) :
+    gammaLogA₀ α a β b = ((p : ℂ) - q) / 2 * Real.log (2 * Real.pi) +
+      ∑ r, (a r - 1 / 2) * Real.log (α r) - ∑ r, (b r - 1 / 2) * Real.log (β r) :=
+  rfl
+
+/-- For the single factor `Γ(s)` (`p = 1`, `q = 0`, `α = 1`, `a = 0`) the constants are
+`κ = -1`, `h = 1`, `ϑ = 0`, `log A₀ = ½ log 2π`, those of Stirling's formula. -/
+theorem gammaConstants_Gamma :
+    gammaKappa ![(1 : ℝ)] ![] = -1 ∧ gammaH ![(1 : ℝ)] ![] = 1 ∧
+      gammaTheta ![(0 : ℂ)] ![] = 0 ∧
+      gammaLogA₀ ![(1 : ℝ)] ![(0 : ℂ)] ![] ![] = 1 / 2 * Real.log (2 * Real.pi) := by
+  refine ⟨?_, ?_, ?_, ?_⟩ <;>
+    simp [gammaKappa_def, gammaH_def, gammaTheta_def, gammaLogA₀_def]
+
+end SFIT.Mellin

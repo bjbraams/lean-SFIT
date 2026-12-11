@@ -216,8 +216,9 @@ inversion and uniqueness on $L^1$, the positive-transform criterion, the Dirichl
 jump formula, the Fourier–Bessel formula for radial functions, and every classical pair
 involving Bessel or hyperbolic functions, the $n$-dimensional Poisson kernel, the indicator
 and the triangle. Much of this is proved in the siblings (lean-DLMF, DLMFMathlib, lean-SFVK)
-and is a port. The section needs the Macdonald function $K_\nu$, which neither library
-defines, the Bochner–Riesz functions and the $n$-dimensional Poisson kernel.
+and is a port. The section needs the Macdonald function $K_\nu$, which neither Mathlib nor TauCeti
+defines (lean-DLMF's axiom-clean `DLMF.Bessel.besselK` can be imported), the Bochner–Riesz
+functions and the $n$-dimensional Poisson kernel.
 
 Sources: [mathematical synopsis](SYNOPSIS.md#1-the-fourier-transform-on-l¹-and-the-schwartz-space); [coverage inventory](STRUCTURE.md#1-the-fourier-transform-on-l¹-and-the-schwartz-space).
 
@@ -235,7 +236,8 @@ Sources: [mathematical synopsis](SYNOPSIS.md#1-the-fourier-transform-on-l¹-and-
 - `SFIT.poissonKernel (t : ℝ) : V → ℝ`,
   $P_t(x)=\Gamma(\frac{n+1}2)\pi^{-(n+1)/2}\,t\,(t^2+\|x\|^2)^{-(n+1)/2}$ with `Real.Gamma`
   and `Real.rpow`. For $t\le0$ the formula is defined but meaningless; statements assume
-  `0 < t`. Bridge for $n=1$ to TauCeti's `cauchyPDFReal` (location $0$, scale $t$).
+  `0 < t`. Bridge for $n=1$ to Mathlib's `ProbabilityTheory.cauchyPDFReal` (location $0$,
+  scale $t$).
 - `SFIT.besselI (ν z : ℂ) : ℂ` and `SFIT.besselK (ν z : ℂ) : ℂ`, ported from lean-DLMF's
   `DLMF.Bessel.besselI` (`(z/2)^ν` times Mathlib's `regularizedHGFun ∅ {ν+1} (z²/4)`) and
   `DLMF.Bessel.besselK` ($\frac\pi2(I_{-\nu}-I_\nu)/\sin\nu\pi$, with integer orders by
@@ -524,7 +526,7 @@ Sources: [mathematical synopsis](SYNOPSIS.md#2-the-fourier-transform-on-l²-and-
   Real.cos (2 * π * x * ξ) • f x`, and `SFIT.fourierSin` with `Real.sin`. Junk $0$ when $f$ is
   not integrable on $(0,\infty)$, which matches `𝓕` of the extensions, so the bridges
   `fourierCos f = 𝓕 (evenExtension f)` and `fourierSin f = Complex.I • 𝓕 (oddExtension f)`
-  hold without hypotheses. Bridge to lean-DLMF:
+  hold when `f` is integrable on $(0,\infty)$. Bridge to lean-DLMF (unconditional):
   `fourierCos f ξ = √(2π) • DLMF.AlgebraicAnalytic.fourierCosTransform f (2πξ)`, likewise sine.
 - `SFIT.fourierCosL2`, `SFIT.fourierSinL2 :
   Lp ℂ 2 (volume.restrict (Set.Ioi (0 : ℝ))) ≃ₗᵢ[ℂ] Lp ℂ 2 (volume.restrict (Set.Ioi 0))`,
@@ -776,7 +778,7 @@ Sources: [mathematical synopsis](SYNOPSIS.md#2-the-fourier-transform-on-l²-and-
       fourierCos f ξ = 𝓕 (evenExtension f) ξ := by sorry
 
   theorem SFIT.tendsto_fourierCos_inversion {f : ℝ → ℂ} (hf : IntegrableOn f (Set.Ioi 0))
-      {x δ : ℝ} (hx : 0 < x) (hδ : 0 < δ) (hδx : δ < x)
+      {x δ : ℝ} (hx : 0 < x) (hδ : 0 < δ)
       (hbv : BoundedVariationOn f (Set.Icc (x - δ) (x + δ))) {a b : ℂ}
       (ha : Tendsto f (𝓝[>] x) (𝓝 a)) (hb : Tendsto f (𝓝[<] x) (𝓝 b)) :
       Tendsto (fun R : ℝ => 2 * ∫ ξ in 0..R, fourierCos f ξ * Real.cos (2 * π * x * ξ))
@@ -1569,7 +1571,8 @@ def twoSidedLaplace (f : ℝ → E) (s : ℂ) : E :=
       HasLaplace ((Ici b).indicator fun t ↦ f (t - b)) s (cexp (-(b * s)) • F) ↔
         HasLaplace f s F := by sorry
 
-  theorem hasLaplace_comp_add_right_iff {f : ℝ → E} {s : ℂ} {F : E} {b : ℝ} (hb : 0 ≤ b) :
+  theorem hasLaplace_comp_add_right_iff {f : ℝ → E} {s : ℂ} {F : E} {b : ℝ} (hb : 0 ≤ b)
+      (hf : IntervalIntegrable f volume 0 b) :
       HasLaplace (fun t ↦ f (t + b)) s
           (cexp (b * s) • (F - ∫ t in (0 : ℝ)..b, cexp (-(s * t)) • f t)) ↔
         HasLaplace f s F := by sorry
@@ -2685,7 +2688,7 @@ Sources: [mathematical synopsis](SYNOPSIS.md#6-the-mellin-transform);
   theorem SFIT.ramanujan_master_theorem {φ : ℂ → ℂ} {δ C P A : ℝ} (hδ₀ : 0 < δ) (hδ₁ : δ < 1)
       (hA : A < π) (hφ : ∀ z : ℂ, -δ < z.re → DifferentiableAt ℂ φ z)
       (hbd : ∀ z : ℂ, -δ < z.re → ‖φ z‖ ≤ C * Real.exp (P * z.re + A * |z.im|)) :
-      ∃ F : ℂ → ℂ, DifferentiableOn ℂ F {x | x ≠ 0 ∧ |x.arg| < π - A} ∧
+      ∃ F : ℂ → ℂ, DifferentiableOn ℂ F {x | x ∈ slitPlane ∧ |x.arg| < π - A} ∧
         (∀ x : ℝ, 0 < x → x < Real.exp (-P) →
           HasSum (fun k : ℕ => φ k * (-(x : ℂ)) ^ k) (F x)) ∧
         ∀ s : ℂ, 0 < s.re → s.re < δ →
@@ -2887,7 +2890,7 @@ Sources: [mathematical synopsis](SYNOPSIS.md#7-mellinbarnes-integrals-and-asympt
   theorem SFIT.integrable_foxHKernel_mul_cexp (P : SFIT.FoxHParameters) {c : ℝ}
       (hc : SFIT.FoxHParameters.LineAvoidsPoles P c) (hΔ : 0 < P.delta) {w : ℂ}
       (hw : |w.im| < π / 2 * P.delta) :
-      Integrable fun τ : ℝ => SFIT.foxHKernel P (c + τ * I) * cexp ((c + τ * I) * w) := by
+      Integrable fun τ : ℝ => SFIT.foxHKernel P (c + τ * I) * cexp (-((c + τ * I) * w)) := by
     sorry
   ```
   (`LineAvoidsPoles P c`: no pole of a numerator Gamma factor lies on the line; reciprocal
@@ -3399,7 +3402,7 @@ Sources: [mathematical synopsis](SYNOPSIS.md#8-the-hilbert-transform); [coverage
 **Definitions needed.**
 
 - `SFIT.hilbertTruncated (f : ℝ → E) (ε x : ℝ) : E :=
-  π⁻¹ • ∫ y in {y | ε ≤ |x - y|}, (x - y)⁻¹ • f y`, for `[NormedAddCommGroup E]
+  π⁻¹ • ∫ y in {y | ε < |x - y|}, (x - y)⁻¹ • f y`, for `[NormedAddCommGroup E]
   [NormedSpace ℝ E]`. Junk: the Bochner integral is `0` when $y\mapsto f(y)/(x-y)$ is not
   integrable off the $\varepsilon$-neighbourhood; harmless because every theorem assumes
   $f\in L^p$, $1\le p<\infty$, where the integral converges absolutely (DLMFMathlib
@@ -3463,7 +3466,7 @@ Sources: [mathematical synopsis](SYNOPSIS.md#8-the-hilbert-transform); [coverage
   $\gamma\in(0,1]$ on a neighbourhood of $x$, the principal value exists at $x$.
   *Lean shape.*
   ```lean
-  theorem integrableOn_div_sub_of_memLp {f : ℝ → E} {p : ℝ≥0∞} (hp : 1 ≤ p) (hp' : p ≠ ∞)
+  theorem integrableOn_inv_sub_smul_of_memLp {f : ℝ → E} {p : ℝ≥0∞} (hp : 1 ≤ p) (hp' : p ≠ ∞)
       (hf : MemLp f p) (x : ℝ) {ε : ℝ} (hε : 0 < ε) :
       IntegrableOn (fun y => (x - y)⁻¹ • f y) {y | ε ≤ |x - y|} := by sorry
 
@@ -3495,7 +3498,7 @@ Sources: [mathematical synopsis](SYNOPSIS.md#8-the-hilbert-transform); [coverage
   $\|H^{(*)}f\|_{L^p}\le C\max(p,(p-1)^{-2})\|f\|_{L^p}$ with an absolute constant $C$.
   *Lean shape.*
   ```lean
-  theorem ae_hasHilbertTransformAt {f : ℝ → E} {p : ℝ≥0∞} (hp : 1 ≤ p) (hp' : p ≠ ∞)
+  theorem ae_hasHilbertTransformAt {f : ℝ → ℂ} {p : ℝ≥0∞} (hp : 1 ≤ p) (hp' : p ≠ ∞)
       (hf : MemLp f p) : ∀ᵐ x, HasHilbertTransformAt f (hilbertTransform f x) x := by sorry
 
   theorem tendsto_eLpNorm_hilbertTruncated_sub {f : ℝ → E} {p : ℝ≥0∞} (hp : 1 < p)
@@ -3543,7 +3546,7 @@ Sources: [mathematical synopsis](SYNOPSIS.md#8-the-hilbert-transform); [coverage
       ∫ x, hilbertTransform f x * hilbertTransform g x = ∫ x, f x * g x := by sorry
 
   theorem hilbertTransform_hilbertTransform_ae {p : ℝ≥0∞} (hp : 1 < p) (hp' : p ≠ ∞)
-      {f : ℝ → E} (hf : MemLp f p) :
+      {f : ℝ → ℂ} (hf : MemLp f p) :
       hilbertTransform (hilbertTransform f) =ᵐ[volume] -f := by sorry
   ```
   *Present.* (a) is proved for $F=\mathbb C$ in lean-DLMF as
@@ -3597,7 +3600,7 @@ Sources: [mathematical synopsis](SYNOPSIS.md#8-the-hilbert-transform); [coverage
   $|\{|H\mathbf 1_E|>\alpha\}|=2|E|/\sinh(\pi\alpha)$.
   *Lean shape.*
   ```lean
-  theorem exists_mul_volume_lt_norm_hilbertTransform_le : ∃ C : ℝ≥0, ∀ (f : ℝ → E),
+  theorem exists_mul_volume_lt_norm_hilbertTransform_le : ∃ C : ℝ≥0, ∀ (f : ℝ → ℂ),
       Integrable f → ∀ t : ℝ≥0,
         t * volume {x | (t : ℝ≥0∞) < ‖hilbertTransform f x‖ₑ} ≤ C * ∫⁻ x, ‖f x‖ₑ := by sorry
 
@@ -3728,7 +3731,7 @@ Sources: [mathematical synopsis](SYNOPSIS.md#8-the-hilbert-transform); [coverage
   (8.10) If $f\in L^1$ and $f,xf\in L^p$ for some $1<p<\infty$, then
   $H(xf)(x)=xHf(x)-\pi^{-1}\int f$; more generally for $x^nf\in L^p$ with convergent moments
   $\int t^mf$, $m<n$, $H(x^nf)=x^nHf-\pi^{-1}\sum_{k<n}x^k\int t^{n-1-k}f$; and
-  $H(f*h)=(Hf)*h=f*(Hh)$ for $f\in L^p$, $1<p<\infty$, $h\in L^1$.
+  $H(f*h)=(Hf)*h$ for $f\in L^p$, $1<p<\infty$, $h\in L^1$.
   *Lean shape.*
   ```lean
   theorem HasHilbertTransformAt.comp_mul_left {f : ℝ → E} {L : E} {a x : ℝ} (ha : 0 < a)
@@ -3812,7 +3815,10 @@ Sources: [mathematical synopsis](SYNOPSIS.md#8-the-hilbert-transform); [coverage
       spectrum ℂ (TauCeti.rieszTransform ℂ (1 : ℝ)) = {I, -I} := by sorry
 
   /-- `π^{-1/2} φₙ` as a Hilbert basis indexed by `ℤ`. -/
-  def cayleyBasis : HilbertBasis ℤ ℂ (Lp ℂ 2 (volume : Measure ℝ)) := sorry
+  theorem exists_orthonormal_cayley : ∃ v : ℤ → Lp ℂ 2 (volume : Measure ℝ),
+      (∀ n, ⇑(v n) =ᵐ[volume] fun t : ℝ =>
+        ((√π)⁻¹ : ℂ) * ((1 + I * t) ^ n / (1 - I * t) ^ (n + 1))) ∧
+      Orthonormal ℂ v ∧ (Submodule.span ℂ (Set.range v)).topologicalClosure = ⊤ := by sorry
 
   theorem hasHilbertTransformAt_cayley {n : ℤ} (x : ℝ) :
       HasHilbertTransformAt (fun t : ℝ => (1 + I * t) ^ n / (1 - I * t) ^ (n + 1))
@@ -5668,7 +5674,7 @@ the Radon–Nikodym property of `E`.
         riemannLiouvilleIntegralRight α b (fun y ↦ f (a + b - y)) (a + b - x) := by sorry
 
   theorem riemannLiouvilleIntegral_natCast_add_one {a : ℝ} {f : ℝ → E} {n : ℕ} (hn : 1 ≤ n)
-      {x : ℝ} (hf : IntervalIntegrable f volume a x) :
+      {x : ℝ} (hax : a ≤ x) (hf : IntervalIntegrable f volume a x) :
       riemannLiouvilleIntegral ((n : ℂ) + 1) a f x =
         ∫ y in a..x, riemannLiouvilleIntegral n a f y := by sorry
 
@@ -6078,7 +6084,8 @@ Sources: [mathematical synopsis](SYNOPSIS.md#14-the-radon-transform);
   and $R(\Delta f)=\partial_p^2Rf$. (v) If $g:\mathbb R\to\mathbb C$ is measurable and
   $x\mapsto|f(x)||g(\langle x,\theta\rangle)|$ is integrable, then
   $\int Rf(\theta,p)g(p)\,dp=\int_Ef(x)g(\langle x,\theta\rangle)dx$. (vi) If
-  $|x|^kf\in L^1$, then $\theta\mapsto\int Rf(\theta,p)p^kdp$ is the restriction to the sphere of
+  $f\in L^1$ and $|x|^kf\in L^1$, then $\theta\mapsto\int Rf(\theta,p)p^kdp$ is the restriction
+  to the sphere of
   a homogeneous polynomial of degree $k$.
   *Lean shape.*
   ```lean
@@ -6095,8 +6102,7 @@ Sources: [mathematical synopsis](SYNOPSIS.md#14-the-radon-transform);
       radonTransform (fun x ↦ f (x + t)) θ p = radonTransform f θ (p + ⟪t, θ⟫_ℝ) := by sorry
 
   theorem integral_radonTransform_mul {f : E → ℂ} {g : ℝ → ℂ} {θ : E} (hθ : ‖θ‖ = 1)
-      (hfg : Integrable fun x ↦ f x * g ⟪x, θ⟫_ℝ) (hf : AEStronglyMeasurable f)
-      (hg : AEStronglyMeasurable g) :
+      (hfg : Integrable fun x ↦ f x * g ⟪x, θ⟫_ℝ) :
       ∫ p, radonTransform f θ p * g p = ∫ x, f x * g ⟪x, θ⟫_ℝ := by sorry
   ```
   *Present.* (i) for indicators: Mathlib's
@@ -6689,8 +6695,8 @@ $d-1=$ `finrank ℝ E` $\ge1$); points of $\mathbb R^d_+$ are `x : E × ℝ` wit
   $\alpha\in\{-1,-2,\dots\}$, `Complex.Gamma` returns its junk value $0$, which is harmless since
   all statements assume `-1/2 < α.re` (or $\alpha>-\frac12$). Use the same declaration for
   section 10's $\mathfrak j_\nu$. Bridges:
-  `normalizedBesselJ α z = Complex.Gamma (α + 1) * (2 / z) ^ α * Complex.besselJ α z` for
-  `z ∈ slitPlane` (unfold `Complex.besselJ_def`), and
+  `normalizedBesselJ α z = Complex.Gamma (α + 1) * (z / 2) ^ (-α) * Complex.besselJ α z` for
+  `z ≠ 0` (unfold `Complex.besselJ_def`), and
   `SFVK.MotionGroups.besselZonal n lam r = normalizedBesselJ (n / 2 - 1) (lam * r)`.
 - `SFIT.weinsteinMeasure (α : ℝ) : Measure (E × ℝ) :=`
   `ENNReal.ofReal (((2 * π) ^ ((finrank ℝ E : ℝ) / 2))⁻¹

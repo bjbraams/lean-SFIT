@@ -6,9 +6,18 @@ Authors: Bastiaan J Braams
 module -- shake: keep-all
 
 public import SFIT.Hilbert.Basic
+public import SFIT.Hilbert.Pointwise
+public import SFIT.Hilbert.L2
+public import SFIT.Hilbert.Lp
+public import SFIT.Hilbert.Poisson
+public import SFIT.Hilbert.Algebra
+public import SFIT.Hilbert.Pairs
 
 /-!
 # The Hilbert transform (synopsis section 8)
 
-Area umbrella: imports the foundational layer `SFIT.Hilbert.Basic` and the theorem-layer files.
+Area umbrella: imports the foundational layer `SFIT.Hilbert.Basic` and the theorem-layer files
+`SFIT.Hilbert.L2` (a.e. existence, the `L²` bridge), `SFIT.Hilbert.Lp` (the M. Riesz–Pichorides
+bound, weak type, endpoints), `SFIT.Hilbert.Poisson` (Poisson integrals), `SFIT.Hilbert.Algebra`
+(Titchmarsh, product identities, spectral theory) and `SFIT.Hilbert.Pairs` (transform pairs).
 -/

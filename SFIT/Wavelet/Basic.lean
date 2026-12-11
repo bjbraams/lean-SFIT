@@ -5,8 +5,12 @@ Authors: Bastiaan J Braams
 -/
 module -- shake: keep-all
 
+public import SFIT.Wavelet.Basic.Transform
+
 /-!
 # The continuous wavelet transform (synopsis section 15): foundational layer
 
-Definitions and their basic API for this area. The files of this layer are imported below.
+Definitions and their basic API for this area: the wavelet family, the continuous wavelet
+transform, the admissibility constant and the Haar, Mexican hat and Morlet functions
+(`SFIT.Wavelet.Basic.Transform`).
 -/
