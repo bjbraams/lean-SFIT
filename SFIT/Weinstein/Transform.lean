@@ -12,6 +12,7 @@ public import Mathlib.Analysis.Calculus.ContDiff.Defs
 public import Mathlib.Topology.Algebra.InfiniteSum.Basic
 
 import DLMF.Bessel.ClassicalIntegralTransforms
+import SFIT.Weinstein.GaussianIntegral
 import Mathlib.Analysis.InnerProductSpace.Calculus
 import TauCeti.Analysis.SpecialFunctions.RegularizedHypergeometric
 
@@ -38,7 +39,9 @@ real `α > -1/2` unless stated otherwise.
 * 16.6 and 16.8 (admitted): `weinsteinTransform_inversion`,
   `weinsteinTransform_mem_weinsteinSchwartz`, `weinsteinTransform_weinsteinTransform_neg_fst`,
   `integral_mul_conj_weinsteinTransform`, `exists_linearIsometryEquiv_eq_weinsteinTransform`.
-* 16.7 and 16.9 (admitted): `weinsteinTransform_gaussian`, `weinsteinTransform_weinsteinOperator`.
+* 16.7: `weinsteinTransform_gaussian`, by Fubini from the two factors in
+  `SFIT.Weinstein.GaussianIntegral`. The operational rule 16.9 is in
+  `SFIT.Weinstein.Operational`.
 * 16.10 and 16.11 (admitted): `besselJNormalized_mul_besselJNormalized`,
   `weinsteinTranslation_one`, `re_weinsteinTranslation_nonneg`,
   `eLpNorm_weinsteinTranslation_le`, `weinsteinTransform_weinsteinTranslation`,
@@ -52,7 +55,7 @@ uniqueness at the singular endpoint. The decreasing energy `|𝒥_α|² + |𝒥_
 real axis controls the kernel. Dominated convergence and Fubini give continuity and the
 multiplication formula for integrable inputs.
 
-Synopsis 16.1–16.11; GAPS entries 16.1, 16.3–16.7, 16.9 and 16.10. Upadhyay–Sartaj, §4,
+Synopsis 16.1–16.11; GAPS entries 16.1, 16.3–16.7 and 16.10. Upadhyay–Sartaj, §4,
 pp. 29–42.
 -/
 
@@ -479,16 +482,39 @@ theorem weinsteinTransform_gaussian {α : ℝ} (hα : -1 / 2 < α) {t : ℝ} (ht
     weinsteinTransform α (fun x ↦ exp (-(t * (‖x.1‖ ^ 2 + x.2 ^ 2) : ℝ))) ξ =
       ((2 * t) ^ (-(α + ((Module.finrank ℝ E : ℝ) + 2) / 2)) : ℝ) *
         exp (-((‖ξ.1‖ ^ 2 + ξ.2 ^ 2) / (4 * t) : ℝ)) := by
-  sorry
-
-/-- The operational rule: for `α > -1/2`, `φ ∈ 𝒮_*` and real `ξ`,
-`𝓕_α (Δ_α φ) (ξ) = -‖ξ‖² 𝓕_α φ (ξ)`. Synopsis 16.9; GAPS entry 16.9; Upadhyay–Sartaj,
-Proposition 4.5, p. 36. -/
-theorem weinsteinTransform_weinsteinOperator {α : ℝ} (hα : -1 / 2 < α) {φ : E × ℝ → ℂ}
-    (hφ : φ ∈ weinsteinSchwartz E) (ξ : E × ℝ) :
-    weinsteinTransform α (weinsteinOperator α φ) ξ =
-      -((‖ξ.1‖ ^ 2 + ξ.2 ^ 2 : ℝ) : ℂ) * weinsteinTransform α φ ξ := by
-  sorry
+  have hα1 : -1 < α := by linarith
+  have hsplit : ∀ x : E × ℝ, weinsteinKernel α x (ξ.1, (ξ.2 : ℂ)) *
+      exp (-(t * (‖x.1‖ ^ 2 + x.2 ^ 2) : ℝ)) =
+      (exp (-(I * ⟪x.1, ξ.1⟫)) * exp (-(t * ‖x.1‖ ^ 2 : ℝ))) *
+        (exp (-(t * x.2 ^ 2 : ℝ)) * besselJNormalized α (x.2 * ξ.2)) := fun x ↦ by
+    rw [weinsteinKernel_def]
+    push_cast
+    rw [mul_add, neg_add, Complex.exp_add]
+    ring
+  rw [weinsteinTransform_def, integral_congr_ae (ae_of_all _ hsplit),
+    integral_weinsteinMeasure_mul hα1
+      (fun u ↦ exp (-(I * ⟪u, ξ.1⟫)) * exp (-(t * ‖u‖ ^ 2 : ℝ)))
+      (fun y ↦ exp (-(t * y ^ 2 : ℝ)) * besselJNormalized α (y * ξ.2)),
+    integral_cexp_inner_mul_gaussian ht, integral_rpow_mul_exp_mul_besselJNormalized hα1 ht]
+  have hG : (Real.Gamma (α + 1) : ℂ) = Gamma (α + 1 : ℂ) := by
+    rw [← Complex.Gamma_ofReal]; push_cast; rfl
+  have hexp : exp (-(‖ξ.1‖ ^ 2 / (4 * t) : ℝ)) * exp (-(ξ.2 ^ 2 / (4 * t) : ℝ)) =
+      exp (-((‖ξ.1‖ ^ 2 + ξ.2 ^ 2) / (4 * t) : ℝ)) := by
+    rw [← Complex.exp_add]; congr 1; push_cast; ring
+  set n : ℝ := (Module.finrank ℝ E : ℝ)
+  have hc : ((2 * Real.pi) ^ (n / 2))⁻¹ / (2 ^ α * Real.Gamma (α + 1)) *
+      ((Real.pi / t) ^ (n / 2) * (Real.Gamma (α + 1) / (2 * t ^ (α + 1)))) =
+      (2 * t) ^ (-(α + (n + 2) / 2)) := by
+    have := Real.Gamma_pos_of_pos (show 0 < α + 1 by linarith)
+    rw [Real.rpow_neg (by positivity), Real.mul_rpow zero_le_two ht.le,
+      show α + (n + 2) / 2 = α + 1 + n / 2 by ring, Real.rpow_add two_pos (α + 1),
+      Real.rpow_add ht (α + 1), Real.rpow_add two_pos α, Real.rpow_one,
+      Real.mul_rpow zero_le_two Real.pi_pos.le, Real.div_rpow Real.pi_pos.le ht.le]
+    have : 0 < Real.pi ^ (n / 2) := by positivity
+    field_simp
+  rw [← hG, ← hexp, ← hc]
+  push_cast
+  ring
 
 /-- The product formula: for real `α > -1/2`, complex `λ` and real `s, t`,
 `𝒥_α (s λ) 𝒥_α (t λ) = Γ(α+1) / (√π Γ(α+1/2)) ∫_0^π 𝒥_α (λ √(s² + t² + 2 s t cos ϑ))

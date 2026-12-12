@@ -23,6 +23,17 @@
   truncated exponential pair in `SFIT.Mellin.Pairs` uses lean-DLMF's
   `DLMF.Gamma.Gamma_truncated_exp`, and the sine pair in `SFIT.Mellin.TrigLimits` uses lean-DLMF's
   `Complex.tendsto_integral_cpow_mul_sin`.
+- Lerch's theorem in `SFIT.Laplace.Uniqueness` uses TauCeti's
+  `TauCeti.ae_eq_zero_of_forall_moment_eq_zero_of_exists_integrable_exp` from
+  `TauCeti.Probability.Moments.VanishingMoments`.
+- Bernstein's inequality in `SFIT.Fourier.BandLimited` and `SFIT.Fourier.Distribution` uses
+  TauCeti's `TemperedDistribution.ext_real`, `toDistribution`,
+  `Distribution.map_eq_zero_of_disjoint_dsupport`,
+  `ae_eq_fourierInv_convolution_of_fourierMultiplierCLM_eq` and
+  `contDiff_convolution_left_of_dominated`, and adapts the kernel-scaling lemmas of
+  `TauCeti.Analysis.Holder.Zygmund`.
+- The Weinstein Gaussian in `SFIT.Weinstein.GaussianIntegral` uses lean-DLMF's
+  `DLMF.Bessel.integrableOn_and_integral_exp_cpow_regularized0F1_complex_scaled`.
 - The sampling formula in `SFIT.Fourier.Sampling` uses TauCeti's
   `MeasureTheory.MemLp.hasSum_fourierCoeff_mul` from `TauCeti.Analysis.Fourier.Uniqueness`.
 - `SFIT.Weinstein.normalizedBesselJ_eq_integral_cos` converts lean-DLMF's

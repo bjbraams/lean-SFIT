@@ -7,6 +7,7 @@ module -- shake: keep-all
 
 public import SFIT.IndexTransforms.Basic
 public import SFIT.IndexTransforms.Composition
+public import SFIT.IndexTransforms.ConicalBesselIntegral
 public import SFIT.IndexTransforms.ConicalFunctions
 public import SFIT.IndexTransforms.Existence
 public import SFIT.IndexTransforms.IndexIntegrals

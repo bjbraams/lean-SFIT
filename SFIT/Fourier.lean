@@ -15,6 +15,7 @@ public import SFIT.Fourier.L2
 public import SFIT.Fourier.Uncertainty
 public import SFIT.Fourier.PaleyWiener
 public import SFIT.Fourier.Sampling
+public import SFIT.Fourier.BandLimited
 public import SFIT.Fourier.Distribution
 public import SFIT.Fourier.Poisson
 

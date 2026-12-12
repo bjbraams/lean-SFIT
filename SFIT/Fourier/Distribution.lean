@@ -14,6 +14,7 @@ public import Mathlib.RingTheory.MvPolynomial.Basic
 public import Mathlib.Algebra.MvPolynomial.Eval
 import TauCeti.Topology.Algebra.Module.Determinant
 import SFIT.Fourier.PaleyWiener
+import SFIT.Fourier.BandLimited
 
 /-!
 # Fourier analysis of tempered distributions
@@ -30,7 +31,8 @@ distributional Fourier transform `𝓕 u (φ) = u (𝓕 φ)`:
   degree `-n - γ`, and `δ₀` is homogeneous of degree `-n`;
 * (Synopsis 3.8–3.9) the entire extension of the transform of a compactly supported
   distribution, and the Paley–Wiener–Schwartz theorem;
-* (Synopsis 3.10) the smoothness half of Bernstein's inequality.
+* (Synopsis 3.10) Bernstein's inequality: a bounded function whose transform is supported in a
+  closed ball of radius `R` is smooth, with `‖Dᵏ g‖ ≤ C Rᵏ ‖f‖_∞`.
 
 Not yet stated: the convolution and product rules of 3.2 (which need the Schwartz–distribution
 convolution), the Riesz family of 3.5(b), the principal value and the Sokhotski–Plemelj
@@ -38,8 +40,9 @@ formulas of 3.7, and the Dirac comb of 3.11(c); their distributions are not yet 
 
 The translation, modulation, reflection and dilation rules (Synopsis 3.2) and the transforms of
 `δ_{x₀}`, of Lebesgue measure, of `e^{2πi⟪x, x₀⟫}`, of `∂_m δ₀` and of `⟪x, m⟫` (Synopsis 3.3)
-and homogeneity (Synopsis 3.5(a)) are proved. The point-support, Paley–Wiener–Schwartz and
-Bernstein statements remain admitted.
+and homogeneity (Synopsis 3.5(a)) are proved, as is Bernstein's inequality (Synopsis 3.10), by
+the reproducing convolution of `SFIT.Fourier.BandLimited`. The point-support and
+Paley–Wiener–Schwartz statements remain admitted.
 
 `GAPS.md` entries 3.2, 3.3, 3.4, 3.5, 3.8, 3.9 and 3.10. Grafakos, *Classical Fourier Analysis*,
 Proposition 2.3.22, pp. 130–131, Examples 2.3.8–2.3.9, pp. 123–124, Proposition 2.4.1 and
@@ -61,8 +64,7 @@ Transformations*, Theorem 12.28, p. 253.
 * `SFIT.Fourier.exists_differentiable_fourier_of_isCompact_dsupport`,
   `SFIT.Fourier.exists_dsupport_subset_Icc_fourier_eq_iff` (Synopsis 3.8–3.9, admitted).
 * `SFIT.Fourier.exists_contDiff_ae_eq_of_dsupport_fourier_subset`,
-  `SFIT.Fourier.exists_norm_iteratedFDeriv_le_of_dsupport_fourier_subset` (Synopsis 3.10,
-  admitted).
+  `SFIT.Fourier.exists_norm_iteratedFDeriv_le_of_dsupport_fourier_subset` (Synopsis 3.10).
 -/
 
 public noncomputable section
@@ -526,7 +528,10 @@ theorem exists_contDiff_ae_eq_of_dsupport_fourier_subset {f : V → ℂ} (hf : M
       ⇑(𝓕 ((hf.toLp f : Lp ℂ ⊤ (volume : Measure V)) : 𝓢'(V, ℂ)) : 𝓢'(V, ℂ)) ⊆
       Metric.closedBall 0 R) :
     ∃ g : V → ℂ, ContDiff ℝ ∞ g ∧ f =ᵐ[volume] g := by
-  sorry
+  have hR : (0 : ℝ) < max R 1 := lt_max_of_lt_right one_pos
+  refine ⟨_, contDiff_bandKernel_convolution hR (hf.toLp f), ?_⟩
+  exact hf.coeFn_toLp.symm.trans (ae_eq_bandKernel_convolution hR
+    (hs.trans (Metric.closedBall_subset_closedBall (le_max_left R 1))))
 
 /-- **Bernstein's inequality** (Synopsis 3.10; `GAPS.md` entry 3.10): for every `k` there is a
 constant `C`, depending only on `k` and `V`, such that if `f ∈ L^∞(V)`, `R > 0`, the support of
@@ -540,6 +545,14 @@ theorem exists_norm_iteratedFDeriv_le_of_dsupport_fourier_subset (k : ℕ) :
         Metric.closedBall 0 R →
       ∀ g : V → ℂ, ContDiff ℝ ∞ g → f =ᵐ[volume] g →
         ∀ x, ‖iteratedFDeriv ℝ k g x‖ ≤ C * R ^ k * (eLpNorm f ⊤ volume).toReal := by
-  sorry
+  refine ⟨∫ y, ‖iteratedFDeriv ℝ k (bandKernel (V := V) one_pos) y‖,
+    fun {f} hf {R} hR hs g hg hfg x ↦ ?_⟩
+  -- `g` is continuous and agrees a.e. with the smooth convolution `K_R ⋆ f`, so it equals it.
+  have hae := hfg.symm.trans (hf.coeFn_toLp.symm.trans (ae_eq_bandKernel_convolution hR hs))
+  rw [(Continuous.ae_eq_iff_eq volume hg.continuous
+    (contDiff_bandKernel_convolution hR (hf.toLp f)).continuous).1 hae]
+  refine (norm_iteratedFDeriv_bandKernel_convolution_le hR k (hf.toLp f) x).trans_eq ?_
+  rw [integral_norm_iteratedFDeriv_bandKernel hR, Lp.norm_toLp]
+  ring
 
 end SFIT.Fourier
