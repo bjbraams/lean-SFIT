@@ -109,6 +109,12 @@ theorem hilbertTransform_ae_eq_rieszTransform_of_innerProductSpace {F : Type*}
     [NormedAddCommGroup F] [InnerProductSpace ℂ F] [CompleteSpace F] {f : ℝ → F}
     (hf : MemLp f 2) :
     hilbertTransform f =ᵐ[volume] ⇑(TauCeti.rieszTransform F (1 : ℝ) (hf.toLp f)) := by
+  -- BLOCKED: countable orthonormal coefficients of `hilbertTruncated f ε` are the scalar
+  -- truncations, and each converges a.e. to the matching coefficient of `rieszTransform`.
+  -- Passing the sum through `ε → 0+` needs a summable dominant for those scalar maximal
+  -- functions. That bound is the admitted `exists_eLpNorm_maximalHilbertTransform_le`.
+  -- TauCeti has no principal-value formula for `rieszTransform` on a general Hilbert space
+  -- (`ae_rieszTransform_eq_integral` applies only off a compact support).
   sorry
 
 end SFIT.Hilbert

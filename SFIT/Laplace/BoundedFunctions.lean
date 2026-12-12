@@ -43,6 +43,8 @@ theorem exists_laplace_eq_iff_widderNorm_lt_top {r : ℝ → ℂ}
     (hr : ContDiffOn ℝ ∞ r (Ioi 0)) :
     (∃ f : ℝ → ℂ, MemLp f ∞ (volume.restrict (Ioi 0)) ∧
       ∀ x : ℝ, 0 < x → laplace f x = r x) ↔ widderNorm r < ⊤ := by
+  -- BLOCKED: Post–Widder inversion is missing. `SFIT.Laplace.Basic.Widder` only defines
+  -- `widderNorm` and its elementary comparison with `‖·‖_∞`.
   sorry
 
 /-- **Widder's norm identity** (ABHN, Theorem 2.2.3, p. 72): for `f` essentially bounded on
@@ -50,6 +52,7 @@ theorem exists_laplace_eq_iff_widderNorm_lt_top {r : ℝ → ℂ}
 theorem eLpNorm_top_eq_widderNorm {f : ℝ → ℂ}
     (hf : MemLp f ∞ (volume.restrict (Ioi 0))) :
     eLpNorm f ∞ (volume.restrict (Ioi 0)) = widderNorm (fun x : ℝ ↦ laplace f x) := by
+  -- BLOCKED: the identity `‖f‖_∞ = ‖𝓛 f‖_W` needs Post–Widder inversion, which is not in SFIT.
   sorry
 
 /-- **Widder's theorem for Laplace–Stieltjes transforms** (ABHN, Theorem 2.2.1, p. 69): for `r`
@@ -59,6 +62,7 @@ theorem widderNorm_lt_top_iff_exists_lipschitzWith {r : ℝ → E}
     (hr : ContDiffOn ℝ ∞ r (Ioi 0)) :
     widderNorm r < ⊤ ↔ ∃ (Φ : ℝ → E) (K : ℝ≥0), LipschitzWith K Φ ∧ Φ 0 = 0 ∧
       ∀ x : ℝ, 0 < x → r x = (x : ℂ) • laplace Φ x := by
+  -- BLOCKED: the Lipschitz representation of a finite Widder norm needs Post–Widder inversion.
   sorry
 
 end SFIT.Laplace

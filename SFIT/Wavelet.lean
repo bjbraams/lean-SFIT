@@ -7,6 +7,8 @@ module -- shake: keep-all
 
 public import SFIT.Wavelet.Basic
 public import SFIT.Wavelet.Elementary
+public import SFIT.Wavelet.Haar
+public import SFIT.Wavelet.GaussianExamples
 
 /-!
 # The continuous wavelet transform (synopsis section 15)

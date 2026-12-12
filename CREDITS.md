@@ -15,3 +15,7 @@
   `SFIT.Fourier.Radial` follow lean-SFVK's `SFVK.MotionGroups.fourier_radial` and
   `SFVK.MotionGroups.fourier_angularMode`; no lean-SFVK code is copied.
 - `SFIT.Mellin.Ramanujan` builds on lean-codes' `Complex.ramanujan_master_theorem`.
+- The sampling formula in `SFIT.Fourier.L2` uses TauCeti's
+  `MeasureTheory.MemLp.hasSum_fourierCoeff_mul` from `TauCeti.Analysis.Fourier.Uniqueness`.
+- `SFIT.Weinstein.normalizedBesselJ_eq_integral_cos` converts lean-DLMF's
+  `DLMF.Bessel.regularized0F1_eq_poisson_cos` to the Weinstein normalization.

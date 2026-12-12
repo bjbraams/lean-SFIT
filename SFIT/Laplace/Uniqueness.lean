@@ -42,6 +42,8 @@ theorem ae_eq_of_laplace_eq_arithmetic {f g : ℝ → E} {a b : ℝ} (hb : 0 < b
     (hf : LaplaceConvergent f a) (hg : LaplaceConvergent g a)
     (h : ∀ n : ℕ, laplace f (a + (n + 1) * b) = laplace g (a + (n + 1) * b)) :
     f =ᵐ[volume.restrict (Ioi 0)] g := by
+  -- BLOCKED: Lerch's theorem needs a Weierstrass or density argument for the arithmetic
+  -- progression `a + (n + 1) b`, which is not in SFIT.
   sorry
 
 /-- **A Laplace transform is not periodic** (Doetsch, Theorem 5.6, p. 24): if `p ≠ 0` and
@@ -52,6 +54,8 @@ theorem LaplaceConvergent.eq_zero_of_periodic {f : ℝ → ℂ} {s₀ p : ℂ} (
     (hper : ∀ s : ℂ, laplaceAbscissaOfConv f < (s.re : EReal) →
       laplaceAbscissaOfConv f < ((s + p).re : EReal) → laplace f (s + p) = laplace f s) :
     ∀ s : ℂ, laplaceAbscissaOfConv f < (s.re : EReal) → laplace f s = 0 := by
+  -- BLOCKED: periodicity in the half-plane needs the identity theorem for the analytic
+  -- Laplace transform, and that continuation is not proved in SFIT.
   sorry
 
 /-- **Functions vanishing beyond `h`** (Doetsch, Theorem 27.3, p. 181): if the Laplace integral
@@ -65,6 +69,8 @@ theorem ae_eq_zero_Ioi_iff_exists_entire {f : ℝ → E} {s₀ : ℂ} {h : ℝ} 
         (∀ s : ℂ, laplaceAbscissaOfConv f < (s.re : EReal) → G s = laplace f s) ∧
         ∃ C, ∀ x : ℝ, 0 ≤ x → ∀ y : ℝ,
           ‖G (x + y * I)‖ ≤ C ∧ ‖G (-x + y * I)‖ ≤ C * Real.exp (h * x) := by
+  -- BLOCKED: the Paley–Wiener characterization needs Phragmén–Lindelöf and an inversion
+  -- formula, neither of which is in SFIT.
   sorry
 
 end SFIT.Laplace

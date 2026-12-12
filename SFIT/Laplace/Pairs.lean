@@ -8,6 +8,7 @@ module
 public import SFIT.Laplace.Basic
 public import Mathlib.Analysis.SpecialFunctions.Gamma.Digamma
 public import Mathlib.NumberTheory.Harmonic.EulerMascheroni
+import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 import TauCeti.Analysis.SpecialFunctions.Gamma.IntegralComplexRate
 
 /-!
@@ -31,14 +32,14 @@ converge absolutely, and the regions are those of absolute convergence.
   `hasLaplace_cpow`, `hasLaplace_pow`, `hasLaplace_one`.
 * `SFIT.Laplace.hasLaplace_sin`, `hasLaplace_cos`, `hasLaplace_sinh`, `hasLaplace_cosh`.
 * `SFIT.Laplace.hasLaplace_laguerre`.
-* `SFIT.Laplace.hasLaplace_cpow_mul_log`, `SFIT.Laplace.hasLaplace_log` (admitted).
+* `SFIT.Laplace.hasLaplace_cpow_mul_log`, `SFIT.Laplace.hasLaplace_log`.
 
 The complex-rate Gamma integral is TauCeti's `Complex.integral_cpow_mul_exp_neg_mul_Ioi_of_re_pos`.
 -/
 
 public noncomputable section
 
-open MeasureTheory Filter Set Topology Complex
+open MeasureTheory Filter Set Topology Complex Asymptotics
 open scoped Nat
 
 namespace SFIT.Laplace
@@ -204,13 +205,70 @@ end Laguerre
 
 section Logarithm
 
+/-- The derivative of `z ↦ Γ(z) s^{-z}` for `re z > 0` and `re s > 0` is
+`Γ(z) s^{-z} (ψ(z) - log s)`, with `ψ` the digamma function. Synopsis 5.12; `GAPS.md` entry 5.11. -/
+theorem hasDerivAt_Gamma_mul_cpow_neg {s z : ℂ} (hs : 0 < s.re) (hz : 0 < z.re) :
+    HasDerivAt (fun w ↦ Gamma w * s ^ (-w))
+      (Gamma z / s ^ z * (digamma z - log s)) z := by
+  have hs0 : s ≠ 0 := fun h ↦ by simp [h] at hs
+  have hne : Gamma z ≠ 0 := Gamma_ne_zero_of_re_pos hz
+  have hG : HasDerivAt Gamma (digamma z * Gamma z) z := by
+    have hdiff : DifferentiableAt ℂ Gamma z :=
+      differentiableAt_Gamma z fun m hm ↦ by
+        have hre : z.re = -↑m := by simpa [neg_re, natCast_re] using congrArg re hm
+        have hm0 : (0 : ℝ) ≤ m := Nat.cast_nonneg m
+        linarith [hz, hre, hm0]
+    rw [show digamma z * Gamma z = deriv Gamma z by
+      rw [digamma_def, logDeriv_apply, div_mul_cancel₀ _ hne]]
+    exact hdiff.hasDerivAt
+  have hpow : HasDerivAt (fun w ↦ s ^ (-w)) (s ^ (-z) * log s * -1) z :=
+    (hasDerivAt_neg z).const_cpow (Or.inl hs0)
+  refine (hG.mul hpow).congr_deriv ?_
+  rw [cpow_neg, div_eq_mul_inv]
+  ring
+
 /-- **Powers times logarithm** (Schiff, Exercises 2.1, Question 4, p. 47): for `re ν > -1` and
 `re s > 0`, `𝓛 [t^ν log t] (s) = Γ(ν + 1) s^{-ν-1} (ψ(ν + 1) - log s)`, principal branches, with
 `ψ` the digamma function. Synopsis 5.12. -/
 theorem hasLaplace_cpow_mul_log {ν s : ℂ} (hν : -1 < ν.re) (hs : 0 < s.re) :
     HasLaplace (fun t : ℝ ↦ (t : ℂ) ^ ν * Real.log t) s
       (Complex.Gamma (ν + 1) / s ^ (ν + 1) * (Complex.digamma (ν + 1) - Complex.log s)) := by
-  sorry
+  have hν1 : 0 < (ν + 1).re := by simp only [add_re, one_re]; linarith
+  set f : ℝ → ℂ := fun t ↦ cexp (-(s * t))
+  have hfc : LocallyIntegrableOn f (Ioi 0) :=
+    (continuous_cexp_neg_mul s).continuousOn.locallyIntegrableOn measurableSet_Ioi
+  have hf_top : f =O[atTop] (fun t : ℝ ↦ t ^ (-((ν + 1).re + 1))) := by
+    refine IsBigO.of_norm_left ?_
+    refine ((isLittleO_exp_neg_mul_rpow_atTop hs (-((ν + 1).re + 1))).isBigO).congr_left
+      fun t ↦ ?_
+    simp [f, norm_cexp_neg_mul, neg_mul]
+  have hf_bot : f =O[𝓝[>] 0] (fun t : ℝ ↦ t ^ (-(0 : ℝ))) := by
+    have htend : Tendsto f (𝓝[>] (0 : ℝ)) (𝓝 1) := by
+      simpa [f] using ((continuous_cexp_neg_mul s).continuousAt (x := 0)).tendsto.mono_left
+        (nhdsWithin_le_nhds (a := 0) (s := Ioi 0))
+    refine (isBigO_const_of_tendsto htend one_ne_zero).congr_right fun t ↦ ?_
+    simp [neg_zero, Real.rpow_zero]
+  have hderiv := mellin_hasDerivAt_of_isBigO_rpow hfc hf_top (by linarith) hf_bot hν1
+  have hmellin (z : ℂ) (hz : 0 < z.re) : mellin f z = Gamma z * s ^ (-z) := by
+    simpa [mellin, f, smul_eq_mul] using
+      Complex.integral_cpow_mul_exp_neg_mul_Ioi_of_re_pos hz hs
+  have hagree : (fun z ↦ Gamma z * s ^ (-z)) =ᶠ[𝓝 (ν + 1)] mellin f := by
+    filter_upwards [(isOpen_lt continuous_const continuous_re).mem_nhds hν1] with z hz
+    exact (hmellin z hz).symm
+  have hmint : mellin (fun t ↦ Real.log t • f t) (ν + 1) =
+      Gamma (ν + 1) / s ^ (ν + 1) * (digamma (ν + 1) - log s) :=
+    ((hderiv.2.congr_of_eventuallyEq hagree).deriv).symm.trans
+      (hasDerivAt_Gamma_mul_cpow_neg hs hν1).deriv
+  have hi : LaplaceIntegrable (fun t : ℝ ↦ (t : ℂ) ^ ν * Real.log t) s := by
+    rw [LaplaceIntegrable]
+    refine hderiv.1.congr_fun (fun t _ ↦ ?_) measurableSet_Ioi
+    simp only [f, real_smul, smul_eq_mul, add_sub_cancel_right]
+    ring
+  convert hi.hasLaplace using 1
+  rw [← hmint]
+  simp only [mellin, f, real_smul, smul_eq_mul, add_sub_cancel_right]
+  refine setIntegral_congr_fun measurableSet_Ioi fun t _ ↦ ?_
+  ring
 
 /-- **Logarithm** (Schiff, Example 2.2 and formula (2.6), pp. 43–44; Doetsch, table, p. 320,
 no. 37): `𝓛 [log t] (s) = -(γ + log s) / s` for `re s > 0`, with `γ` Euler's constant and the

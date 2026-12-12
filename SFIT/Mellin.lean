@@ -10,6 +10,7 @@ public import SFIT.Mellin.Analytic
 public import SFIT.Mellin.Inversion
 public import SFIT.Mellin.Operational
 public import SFIT.Mellin.ConvolutionTheorem
+public import SFIT.Mellin.TrigLimits
 public import SFIT.Mellin.Relations
 public import SFIT.Mellin.Plancherel
 public import SFIT.Mellin.Pairs

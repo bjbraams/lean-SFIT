@@ -52,6 +52,8 @@ theorem hasAsymptoticExpansion_atTop_of_singularity {F : ℂ → E} {f : ℝ →
     HasAsymptoticExpansion atTop
       (fun n (t : ℝ) ↦ cexp (α₀ * t) * (t : ℂ) ^ (-ν n - 1))
       (fun n ↦ (Complex.Gamma (-ν n))⁻¹ • c n) f := by
+  -- BLOCKED: Doetsch 37.1 shifts the Bromwich contour and applies Watson's lemma. No Watson
+  -- lemma is in the import closure, and a new DLMF import is forbidden.
   sorry
 
 end SFIT.Laplace

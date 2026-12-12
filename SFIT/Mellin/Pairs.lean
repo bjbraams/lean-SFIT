@@ -12,12 +12,27 @@ public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 public import DLMF.Bessel.Basic.Definitions
 import SFIT.Mellin.Relations
+public import SFIT.Mellin.TrigLimits
 import Mathlib.Analysis.Calculus.IteratedDeriv.Lemmas
 import Mathlib.Analysis.Calculus.Deriv.ZPow
+import Mathlib.Analysis.Calculus.MeanValue
+import Mathlib.Analysis.Complex.RealDeriv
+import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
+import Mathlib.Analysis.SpecialFunctions.Pow.Asymptotics
 import Mathlib.Analysis.SpecialFunctions.Pow.Complex
 import Mathlib.Analysis.SpecialFunctions.Sqrt
+import Mathlib.Analysis.SpecialFunctions.Gamma.Beta
+import Mathlib.Analysis.SpecialFunctions.Gamma.Deriv
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.Bounds
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.Complex
+import Mathlib.Analysis.SpecialFunctions.Trigonometric.Deriv
+import Mathlib.MeasureTheory.Integral.DominatedConvergence
+import Mathlib.MeasureTheory.Integral.IntervalIntegral.IntegrationByParts
+import Mathlib.Topology.Order.LeftRightNhds
 import DLMF.Bessel.KMellin
+import TauCeti.Analysis.Contour.WorkedExamples.HalfDisc.SineIntegral
 import TauCeti.Analysis.MellinTransform
+import TauCeti.Analysis.SpecialFunctions.Gamma.IntegralComplexRate
 
 /-!
 # Elementary Mellin transform pairs
@@ -45,8 +60,8 @@ p. 150, 3.14.1.3, p. 204, Appendix I, pp. 560–561; Sneddon, (4-1-7), (4-1-8), 
   (proved, from lean-DLMF).
 * `SFIT.Mellin.hasMellin_two_mul_besselK_zero_sqrt`: `2 K_0(2√x) ↦ Γ(s)²` (proved).
 * `SFIT.Mellin.hasMellin_exp_neg_sub_sum`: `e^{-x} - ∑_{k ≤ n} (-x)^k/k! ↦ Γ` (admitted).
-* `SFIT.Mellin.tendsto_integral_cpow_mul_cexp_I`, `..._cos`, `..._sin`: the oscillatory pairs
-  for complex `s` (admitted).
+The oscillatory integrals `x^{s-1} e^{ix}`, `cos x` and `sin x` are proved in
+`SFIT.Mellin.TrigLimits`.
 * `SFIT.Mellin.hasMellin_log_abs_one_sub`: `log |1-x| ↦ π cot(πs)/s` (admitted).
 * `SFIT.Mellin.tendsto_integral_cpow_mul_besselJ`, `SFIT.Mellin.hasMellin_besselJ_sqrt`: the
   Bessel pairs (admitted).
@@ -54,7 +69,7 @@ p. 150, 3.14.1.3, p. 204, Appendix I, pp. 560–561; Sneddon, (4-1-7), (4-1-8), 
 
 public section
 
-open Set MeasureTheory Complex Filter Topology
+open Set MeasureTheory Complex Filter Topology intervalIntegral
 open scoped Nat
 
 namespace SFIT.Mellin
@@ -171,30 +186,7 @@ theorem hasMellin_exp_neg_sub_sum {n : ℕ} {s : ℂ} (hs₀ : -(n + 1 : ℝ) < 
     (hs₁ : s.re < -n) :
     HasMellin (fun x : ℝ => cexp (-x) - ∑ k ∈ Finset.range (n + 1), (-x : ℂ) ^ k / k !)
       s (Gamma s) := by
-  sorry
-
-/-- The oscillatory exponential pair (GAPS entry 6.12; synopsis 6.12): for `0 < Re s < 1`,
-`∫₀^R x^{s-1} e^{ix} dx → e^{iπs/2} Γ(s)` as `R → ∞`. PK, (3.3.9), p. 91. -/
-theorem tendsto_integral_cpow_mul_cexp_I {s : ℂ} (hs₀ : 0 < s.re) (hs₁ : s.re < 1) :
-    Tendsto (fun R : ℝ => ∫ x in (0 : ℝ)..R, (x : ℂ) ^ (s - 1) * cexp (x * I)) atTop
-      (𝓝 (cexp (I * Real.pi * s / 2) * Gamma s)) := by
-  sorry
-
-/-- The cosine pair (GAPS entry 6.12; synopsis 6.12): for `0 < Re s < 1`,
-`∫₀^R x^{s-1} cos x dx → Γ(s) cos(πs/2)` as `R → ∞`. Sneddon, (4-1-12), p. 264. For real `s`
-this is lean-DLMF's `DLMF.Gamma.Gamma_cos`. -/
-theorem tendsto_integral_cpow_mul_cos {s : ℂ} (hs₀ : 0 < s.re) (hs₁ : s.re < 1) :
-    Tendsto (fun R : ℝ => ∫ x in (0 : ℝ)..R, (x : ℂ) ^ (s - 1) * Real.cos x) atTop
-      (𝓝 (Gamma s * Complex.cos (Real.pi * s / 2))) := by
-  sorry
-
-/-- The sine pair (GAPS entry 6.12; synopsis 6.12): for `-1 < Re s < 1`,
-`∫₀^R x^{s-1} sin x dx → π / (2 Γ(1-s) cos(πs/2))` as `R → ∞`; this junk-free form takes the
-correct value `π/2` at `s = 0`, where `Γ(s) sin(πs/2)` would give `0`. Sneddon, (4-1-13),
-p. 264. For real `s` this is lean-DLMF's `DLMF.Gamma.Gamma_sin`. -/
-theorem tendsto_integral_cpow_mul_sin {s : ℂ} (hs₀ : -1 < s.re) (hs₁ : s.re < 1) :
-    Tendsto (fun R : ℝ => ∫ x in (0 : ℝ)..R, (x : ℂ) ^ (s - 1) * Real.sin x) atTop
-      (𝓝 (Real.pi / (2 * Gamma (1 - s) * Complex.cos (Real.pi * s / 2)))) := by
+  -- BLOCKED: `DLMF.Gamma.Gamma_truncated_exp` is not imported, and a new DLMF import is forbidden.
   sorry
 
 /-- The pair `log |1 - x| ↦ π cot(πs)/s` (GAPS entry 6.12; synopsis 6.12): for `-1 < Re s < 0`
@@ -202,6 +194,7 @@ the Mellin transform converges absolutely and equals `π cos(πs) / (s sin(πs))
 theorem hasMellin_log_abs_one_sub {s : ℂ} (hs₀ : -1 < s.re) (hs₁ : s.re < 0) :
     HasMellin (fun x : ℝ => (Real.log |1 - x| : ℂ)) s
       (Real.pi * Complex.cos (Real.pi * s) / (s * Complex.sin (Real.pi * s))) := by
+  -- BLOCKED: no Mathlib Mellin transform of `log |1 - x|`.
   sorry
 
 /-- Weber's pair (GAPS entry 6.12; synopsis 6.13): for `a > 0` and `-Re ν < Re s < 3/2`,
@@ -212,6 +205,7 @@ theorem tendsto_integral_cpow_mul_besselJ {ν s : ℂ} {a : ℝ} (ha : 0 < a) (h
     (hs₁ : s.re < 3 / 2) :
     Tendsto (fun R : ℝ => ∫ x in (0 : ℝ)..R, (x : ℂ) ^ (s - 1) * besselJ ν (a * x)) atTop
       (𝓝 (2 ^ (s - 1) * (a : ℂ) ^ (-s) * Gamma ((ν + s) / 2) / Gamma ((ν - s) / 2 + 1))) := by
+  -- BLOCKED: Weber's discontinuous integral for `J_ν`. Not in Mathlib.
   sorry
 
 /-- The pair `x^{-ν/2} J_ν(2√x) ↦ Γ(s) / Γ(1+ν-s)` (GAPS entry 6.12; synopsis 6.13): for
@@ -220,6 +214,7 @@ Appendix I, p. 561. -/
 theorem hasMellin_besselJ_sqrt {ν s : ℂ} (hs₀ : 0 < s.re) (hs₁ : s.re < ν.re / 2 + 1 / 4) :
     HasMellin (fun x : ℝ => (x : ℂ) ^ (-ν / 2) * besselJ ν (2 * Real.sqrt x)) s
       (Gamma s / Gamma (1 + ν - s)) := by
+  -- BLOCKED: Mellin transform of `x^{-ν/2} J_ν(2√x)`. Not in Mathlib.
   sorry
 
 end SFIT.Mellin

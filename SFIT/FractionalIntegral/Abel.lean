@@ -223,6 +223,8 @@ theorem riemannLiouvilleDeriv_eq_marchaud {α : ℂ} (hα0 : 0 < α.re) (hα1 : 
         φ x / (Complex.Gamma (1 - α) * ((x - a : ℝ) : ℂ) ^ α) +
           α / Complex.Gamma (1 - α) *
             ∫ y in a..x, (φ x - φ y) / ((x - y : ℝ) : ℂ) ^ (1 + α) := by
+  -- BLOCKED: the Marchaud formula is a singular integral of `φ(x) - φ(y)`, not a short
+  -- consequence of the already proved fundamental theorem.
   sorry
 
 end SFIT.FractionalIntegral

@@ -77,6 +77,8 @@ theorem exists_meromorphic_mellin_continuation {f : ℝ → ℂ} {A a : ℕ → 
               f x - ∑ k ∈ Finset.range N, A k * (x : ℂ) ^ a k * (Real.log x : ℂ) ^ n k) x) s +
           ∑ k ∈ Finset.range N, A k * (-1) ^ n k * (n k)! / (s + a k) ^ (n k + 1) +
           mellin ((Ioi 1).indicator f) s := by
+  -- BLOCKED: singular expansion with log powers. lean-DLMF has the log-free case only,
+  -- and this file does not import it.
   sorry
 
 /-- Holomorphic continuation under rapid decay at `0⁺` (GAPS entry 7.12; synopsis 7.12): if

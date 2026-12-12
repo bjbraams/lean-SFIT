@@ -18,10 +18,10 @@ Let `n = dim V ≥ 1` and `φ : (0, ∞) → ℂ` with `∫₀^∞ |φ(r)| r^{n-
 the integral converging absolutely.
 
 The integrability of `f` is Mathlib's polar-coordinate criterion `integrable_fun_norm_addHaar`.
-The transform formula is proved in lean-SFVK (`SFVK.MotionGroups.fourier_radial`, on
-`EuclideanSpace ℝ (Fin n)`, through Tau Ceti's polar integration and the zonal spherical function
-of the motion group); lean-SFVK is not a dependency of this project and the port is not yet
-done, so the formula is stated here and admitted.
+The Bessel integrand and the transform formula are admitted. The formula is proved in lean-SFVK
+(`SFVK.MotionGroups.fourier_radial`, on `EuclideanSpace ℝ (Fin n)`); lean-SFVK is not a dependency
+of this project, and Mathlib's `besselJ` has no bound that would compare the integrand with
+`∫ |φ(r)| r^{n-1} dr`.
 
 Synopsis 1.11; `GAPS.md` entry 1.11. Grafakos, *Classical Fourier Analysis*, Appendix B.5,
 p. 577; Serov, Lemma 21.1, p. 193; Bochner–Chandrasekharan, *Fourier Transforms*, Chapter II,
@@ -58,6 +58,8 @@ theorem integrableOn_radial_besselJ [Nontrivial V] {φ : ℝ → ℂ}
     IntegrableOn (fun r : ℝ => φ r *
         Complex.besselJ ((finrank ℝ V : ℂ) / 2 - 1) (2 * π * ‖ξ‖ * r) *
           ((r ^ ((finrank ℝ V : ℝ) / 2) : ℝ) : ℂ)) (Ioi 0) := by
+  -- BLOCKED: Mathlib's `besselJ` has no bound `|J_ν(t)| t^{1-n/2}` on `(0, ∞)`. Without it the
+  -- comparison with `∫ |φ(r)| r^{n-1} dr` does not close.
   sorry
 
 /-- **The Fourier transform of a radial function** (Synopsis 1.11; `GAPS.md` entry 1.11). Let
@@ -72,6 +74,9 @@ theorem fourier_radial [Nontrivial V] (φ : ℝ → ℂ)
         ∫ r in Ioi (0 : ℝ), φ r *
           Complex.besselJ ((finrank ℝ V : ℂ) / 2 - 1) (2 * π * ‖ξ‖ * r) *
             ((r ^ ((finrank ℝ V : ℝ) / 2) : ℝ) : ℂ) := by
+  -- BLOCKED: the reduction of a radial Fourier integral to `besselJ` is the angular integral in
+  -- polar coordinates. lean-SFVK's `SFVK.MotionGroups.fourier_radial` is not a dependency, and
+  -- Mathlib has no such formula.
   sorry
 
 end SFIT.Fourier

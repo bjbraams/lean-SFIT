@@ -6,6 +6,7 @@ Authors: Bastiaan J Braams
 module -- shake: keep-all
 
 public import SFIT.Stieltjes.Basic
+public import SFIT.Stieltjes.LaplaceIntegral
 public import SFIT.Stieltjes.Analytic
 public import SFIT.Stieltjes.Inversion
 public import SFIT.Stieltjes.Pairs

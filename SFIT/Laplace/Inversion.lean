@@ -55,6 +55,8 @@ theorem tendsto_bromwich_twoSidedLaplace {f : ℝ → E} {x t : ℝ} {a b : E}
     (ha : Tendsto f (𝓝[>] t) (𝓝 a)) (hb : Tendsto f (𝓝[<] t) (𝓝 b)) :
     Tendsto (fun T : ℝ ↦ ∫ ξ in -T..T, cexp ((x + 2 * π * ξ * I) * t) •
       twoSidedLaplace f (x + 2 * π * ξ * I)) atTop (𝓝 ((2 : ℂ)⁻¹ • (a + b))) := by
+  -- BLOCKED: this is Fourier inversion of `ξ ↦ 𝓛_II f(x + 2πiξ)`. Mathlib and TauCeti have
+  -- no Bromwich theorem, and an admitted SFIT Fourier inversion may not be cited.
   sorry
 
 /-- **Complex inversion of the one-sided transform at a point `t > 0`** (Doetsch, Theorem 24.4,
@@ -67,6 +69,7 @@ theorem LaplaceIntegrable.tendsto_bromwich_laplace {f : ℝ → E} {x₀ x t : �
     (ha : Tendsto f (𝓝[>] t) (𝓝 a)) (hb : Tendsto f (𝓝[<] t) (𝓝 b)) :
     Tendsto (fun T : ℝ ↦ ∫ ξ in -T..T, cexp ((x + 2 * π * ξ * I) * t) •
       laplace f (x + 2 * π * ξ * I)) atTop (𝓝 ((2 : ℂ)⁻¹ • (a + b))) := by
+  -- BLOCKED: reduces to `tendsto_bromwich_twoSidedLaplace`, which needs Fourier inversion.
   sorry
 
 /-- **Complex inversion of the one-sided transform at `t = 0`** (Doetsch, Theorem 24.4, p. 158):
@@ -77,6 +80,7 @@ theorem LaplaceIntegrable.tendsto_bromwich_laplace_zero {f : ℝ → E} {x₀ x 
     (hbv : ∃ δ > 0, BoundedVariationOn f (Ioo 0 δ)) (ha : Tendsto f (𝓝[>] 0) (𝓝 a)) :
     Tendsto (fun T : ℝ ↦ ∫ ξ in -T..T, laplace f (x + 2 * π * ξ * I)) atTop
       (𝓝 ((2 : ℂ)⁻¹ • a)) := by
+  -- BLOCKED: the endpoint case of Bromwich inversion; same missing Fourier inversion.
   sorry
 
 /-- **Complex inversion of the one-sided transform at `t < 0`** (Doetsch, Theorem 24.4, p. 158):
@@ -86,6 +90,8 @@ theorem LaplaceIntegrable.tendsto_bromwich_laplace_of_neg {f : ℝ → E} {x₀ 
     (hf : LaplaceIntegrable f x₀) (hx : x₀ ≤ x) (ht : t < 0) :
     Tendsto (fun T : ℝ ↦ ∫ ξ in -T..T, cexp ((x + 2 * π * ξ * I) * t) •
       laplace f (x + 2 * π * ξ * I)) atTop (𝓝 0) := by
+  -- BLOCKED: for `t < 0` the Bromwich integral is a Fourier inversion of an `L¹` function
+  -- at a continuity point outside the support. That inversion is not available.
   sorry
 
 /-- **Residue form of the inversion** (Schiff, Theorem 4.3 and Corollary 4.4, p. 157): let `f` be
@@ -101,6 +107,8 @@ theorem eq_sum_circleIntegral_of_laplace {f : ℝ → ℂ} {F : ℂ → ℂ} {Z 
     (hp : 0 < p) (hM : ∀ s : ℂ, R ≤ ‖s‖ → ‖F s‖ ≤ M * ‖s‖ ^ (-p)) (hr : 0 < r)
     (hZ : (Z : Set ℂ).PairwiseDisjoint fun w ↦ Metric.closedBall w r) (ht : 0 < t) :
     f t = ∑ w ∈ Z, (2 * π * I)⁻¹ * ∮ u in C(w, r), cexp (t * u) * F u := by
+  -- BLOCKED: residue form of Bromwich inversion. It needs the missing contour integral
+  -- and the decay hypothesis to move the line of integration.
   sorry
 
 /-- **Integrated inversion** (Doetsch, Theorem 27.1, p. 179): if the Laplace integral of `f`
@@ -112,6 +120,8 @@ theorem LaplaceConvergent.tendsto_bromwich_div {f : ℝ → E} {x₀ x t : ℝ} 
     Tendsto (fun T : ℝ ↦ (2 * π : ℂ)⁻¹ • ∫ y in -T..T, cexp ((x + y * I) * t) •
       ((x + y * I)⁻¹ • laplace f (x + y * I))) atTop
       (𝓝 (if 0 ≤ t then ∫ τ in (0 : ℝ)..t, f τ else 0)) := by
+  -- BLOCKED: integrated Bromwich inversion. Same missing Fourier inversion, applied to
+  -- the primitive of `f`.
   sorry
 
 end Bromwich
@@ -127,6 +137,8 @@ theorem LaplaceConvergent.tendsto_postWidder {f : ℝ → E} {s₀ : ℂ}
     (hleb : Tendsto (fun h : ℝ ↦ ⨍ u in Icc (t - h) (t + h), ‖f u - f t‖) (𝓝[>] 0) (𝓝 0)) :
     Tendsto (fun k : ℕ ↦ ((-1) ^ k / k ! * (k / t) ^ (k + 1) : ℝ) •
       iteratedDeriv k (fun x : ℝ ↦ laplace f x) (k / t)) atTop (𝓝 (f t)) := by
+  -- BLOCKED: Post–Widder inversion is not in Mathlib or TauCeti. `Basic/Widder.lean` has
+  -- the real kernel only, not this limit.
   sorry
 
 /-- **Post–Widder real inversion almost everywhere** (ABHN, Theorem 1.7.7, p. 42): if the
@@ -137,6 +149,7 @@ theorem LaplaceConvergent.ae_tendsto_postWidder {f : ℝ → E} {s₀ : ℂ}
     ∀ᵐ t ∂(volume.restrict (Ioi 0)), Tendsto (fun k : ℕ ↦
       ((-1) ^ k / k ! * (k / t) ^ (k + 1) : ℝ) •
         iteratedDeriv k (fun x : ℝ ↦ laplace f x) (k / t)) atTop (𝓝 (f t)) := by
+  -- BLOCKED: the almost-everywhere form of Post–Widder, from the pointwise form above.
   sorry
 
 end PostWidder

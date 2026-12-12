@@ -21,6 +21,7 @@ public import SFIT.Laplace.Singularity
 public import SFIT.Laplace.BoundedFunctions
 public import SFIT.Laplace.Pairs
 public import SFIT.Laplace.BesselPairs
+public import SFIT.Laplace.HeatKernel
 
 /-!
 # The Laplace transform (synopsis sections 4–5)
@@ -33,5 +34,5 @@ uniqueness and bounded support (`Uniqueness`, 4.7, 4.14), linear substitutions (
 the two-sided transform and Parseval (`TwoSidedFourier`, 4.11, 4.16), inversion (`Inversion`,
 4.12, 4.13, 4.15), Abelian and Tauberian theorems (`Abelian`, `Tauberian`, 5.1–5.6), the leading
 singularity (`Singularity`, 5.7), Widder's theorem (`BoundedFunctions`, 5.9), and transform pairs
-(`Pairs`, `BesselPairs`, 5.11–5.16).
+(`Pairs`, `BesselPairs`, `HeatKernel`, 5.11–5.16).
 -/

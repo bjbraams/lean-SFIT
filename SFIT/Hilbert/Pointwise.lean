@@ -9,6 +9,7 @@ public import SFIT.Hilbert.Basic
 public import Mathlib.Analysis.Distribution.SchwartzSpace.Basic
 public import Mathlib.Topology.MetricSpace.Holder
 import DLMFMathlib.Analysis.Integral.HilbertRegularization
+import Mathlib.Analysis.SpecialFunctions.Integrability.Basic
 
 /-!
 # Pointwise existence of the principal value
@@ -20,12 +21,14 @@ Hölder continuous near `x`.
 
 The proof of `hasHilbertTransformAt_of_differentiableAt` uses lean-DLMF's
 `MeasureTheory.integrableOn_Ioi_symmetric_div` (DLMFMathlib) and the symmetric form
-`SFIT.Hilbert.hilbertTruncated_eq_integral_Ioi`.
+`SFIT.Hilbert.hilbertTruncated_eq_integral_Ioi`. The Hölder argument uses the same symmetric
+form, but not differentiability: on `(0, δ)` the Hölder bound is an integrable multiple of
+`t ^ (r - 1)`, and on `[δ, ∞)` integrability of `f` controls the two translates.
 
 ## Main results
 
-* Proved: `hasHilbertTransformAt_of_differentiableAt`, `SchwartzMap.hasHilbertTransformAt`.
-* Admitted: `hasHilbertTransformAt_of_holderOnWith` (8.1(c)).
+* Proved: `hasHilbertTransformAt_of_differentiableAt`, `SchwartzMap.hasHilbertTransformAt`,
+  `hasHilbertTransformAt_of_holderOnWith`.
 
 GAPS entry 8.1; synopsis 8.1. Sources: King, *Hilbert Transforms*, Vol. 1, §3.2, (3.5)–(3.8),
 pp. 50–52; Grafakos, *Classical Fourier Analysis*, §5.1.1, pp. 316–318.
@@ -77,6 +80,83 @@ theorem _root_.SchwartzMap.hasHilbertTransformAt (φ : SchwartzMap ℝ ℂ) (x :
   hasHilbertTransformAt_of_differentiableAt φ.continuous φ.integrable
     (φ.differentiableAt (x := x))
 
+/-- Synopsis 8.1(c): on `(0, δ)`, a Hölder bound of exponent `r` makes the symmetric difference
+quotient `O(t ^ (r - 1))`. GAPS entry 8.1; King, *Hilbert Transforms*, Vol. 1, §3.2, p. 51. -/
+theorem norm_inv_smul_sub_le_of_holderOnWith {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    {f : ℝ → E} {x δ : ℝ} {C r : NNReal} (hH : HolderOnWith C r f (Metric.ball x δ))
+    {t : ℝ} (ht : t ∈ Ioo 0 δ) :
+    ‖t⁻¹ • (f (x - t) - f (x + t))‖ ≤
+      ((C : ℝ) * 2 ^ (r : ℝ)) * t ^ ((r : ℝ) - 1) := by
+  have hball₁ : x - t ∈ Metric.ball x δ := by
+    rw [Metric.mem_ball, dist_eq_norm, show (x - t) - x = -t by ring, norm_neg, Real.norm_eq_abs,
+      abs_of_pos ht.1]
+    exact ht.2
+  have hball₂ : x + t ∈ Metric.ball x δ := by
+    rw [Metric.mem_ball, dist_eq_norm, show (x + t) - x = t by ring, Real.norm_eq_abs,
+      abs_of_pos ht.1]
+    exact ht.2
+  have hdist : dist (x - t) (x + t) = 2 * t := by
+    rw [dist_eq_norm, show (x - t) - (x + t) = -(2 * t) by ring, norm_neg, Real.norm_eq_abs,
+      abs_of_pos (mul_pos two_pos ht.1)]
+  calc
+    ‖t⁻¹ • (f (x - t) - f (x + t))‖ = t⁻¹ * dist (f (x - t)) (f (x + t)) := by
+      rw [norm_smul, Real.norm_eq_abs, abs_of_pos (inv_pos.2 ht.1), dist_eq_norm]
+    _ ≤ t⁻¹ * ((C : ℝ) * dist (x - t) (x + t) ^ (r : ℝ)) :=
+      mul_le_mul_of_nonneg_left (hH.dist_le hball₁ hball₂) (inv_nonneg.2 ht.1.le)
+    _ = t⁻¹ * ((C : ℝ) * (2 * t) ^ (r : ℝ)) := by rw [hdist]
+    _ = t⁻¹ * ((C : ℝ) * (2 ^ (r : ℝ) * t ^ (r : ℝ))) := by
+      rw [Real.mul_rpow two_pos.le ht.1.le]
+    _ = ((C : ℝ) * 2 ^ (r : ℝ)) * (t ^ (r : ℝ) * t⁻¹) := by ring
+    _ = ((C : ℝ) * 2 ^ (r : ℝ)) * t ^ ((r : ℝ) - 1) := by
+      rw [← div_eq_mul_inv, ← Real.rpow_sub_one ht.1.ne']
+
+/-- Synopsis 8.1(c): the symmetric difference quotient of an integrable function is almost
+everywhere strongly measurable. GAPS entry 8.1. -/
+theorem aestronglyMeasurable_inv_smul_sub_comp {E : Type*} [NormedAddCommGroup E]
+    [NormedSpace ℝ E] {f : ℝ → E} (hf : Integrable f) (x : ℝ) :
+    AEStronglyMeasurable (fun t : ℝ => t⁻¹ • (f (x - t) - f (x + t))) :=
+  (aestronglyMeasurable_id (μ := volume)).inv₀.smul
+    ((hf.comp_sub_left x).sub (hf.comp_add_left x)).aestronglyMeasurable
+
+/-- Synopsis 8.1(c): for integrable `f` and `δ > 0`, the symmetric difference quotient is
+integrable on `[δ, ∞)`, where `t⁻¹` is bounded by `δ⁻¹`. GAPS entry 8.1. -/
+theorem integrableOn_inv_smul_sub_Ici {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
+    {f : ℝ → E} (hf : Integrable f) (x : ℝ) {δ : ℝ} (hδ : 0 < δ) :
+    IntegrableOn (fun t => t⁻¹ • (f (x - t) - f (x + t))) (Ici δ) := by
+  have hsub : Integrable (fun t => f (x - t) - f (x + t)) :=
+    (hf.comp_sub_left x).sub (hf.comp_add_left x)
+  refine Integrable.mono' (hsub.norm.const_mul δ⁻¹).integrableOn
+      ((aestronglyMeasurable_inv_smul_sub_comp hf x).mono_measure
+        Measure.restrict_le_self) ?_
+  refine ae_restrict_of_forall_mem measurableSet_Ici fun t ht => ?_
+  rw [norm_smul, Real.norm_eq_abs, abs_of_pos (inv_pos.2 (hδ.trans_le ht))]
+  exact mul_le_mul_of_nonneg_right (inv_anti₀ hδ ht) (norm_nonneg _)
+
+/-- Synopsis 8.1(c): Hölder continuity of order `r > 0` on `ball x δ` makes the symmetric
+difference quotient integrable on `(0, δ)`. GAPS entry 8.1. -/
+theorem integrableOn_inv_smul_sub_Ioo_of_holderOnWith {E : Type*} [NormedAddCommGroup E]
+    [NormedSpace ℝ E] {f : ℝ → E} (hf : Integrable f) {x δ : ℝ} (hδ : 0 < δ) {C r : NNReal}
+    (hr : 0 < r) (hH : HolderOnWith C r f (Metric.ball x δ)) :
+    IntegrableOn (fun t => t⁻¹ • (f (x - t) - f (x + t))) (Ioo 0 δ) := by
+  have hr1 : -1 < (r : ℝ) - 1 := by
+    simpa using sub_lt_sub_right (NNReal.coe_pos.mpr hr) 1
+  have hpow : IntegrableOn (fun t : ℝ => t ^ ((r : ℝ) - 1)) (Ioo 0 δ) :=
+    (intervalIntegral.integrableOn_Ioo_rpow_iff hδ).2 hr1
+  refine (hpow.const_mul ((C : ℝ) * 2 ^ (r : ℝ))).mono'
+      ((aestronglyMeasurable_inv_smul_sub_comp hf x).mono_measure Measure.restrict_le_self) ?_
+  refine ae_restrict_of_forall_mem measurableSet_Ioo fun t ht => ?_
+  exact norm_inv_smul_sub_le_of_holderOnWith hH ht
+
+/-- Synopsis 8.1(c): if `f` is integrable and Hölder of order `r > 0` near `x`, then
+`t ↦ t⁻¹ • (f(x - t) - f(x + t))` is integrable on `(0, ∞)`. GAPS entry 8.1. -/
+theorem integrableOn_Ioi_inv_smul_sub_of_holderOnWith {E : Type*} [NormedAddCommGroup E]
+    [NormedSpace ℝ E] {f : ℝ → E} (hf : Integrable f) {x δ : ℝ} (hδ : 0 < δ) {C r : NNReal}
+    (hr : 0 < r) (hH : HolderOnWith C r f (Metric.ball x δ)) :
+    IntegrableOn (fun t => t⁻¹ • (f (x - t) - f (x + t))) (Ioi 0) := by
+  rw [← Ioo_union_Ici_eq_Ioi hδ]
+  exact (integrableOn_inv_smul_sub_Ioo_of_holderOnWith hf hδ hr hH).union
+    (integrableOn_inv_smul_sub_Ici hf x hδ)
+
 /-- Synopsis 8.1(c): if `f ∈ L¹(ℝ, E)` is Hölder continuous of order `r ∈ (0, 1]` on a ball
 around `x`, the principal value `Hf(x)` exists. GAPS entry 8.1; King, *Hilbert Transforms*,
 Vol. 1, §3.2, p. 51. -/
@@ -84,6 +164,13 @@ theorem hasHilbertTransformAt_of_holderOnWith {E : Type*} [NormedAddCommGroup E]
     [NormedSpace ℝ E] [CompleteSpace E] {f : ℝ → E} (hf : Integrable f) {x δ : ℝ} (hδ : 0 < δ)
     {C r : NNReal} (hr : 0 < r) (hH : HolderOnWith C r f (Metric.ball x δ)) :
     ∃ L, HasHilbertTransformAt f L x := by
-  sorry
+  have hg : IntegrableOn (fun t => t⁻¹ • (f (x - t) - f (x + t))) (Ioi 0) :=
+    integrableOn_Ioi_inv_smul_sub_of_holderOnWith hf hδ hr hH
+  refine ⟨π⁻¹ • ∫ t in Ioi (0 : ℝ), t⁻¹ • (f (x - t) - f (x + t)), ?_⟩
+  refine ((hg.continuousWithinAt_Ici_primitive_Ioi.mono Ioi_subset_Ici_self).const_smul
+      π⁻¹).congr' ?_
+  filter_upwards [self_mem_nhdsWithin] with ε (hε : 0 < ε)
+  exact (hilbertTruncated_eq_integral_Ioi le_rfl ENNReal.one_ne_top
+    (memLp_one_iff_integrable.2 hf) x hε).symm
 
 end SFIT.Hilbert
