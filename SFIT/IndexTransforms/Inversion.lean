@@ -14,8 +14,9 @@ public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 # Inversion of the Kontorovich–Lebedev transform
 
 GAPS entries 11.3 and 11.4; synopsis 11.3, 11.4. Sources: Lebedev, *Special functions and their
-applications*, §8.11 (Lebedev's pointwise inversion theorem); Yakubovich, Theorems 2.2–2.4,
-pp. 44–49 (the regularized inverse, inversion in `L_{ν,p}`, uniqueness).
+applications*, (5.14.14)–(5.14.15), p. 131, and footnote 35 (Lebedev's pointwise inversion
+theorem); Yakubovich (2.14)–(2.15) and Theorem 2.2, pp. 42–43 (the regularized inverse,
+inversion in `L_{ν,p}`, uniqueness).
 
 The regularized inverse is `(I_ε g)(x) = (2/(π² x^{1-ε})) ∫₀^∞ τ sinh((π-ε)τ) K_{iτ}(x) g(τ) dτ`,
 `0 < ε < π`; in its closed form `K_1(R) = besselKReal 1 0 R`.
@@ -23,8 +24,9 @@ The regularized inverse is `(I_ε g)(x) = (2/(π² x^{1-ε})) ∫₀^∞ τ sinh
 ## Main results (all admitted)
 
 * `SFIT.IndexTransforms.tendsto_kontorovichLebedev_inversion` (11.3).
-* `SFIT.IndexTransforms.kontorovichLebedev_regularizedInverse_eq`,
-  `tendsto_eLpNorm_kontorovichLebedev_regularizedInverse_sub`,
+* `SFIT.IndexTransforms.kontorovichLebedevRegularizedInverse_kontorovichLebedev_eq`,
+  `tendsto_eLpNorm_kontorovichLebedevRegularizedInverse_sub`,
+  `ae_tendsto_kontorovichLebedevRegularizedInverse`,
   `ae_eq_zero_of_kontorovichLebedev_eq_zero` (11.4).
 -/
 
@@ -37,10 +39,11 @@ noncomputable section
 
 namespace SFIT.IndexTransforms
 
-/-- **Lebedev's inversion theorem** (GAPS 11.3; synopsis 11.3; Lebedev, §8.11): let `φ` be
-integrable against `log(1/x)` on `(0, 1/2]` and against `x^{1/2}` on `(1/2, ∞)`, let `x > 0`,
-and let `φ` have bounded variation on a neighbourhood of `x`, with one-sided limits `φ(x±)`.
-Then `lim_{T→∞} (2/(π² x)) ∫₀^T τ sinh(πτ) K_{iτ}(x) 𝓚φ(τ) dτ = ½[φ(x+) + φ(x-)]`. -/
+/-- **Lebedev's inversion theorem**: let `φ` be integrable against `log(1/x)` on `(0, 1/2]` and
+against `x^{1/2}` on `(1/2, ∞)`, let `x > 0`, and let `φ` have bounded variation on a neighbourhood
+of `x`, with one-sided limits `φ(x±)`. Then
+`lim_{T→∞} (2/(π² x)) ∫₀^T τ sinh(πτ) K_{iτ}(x) 𝓚φ(τ) dτ = ½[φ(x+) + φ(x-)]`. GAPS 11.3,
+Synopsis 11.3; Lebedev (5.14.14)–(5.14.15), p. 131, and footnote 35. -/
 theorem tendsto_kontorovichLebedev_inversion {φ : ℝ → ℂ}
     (h₀ : IntegrableOn (fun x => Real.log (1 / x) * φ x) (Ioc 0 (1 / 2)))
     (h₁ : IntegrableOn (fun x => Real.sqrt x * φ x) (Ioi (1 / 2))) {x : ℝ} (hx : 0 < x)
@@ -51,11 +54,11 @@ theorem tendsto_kontorovichLebedev_inversion {φ : ℝ → ℂ}
       atTop (𝓝 ((φm + φp) / 2)) := by
   sorry
 
-/-- **Closed form of the regularized inverse** (GAPS 11.4; synopsis 11.4; Yakubovich (2.25),
-p. 44): for `ν < 1`, `1 ≤ p < ∞`, `f ∈ L_{ν,p}`, `0 < ε < π` and `x > 0`,
-`(I_ε 𝓚f)(x) = (x^ε sin ε/π) ∫₀^∞ K_1(R) R^{-1} y f(y) dy`,
-`R = (x² + y² - 2xy cos ε)^{1/2}`. -/
-theorem kontorovichLebedev_regularizedInverse_eq {ν p : ℝ} (hν : ν < 1) (hp : 1 ≤ p)
+/-- **Closed form of the regularized inverse**: for `ν < 1`, `1 ≤ p < ∞`, `f ∈ L_{ν,p}`, `0 < ε < π`
+and `x > 0`, `(I_ε 𝓚f)(x) = (x^ε sin ε/π) ∫₀^∞ K_1(R) R^{-1} y f(y) dy`,
+`R = (x² + y² - 2xy cos ε)^{1/2}`. GAPS 11.4, Synopsis 11.4; Yakubovich (2.15), p. 44. -/
+theorem kontorovichLebedevRegularizedInverse_kontorovichLebedev_eq {ν p : ℝ} (hν : ν < 1)
+    (hp : 1 ≤ p)
     {f : ℝ → ℂ} (hf : MemLp f (ENNReal.ofReal p) (powerMeasure (ν * p - 1))) {ε : ℝ}
     (hε₀ : 0 < ε) (hε : ε < π) {x : ℝ} (hx : 0 < x) :
     kontorovichLebedevRegularizedInverse ε (kontorovichLebedev f) x =
@@ -64,9 +67,9 @@ theorem kontorovichLebedev_regularizedInverse_eq {ν p : ℝ} (hν : ν < 1) (hp
           Real.sqrt (x ^ 2 + y ^ 2 - 2 * x * y * Real.cos ε) * y : ℝ) • f y := by
   sorry
 
-/-- **Inversion in `L_{ν,p}`** (GAPS 11.4; synopsis 11.4; Yakubovich, Theorem 2.3, p. 46): for
-`0 < ν < 1`, `1 ≤ p < ∞` and `f ∈ L_{ν,p}`, `I_ε 𝓚f → f` in `L_{ν,p}` as `ε → 0+`. -/
-theorem tendsto_eLpNorm_kontorovichLebedev_regularizedInverse_sub {ν p : ℝ} (hν₀ : 0 < ν)
+/-- **Inversion in `L_{ν,p}`**: for `0 < ν < 1`, `1 ≤ p < ∞` and `f ∈ L_{ν,p}`, `I_ε 𝓚f → f` in
+`L_{ν,p}` as `ε → 0+`. GAPS 11.4, Synopsis 11.4; Yakubovich, Theorem 2.2, p. 43. -/
+theorem tendsto_eLpNorm_kontorovichLebedevRegularizedInverse_sub {ν p : ℝ} (hν₀ : 0 < ν)
     (hν : ν < 1) (hp : 1 ≤ p) {f : ℝ → ℂ}
     (hf : MemLp f (ENNReal.ofReal p) (powerMeasure (ν * p - 1))) :
     Tendsto (fun ε => eLpNorm (fun x => kontorovichLebedevRegularizedInverse ε
@@ -74,19 +77,18 @@ theorem tendsto_eLpNorm_kontorovichLebedev_regularizedInverse_sub {ν p : ℝ} (
       (𝓝[>] 0) (𝓝 0) := by
   sorry
 
-/-- **Almost-everywhere inversion** (GAPS 11.4; synopsis 11.4; Yakubovich, Theorem 2.3, p. 46):
-for `0 < ν < 1`, `1 ≤ p < ∞` and `f ∈ L_{ν,p}`, `I_ε 𝓚f(x) → f(x)` as `ε → 0+` for almost every
-`x > 0`. -/
-theorem ae_tendsto_kontorovichLebedev_regularizedInverse {ν p : ℝ} (hν₀ : 0 < ν)
+/-- **Almost-everywhere inversion**: for `0 < ν < 1`, `1 ≤ p < ∞` and `f ∈ L_{ν,p}`,
+`I_ε 𝓚f(x) → f(x)` as `ε → 0+` for almost every `x > 0`. GAPS 11.4, Synopsis 11.4; Yakubovich,
+Theorem 2.2, p. 43. -/
+theorem ae_tendsto_kontorovichLebedevRegularizedInverse {ν p : ℝ} (hν₀ : 0 < ν)
     (hν : ν < 1) (hp : 1 ≤ p) {f : ℝ → ℂ}
     (hf : MemLp f (ENNReal.ofReal p) (powerMeasure (ν * p - 1))) :
     ∀ᵐ x ∂(volume.restrict (Ioi 0)), Tendsto (fun ε =>
       kontorovichLebedevRegularizedInverse ε (kontorovichLebedev f) x) (𝓝[>] 0) (𝓝 (f x)) := by
   sorry
 
-/-- **Uniqueness** (GAPS 11.4; synopsis 11.4; Yakubovich, Corollary 2.1, p. 47): for
-`0 < ν < 1`, `1 ≤ p < ∞` and `f ∈ L_{ν,p}`, if `𝓚f = 0` then `f = 0` almost everywhere on
-`(0, ∞)`. -/
+/-- **Uniqueness**: for `0 < ν < 1`, `1 ≤ p < ∞` and `f ∈ L_{ν,p}`, if `𝓚f = 0` then `f = 0` almost
+everywhere on `(0, ∞)`. GAPS 11.4, Synopsis 11.4; Yakubovich, Theorem 2.2, p. 43. -/
 theorem ae_eq_zero_of_kontorovichLebedev_eq_zero {ν p : ℝ} (hν₀ : 0 < ν)
     (hν : ν < 1) (hp : 1 ≤ p) {f : ℝ → ℂ}
     (hf : MemLp f (ENNReal.ofReal p) (powerMeasure (ν * p - 1)))

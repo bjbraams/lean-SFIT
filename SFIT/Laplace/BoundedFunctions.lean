@@ -36,28 +36,28 @@ namespace SFIT.Laplace
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] [CompleteSpace E]
 
-/-- **Widder's theorem** (ABHN, Theorem 2.2.3, p. 72): a function `r` smooth on `(0, ∞)` agrees
-on `(0, ∞)` with the Laplace transform of some essentially bounded `f` on `(0, ∞)` if and only if
-its Widder norm is finite. Synopsis 5.9(i). GAPS 5.9. -/
+/-- **Widder's theorem**: a function `r` smooth on `(0, ∞)` agrees on `(0, ∞)` with the Laplace
+transform of some essentially bounded `f` on `(0, ∞)` if and only if its Widder norm is finite.
+GAPS 5.9, Synopsis 5.9(i); ABHN, Theorem 2.2.3, p. 72. -/
 theorem exists_laplace_eq_iff_widderNorm_lt_top {r : ℝ → ℂ}
     (hr : ContDiffOn ℝ ∞ r (Ioi 0)) :
     (∃ f : ℝ → ℂ, MemLp f ∞ (volume.restrict (Ioi 0)) ∧
       ∀ x : ℝ, 0 < x → laplace f x = r x) ↔ widderNorm r < ⊤ := by
   -- BLOCKED: Post–Widder inversion is missing. `SFIT.Laplace.Basic.Widder` only defines
-  -- `widderNorm` and its elementary comparison with `‖·‖_∞`.
+  -- `widderNorm`.
   sorry
 
-/-- **Widder's norm identity** (ABHN, Theorem 2.2.3, p. 72): for `f` essentially bounded on
-`(0, ∞)`, `‖f‖_∞ = ‖𝓛 f‖_W`. Synopsis 5.9(i). GAPS 5.9. -/
+/-- **Widder's norm identity**: for `f` essentially bounded on `(0, ∞)`, `‖f‖_∞ = ‖𝓛 f‖_W`.
+GAPS 5.9, Synopsis 5.9(i); ABHN, Theorem 2.2.3, p. 72. -/
 theorem eLpNorm_top_eq_widderNorm {f : ℝ → ℂ}
     (hf : MemLp f ∞ (volume.restrict (Ioi 0))) :
     eLpNorm f ∞ (volume.restrict (Ioi 0)) = widderNorm (fun x : ℝ ↦ laplace f x) := by
   -- BLOCKED: the identity `‖f‖_∞ = ‖𝓛 f‖_W` needs Post–Widder inversion, which is not in SFIT.
   sorry
 
-/-- **Widder's theorem for Laplace–Stieltjes transforms** (ABHN, Theorem 2.2.1, p. 69): for `r`
-smooth on `(0, ∞)` with values in a Banach space, `‖r‖_W < ∞` if and only if
-`r(x) = x 𝓛 Φ (x)` on `(0, ∞)` for a Lipschitz `Φ` with `Φ(0) = 0`. Synopsis 5.9(ii). GAPS 5.9. -/
+/-- **Widder's theorem for Laplace–Stieltjes transforms**: for `r` smooth on `(0, ∞)` with values
+in a Banach space, `‖r‖_W < ∞` if and only if `r(x) = x 𝓛 Φ (x)` on `(0, ∞)` for a Lipschitz `Φ`
+with `Φ(0) = 0`. GAPS 5.9, Synopsis 5.9(ii); ABHN, Theorem 2.2.1, p. 69. -/
 theorem widderNorm_lt_top_iff_exists_lipschitzWith {r : ℝ → E}
     (hr : ContDiffOn ℝ ∞ r (Ioi 0)) :
     widderNorm r < ⊤ ↔ ∃ (Φ : ℝ → E) (K : ℝ≥0), LipschitzWith K Φ ∧ Φ 0 = 0 ∧

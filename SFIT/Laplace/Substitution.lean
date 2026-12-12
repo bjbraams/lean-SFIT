@@ -43,8 +43,8 @@ section Similarity
 variable {f : ℝ → E} {s : ℂ} {F : E} {a : ℝ}
 
 omit [NormedSpace ℂ E] in
-/-- Local integrability on `[0, ∞)` is invariant under `t ↦ a t`, `a > 0`.
-GAPS and Synopsis 4.8. -/
+/-- Local integrability on `[0, ∞)` is invariant under `t ↦ a t`, `a > 0`. GAPS 4.8,
+Synopsis 4.8. -/
 theorem locallyIntegrableOn_Ici_comp_mul_left_iff (ha : 0 < a) :
     LocallyIntegrableOn (fun t ↦ f (a * t)) (Ici 0) ↔ LocallyIntegrableOn f (Ici 0) := by
   simp only [locallyIntegrableOn_Ici_iff]
@@ -54,7 +54,7 @@ theorem locallyIntegrableOn_Ici_comp_mul_left_iff (ha : 0 < a) :
   · have := (h (a * T) (mul_nonneg ha.le hT)).comp_mul_left (c := a)
     simpa [ha.ne'] using this
 
-/-- The truncated Laplace integral of `t ↦ f(a t)`. GAPS and Synopsis 4.8. -/
+/-- The truncated Laplace integral of `t ↦ f(a t)`. GAPS 4.8, Synopsis 4.8. -/
 theorem intervalIntegral_cexp_smul_comp_mul_left (ha : 0 < a) (s : ℂ) (T : ℝ) :
     ∫ t in (0 : ℝ)..T, cexp (-(s * t)) • f (a * t) =
       (a⁻¹ : ℂ) • ∫ u in (0 : ℝ)..a * T, cexp (-(s / a * u)) • f u := by
@@ -70,9 +70,9 @@ theorem intervalIntegral_cexp_smul_comp_mul_left (ha : 0 < a) (s : ℂ) (T : ℝ
   congr 3
   field_simp
 
-/-- **Similarity rule** (Doetsch, Theorem 7.1, p. 31): for `a > 0`, the Laplace integral of
-`t ↦ f(a t)` converges at `s` to `a⁻¹ F` exactly when that of `f` converges at `s / a` to `F`.
-Synopsis 4.8. GAPS 4.8. -/
+/-- **Similarity rule**: for `a > 0`, the Laplace integral of `t ↦ f(a t)` converges at `s` to
+`a⁻¹ F` exactly when that of `f` converges at `s / a` to `F`. GAPS 4.8, Synopsis 4.8; Doetsch,
+Theorem 7.1, p. 31. -/
 theorem hasLaplace_comp_mul_left_iff (ha : 0 < a) :
     HasLaplace (fun t ↦ f (a * t)) s ((a⁻¹ : ℂ) • F) ↔ HasLaplace f (s / a) F := by
   have ha' : (a⁻¹ : ℂ) ≠ 0 := by simpa using ha.ne'
@@ -88,9 +88,8 @@ section Damping
 
 variable {f : ℝ → E} {s d : ℂ} {F : E}
 
-/-- **Damping rule** (Doetsch, Theorem 7.7, p. 36): the Laplace integral of `e^{-dt} f(t)`
-converges at `s` to `F` exactly when that of `f` converges at `s + d` to `F`. Synopsis 4.8.
-GAPS 4.8. -/
+/-- **Damping rule**: the Laplace integral of `e^{-dt} f(t)` converges at `s` to `F` exactly when
+that of `f` converges at `s + d` to `F`. GAPS 4.8, Synopsis 4.8; Doetsch, Theorem 7.7, p. 36. -/
 theorem hasLaplace_cexp_smul_iff :
     HasLaplace (fun t : ℝ ↦ cexp (-(d * t)) • f t) s F ↔ HasLaplace f (s + d) F := by
   have hl : LocallyIntegrableOn (fun t : ℝ ↦ cexp (-(d * t)) • f t) (Ici 0) ↔
@@ -116,7 +115,7 @@ variable {f : ℝ → E} {s : ℂ} {F : E} {b : ℝ}
 
 omit [NormedSpace ℂ E] in
 /-- Local integrability on `[0, ∞)` of `t ↦ f(t + b)`, `b ≥ 0`, is that of `f` when `f` is
-integrable on `[0, b]`. GAPS and Synopsis 4.8. -/
+integrable on `[0, b]`. GAPS 4.8, Synopsis 4.8. -/
 theorem locallyIntegrableOn_Ici_comp_add_right_iff (hb : 0 ≤ b)
     (hf : IntervalIntegrable f volume 0 b) :
     LocallyIntegrableOn (fun t ↦ f (t + b)) (Ici 0) ↔ LocallyIntegrableOn f (Ici 0) := by
@@ -130,7 +129,7 @@ theorem locallyIntegrableOn_Ici_comp_add_right_iff (hb : 0 ≤ b)
   · have := hf.symm.trans (h (T + b) (by linarith))
     simpa using this.comp_add_right b
 
-/-- The truncated Laplace integral of `t ↦ f(t + b)`. GAPS and Synopsis 4.8. -/
+/-- The truncated Laplace integral of `t ↦ f(t + b)`. GAPS 4.8, Synopsis 4.8. -/
 theorem intervalIntegral_cexp_smul_comp_add_right (hf : LocallyIntegrableOn f (Ici 0))
     (hb : 0 ≤ b) (s : ℂ) {T : ℝ} (hT : 0 ≤ T) :
     ∫ t in (0 : ℝ)..T, cexp (-(s * t)) • f (t + b) =
@@ -147,10 +146,9 @@ theorem intervalIntegral_cexp_smul_comp_add_right (hf : LocallyIntegrableOn f (I
   push_cast
   ring_nf
 
-/-- **Advance rule** (Doetsch, Theorem 7.5, p. 35): for `b ≥ 0` and `f` integrable on `[0, b]`,
-the Laplace integral of `t ↦ f(t + b)` converges at `s` to
-`e^{bs} (F - ∫₀^b e^{-st} f(t) dt)` exactly when that of `f` converges at `s` to `F`.
-Synopsis 4.8. GAPS 4.8. -/
+/-- **Advance rule**: for `b ≥ 0` and `f` integrable on `[0, b]`, the Laplace integral of
+`t ↦ f(t + b)` converges at `s` to `e^{bs} (F - ∫₀^b e^{-st} f(t) dt)` exactly when that of `f`
+converges at `s` to `F`. GAPS 4.8, Synopsis 4.8; Doetsch, Theorem 7.5, p. 35. -/
 theorem hasLaplace_comp_add_right_iff (hb : 0 ≤ b) (hf : IntervalIntegrable f volume 0 b) :
     HasLaplace (fun t ↦ f (t + b)) s
         (cexp (b * s) • (F - ∫ t in (0 : ℝ)..b, cexp (-(s * t)) • f t)) ↔
@@ -168,9 +166,9 @@ theorem hasLaplace_comp_add_right_iff (hb : 0 ≤ b) (hf : IntervalIntegrable f 
   refine (h.comp (tendsto_atTop_add_const_right _ (-b) tendsto_id)).congr fun T ↦ ?_
   simp
 
-/-- **Delay rule** (Doetsch, Theorem 7.2, p. 32): for `b ≥ 0`, the Laplace integral of the
-delayed function `t ↦ f(t - b) 1_{[b, ∞)}(t)` converges at `s` to `e^{-bs} F` exactly when that of
-`f` converges at `s` to `F`. Synopsis 4.8. GAPS 4.8. -/
+/-- **Delay rule**: for `b ≥ 0`, the Laplace integral of the delayed function
+`t ↦ f(t - b) 1_{[b, ∞)}(t)` converges at `s` to `e^{-bs} F` exactly when that of `f` converges
+at `s` to `F`. GAPS 4.8, Synopsis 4.8; Doetsch, Theorem 7.2, p. 32. -/
 theorem hasLaplace_indicator_comp_sub_iff (hb : 0 ≤ b) :
     HasLaplace ((Ici b).indicator fun t ↦ f (t - b)) s (cexp (-(b * s)) • F) ↔
       HasLaplace f s F := by

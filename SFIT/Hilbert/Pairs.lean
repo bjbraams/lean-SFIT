@@ -18,7 +18,7 @@ import TauCeti.MeasureTheory.Integral.OddSymmetric
 /-!
 # Hilbert transform pairs
 
-Elementary and special-function pairs (GAPS and Synopsis 8.15–8.16) are principal
+Elementary and special-function pairs (GAPS 8.15, Synopsis 8.15–8.16) are principal
 values at the stated points, except the bounded oscillatory pairs, which hold as double limits
 of the doubly truncated integrals (`HasHilbertTransformAtSymm`).
 
@@ -29,10 +29,10 @@ normalizations.
 
 ## Main results
 
-* `hasHilbertTransformAt_indicator_Icc` (proved): `H 𝟙_{[a, b]} (x) = π⁻¹ log(|x - a|/|x - b|)`
-  for `x ≠ a, b`, inside and outside the interval.
-* `hasHilbertTransformAtSymm_one` (proved): the constant `1` has symmetric Hilbert transform `0`.
-* `hasHilbertTransformAt_inv_add_mul_I` (proved): `H((t + iα)⁻¹) = -i sgn(α) (x + iα)⁻¹`.
+Pairs proved by logarithms, `hasHilbertTransformAt_indicator_Icc`,
+`hasHilbertTransformAtSymm_one` and `hasHilbertTransformAt_inv_add_mul_I`, are in
+`SFIT.Hilbert.Poles`.
+
 * `hasHilbertTransformAt_div_sq_add_sq` and `hasHilbertTransformAt_id_div_sq_add_sq` (proved).
 * `hasHilbertTransformAtSymm_cos`, `hasHilbertTransformAtSymm_sin` and
   `hasHilbertTransformAtSymm_exp_mul_I` (proved). The passage `R → ∞` uses TauCeti's Dirichlet
@@ -52,23 +52,23 @@ open scoped Real Topology ENNReal NNReal Interval
 
 namespace SFIT.Hilbert
 
-/-- GAPS and Synopsis 8.15: `t + iβ` stays off zero for real `t` when `β ≠ 0`. -/
+/-- GAPS 8.15, Synopsis 8.15: `t + iβ` stays off zero for real `t` when `β ≠ 0`. -/
 theorem coe_add_mul_I_ne_zero {β t : ℝ} (hβ : β ≠ 0) : (t : ℂ) + β * I ≠ 0 := by
   intro h
   have him : ((t : ℂ) + β * I).im = 0 := by rw [h, zero_im]
   simp only [add_im, ofReal_im, mul_I_im, ofReal_re, zero_add] at him
   exact hβ him
 
-/-- GAPS and Synopsis 8.15: `(2 i)⁻¹ (2 b i) = b`. -/
-theorem inv_two_I_mul_two_mul_I {b : ℝ} :
+/-- GAPS 8.15, Synopsis 8.15: `(2 i)⁻¹ (2 b i) = b`. -/
+private theorem inv_two_I_mul_two_mul_I {b : ℝ} :
     (2 * I)⁻¹ * (2 * (b : ℂ) * I) = (b : ℂ) := by
   have h2I : (2 : ℂ) * I ≠ 0 := mul_ne_zero (by norm_num) I_ne_zero
   have hr : 2 * (b : ℂ) * I = (b : ℂ) * (2 * I) := by
     rw [mul_left_comm, mul_assoc]
   rw [hr, ← mul_assoc, mul_comm ((2 * I)⁻¹), mul_assoc, inv_mul_cancel₀ h2I, mul_one]
 
-/-- GAPS and Synopsis 8.15: `(t - i b)(t + i b) = t² + b²`. -/
-theorem mul_add_neg_I_add_I {b t : ℝ} :
+/-- GAPS 8.15, Synopsis 8.15: `(t - i b)(t + i b) = t² + b²`. -/
+private theorem mul_add_neg_I_add_I {b t : ℝ} :
     ((t : ℂ) + ((-b : ℝ) : ℂ) * I) * ((t : ℂ) + (b : ℂ) * I) =
       (t : ℂ) ^ 2 + (b : ℂ) ^ 2 := by
   ring_nf
@@ -85,19 +85,19 @@ theorem mul_add_neg_I_add_I {b t : ℝ} :
       _ = 0 := by rw [neg_add_cancel]
   rw [htail, hI, zero_add]
 
-/-- GAPS and Synopsis 8.15: difference of the two poles at `± i b`. -/
-theorem sub_add_I_add_neg_I {b t : ℝ} :
+/-- GAPS 8.15, Synopsis 8.15: difference of the two poles at `± i b`. -/
+private theorem sub_add_I_add_neg_I {b t : ℝ} :
     ((t : ℂ) + (b : ℂ) * I) - ((t : ℂ) + ((-b : ℝ) : ℂ) * I) = 2 * (b : ℂ) * I := by
   rw [ofReal_neg]
   ring
 
-/-- GAPS and Synopsis 8.15: sum of the two poles at `± i b`. -/
-theorem add_add_neg_I_add_I {b t : ℝ} :
+/-- GAPS 8.15, Synopsis 8.15: sum of the two poles at `± i b`. -/
+private theorem add_add_neg_I_add_I {b t : ℝ} :
     ((t : ℂ) + ((-b : ℝ) : ℂ) * I) + ((t : ℂ) + (b : ℂ) * I) = 2 * (t : ℂ) := by
   rw [ofReal_neg]
   ring
 
-/-- GAPS and Synopsis 8.15: `b / (b² + t²)` as a difference of complex reciprocals. -/
+/-- GAPS 8.15, Synopsis 8.15: `b / (b² + t²)` as a difference of complex reciprocals. -/
 theorem ofReal_div_sq_add_sq_eq (b t : ℝ) (hb : 0 < b) :
     ((b / (b ^ 2 + t ^ 2) : ℝ) : ℂ) =
       (2 * I)⁻¹ *
@@ -109,7 +109,7 @@ theorem ofReal_div_sq_add_sq_eq (b t : ℝ) (hb : 0 < b) :
   have hden : (t : ℂ) ^ 2 + (b : ℂ) ^ 2 = (b : ℂ) ^ 2 + (t : ℂ) ^ 2 := by rw [add_comm]
   rw [hden, ofReal_div, ofReal_add, ofReal_pow, ofReal_pow]
 
-/-- GAPS and Synopsis 8.15: `t / (b² + t²)` as a sum of complex reciprocals. -/
+/-- GAPS 8.15, Synopsis 8.15: `t / (b² + t²)` as a sum of complex reciprocals. -/
 theorem ofReal_id_div_sq_add_sq_eq (b t : ℝ) (hb : 0 < b) :
     ((t / (b ^ 2 + t ^ 2) : ℝ) : ℂ) =
       (2 : ℂ)⁻¹ *
@@ -124,7 +124,7 @@ theorem ofReal_id_div_sq_add_sq_eq (b t : ℝ) (hb : 0 < b) :
   have hden : (t : ℂ) ^ 2 + (b : ℂ) ^ 2 = (b : ℂ) ^ 2 + (t : ℂ) ^ 2 := by rw [add_comm]
   rw [hden, ofReal_div, ofReal_add, ofReal_pow, ofReal_pow]
 
-/-- GAPS and Synopsis 8.15: scalar arithmetic for `H(b / (b² + ·²))`. -/
+/-- GAPS 8.15, Synopsis 8.15: scalar arithmetic for `H(b / (b² + ·²))`. -/
 theorem smul_lorentz_sub {b x : ℝ} (hb : 0 < b) :
     (2 * I)⁻¹ • (I * ((x : ℂ) + ((-b : ℝ) : ℂ) * I)⁻¹ +
         -(-I * ((x : ℂ) + (b : ℂ) * I)⁻¹)) =
@@ -156,7 +156,7 @@ theorem smul_lorentz_sub {b x : ℝ} (hb : 0 < b) :
   have hden : (x : ℂ) ^ 2 + (b : ℂ) ^ 2 = (b : ℂ) ^ 2 + (x : ℂ) ^ 2 := by rw [add_comm]
   rw [hden, ofReal_div, ofReal_add, ofReal_pow, ofReal_pow]
 
-/-- GAPS and Synopsis 8.15: scalar arithmetic for `H(· / (b² + ·²))`. -/
+/-- GAPS 8.15, Synopsis 8.15: scalar arithmetic for `H(· / (b² + ·²))`. -/
 theorem smul_lorentz_add {b x : ℝ} (hb : 0 < b) :
     (2 : ℂ)⁻¹ • (I * ((x : ℂ) + ((-b : ℝ) : ℂ) * I)⁻¹ +
         -I * ((x : ℂ) + (b : ℂ) * I)⁻¹) =
@@ -185,38 +185,6 @@ theorem smul_lorentz_add {b x : ℝ} (hb : 0 < b) :
   have hden : (x : ℂ) ^ 2 + (b : ℂ) ^ 2 = (b : ℂ) ^ 2 + (x : ℂ) ^ 2 := by rw [add_comm]
   rw [hden]
   conv_rhs => rw [← neg_div, ofReal_div, ofReal_neg, ofReal_add, ofReal_pow, ofReal_pow]
-
-/-- GAPS entry 8.15: a real Hilbert transform follows from the complex one of its coercion.
-Synopsis 8.15. -/
-theorem hilbertTruncated_ofReal (f : ℝ → ℝ) (ε x : ℝ) :
-    hilbertTruncated (fun t : ℝ => (f t : ℂ)) ε x =
-      (hilbertTruncated (E := ℝ) f ε x : ℂ) := by
-  have hC : hilbertTruncated (fun t : ℝ => (f t : ℂ)) ε x =
-      π⁻¹ • ∫ y in {y : ℝ | ε < |x - y|}, (x - y)⁻¹ • (f y : ℂ) :=
-    hilbertTruncated_def (fun t : ℝ => (f t : ℂ)) ε x
-  have hR : hilbertTruncated (E := ℝ) f ε x =
-      π⁻¹ • ∫ y in {y : ℝ | ε < |x - y|}, (x - y)⁻¹ • f y :=
-    hilbertTruncated_def f ε x
-  have hS : MeasurableSet {y : ℝ | ε < |x - y|} := measurableSet_lt_abs_sub ε x
-  rw [hC, hR, ← integral_indicator hS, ← integral_indicator hS]
-  have hL : ∀ y, {y | ε < |x - y|}.indicator (fun y => (x - y)⁻¹ • (f y : ℂ)) y =
-      ((({y | ε < |x - y|}.indicator (fun y => (x - y)⁻¹ • f y) y : ℝ) : ℂ)) := by
-    intro y
-    by_cases hy : y ∈ {y : ℝ | ε < |x - y|}
-    · rw [indicator_of_mem hy, indicator_of_mem hy, RCLike.real_smul_eq_coe_mul, smul_eq_mul]
-      exact (RCLike.ofReal_mul ((x - y)⁻¹) (f y)).symm
-    · rw [indicator_of_notMem hy, indicator_of_notMem hy]
-      exact ofReal_zero.symm
-  simp_rw [hL]
-  rw [integral_complex_ofReal, RCLike.real_smul_eq_coe_mul, smul_eq_mul]
-  exact (RCLike.ofReal_mul (π⁻¹) _).symm
-
-/-- GAPS and Synopsis 8.15: transfer a real Hilbert transform through the coercion `ℝ → ℂ`. -/
-theorem hasHilbertTransformAt_ofReal {f : ℝ → ℝ} {L x : ℝ}
-    (h : HasHilbertTransformAt (fun t : ℝ => (f t : ℂ)) (L : ℂ) x) :
-    HasHilbertTransformAt f L x := by
-  rw [HasHilbertTransformAt, ← Filter.tendsto_ofReal_iff]
-  exact h.congr fun ε => hilbertTruncated_ofReal f ε x
 
 /-- GAPS entry 8.15: the truncated kernel of `(t + iα)⁻¹` is integrable for every `ε > 0`.
 Synopsis 8.15. -/
@@ -263,7 +231,7 @@ theorem integrableOn_hilbertKernel_inv_add_mul_I {α x ε : ℝ} (hα : α ≠ 0
   rw [hdom] at hmeas
   exact (integrable_indicator_iff hmeas).1 hsub
 
-/-- GAPS and Synopsis 8.15: the kernel of `(t + iα)⁻¹` is integrable for every small `ε > 0`. -/
+/-- GAPS 8.15, Synopsis 8.15: the kernel of `(t + iα)⁻¹` is integrable for every small `ε > 0`. -/
 theorem eventually_integrableOn_inv_add_mul_I {α x : ℝ} (hα : α ≠ 0) :
     ∀ᶠ ε : ℝ in 𝓝[>] 0, IntegrableOn (fun y => (x - y)⁻¹ • ((y : ℂ) + α * I)⁻¹)
       {y | ε < |x - y|} := by
@@ -271,7 +239,7 @@ theorem eventually_integrableOn_inv_add_mul_I {α x : ℝ} (hα : α ≠ 0) :
   exact integrableOn_hilbertKernel_inv_add_mul_I hα (by simpa [mem_Ioi] using hε)
 
 /-- The two poles at heights `±b` have opposite Hilbert multipliers for `b > 0`.
-GAPS and Synopsis 8.15, King, Vol. 1, (5.88)–(5.90), p. 267. -/
+GAPS 8.15, Synopsis 8.15, King, Vol. 1, (5.88)–(5.90), p. 267. -/
 private theorem hasHilbertTransformAt_pole_pair {b : ℝ} (hb : 0 < b) (x : ℝ) :
     HasHilbertTransformAt (fun t : ℝ => ((t : ℂ) + ((-b : ℝ) : ℂ) * I)⁻¹)
         (I * ((x : ℂ) + ((-b : ℝ) : ℂ) * I)⁻¹) x ∧
@@ -316,7 +284,7 @@ theorem hasHilbertTransformAt_div_sq_add_sq {b : ℝ} (hb : 0 < b) (x : ℝ) :
       ((x / (b ^ 2 + x ^ 2) : ℝ) : ℂ) x := by
     rw [hfun, ← smul_lorentz_sub (x := x) hb]
     exact hsmul
-  exact hasHilbertTransformAt_ofReal hH
+  exact hasHilbertTransformAt_ofReal_iff.1 hH
 
 /-- Synopsis 8.15: for `b > 0`, `H(t/(b² + t²))(x) = -b/(b² + x²)` at every `x`. GAPS entry
 8.15; King, *Hilbert Transforms*, Vol. 1, (1.7), p. 4. -/
@@ -337,22 +305,9 @@ theorem hasHilbertTransformAt_id_div_sq_add_sq {b : ℝ} (hb : 0 < b) (x : ℝ) 
       ((-(b / (b ^ 2 + x ^ 2)) : ℝ) : ℂ) x := by
     rw [hfun, ← smul_lorentz_add (x := x) hb]
     exact hsmul
-  exact hasHilbertTransformAt_ofReal hH
+  exact hasHilbertTransformAt_ofReal_iff.1 hH
 
-/-- GAPS and Synopsis 8.15: an odd integrand integrates to `0` on `{ε < |u| ≤ R}`. -/
-theorem integral_abs_trunc_eq_zero_of_odd {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
-    {g : ℝ → E} (hodd : Function.Odd g) (ε R : ℝ) :
-    ∫ u in {u : ℝ | ε < |u| ∧ |u| ≤ R}, g u = 0 := by
-  let S : Set ℝ := {u | ε < |u| ∧ |u| ≤ R}
-  rw [← integral_indicator (measurableSet_abs_trunc ε R)]
-  refine MeasureTheory.integral_eq_zero_of_odd ?_
-  intro u
-  by_cases hu : u ∈ S
-  · have hnu : -u ∈ S := by simpa [S, mem_ofPred_eq, abs_neg] using hu
-    rw [indicator_of_mem hnu, indicator_of_mem hu]; exact hodd u
-  · have hnu : -u ∉ S := by simpa [S, mem_ofPred_eq, abs_neg] using hu
-    rw [indicator_of_notMem hnu, indicator_of_notMem hu, neg_zero]
-/-- GAPS and Synopsis 8.15: `f(u) / u` is integrable on `{ε < |u| ≤ R}` for `ε > 0`. -/
+/-- GAPS 8.15, Synopsis 8.15: `f(u) / u` is integrable on `{ε < |u| ≤ R}` for `ε > 0`. -/
 theorem integrableOn_div_abs_trunc {f : ℝ → ℝ} {ε R : ℝ} (hε : 0 < ε) (hf : Continuous f) :
     IntegrableOn (fun u => f u / u) {u | ε < |u| ∧ |u| ≤ R} := by
   have hK : IsCompact (Icc (-|R|) |R| ∩ {u : ℝ | ε ≤ |u|}) :=
@@ -372,25 +327,7 @@ theorem integrableOn_div_abs_trunc {f : ℝ → ℝ} {ε R : ℝ} (hε : 0 < ε)
   refine ⟨?_, by simpa [mem_ofPred_eq] using h.1.le⟩
   rw [mem_Icc, abs_of_nonneg hR0]
   exact abs_le.mp h.2
-/-- GAPS and Synopsis 8.15: the substitution `u = x - y` in a truncated Hilbert kernel. -/
-theorem integral_hilbertKernel_sub (f : ℝ → ℝ) (ε R x : ℝ) :
-    ∫ y in {y | ε < |x - y| ∧ |x - y| ≤ R}, (x - y)⁻¹ • f y =
-      ∫ u in {u | ε < |u| ∧ |u| ≤ R}, u⁻¹ • f (x - u) := by
-  let S : Set ℝ := {u | ε < |u| ∧ |u| ≤ R}
-  have hS : MeasurableSet S := measurableSet_abs_trunc ε R
-  have hs : MeasurableSet {y : ℝ | x - y ∈ S} :=
-    hS.preimage (continuous_const.sub continuous_id).measurable
-  have hpt : ∀ y, {y | x - y ∈ S}.indicator (fun y => (x - y)⁻¹ • f y) y =
-      S.indicator (fun u => u⁻¹ • f (x - u)) (x - y) := by
-    intro y
-    by_cases hy : x - y ∈ S
-    · rw [indicator_of_mem (by simpa [mem_ofPred_eq] using hy), indicator_of_mem hy,
-        sub_sub_cancel]
-    · rw [indicator_of_notMem (by simpa [mem_ofPred_eq] using hy), indicator_of_notMem hy]
-  rw [show {y : ℝ | ε < |x - y| ∧ |x - y| ≤ R} = {y | x - y ∈ S} by
-      ext y; simp only [S, mem_ofPred_eq], ← integral_indicator hs, funext hpt,
-    integral_sub_left_eq_self _ volume x, integral_indicator hS]
-/-- GAPS and Synopsis 8.15: `sin (a u) / u` is even, so the truncation integral doubles. -/
+/-- GAPS 8.15, Synopsis 8.15: `sin (a u) / u` is even, so the truncation integral doubles. -/
 theorem integral_abs_trunc_sin_div (a : ℝ) {ε R : ℝ} (hε : 0 < ε) (hR : ε ≤ R) :
     ∫ u in {u | ε < |u| ∧ |u| ≤ R}, Real.sin (a * u) / u =
       2 * ∫ u in ε..R, Real.sin (a * u) / u := by
@@ -419,7 +356,7 @@ theorem integral_abs_trunc_sin_div (a : ℝ) {ε R : ℝ} (hε : 0 < ε) (hR : �
   rw [← intervalIntegral.integral_of_le hR, integral_Ico_eq_integral_Ioc,
     ← intervalIntegral.integral_of_le (neg_le_neg hR), ← hcomp]
   ring
-/-- GAPS and Synopsis 8.15: translated truncated kernels of `cos (a ·)` and `sin (a ·)`. -/
+/-- GAPS 8.15, Synopsis 8.15: translated truncated kernels of `cos (a ·)` and `sin (a ·)`. -/
 theorem integral_abs_trunc_cos_sin (a x : ℝ) {ε R : ℝ} (hε : 0 < ε) (hR : ε ≤ R) :
     (∫ u in {u | ε < |u| ∧ |u| ≤ R}, u⁻¹ • Real.cos (a * (x - u)) =
       Real.sin (a * x) * (2 * ∫ u in ε..R, Real.sin (a * u) / u)) ∧
@@ -451,13 +388,13 @@ theorem integral_abs_trunc_cos_sin (a x : ℝ) {ε R : ℝ} (hε : 0 < ε) (hR :
       integral_sub (hcos.const_mul (Real.sin (a * x))) (hsin.const_mul (Real.cos (a * x))),
       integral_abs_trunc_eq_zero_of_odd (hodd (Real.sin (a * x))) ε R, zero_sub,
       integral_const_mul, htwice, neg_mul]
-/-- GAPS and Synopsis 8.15: `|sin (a u) / u| ≤ |a|`. -/
-theorem abs_sin_mul_div_le (a u : ℝ) : |Real.sin (a * u) / u| ≤ |a| := by
+/-- GAPS 8.15, Synopsis 8.15: `|sin (a u) / u| ≤ |a|`. -/
+private theorem abs_sin_mul_div_le (a u : ℝ) : |Real.sin (a * u) / u| ≤ |a| := by
   rcases eq_or_ne u 0 with rfl | hu
   · simp
   · rw [abs_div, div_le_iff₀ (abs_pos.mpr hu)]
     exact Real.abs_sin_le_abs.trans_eq (abs_mul a u)
-/-- GAPS and Synopsis 8.15: `∫_0^ε sin (a u) / u du → 0` as `ε → 0+`. -/
+/-- GAPS 8.15, Synopsis 8.15: `∫_0^ε sin (a u) / u du → 0` as `ε → 0+`. -/
 theorem tendsto_integral_sin_mul_div_nhdsGT (a : ℝ) :
     Tendsto (fun ε : ℝ => ∫ u in (0 : ℝ)..ε, Real.sin (a * u) / u) (𝓝[>] 0) (𝓝 0) := by
   refine squeeze_zero_norm (a := fun ε => |a| * |ε|) (fun ε => ?_) ?_
@@ -467,7 +404,7 @@ theorem tendsto_integral_sin_mul_div_nhdsGT (a : ℝ) :
     rwa [sub_zero] at hle
   · simpa [abs_zero, mul_zero] using tendsto_const_nhds.mul
       ((continuous_abs.tendsto (0 : ℝ)).mono_left nhdsWithin_le_nhds)
-/-- GAPS and Synopsis 8.15: `∫_ε^R sin (a u) / u du → π / 2` as `ε → 0+` and `R → ∞`. -/
+/-- GAPS 8.15, Synopsis 8.15: `∫_ε^R sin (a u) / u du → π / 2` as `ε → 0+` and `R → ∞`. -/
 theorem tendsto_integral_sin_mul_div_nhdsGT_atTop {a : ℝ} (ha : 0 < a) :
     Tendsto (fun p : ℝ × ℝ => ∫ u in p.1..p.2, Real.sin (a * u) / u)
       (𝓝[>] (0 : ℝ) ×ˢ atTop) (𝓝 (π / 2)) := by
@@ -488,15 +425,15 @@ theorem tendsto_integral_sin_mul_div_nhdsGT_atTop {a : ℝ} (ha : 0 < a) :
   have hlim := ((TauCeti.Contour.tendsto_integral_sin_mul_div_atTop ha).comp tendsto_snd).sub
     ((tendsto_integral_sin_mul_div_nhdsGT a).comp tendsto_fst)
   simpa [sub_zero] using hlim.congr fun p => (hsub p).symm
-/-- GAPS and Synopsis 8.15: eventually `0 < ε ≤ R` on the symmetric truncation filter. -/
-theorem eventually_pos_le_atTop :
+/-- GAPS 8.15, Synopsis 8.15: eventually `0 < ε ≤ R` on the symmetric truncation filter. -/
+private theorem eventually_pos_le_atTop :
     ∀ᶠ p : ℝ × ℝ in 𝓝[>] (0 : ℝ) ×ˢ atTop, 0 < p.1 ∧ p.1 ≤ p.2 := by
   refine mem_of_superset
     (prod_mem_prod (Ioo_mem_nhdsGT one_pos) (Ici_mem_atTop (1 : ℝ))) ?_
   intro p hp
   have h := mem_prod.mp hp
   exact ⟨(mem_Ioo.mp h.1).1, (mem_Ioo.mp h.1).2.le.trans (mem_Ici.mp h.2)⟩
-/-- GAPS and Synopsis 8.15: a sine-integral truncation passes to the symmetric Hilbert limit. -/
+/-- GAPS 8.15, Synopsis 8.15: a sine-integral truncation passes to the symmetric Hilbert limit. -/
 theorem hasHilbertTransformAtSymm_of_sin_div {f : ℝ → ℝ} {a L c x : ℝ} (ha : 0 < a)
     (hc : c * (π / 2) = L)
     (htrunc : ∀ {ε R : ℝ}, 0 < ε → ε ≤ R → hilbertTruncatedSymm f ε R x =
@@ -509,7 +446,7 @@ theorem hasHilbertTransformAtSymm_of_sin_div {f : ℝ → ℝ} {a L c x : ℝ} (
   refine hmul.congr' ?_
   filter_upwards [eventually_pos_le_atTop] with p hp
   exact (htrunc hp.1 hp.2).symm
-/-- GAPS and Synopsis 8.15: the symmetric truncation of `cos (a ·)` is a sine integral. -/
+/-- GAPS 8.15, Synopsis 8.15: the symmetric truncation of `cos (a ·)` is a sine integral. -/
 theorem hilbertTruncatedSymm_cos (a x : ℝ) {ε R : ℝ} (hε : 0 < ε) (hR : ε ≤ R) :
     hilbertTruncatedSymm (fun t => Real.cos (a * t)) ε R x =
       ((2 / π) * Real.sin (a * x)) * ∫ u in ε..R, Real.sin (a * u) / u := by
@@ -517,7 +454,7 @@ theorem hilbertTruncatedSymm_cos (a x : ℝ) {ε R : ℝ} (hε : 0 < ε) (hR : �
     integral_hilbertKernel_sub (fun t => Real.cos (a * t)) ε R x,
     (integral_abs_trunc_cos_sin a x hε hR).1, div_eq_mul_inv]
   ring
-/-- GAPS and Synopsis 8.15: the symmetric truncation of `sin (a ·)` is a sine integral. -/
+/-- GAPS 8.15, Synopsis 8.15: the symmetric truncation of `sin (a ·)` is a sine integral. -/
 theorem hilbertTruncatedSymm_sin (a x : ℝ) {ε R : ℝ} (hε : 0 < ε) (hR : ε ≤ R) :
     hilbertTruncatedSymm (fun t => Real.sin (a * t)) ε R x =
       ((-(2 / π)) * Real.cos (a * x)) * ∫ u in ε..R, Real.sin (a * u) / u := by
@@ -525,30 +462,7 @@ theorem hilbertTruncatedSymm_sin (a x : ℝ) {ε R : ℝ} (hε : 0 < ε) (hR : �
     integral_hilbertKernel_sub (fun t => Real.sin (a * t)) ε R x,
     (integral_abs_trunc_cos_sin a x hε hR).2, div_eq_mul_inv]
   ring
-/-- GAPS and Synopsis 8.15: symmetric truncations commute with coercion to `ℂ`. -/
-theorem hilbertTruncatedSymm_ofReal (f : ℝ → ℝ) (ε R x : ℝ) :
-    hilbertTruncatedSymm (fun t => (f t : ℂ)) ε R x =
-      ofReal (hilbertTruncatedSymm f ε R x) := by
-  let S : Set ℝ := {y | ε < |x - y| ∧ |x - y| ≤ R}
-  have hS : MeasurableSet S :=
-    (measurableSet_abs_trunc ε R).preimage (continuous_const.sub continuous_id).measurable
-  rw [hilbertTruncatedSymm_def, hilbertTruncatedSymm_def, ← integral_indicator hS,
-    ← integral_indicator hS]
-  have hL : ∀ y, S.indicator (fun y => (x - y)⁻¹ • (f y : ℂ)) y =
-      ((S.indicator (fun y => (x - y)⁻¹ • f y) y : ℝ) : ℂ) := by
-    intro y
-    by_cases hy : y ∈ S
-    · rw [indicator_of_mem hy, indicator_of_mem hy, RCLike.real_smul_eq_coe_mul, smul_eq_mul]
-      exact (RCLike.ofReal_mul ((x - y)⁻¹) (f y)).symm
-    · rw [indicator_of_notMem hy, indicator_of_notMem hy]
-      exact ofReal_zero.symm
-  rw [funext hL, integral_complex_ofReal, RCLike.real_smul_eq_coe_mul, smul_eq_mul]
-  exact (RCLike.ofReal_mul (π⁻¹) _).symm
-/-- GAPS and Synopsis 8.15: symmetric truncations commute with a complex scalar. -/
-theorem hilbertTruncatedSymm_const_smul (c : ℂ) (f : ℝ → ℂ) (ε R x : ℝ) :
-    hilbertTruncatedSymm (c • f) ε R x = c • hilbertTruncatedSymm f ε R x := by
-  simp only [hilbertTruncatedSymm, Pi.smul_apply, smul_comm _ c, integral_smul]
-/-- GAPS and Synopsis 8.15: a continuous integrand is integrable on a symmetric truncation. -/
+/-- GAPS 8.15, Synopsis 8.15: a continuous integrand is integrable on a symmetric truncation. -/
 theorem integrableOn_hilbertKernel_symm {f : ℝ → ℂ} (hf : Continuous f) {ε R x : ℝ}
     (hε : 0 < ε) :
     IntegrableOn (fun y => (x - y)⁻¹ • f y) {y | ε < |x - y| ∧ |x - y| ≤ R} := by
@@ -573,7 +487,7 @@ theorem integrableOn_hilbertKernel_symm {f : ℝ → ℂ} (hf : Continuous f) {�
   refine ⟨?_, by simpa [mem_ofPred_eq] using h.1.le⟩
   rw [mem_Icc, abs_of_nonneg hR0]
   exact ⟨by linarith [hab.1], by linarith [hab.2]⟩
-/-- GAPS and Synopsis 8.15: a continuous integrand is eventually integrable on truncations. -/
+/-- GAPS 8.15, Synopsis 8.15: a continuous integrand is eventually integrable on truncations. -/
 theorem eventually_integrableOn_hilbertKernel_symm {f : ℝ → ℂ} (hf : Continuous f) (x : ℝ) :
     ∀ᶠ p : ℝ × ℝ in 𝓝[>] (0 : ℝ) ×ˢ atTop, IntegrableOn (fun y => (x - y)⁻¹ • f y)
       {y | p.1 < |x - y| ∧ |x - y| ≤ p.2} := by

@@ -9,16 +9,19 @@ public import SFIT.Radon.Basic
 public import Mathlib.Analysis.Distribution.SchwartzSpace.Basic
 public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
 public import TauCeti.RingTheory.MvPolynomial.Harmonic
+public import Mathlib.Analysis.InnerProductSpace.TwoDim
 
 import Mathlib.Topology.Algebra.Module.FiniteDimension
 
 /-!
 # The X-ray transform and the Funk transform
 
-* `integral_norm_xrayTransform_le`: `∫_{θ^⊥} ‖P f (θ, y)‖ dy ≤ ‖f‖₁` (GAPS entry 14.12).
+* `integrable_xrayTransform`, `integral_norm_xrayTransform_le`: `P f (θ, ·)` is integrable on
+  `θ^⊥` with `∫_{θ^⊥} ‖P f (θ, y)‖ dy ≤ ‖f‖₁` (GAPS entry 14.12).
 * `fourier_xrayTransform`: the projection-slice theorem for the X-ray transform (14.12).
 * `xrayBackprojection_xrayTransform`: `P^# P f = 2 ‖x‖^{1-n} * f` on `𝓢(E)` (14.12), admitted.
-* `xrayTransform_eq_radonTransform`: in the plane, lines are hyperplanes (14.12).
+* `xrayTransform_eq_radonTransform_of_orthonormal`, `xrayTransform_eq_radonTransform`: in a
+  (oriented) plane, lines are hyperplanes (14.12).
 * `funkTransform_harmonic`: the Funk transform on spherical harmonics (GAPS entry 14.13),
   admitted; it uses TauCeti's `MvPolynomial.harmonicSubmodule`.
 
@@ -41,46 +44,46 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDim
   [MeasurableSpace E] [BorelSpace E]
   {F : Type*} [NormedAddCommGroup F] [NormedSpace ℂ F]
 
-/-- The `L¹` bound of the X-ray transform: for `f ∈ L¹(E)` and unit `θ`, `P f (θ, ·)` is
-integrable on `θ^⊥` and `∫_{θ^⊥} ‖P f (θ, y)‖ dy ≤ ‖f‖₁`. Synopsis 14.12; GAPS entry 14.12;
-Natterer, §II.1, p. 10. -/
+omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
+/-- The X-ray transform on `θ^⊥` as a line integral `y ↦ ∫ f (t θ + y) dt`. GAPS 14.12,
+Synopsis 14.12. -/
+private theorem xrayTransform_eq_integral_smul_add (f : E → F) (θ : E) :
+    (fun y : (ℝ ∙ θ)ᗮ ↦ xrayTransform f θ y) = fun y : (ℝ ∙ θ)ᗮ ↦ ∫ t : ℝ, f (t • θ + y) := by
+  funext y
+  rw [xrayTransform_def]
+  refine integral_congr_ae (ae_of_all _ fun t ↦ ?_)
+  exact congr_arg f (add_comm (y : E) (t • θ))
+
+/-- Integrability of the X-ray transform: for `f ∈ L¹(E)` and unit `θ`, `P f (θ, ·)` is
+integrable on `θ^⊥`. GAPS 14.12, Synopsis 14.12; Natterer, §II.1, p. 10. -/
+theorem integrable_xrayTransform {f : E → F} (hf : Integrable f) {θ : E} (hθ : ‖θ‖ = 1) :
+    Integrable (fun y : (ℝ ∙ θ)ᗮ ↦ xrayTransform f θ y) := by
+  rw [xrayTransform_eq_integral_smul_add]
+  exact ((measurePreserving_smul_add hθ).integrable_comp_of_integrable hf).integral_prod_right
+
+/-- The `L¹` bound of the X-ray transform: for `f ∈ L¹(E)` and unit `θ`,
+`∫_{θ^⊥} ‖P f (θ, y)‖ dy ≤ ‖f‖₁`. GAPS 14.12, Synopsis 14.12; Natterer, §II.1, p. 10. -/
 theorem integral_norm_xrayTransform_le {f : E → F} (hf : Integrable f) {θ : E}
     (hθ : ‖θ‖ = 1) :
-    Integrable (fun y : (ℝ ∙ θ)ᗮ ↦ xrayTransform f θ y) ∧
-      ∫ y : (ℝ ∙ θ)ᗮ, ‖xrayTransform f θ y‖ ≤ ∫ x, ‖f x‖ := by
+    ∫ y : (ℝ ∙ θ)ᗮ, ‖xrayTransform f θ y‖ ≤ ∫ x, ‖f x‖ := by
   have hL := measurePreserving_smul_add hθ
-  have hF : Integrable (fun q : ℝ × (ℝ ∙ θ)ᗮ ↦ f (q.1 • θ + q.2))
-      ((volume : Measure ℝ).prod volume) :=
-    hL.integrable_comp_of_integrable hf
   have hN : Integrable (fun q : ℝ × (ℝ ∙ θ)ᗮ ↦ ‖f (q.1 • θ + q.2)‖)
       ((volume : Measure ℝ).prod volume) :=
     hL.integrable_comp_of_integrable hf.norm
-  have hEq : (fun y : (ℝ ∙ θ)ᗮ ↦ xrayTransform f θ y) =
-      fun y : (ℝ ∙ θ)ᗮ ↦ ∫ t : ℝ, f (t • θ + y) := by
-    funext y
-    rw [xrayTransform_def]
-    refine integral_congr_ae (ae_of_all _ fun t ↦ ?_)
-    exact congr_arg f (add_comm (y : E) (t • θ))
-  refine ⟨?_, ?_⟩
-  · rw [hEq]
-    exact hF.integral_prod_right
-  · have hupper : Integrable (fun y : (ℝ ∙ θ)ᗮ ↦ ∫ t : ℝ, ‖f (t • θ + y)‖) :=
-      hN.integral_prod_right
-    have hint : ∫ y : (ℝ ∙ θ)ᗮ, ∫ t : ℝ, ‖f (t • θ + y)‖ = ∫ x, ‖f x‖ := by
-      rw [← integral_prod_symm _ hN]
-      exact hL.integral_comp (measurableEmbedding_smul_add hθ) (fun x ↦ ‖f x‖)
-    rw [← hint]
-    refine integral_mono_of_nonneg (ae_of_all _ fun _ ↦ norm_nonneg _) hupper
-      (ae_of_all _ fun y ↦ ?_)
-    have hineq : ‖xrayTransform f θ y‖ ≤ ∫ t : ℝ, ‖f (t • θ + y)‖ := by
-      rw [congr_fun hEq y]
-      exact norm_integral_le_integral_norm _
-    exact hineq
+  have hint : ∫ y : (ℝ ∙ θ)ᗮ, ∫ t : ℝ, ‖f (t • θ + y)‖ = ∫ x, ‖f x‖ := by
+    rw [← integral_prod_symm _ hN]
+    exact hL.integral_comp (measurableEmbedding_smul_add hθ) (fun x ↦ ‖f x‖)
+  rw [← hint]
+  refine integral_mono_of_nonneg (ae_of_all _ fun _ ↦ norm_nonneg _) hN.integral_prod_right
+    (ae_of_all _ fun y ↦ ?_)
+  dsimp only
+  rw [congr_fun (xrayTransform_eq_integral_smul_add f θ) y]
+  exact norm_integral_le_integral_norm _
 
 omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
 /-- Along a line in the direction `θ`, the Fourier character of a frequency in `θ^⊥` is constant.
 Synopsis 14.12; GAPS entry 14.12. -/
-lemma fourierChar_inner_add_smul_mem_orthogonal {θ : E} (η : (ℝ ∙ θ)ᗮ)
+private lemma fourierChar_inner_add_smul_mem_orthogonal {θ : E} (η : (ℝ ∙ θ)ᗮ)
     (y : (ℝ ∙ θ)ᗮ) (t : ℝ) :
     𝐞 (-⟪t • θ + (y : E), (η : E)⟫) = 𝐞 (-⟪y, η⟫) := by
   have horth : ⟪θ, (η : E)⟫ = 0 :=
@@ -129,45 +132,11 @@ theorem xrayBackprojection_xrayTransform (hn : 2 ≤ Module.finrank ℝ E) (f : 
       2 * ∫ y, ((‖x - y‖ ^ (1 - (Module.finrank ℝ E : ℝ)) : ℝ) : ℂ) * f y := by
   sorry
 
-/-- Coordinates of the rotated vector `(-θ₁, θ₀)` in the Euclidean plane. Synopsis 14.12; GAPS
-entry 14.12. -/
-lemma planeNormal_apply {θ : EuclideanSpace ℝ (Fin 2)} (i : Fin 2) :
-    ((EuclideanSpace.equiv (Fin 2) ℝ).symm ![-θ 1, θ 0]) i = ![-θ 1, θ 0] i :=
-  rfl
-
-/-- The rotated vector `(-θ₁, θ₀)` is a unit vector when `θ` is. Synopsis 14.12; GAPS entry
-14.12. -/
-lemma norm_planeNormal {θ : EuclideanSpace ℝ (Fin 2)} (hθ : ‖θ‖ = 1) :
-    ‖(EuclideanSpace.equiv (Fin 2) ℝ).symm ![-θ 1, θ 0]‖ = 1 := by
-  set n := (EuclideanSpace.equiv (Fin 2) ℝ).symm ![-θ 1, θ 0]
-  have h0 : n 0 = -θ 1 :=
-    (planeNormal_apply (θ := θ) 0).trans (Matrix.cons_val_zero _ _)
-  have h1 : n 1 = θ 0 :=
-    (planeNormal_apply (θ := θ) 1).trans
-      ((Matrix.cons_val_one _ _).trans (Matrix.cons_val_zero _ _))
-  have hsq : ‖n‖ ^ 2 = ‖θ‖ ^ 2 := by
-    rw [EuclideanSpace.real_norm_sq_eq n, EuclideanSpace.real_norm_sq_eq θ, Fin.sum_univ_two,
-      Fin.sum_univ_two, h0, h1, neg_sq]
-    ring
-  rw [hθ, one_pow] at hsq
-  rw [← Real.sqrt_sq (norm_nonneg n), hsq, Real.sqrt_one]
-
-/-- The rotated vector `(-θ₁, θ₀)` is orthogonal to `θ`. Synopsis 14.12; GAPS entry 14.12. -/
-lemma inner_planeNormal_eq_zero {θ : EuclideanSpace ℝ (Fin 2)} :
-    ⟪θ, (EuclideanSpace.equiv (Fin 2) ℝ).symm ![-θ 1, θ 0]⟫ = 0 := by
-  set n := (EuclideanSpace.equiv (Fin 2) ℝ).symm ![-θ 1, θ 0]
-  have h0 : n 0 = -θ 1 :=
-    (planeNormal_apply (θ := θ) 0).trans (Matrix.cons_val_zero _ _)
-  have h1 : n 1 = θ 0 :=
-    (planeNormal_apply (θ := θ) 1).trans
-      ((Matrix.cons_val_one _ _).trans (Matrix.cons_val_zero _ _))
-  rw [PiLp.inner_apply, Fin.sum_univ_two, h0, h1, Real.inner_apply, Real.inner_apply]
-  ring
-
-/-- In the Euclidean plane, a vector orthogonal to one member of an orthonormal pair is the
-corresponding multiple of the other. Synopsis 14.12; GAPS entry 14.12. -/
-lemma eq_inner_smul_of_orthonormal_plane {θ n y : EuclideanSpace ℝ (Fin 2)} (hθ : ‖θ‖ = 1)
-    (hn : ‖n‖ = 1) (horth : ⟪θ, n⟫ = 0) (hy : ⟪y, θ⟫ = 0) :
+omit [MeasurableSpace E] [BorelSpace E] in
+/-- In a plane, a vector orthogonal to one member of an orthonormal pair is the corresponding
+multiple of the other. GAPS 14.12, Synopsis 14.12. -/
+private lemma eq_inner_smul_of_orthonormal_plane (hE : Module.finrank ℝ E = 2) {θ n y : E}
+    (hθ : ‖θ‖ = 1) (hn : ‖n‖ = 1) (horth : ⟪θ, n⟫ = 0) (hy : ⟪y, θ⟫ = 0) :
     y = ⟪y, n⟫ • n := by
   have hon : Orthonormal ℝ ![θ, n] := by
     rw [orthonormal_iff_ite]
@@ -179,7 +148,7 @@ lemma eq_inner_smul_of_orthonormal_plane {θ n y : EuclideanSpace ℝ (Fin 2)} (
     | 1, 1 => simp [hn]
   have hsp : Submodule.span ℝ (Set.range ![θ, n]) = ⊤ := by
     apply Submodule.eq_top_of_finrank_eq
-    rw [finrank_span_eq_card hon.linearIndependent, Fintype.card_fin, finrank_euclideanSpace_fin]
+    rw [finrank_span_eq_card hon.linearIndependent, Fintype.card_fin, hE]
   have hb := (OrthonormalBasis.mk hon (le_of_eq hsp.symm)).sum_repr' y
   have h0 : ![θ, n] 0 = θ := by rw [Matrix.cons_val_zero]
   have h1 : ![θ, n] 1 = n := by rw [Matrix.cons_val_one, Matrix.cons_val_zero]
@@ -189,10 +158,9 @@ lemma eq_inner_smul_of_orthonormal_plane {θ n y : EuclideanSpace ℝ (Fin 2)} (
 
 /-- Arc-length parametrization of a line in the plane: if `θ` and `n` are orthonormal, integrating
 along `t ↦ p n + t θ` agrees with Lebesgue measure on the hyperplane orthogonal to `n`.
-Synopsis 14.12; GAPS entry 14.12. -/
-lemma integral_line_eq_integral_orthogonal {f : EuclideanSpace ℝ (Fin 2) → F}
-    {θ n : EuclideanSpace ℝ (Fin 2)} (hθ : ‖θ‖ = 1) (hn : ‖n‖ = 1) (horth : ⟪θ, n⟫ = 0)
-    (p : ℝ) :
+GAPS 14.12, Synopsis 14.12. -/
+private lemma integral_line_eq_integral_orthogonal (hE : Module.finrank ℝ E = 2) {f : E → F}
+    {θ n : E} (hθ : ‖θ‖ = 1) (hn : ‖n‖ = 1) (horth : ⟪θ, n⟫ = 0) (p : ℝ) :
     ∫ t : ℝ, f (p • n + t • θ) = ∫ z : (ℝ ∙ n)ᗮ, f (p • n + z) := by
   have hmem : θ ∈ (ℝ ∙ n)ᗮ :=
     (Submodule.mem_orthogonal_singleton_iff_inner_right).mpr
@@ -202,7 +170,7 @@ lemma integral_line_eq_integral_orthogonal {f : EuclideanSpace ℝ (Fin 2) → F
     exact one_ne_zero
   have hrank : Module.finrank ℝ (ℝ ∙ n)ᗮ = 1 :=
     Submodule.finrank_add_finrank_orthogonal' <| by
-      rw [finrank_span_singleton hn0, finrank_euclideanSpace_fin]
+      rw [finrank_span_singleton hn0, hE]
   let u : (ℝ ∙ n)ᗮ := ⟨θ, hmem⟩
   have hu : ‖u‖ = 1 := hθ
   have hu0 : u ≠ 0 := by
@@ -213,25 +181,33 @@ lemma integral_line_eq_integral_orthogonal {f : EuclideanSpace ℝ (Fin 2) → F
       (volume : Measure ℝ).map (fun t : ℝ ↦ t • u) := by
     rw [volume_eq_of_finrank_eq_one hrank hu0, hnorm, one_smul]
   rw [hvol, (isClosedEmbedding_smul_left hu0).integral_map
-    (fun z : (ℝ ∙ n)ᗮ ↦ f (p • n + (z : EuclideanSpace ℝ (Fin 2))))]
+    (fun z : (ℝ ∙ n)ᗮ ↦ f (p • n + (z : E)))]
   rfl
 
-/-- In the plane the X-ray and Radon transforms agree: on `EuclideanSpace ℝ (Fin 2)`, for unit
-`θ`, `θ^⊥ = (-θ₂, θ₁)` and every `y`, `P f (θ, y) = R f (θ^⊥, ⟪y, θ^⊥⟫)` when `y ⊥ θ`.
-Synopsis 14.12; GAPS entry 14.12; Natterer, §II.1, p. 10. -/
-theorem xrayTransform_eq_radonTransform (f : EuclideanSpace ℝ (Fin 2) → F)
-    {θ : EuclideanSpace ℝ (Fin 2)} (hθ : ‖θ‖ = 1) {y : EuclideanSpace ℝ (Fin 2)}
+/-- In the plane the X-ray and Radon transforms agree: if `finrank ℝ E = 2`, `θ` and `n` are
+orthonormal and `y ⊥ θ`, then `P f (θ, y) = R f (n, ⟪y, n⟫)`. GAPS 14.12, Synopsis 14.12;
+Natterer, §II.1, p. 10. -/
+theorem xrayTransform_eq_radonTransform_of_orthonormal (hE : Module.finrank ℝ E = 2)
+    (f : E → F) {θ n : E} (hθ : ‖θ‖ = 1) (hn : ‖n‖ = 1) (horth : ⟪θ, n⟫ = 0) {y : E}
     (hy : ⟪y, θ⟫ = 0) :
-    xrayTransform f θ y =
-      radonTransform f (EuclideanSpace.equiv (Fin 2) ℝ |>.symm ![-θ 1, θ 0])
-        ⟪y, EuclideanSpace.equiv (Fin 2) ℝ |>.symm ![-θ 1, θ 0]⟫ := by
-  set n := (EuclideanSpace.equiv (Fin 2) ℝ).symm ![-θ 1, θ 0]
-  have hn : ‖n‖ = 1 := norm_planeNormal hθ
-  have horth : ⟪θ, n⟫ = 0 := inner_planeNormal_eq_zero (θ := θ)
-  have hyeq : y = ⟪y, n⟫ • n := eq_inner_smul_of_orthonormal_plane hθ hn horth hy
+    xrayTransform f θ y = radonTransform f n ⟪y, n⟫ := by
+  have hyeq : y = ⟪y, n⟫ • n := eq_inner_smul_of_orthonormal_plane hE hθ hn horth hy
   rw [xrayTransform_def, radonTransform_eq_integral_subtype]
   nth_rw 1 [hyeq]
-  exact integral_line_eq_integral_orthogonal hθ hn horth ⟪y, n⟫
+  exact integral_line_eq_integral_orthogonal hE hθ hn horth ⟪y, n⟫
+
+/-- In an oriented plane the X-ray and Radon transforms agree: for unit `θ`, its rotation
+`J θ` by a right angle, and `y ⊥ θ`, `P f (θ, y) = R f (J θ, ⟪y, J θ⟫)`. GAPS 14.12,
+Synopsis 14.12; Natterer, §II.1, p. 10. -/
+theorem xrayTransform_eq_radonTransform [Fact (Module.finrank ℝ E = 2)]
+    (o : Orientation ℝ E (Fin 2)) (f : E → F) {θ : E} (hθ : ‖θ‖ = 1) {y : E}
+    (hy : ⟪y, θ⟫ = 0) :
+    xrayTransform f θ y =
+      radonTransform f (o.rightAngleRotation θ) ⟪y, o.rightAngleRotation θ⟫ := by
+  refine xrayTransform_eq_radonTransform_of_orthonormal Fact.out f hθ ?_ ?_ hy
+  · rw [LinearIsometryEquiv.norm_map, hθ]
+  · rw [real_inner_comm]
+    exact o.inner_rightAngleRotation_self θ
 
 /-- The Funk transform on spherical harmonics: for `n ≥ 3`, a harmonic homogeneous polynomial
 `P` of degree `m` in the coordinates of an orthonormal basis `b`, and unit `θ`,

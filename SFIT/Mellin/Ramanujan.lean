@@ -8,7 +8,7 @@ module
 public import Mathlib.Analysis.MellinTransform
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 public import Mathlib.Analysis.SpecialFunctions.Complex.Arg
-public import ToMathlib.Analysis.SpecialFunctions.RamanujanMaster
+public import SFIT.Mellin.RamanujanMaster
 import DLMFMathlib.Analysis.Complex.ParametricHolomorphy
 import TauCeti.MeasureTheory.Integral.Exp.Decay
 import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
@@ -22,9 +22,9 @@ Let `0 < δ < 1`, `A < π`, and let `φ` be holomorphic on `Re z > -δ` with
 `|arg z| < π - A` of the slit plane, equals `∑_{k ≥ 0} φ(k) (-x)^k` for `0 < x < e^{-P}`, and
 has Mellin transform `π φ(-s) / sin(πs)` on `0 < Re s < δ`.
 
-The series and Mellin claims are lean-codes' `Complex.ramanujan_master_theorem` (Hardy's form,
-proved; `ToMathlib.Analysis.SpecialFunctions.RamanujanMaster`) for the real function
-`Complex.ramanujanFunction φ δ = mellinInv (δ/2) (ramanujanKernel φ)`; this file adds the
+The series and Mellin claims are `SFIT.Mellin.RamanujanClass.ramanujan_master_theorem` (Hardy's
+form, in `SFIT.Mellin.RamanujanMaster`, copied from lean-codes) for the real function
+`ramanujanFunction φ δ = mellinInv (δ/2) (ramanujanKernel φ)`; this file adds the
 holomorphic extension `ramanujanExtension φ δ` to the sector, by dominated differentiation of
 the Mellin–Barnes integral (the kernel decays like `e^{-(π-A)|Im s|}` and
 `|z^{-s}| ≤ |z|^{-Re s} e^{|arg z| |Im s|}`), using lean-DLMF's
@@ -48,7 +48,7 @@ namespace SFIT.Mellin
 
 /-- The Mellin–Barnes integral of Ramanujan's master theorem on the complex plane,
 `F(z) = (2π)⁻¹ ∫ z^{-(δ/2 + iy)} (π / sin π(δ/2 + iy)) φ(-(δ/2 + iy)) dy`, with principal powers.
-On `(0, ∞)` it is lean-codes' `Complex.ramanujanFunction φ δ`. GAPS and Synopsis 6.15. -/
+On `(0, ∞)` it is `ramanujanFunction φ δ`. GAPS 6.15, Synopsis 6.15. -/
 @[expose]
 noncomputable def ramanujanExtension (φ : ℂ → ℂ) (δ : ℝ) (z : ℂ) : ℂ :=
   (1 / (2 * Real.pi)) • ∫ y : ℝ, z ^ (-(((δ / 2 : ℝ) : ℂ) + y * I)) •
@@ -61,14 +61,13 @@ theorem ramanujanExtension_def (φ : ℂ → ℂ) (δ : ℝ) (z : ℂ) :
       z ^ (-(((δ / 2 : ℝ) : ℂ) + y * I)) • ramanujanKernel φ (((δ / 2 : ℝ) : ℂ) + y * I) :=
   rfl
 
-/-- On the positive axis the extension is lean-codes' `Complex.ramanujanFunction`.
-GAPS and Synopsis 6.15. -/
+/-- On the positive axis the extension is `ramanujanFunction`. GAPS 6.15, Synopsis 6.15. -/
 theorem ramanujanExtension_ofReal (φ : ℂ → ℂ) (δ x : ℝ) :
     ramanujanExtension φ δ x = ramanujanFunction φ δ x :=
   rfl
 
-/-- Exponential decay of Ramanujan's kernel on a vertical line `Re s = σ ∈ (0, δ)`:
-`|π φ(-s) / sin πs| ≤ 2π|C| e^{-Pσ} / |sin πσ| · e^{-(π-A)|Im s|}`. GAPS and Synopsis 6.15. -/
+/-- Exponential decay of Ramanujan's kernel on a vertical line `Re s = σ ∈ (0, δ)`: `|π φ(-s) / sin
+πs| ≤ 2π|C| e^{-Pσ} / |sin πσ| · e^{-(π-A)|Im s|}`. GAPS 6.15, Synopsis 6.15. -/
 theorem norm_ramanujanKernel_le {φ : ℂ → ℂ} {δ C P A : ℝ} (h : RamanujanClass φ δ C P A)
     {σ : ℝ} (hσ0 : 0 < σ) (hσδ : σ < δ) (t : ℝ) :
     ‖ramanujanKernel φ (σ + t * I)‖ ≤
@@ -83,7 +82,7 @@ theorem norm_ramanujanKernel_le {φ : ℂ → ℂ} {δ C P A : ℝ} (h : Ramanuj
   simp only [neg_re, add_re, ofReal_re, mul_re, I_re, mul_zero, ofReal_im, I_im, mul_one,
     sub_self, add_zero, neg_im, add_im, mul_im, zero_add, abs_neg] at hφ
   have hsin := abs_sin_mul_cosh_le_norm_sin_pi σ t
-  have hcosh := Real.exp_abs_div_two_le_cosh (Real.pi * t)
+  have hcosh := exp_abs_div_two_le_cosh (Real.pi * t)
   rw [abs_mul, abs_of_pos Real.pi_pos] at hcosh
   have hlow : |Real.sin (Real.pi * σ)| * (Real.exp (Real.pi * |t|) / 2) ≤
       ‖Complex.sin (Real.pi * ((σ : ℂ) + t * I))‖ :=
@@ -102,15 +101,15 @@ theorem norm_ramanujanKernel_le {φ : ℂ → ℂ} {δ C P A : ℝ} (h : Ramanuj
           Real.exp_neg]
         field_simp
 
-/-- The sector `|arg z| < θ` of the slit plane is open. GAPS and Synopsis 6.15. -/
+/-- The sector `|arg z| < θ` of the slit plane is open. GAPS 6.15, Synopsis 6.15. -/
 theorem isOpen_slitPlane_inter_abs_arg_lt (θ : ℝ) :
     IsOpen {z : ℂ | z ∈ slitPlane ∧ |z.arg| < θ} := by
   have hc : ContinuousOn (fun z : ℂ => |z.arg|) slitPlane := fun z hz =>
     (continuousAt_arg hz).abs.continuousWithinAt
   exact hc.isOpen_inter_preimage isOpen_slitPlane isOpen_Iio
 
-/-- Holomorphy of the extension on the sector `|arg z| < π - A` of the slit plane (GAPS entry
-6.15; synopsis 6.15). -/
+/-- Holomorphy of the extension on the sector `|arg z| < π - A` of the slit plane. GAPS 6.15,
+Synopsis 6.15. -/
 theorem differentiableOn_ramanujanExtension {φ : ℂ → ℂ} {δ C P A : ℝ}
     (h : RamanujanClass φ δ C P A) :
     DifferentiableOn ℂ (ramanujanExtension φ δ) {z | z ∈ slitPlane ∧ |z.arg| < Real.pi - A} := by
@@ -164,13 +163,13 @@ theorem differentiableOn_ramanujanExtension {φ : ℂ → ℂ} {δ C P A : ℝ}
             Real.exp_add]
           ring
 
-/-- **Ramanujan's master theorem** (GAPS entry 6.15; synopsis 6.15). Let `0 < δ < 1`, `A < π`,
-and let `φ` be holomorphic on `Re z > -δ` with `|φ(z)| ≤ C e^{P Re z + A |Im z|}` there. Then
-there is `F`, holomorphic on the sector `|arg x| < π - A` of the slit plane, with
-`F(x) = ∑_{k ≥ 0} φ(k) (-x)^k` (absolutely) for `0 < x < e^{-P}`, and for `0 < Re s < δ` the
-Mellin transform of `F` on `(0, ∞)` converges absolutely and equals `π φ(-s) / sin(πs)`.
-PK, (3.1.16), pp. 84–85. The sector is intersected with the slit plane, where the principal
-power `x^{-s}` is holomorphic; for `A ≥ 0` this is the sector `|arg x| < π - A` itself. -/
+/-- **Ramanujan's master theorem**. Let `0 < δ < 1`, `A < π`, and let `φ` be holomorphic on
+`Re z > -δ` with `|φ(z)| ≤ C e^{P Re z + A |Im z|}` there. Then there is `F`, holomorphic on the
+sector `|arg x| < π - A` of the slit plane, with `F(x) = ∑_{k ≥ 0} φ(k) (-x)^k` (absolutely) for
+`0 < x < e^{-P}`, and for `0 < Re s < δ` the Mellin transform of `F` on `(0, ∞)` converges
+absolutely and equals `π φ(-s) / sin(πs)`. PK, (3.1.16), pp. 84–85. The sector is intersected with
+the slit plane, where the principal power `x^{-s}` is holomorphic; for `A ≥ 0` this is the sector
+`|arg x| < π - A` itself. GAPS 6.15, Synopsis 6.15. -/
 theorem ramanujan_master_theorem {φ : ℂ → ℂ} {δ C P A : ℝ} (hδ₀ : 0 < δ) (hδ₁ : δ < 1)
     (hA : A < Real.pi) (hφ : ∀ z : ℂ, -δ < z.re → DifferentiableAt ℂ φ z)
     (hbd : ∀ z : ℂ, -δ < z.re → ‖φ z‖ ≤ C * Real.exp (P * z.re + A * |z.im|)) :
@@ -180,7 +179,7 @@ theorem ramanujan_master_theorem {φ : ℂ → ℂ} {δ C P A : ℝ} (hδ₀ : 0
       ∀ s : ℂ, 0 < s.re → s.re < δ →
         HasMellin (fun x : ℝ => F x) s (Real.pi / Complex.sin (Real.pi * s) * φ (-s)) := by
   have h : RamanujanClass φ δ C P A := ⟨hδ₀, hδ₁, hA, hφ, hbd⟩
-  obtain ⟨hser, hmel⟩ := Complex.ramanujan_master_theorem h
+  obtain ⟨hser, hmel⟩ := h.ramanujan_master_theorem
   exact ⟨ramanujanExtension φ δ, differentiableOn_ramanujanExtension h, hser,
     fun s hs₀ hsδ => hmel s hs₀ hsδ⟩
 

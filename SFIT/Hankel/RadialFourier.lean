@@ -48,15 +48,15 @@ open scoped Real FourierTransform RealInnerProductSpace
 
 namespace SFIT.Hankel
 
-/-- The constant polynomial `1` is a harmonic polynomial of degree `0`. GAPS and Synopsis 10.7. -/
+/-- The constant polynomial `1` is a harmonic polynomial of degree `0`. GAPS 10.7, Synopsis 10.7. -/
 private theorem one_mem_harmonicSubmodule (n : ℕ) :
     (1 : MvPolynomial (Fin n) ℂ) ∈ MvPolynomial.harmonicSubmodule (Fin n) ℂ 0 :=
   MvPolynomial.mem_harmonicSubmodule_iff.mpr ⟨MvPolynomial.isHomogeneous_one _ _,
     (MvPolynomial.isHomogeneous_one _ _).laplacian_eq_zero_of_le_one zero_le_one⟩
 
-/-- **Fourier transform of a radial function** (GAPS 10.7 and 1.11; synopsis 10.7; Grafakos,
-Appendix B.5, p. 577): for `n ≥ 2`, `f(x) = f₀(|x|)` integrable on `ℝⁿ` and `ξ ≠ 0`,
-`𝓕f(ξ) = 2π |ξ|^{1-n/2} 𝓗_{n/2-1}[r^{n/2-1} f₀](2π|ξ|)`, with Mathlib's normalization of `𝓕`. -/
+/-- **Fourier transform of a radial function**: for `n ≥ 2`, `f(x) = f₀(|x|)` integrable on `ℝⁿ` and
+`ξ ≠ 0`, `𝓕f(ξ) = 2π |ξ|^{1-n/2} 𝓗_{n/2-1}[r^{n/2-1} f₀](2π|ξ|)`, with Mathlib's normalization of
+`𝓕`. GAPS 10.7 and 1.11, Synopsis 10.7; Grafakos, Appendix B.5, p. 577. -/
 theorem fourier_radial_eq_hankelTransform {n : ℕ} (hn : 2 ≤ n) {f₀ : ℝ → ℂ}
     (hf : Integrable (fun x : EuclideanSpace ℝ (Fin n) => f₀ ‖x‖))
     {ξ : EuclideanSpace ℝ (Fin n)} (hξ : ξ ≠ 0) :
@@ -86,10 +86,10 @@ theorem fourier_radial_eq_hankelTransform {n : ℕ} (hn : 2 ≤ n) {f₀ : ℝ �
   rw [hpow, show (2 * π * (r : ℂ) * (‖ξ‖ : ℂ)) = ((2 * π * ‖ξ‖ : ℝ) : ℂ) * r by push_cast; ring]
   ring
 
-/-- **Fourier transform of the surface measure of the sphere** (GAPS 10.7; synopsis 10.7;
-Grafakos, Appendix B.4, p. 577): for `n ≥ 2` and `ξ ≠ 0`, with the unnormalized surface measure
-`σ` of `S^{n-1}` (Mathlib's `Measure.toSphere`),
-`∫_{S^{n-1}} e^{-2πi⟨u,ξ⟩} dσ(u) = 2π |ξ|^{1-n/2} J_{n/2-1}(2π|ξ|)`. -/
+/-- **Fourier transform of the surface measure of the sphere**: for `n ≥ 2` and `ξ ≠ 0`, with the
+unnormalized surface measure `σ` of `S^{n-1}` (Mathlib's `Measure.toSphere`),
+`∫_{S^{n-1}} e^{-2πi⟨u,ξ⟩} dσ(u) = 2π |ξ|^{1-n/2} J_{n/2-1}(2π|ξ|)`. GAPS 10.7, Synopsis 10.7;
+Grafakos, Appendix B.4, p. 577. -/
 theorem fourier_sphere {n : ℕ} (hn : 2 ≤ n) {ξ : EuclideanSpace ℝ (Fin n)} (hξ : ξ ≠ 0) :
     ∫ u : Metric.sphere (0 : EuclideanSpace ℝ (Fin n)) 1,
         Complex.exp (-(2 * π * ⟪(u : EuclideanSpace ℝ (Fin n)), ξ⟫ : ℝ) * I)
@@ -143,8 +143,8 @@ theorem fourier_sphere {n : ℕ} (hn : 2 ≤ n) {ξ : EuclideanSpace ℝ (Fin n)
   push_cast
   ring
 
-/-- **Negative integer orders** (GAPS 10.7; synopsis 10.7): `𝓗_{-m} f = (-1)^m 𝓗_m f` for
-`m ∈ ℤ`, from Mathlib's `Complex.besselJ_neg_int`. -/
+/-- **Negative integer orders**: `𝓗_{-m} f = (-1)^m 𝓗_m f` for `m ∈ ℤ`, from Mathlib's
+`Complex.besselJ_neg_int`. GAPS 10.7, Synopsis 10.7. -/
 theorem hankelTransform_neg_int {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] (m : ℤ)
     (f : ℝ → E) (k : ℝ) :
     hankelTransform (-(m : ℂ)) f k = ((-1 : ℂ) ^ m) • hankelTransform m f k := by
@@ -154,12 +154,11 @@ theorem hankelTransform_neg_int {E : Type*} [NormedAddCommGroup E] [NormedSpace 
   congr 1
   ring
 
-/-- **Fourier transform of a planar angular mode** (GAPS 10.7; synopsis 10.7; Debnath–Bhatta
-§7.2, pp. 344–345; Davies, pp. 229–230; in Mathlib's normalization): for `m ∈ ℤ`,
-`∫₀^∞ |f(r)| r dr < ∞`, `ρ > 0` and every angle `φ`, the function
-`F(x) = f(|x|) ((x₀ + i x₁)/|x|)^m` on `ℝ²` has
+/-- **Fourier transform of a planar angular mode**: for `m ∈ ℤ`, `∫₀^∞ |f(r)| r dr < ∞`, `ρ > 0` and
+every angle `φ`, the function `F(x) = f(|x|) ((x₀ + i x₁)/|x|)^m` on `ℝ²` has
 `𝓕F(ρ cos φ, ρ sin φ) = 2π (-i)^m e^{imφ} 𝓗_m f(2πρ)`. Proved in lean-SFVK as
-`SFVK.MotionGroups.fourier_angularMode`; admitted here. -/
+`SFVK.MotionGroups.fourier_angularMode`; admitted here. GAPS 10.7, Synopsis 10.7; Debnath–Bhatta
+§7.2, pp. 344–345; Davies, pp. 229–230; in Mathlib's normalization. -/
 theorem fourier_angularMode (m : ℤ) {f : ℝ → ℂ}
     (hf : IntegrableOn (fun r => f r * r) (Ioi 0)) {ρ : ℝ} (hρ : 0 < ρ) (φ : ℝ) :
     𝓕 (fun x : EuclideanSpace ℝ (Fin 2) =>

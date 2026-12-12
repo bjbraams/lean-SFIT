@@ -14,6 +14,7 @@ import Mathlib.Analysis.MellinInversion
 import Mathlib.Analysis.PSeries
 import SFIT.Fourier.L1
 import SFIT.Mellin.Analytic
+import SFIT.Mellin.Basic.Pullback
 
 /-!
 # Mellin inversion and uniqueness
@@ -40,6 +41,8 @@ pp. 272–273; Bertrand–Bertrand–Ovarlez in Poularikas, Theorem 12.1, p. 12-
   in the strip (proved).
 * `SFIT.Mellin.mellinInv_mellin_ae_eq`: inversion a.e. (proved).
 * `SFIT.Mellin.mellinInv_mellin_eq_mellinInv_mellin`: independence of the line (proved).
+* `SFIT.Mellin.mellinInv_eq_mellinInv`, `SFIT.Mellin.continuousOn_mellinInv_of_norm_le`:
+  independence of the line and continuity of the inversion integral (admitted).
 * `SFIT.Mellin.hasMellin_mellinInv`, `SFIT.Mellin.hasMellin_mellinInv_of_norm_le`: the
   transform-side inversion theorem (admitted).
 * `SFIT.Mellin.not_integrable_mellin_indicator_Icc_one_two`: the transform of `1_{[1,2]}` is
@@ -55,9 +58,8 @@ namespace SFIT.Mellin
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
 
-/-- Uniqueness on one line (GAPS entry 6.6 (iv), first half; synopsis 6.6): if `f, g ∈ X_c`
-have equal Mellin transforms on `Re s = c`, then `f = g` a.e. on `(0, ∞)`. BBMS, Theorem 6.77,
-p. 176. -/
+/-- Uniqueness on one line: if `f, g ∈ X_c` have equal Mellin transforms on `Re s = c`, then `f = g`
+a.e. on `(0, ∞)`. GAPS 6.6 (iv), first half, Synopsis 6.6; BBMS, Theorem 6.77, p. 176. -/
 theorem ae_eq_of_mellin_eq_vertical {f g : ℝ → ℂ} {c : ℝ} (hf : MellinConvergent f c)
     (hg : MellinConvergent g c) (h : ∀ τ : ℝ, mellin f (c + τ * I) = mellin g (c + τ * I)) :
     f =ᵐ[volume.restrict (Ioi 0)] g := by
@@ -73,9 +75,9 @@ theorem ae_eq_of_mellin_eq_vertical {f g : ℝ → ℂ} {c : ℝ} (hf : MellinCo
   filter_upwards [ae_eq_zero_of_mellin_vertical_eq_zero hfg hzero] with x hx
   exact sub_eq_zero.mp hx
 
-/-- Uniqueness from an accumulation point (GAPS entry 6.6 (iv), second half; synopsis 6.6): if
-`f, g ∈ X_{(a,b)}` and `𝓜f = 𝓜g` on a set `S` with an accumulation point `s₀` in the open
-strip, then `f = g` a.e. on `(0, ∞)`. Identity theorem plus uniqueness on one line. -/
+/-- Uniqueness from an accumulation point: if `f, g ∈ X_{(a,b)}` and `𝓜f = 𝓜g` on a set `S` with an
+accumulation point `s₀` in the open strip, then `f = g` a.e. on `(0, ∞)`. Identity theorem plus
+uniqueness on one line. GAPS 6.6 (iv), second half, Synopsis 6.6. -/
 theorem ae_eq_of_mellin_eqOn_of_accPt {f g : ℝ → ℂ} {a b : ℝ} {S : Set ℂ} {s₀ : ℂ}
     (hf : ∀ σ ∈ Ioo a b, MellinConvergent f σ) (hg : ∀ σ ∈ Ioo a b, MellinConvergent g σ)
     (hs₀ : s₀.re ∈ Ioo a b) (hacc : AccPt s₀ (𝓟 S))
@@ -91,48 +93,8 @@ theorem ae_eq_of_mellin_eqOn_of_accPt {f g : ℝ → ℂ} {a b : ℝ} {S : Set �
   refine ae_eq_of_mellin_eq_vertical (hf s₀.re hs₀) (hg s₀.re hs₀) fun τ => heq ?_
   simpa using hs₀
 
-/-- GAPS entry 6.6 (synopsis 6.6). The weighted pullback along `u ↦ exp(-u)` reproduces the
-Mellin integrand. -/
-theorem exp_neg_smul_cpow_of_real (x c : ℝ) (v : E) :
-    Real.exp (-x) • ((Real.exp (-x) : ℂ) ^ ((c : ℂ) - 1) • v) =
-      Real.exp (-c * x) • v := by
-  rw [← Complex.coe_smul (Real.exp (-c * x)) v, Complex.ofReal_exp (-c * x),
-    Complex.ofReal_mul (-c) x, Complex.ofReal_neg c]
-  rw [← Complex.coe_smul (Real.exp (-x)), ← smul_assoc, smul_eq_mul,
-    Complex.ofReal_exp (-x), Complex.ofReal_neg x]
-  conv in Complex.exp _ * _ => lhs; rw [← Complex.cpow_one (Complex.exp _)]
-  rw [← Complex.cpow_add _ _ (Complex.exp_ne_zero _),
-    Complex.cpow_def_of_ne_zero (Complex.exp_ne_zero _),
-    Complex.log_exp
-      (by simpa only [Complex.neg_im, Complex.ofReal_im, neg_zero] using
-        neg_lt_zero.mpr Real.pi_pos)
-      (by simpa only [Complex.neg_im, Complex.ofReal_im, neg_zero] using
-        Real.pi_nonneg)]
-  ring_nf
-
-/-- GAPS entry 6.6 (synopsis 6.6). Mellin convergence at a real abscissa is integrability of
-`u ↦ exp(-c u) • f (exp(-u))`. -/
-theorem mellinConvergent_iff_integrable_exp_neg_smul (f : ℝ → E) (c : ℝ) :
-    MellinConvergent f c ↔
-      Integrable (fun u : ℝ => Real.exp (-c * u) • f (Real.exp (-u))) := by
-  have hderiv : ∀ x ∈ (univ : Set ℝ),
-      HasDerivWithinAt (fun u => Real.exp (-u)) (-Real.exp (-x)) univ x :=
-    fun x _ => mul_neg_one (Real.exp (-x)) ▸
-      ((Real.hasDerivAt_exp (-x)).comp x (hasDerivAt_neg x)).hasDerivWithinAt
-  have hfun : (fun u : ℝ => Real.exp (-u)) = Real.exp ∘ Neg.neg := funext fun _ => rfl
-  have himage : (fun u : ℝ => Real.exp (-u)) '' univ = Ioi 0 := by
-    rw [hfun, Set.image_comp, Set.image_univ_of_surjective neg_surjective, Set.image_univ,
-      Real.range_exp]
-  have hinj : InjOn (fun u : ℝ => Real.exp (-u)) univ :=
-    Real.exp_injective.injOn.comp neg_injective.injOn (univ.mapsTo_univ _)
-  rw [MellinConvergent, ← himage,
-    integrableOn_image_iff_integrableOn_abs_deriv_smul MeasurableSet.univ hderiv hinj,
-    integrableOn_univ]
-  simp only [abs_neg, abs_of_pos (Real.exp_pos _)]
-  exact integrable_congr (Eventually.of_forall fun x => exp_neg_smul_cpow_of_real x c _)
-
-/-- GAPS entry 6.6 (synopsis 6.6). Vertical integrability of `𝓜f` at `c`, after `τ = 2π ξ`, is
-integrability of the Fourier transform of `u ↦ exp(-c u) • f (exp(-u))`. -/
+/-- Vertical integrability of `𝓜f` at `c`, after `τ = 2π ξ`, is integrability of the Fourier
+transform of `u ↦ exp(-c u) • f (exp(-u))`. GAPS 6.6, Synopsis 6.6. -/
 theorem integrable_fourier_of_mellin_verticalIntegrable {f : ℝ → E} {c : ℝ}
     (hF : VerticalIntegrable (mellin f) c) :
     Integrable (𝓕 (fun u : ℝ => Real.exp (-c * u) • f (Real.exp (-u)))) := by
@@ -150,8 +112,8 @@ theorem integrable_fourier_of_mellin_verticalIntegrable {f : ℝ → E} {c : ℝ
     rw [Complex.add_im, Complex.ofReal_im, Complex.mul_I_im, Complex.ofReal_re, zero_add]
   rw [hsre, hsim, mul_div_cancel_right₀ y h2π]
 
-/-- GAPS entry 6.6 (synopsis 6.6). The prefactor `x^{-c}` cancels the exponential weight at
-`u = -log x`. -/
+/-- The prefactor `x^{-c}` cancels the exponential weight at `u = -log x`. GAPS 6.6,
+Synopsis 6.6. -/
 theorem smul_neg_cpow_exp_log {c x : ℝ} (hx : 0 < x) (v : E) :
     (x : ℂ) ^ (-c : ℂ) • Real.exp (c * Real.log x) • v = v := by
   rw [mul_comm c (Real.log x), ← Real.rpow_def_of_pos hx, ← Complex.coe_smul (x ^ c),
@@ -161,8 +123,8 @@ theorem smul_neg_cpow_exp_log {c x : ℝ} (hx : 0 < x) (v : E) :
     Complex.cpow_zero (x : ℂ), one_smul]
 
 omit [NormedAddCommGroup E] [NormedSpace ℂ E] in
-/-- GAPS entry 6.6 (synopsis 6.6). An almost-everywhere equality on `ℝ` pushes forward to `(0, ∞)`
-along `x = exp(-u)`. -/
+/-- An almost-everywhere equality on `ℝ` pushes forward to `(0, ∞)` along `x = exp(-u)`. GAPS 6.6,
+Synopsis 6.6. -/
 theorem ae_eq_comp_neg_log {p q : ℝ → E} (h : p =ᵐ[volume] q) :
     (fun x => p (-Real.log x)) =ᵐ[volume.restrict (Ioi 0)] fun x => q (-Real.log x) := by
   simp only [Filter.EventuallyEq]
@@ -178,15 +140,14 @@ theorem ae_eq_comp_neg_log {p q : ℝ → E} (h : p =ᵐ[volume] q) :
   dsimp
   rw [neg_neg, Real.exp_log hx.1]
 
-/-- Mellin inversion almost everywhere (GAPS entry 6.6 (i); synopsis 6.6): if `f ∈ X_c` and
-`τ ↦ 𝓜f(c + iτ)` is integrable, then `(2π)⁻¹ ∫ 𝓜f(c + iτ) x^{-c-iτ} dτ = f(x)` for a.e.
-`x > 0`. At continuity points this is Mathlib's `mellinInv_mellin_eq`. BBMS, Theorem 6.75,
-p. 174. -/
+/-- Mellin inversion almost everywhere: if `f ∈ X_c` and `τ ↦ 𝓜f(c + iτ)` is integrable, then
+`(2π)⁻¹ ∫ 𝓜f(c + iτ) x^{-c-iτ} dτ = f(x)` for a.e. `x > 0`. At continuity points this is Mathlib's
+`mellinInv_mellin_eq`. GAPS 6.6 (i), Synopsis 6.6; BBMS, Theorem 6.75, p. 174. -/
 theorem mellinInv_mellin_ae_eq [CompleteSpace E] {f : ℝ → E} {c : ℝ}
     (hf : MellinConvergent f c) (hF : VerticalIntegrable (mellin f) c) :
     ∀ᵐ x ∂(volume.restrict (Ioi 0)), mellinInv c (mellin f) x = f x := by
   let g : ℝ → E := fun u => Real.exp (-c * u) • f (Real.exp (-u))
-  have hg : Integrable g := (mellinConvergent_iff_integrable_exp_neg_smul f c).mp hf
+  have hg : Integrable g := integrable_mellinPullback hf
   have hgF : Integrable (𝓕 g) := integrable_fourier_of_mellin_verticalIntegrable hF
   have hae : 𝓕⁻ (𝓕 g) =ᵐ[volume] g := SFIT.Fourier.ae_fourierInv_fourier_eq hg hgF
   have h2π : 2 * π ≠ 0 := mul_ne_zero two_ne_zero Real.pi_ne_zero
@@ -210,7 +171,7 @@ theorem mellinInv_mellin_ae_eq [CompleteSpace E] {f : ℝ → E} {c : ℝ}
   rw [mellinInv_eq_fourierInv c (mellin f) hx0, hfun, hx, hgval,
     smul_neg_cpow_exp_log hx0 (f x)]
 
-/-- GAPS entry 6.6 (synopsis 6.6). For fixed base `x ≠ 0`, `y ↦ x^{-(σ + iy)}` is continuous. -/
+/-- For fixed base `x ≠ 0`, `y ↦ x^{-(σ + iy)}` is continuous. GAPS 6.6, Synopsis 6.6. -/
 theorem continuous_neg_cpow_line {x σ : ℝ} (hx : x ≠ 0) :
     Continuous (fun y : ℝ => (x : ℂ) ^ (-(↑σ + ↑y * I))) := by
   have hx0 : (x : ℂ) ≠ 0 := Complex.ofReal_ne_zero.mpr hx
@@ -219,8 +180,8 @@ theorem continuous_neg_cpow_line {x σ : ℝ} (hx : x ≠ 0) :
   simp_rw [Complex.cpow_def_of_ne_zero hx0]
   exact Complex.continuous_exp.comp (continuous_const.mul hlin)
 
-/-- GAPS entry 6.6 (synopsis 6.6). On a vertically integrable line, `x ↦ mellinInv σ F x` is
-continuous on `(0, ∞)`. -/
+/-- On a vertically integrable line, `x ↦ mellinInv σ F x` is continuous on `(0, ∞)`. GAPS 6.6,
+Synopsis 6.6. -/
 theorem continuousOn_mellinInv_of_verticalIntegrable {F : ℂ → E} {σ : ℝ}
     (hF : VerticalIntegrable F σ) : ContinuousOn (mellinInv σ F) (Ioi 0) := by
   intro x₀ hx₀
@@ -260,9 +221,9 @@ theorem continuousOn_mellinInv_of_verticalIntegrable {F : ℂ → E} {σ : ℝ}
   unfold mellinInv
   exact hcont.const_smul (1 / (2 * π))
 
-/-- Independence of the line (GAPS entry 6.6 (ii); synopsis 6.6): if `f ∈ X_{(a,b)}` and `𝓜f`
-is integrable on every vertical line of the strip, then the inversion integral at each `x > 0`
-does not depend on `c ∈ (a, b)`. BBMS, Remark 6.78, p. 177. -/
+/-- Independence of the line: if `f ∈ X_{(a,b)}` and `𝓜f` is integrable on every vertical line of
+the strip, then the inversion integral at each `x > 0` does not depend on `c ∈ (a, b)`. GAPS 6.6
+(ii), Synopsis 6.6; BBMS, Remark 6.78, p. 177. -/
 theorem mellinInv_mellin_eq_mellinInv_mellin [CompleteSpace E] {f : ℝ → E} {a b c c' : ℝ}
     (hf : ∀ σ ∈ Ioo a b, MellinConvergent f σ)
     (hF : ∀ σ ∈ Ioo a b, VerticalIntegrable (mellin f) σ) (hc : c ∈ Ioo a b)
@@ -276,38 +237,60 @@ theorem mellinInv_mellin_eq_mellinInv_mellin [CompleteSpace E] {f : ℝ → E} {
     (continuousOn_mellinInv_of_verticalIntegrable (hF c hc))
     (continuousOn_mellinInv_of_verticalIntegrable (hF c' hc')) hx
 
-/-- The transform-side inversion theorem (GAPS entry 6.6 (v); synopsis 6.7): let `F` be
-holomorphic on `a < Re s < b`, with `F(σ + iτ) → 0` as `|τ| → ∞` uniformly on closed
-substrips and `F(σ + i·)` integrable for every `σ ∈ (a, b)`. Then the inversion integral
-`mellinInv c F` does not depend on `c ∈ (a, b)`, and its Mellin transform converges absolutely
-to `F` on the strip. Sneddon, §4-3, pp. 272–273; Bertrand–Bertrand–Ovarlez in Poularikas,
+/-- Independence of the inversion line: let `F` be holomorphic on `a < Re s < b`, with
+`F(σ + iτ) → 0` as `|τ| → ∞` uniformly on closed substrips and `F(σ + i·)` integrable for every
+`σ ∈ (a, b)`. Then `mellinInv c F` does not depend on `c ∈ (a, b)` on `(0, ∞)`. GAPS 6.6 (v),
+Synopsis 6.7; Sneddon, §4-3, pp. 272–273. -/
+theorem mellinInv_eq_mellinInv [CompleteSpace E] {F : ℂ → E} {a b c : ℝ}
+    (hc : c ∈ Ioo a b) (hF : DifferentiableOn ℂ F {s | s.re ∈ Ioo a b})
+    (hdecay : ∀ α β, Icc α β ⊆ Ioo a b →
+      TendstoUniformlyOn (fun (τ σ : ℝ) => F (σ + τ * I)) 0 (cocompact ℝ) (Icc α β))
+    (hint : ∀ σ ∈ Ioo a b, VerticalIntegrable F σ) {c' : ℝ} (hc' : c' ∈ Ioo a b) {x : ℝ}
+    (hx : 0 < x) :
+    mellinInv c' F x = mellinInv c F x := by
+  -- BLOCKED: needs a dominated contour shift between the lines `Re s = c` and `Re s = c'`.
+  sorry
+
+/-- The transform-side inversion theorem: under the hypotheses of `mellinInv_eq_mellinInv`, the
+Mellin transform of `mellinInv c F` converges absolutely to `F` on the strip. GAPS 6.6 (v),
+Synopsis 6.7; Sneddon, §4-3, pp. 272–273; Bertrand–Bertrand–Ovarlez in Poularikas,
 Theorem 12.1, p. 12-3. -/
 theorem hasMellin_mellinInv [CompleteSpace E] {F : ℂ → E} {a b c : ℝ}
     (hc : c ∈ Ioo a b) (hF : DifferentiableOn ℂ F {s | s.re ∈ Ioo a b})
     (hdecay : ∀ α β, Icc α β ⊆ Ioo a b →
       TendstoUniformlyOn (fun (τ σ : ℝ) => F (σ + τ * I)) 0 (cocompact ℝ) (Icc α β))
-    (hint : ∀ σ ∈ Ioo a b, VerticalIntegrable F σ) :
-    (∀ c' ∈ Ioo a b, ∀ x : ℝ, 0 < x → mellinInv c' F x = mellinInv c F x) ∧
-      ∀ s : ℂ, s.re ∈ Ioo a b → HasMellin (mellinInv c F) s (F s) := by
+    (hint : ∀ σ ∈ Ioo a b, VerticalIntegrable F σ) {s : ℂ} (hs : s.re ∈ Ioo a b) :
+    HasMellin (mellinInv c F) s (F s) := by
   -- BLOCKED: needs a dominated contour shift on the strip, moving the inversion line
   -- from `c` to `s.re`. `mellinInv_mellin_ae_eq` does not identify `𝓜 (mellinInv c F)`.
   sorry
 
-/-- The transform-side inversion theorem under a quadratic bound (GAPS entry 6.6 (v); synopsis
-6.7): if `F` is holomorphic on `a < Re s < b` with `‖F(s)‖ ≤ K ‖s‖^{-2}` there, then for
-`c ∈ (a, b)` the function `mellinInv c F` is continuous on `(0, ∞)` and has Mellin transform `F`
-on the strip, with absolute convergence. Oberhettinger, Introduction, p. 2. -/
-theorem hasMellin_mellinInv_of_norm_le [CompleteSpace E] {F : ℂ → E} {a b c K : ℝ}
+/-- Continuity of the inversion integral under a quadratic bound: if `F` is holomorphic on
+`a < Re s < b` with `‖F(s)‖ ≤ K ‖s‖^{-2}` there, then for `c ∈ (a, b)` the function
+`mellinInv c F` is continuous on `(0, ∞)`. GAPS 6.6 (v), Synopsis 6.7; Oberhettinger,
+Introduction, p. 2. -/
+theorem continuousOn_mellinInv_of_norm_le [CompleteSpace E] {F : ℂ → E} {a b c K : ℝ}
     (hc : c ∈ Ioo a b) (hF : DifferentiableOn ℂ F {s | s.re ∈ Ioo a b})
     (hK : ∀ s : ℂ, s.re ∈ Ioo a b → ‖F s‖ ≤ K * ‖s‖ ^ (-2 : ℝ)) :
-    ContinuousOn (mellinInv c F) (Ioi 0) ∧
-      ∀ s : ℂ, s.re ∈ Ioo a b → HasMellin (mellinInv c F) s (F s) := by
+    ContinuousOn (mellinInv c F) (Ioi 0) := by
+  -- BLOCKED: needs vertical integrability of `F` on `Re s = c` from the quadratic bound.
+  sorry
+
+/-- The transform-side inversion theorem under a quadratic bound: if `F` is holomorphic on
+`a < Re s < b` with `‖F(s)‖ ≤ K ‖s‖^{-2}` there, then for `c ∈ (a, b)` the function
+`mellinInv c F` has Mellin transform `F` on the strip, with absolute convergence. GAPS 6.6 (v),
+Synopsis 6.7; Oberhettinger, Introduction, p. 2. -/
+theorem hasMellin_mellinInv_of_norm_le [CompleteSpace E] {F : ℂ → E} {a b c K : ℝ}
+    (hc : c ∈ Ioo a b) (hF : DifferentiableOn ℂ F {s | s.re ∈ Ioo a b})
+    (hK : ∀ s : ℂ, s.re ∈ Ioo a b → ‖F s‖ ≤ K * ‖s‖ ^ (-2 : ℝ)) {s : ℂ}
+    (hs : s.re ∈ Ioo a b) :
+    HasMellin (mellinInv c F) s (F s) := by
   -- BLOCKED: needs a dominated contour shift on the strip, moving the inversion line
   -- from `c` to `s.re`. `mellinInv_mellin_ae_eq` does not identify `𝓜 (mellinInv c F)`.
   sorry
 
-/-- The Mellin transform of the indicator of `[1, 2]` (GAPS entry 6.6 (vi); synopsis 6.7).
-For `s ≠ 0` it equals `(2 ^ s - 1) / s`, and at `s = 0` it equals `log 2`. -/
+/-- The Mellin transform of the indicator of `[1, 2]`. For `s ≠ 0` it equals `(2 ^ s - 1) / s`, and
+at `s = 0` it equals `log 2`. GAPS 6.6 (vi), Synopsis 6.7. -/
 theorem mellin_indicator_Icc_one_two (s : ℂ) :
     mellin ((Icc (1 : ℝ) 2).indicator fun _ => (1 : ℂ)) s =
       if s = 0 then (Real.log 2 : ℂ) else ((2 : ℂ) ^ s - 1) / s := by
@@ -334,7 +317,7 @@ theorem mellin_indicator_Icc_one_two (s : ℂ) :
         notMem_uIcc_of_lt one_pos two_pos⟩), sub_add_cancel, Complex.ofReal_one,
       Complex.one_cpow, Complex.ofReal_ofNat]
 
-/-- GAPS entry 6.6 (vi), synopsis 6.7. `τ ↦ ‖2^{c + iτ} - 1‖` is continuous. -/
+/-- `τ ↦ ‖2^{c + iτ} - 1‖` is continuous. GAPS 6.6 (vi), Synopsis 6.7. -/
 theorem continuous_norm_two_cpow_sub_one (c : ℝ) :
     Continuous (fun τ : ℝ => ‖(2 : ℂ) ^ (↑c + ↑τ * I) - 1‖) := by
   refine Continuous.norm (Continuous.sub ?_ continuous_const)
@@ -342,7 +325,15 @@ theorem continuous_norm_two_cpow_sub_one (c : ℝ) :
   exact Complex.continuous_exp.comp (continuous_const.mul
     (continuous_const.add (Complex.continuous_ofReal.mul continuous_const)))
 
-/-- GAPS entry 6.6 (vi), synopsis 6.7. `τ ↦ ‖2^{c + iτ} - 1‖` has period `2π / log 2`. -/
+/-- On the imaginary axis, `2^{it} = e^{i t log 2}`. GAPS 6.6 (vi), Synopsis 6.7. -/
+private lemma two_cpow_ofReal_mul_I (t : ℝ) :
+    (2 : ℂ) ^ ((t : ℂ) * I) = cexp (((Real.log 2 * t : ℝ) : ℂ) * I) := by
+  rw [Complex.cpow_def_of_ne_zero two_ne_zero,
+    show (2 : ℂ) = ((2 : ℝ) : ℂ) by norm_num, ← Complex.ofReal_log (by norm_num)]
+  push_cast
+  ring_nf
+
+/-- `τ ↦ ‖2^{c + iτ} - 1‖` has period `2π / log 2`. GAPS 6.6 (vi), Synopsis 6.7. -/
 theorem periodic_norm_two_cpow_sub_one (c : ℝ) :
     Function.Periodic (fun τ : ℝ => ‖(2 : ℂ) ^ (↑c + ↑τ * I) - 1‖)
       (2 * π / Real.log 2) := by
@@ -351,23 +342,17 @@ theorem periodic_norm_two_cpow_sub_one (c : ℝ) :
   have hω : 0 < ω := Real.log_pos one_lt_two
   set T : ℝ := 2 * π / ω
   have hpow : (2 : ℂ) ^ (↑T * I) = 1 := by
-    rw [Complex.cpow_def_of_ne_zero (by norm_num : (2 : ℂ) ≠ 0)]
-    have hlog : Complex.log 2 = (ω : ℂ) := by
-      rw [show (2 : ℂ) = ↑(2 : ℝ) by norm_num, ← Complex.ofReal_log (by norm_num)]
-    rw [hlog]
-    have hmul : (ω : ℂ) * (↑T * I) = 2 * ↑π * I := by
-      have hT : ω * T = 2 * π := mul_div_cancel₀ (2 * π) hω.ne'
-      rw [← mul_assoc, ← Complex.ofReal_mul, hT]
-      push_cast
-      ring_nf
-    rw [hmul, Complex.exp_two_pi_mul_I]
+    have hT : Real.log 2 * T = 2 * π := mul_div_cancel₀ (2 * π) hω.ne'
+    rw [two_cpow_ofReal_mul_I, hT]
+    push_cast
+    exact Complex.exp_two_pi_mul_I
   have hadd : ↑c + ↑(τ + T) * I = (↑c + ↑τ * I) + ↑T * I := by
     rw [Complex.ofReal_add, add_mul, add_assoc]
   dsimp
   rw [hadd, Complex.cpow_add _ _ (by norm_num : (2 : ℂ) ≠ 0), hpow, mul_one]
 
-/-- GAPS entry 6.6 (vi), synopsis 6.7. The periodic modulus has positive mean over one period,
-since at half a period it equals `‖2^c + 1‖ ≥ 1`. -/
+/-- The periodic modulus has positive mean over one period, since at half a period it equals
+`‖2^c + 1‖ ≥ 1`. GAPS 6.6 (vi), Synopsis 6.7. -/
 theorem integral_norm_two_cpow_sub_one_pos (c : ℝ) :
     0 < ∫ τ in (0 : ℝ)..(2 * π / Real.log 2), ‖(2 : ℂ) ^ (↑c + ↑τ * I) - 1‖ := by
   set ω : ℝ := Real.log 2
@@ -377,21 +362,9 @@ theorem integral_norm_two_cpow_sub_one_pos (c : ℝ) :
   set φ : ℝ → ℝ := fun τ => ‖(2 : ℂ) ^ (↑c + ↑τ * I) - 1‖
   have hhalf : (2 : ℂ) ^ (↑c + ↑(T / 2) * I) = -((2 : ℂ) ^ (c : ℂ)) := by
     have hI : (2 : ℂ) ^ (↑(T / 2) * I) = -1 := by
-      rw [Complex.cpow_def_of_ne_zero (by norm_num : (2 : ℂ) ≠ 0)]
-      have hlog : Complex.log 2 = (ω : ℂ) := by
-        rw [show (2 : ℂ) = ↑(2 : ℝ) by norm_num, ← Complex.ofReal_log (by norm_num)]
-      rw [hlog]
-      have hT2 : T / 2 = π / ω := by
-        calc T / 2 = (2 * π / ω) / 2 := rfl
-          _ = (2 * π) / (ω * 2) := by rw [div_div]
-          _ = (2 * π) / (2 * ω) := by rw [mul_comm ω]
-          _ = π / ω := mul_div_mul_left π ω two_ne_zero
-      have hreal : ω * (T / 2) = π := by
-        rw [hT2]
-        exact mul_div_cancel₀ π hω.ne'
-      have hmul : (ω : ℂ) * (↑(T / 2) * I) = ↑π * I := by
-        rw [← mul_assoc, ← Complex.ofReal_mul, hreal]
-      rw [hmul, Complex.exp_pi_mul_I]
+      have hreal : Real.log 2 * (T / 2) = π := by simp only [T, ω]; field_simp
+      rw [two_cpow_ofReal_mul_I, hreal]
+      exact Complex.exp_pi_mul_I
     rw [Complex.cpow_add _ _ (two_ne_zero : (2 : ℂ) ≠ 0), hI, mul_neg_one]
   have hφ : 0 < φ (T / 2) := by
     have hpos : 0 < (2 : ℝ) ^ c + 1 :=
@@ -407,8 +380,8 @@ theorem integral_norm_two_cpow_sub_one_pos (c : ℝ) :
     (continuous_norm_two_cpow_sub_one c).continuousOn (fun _ _ => norm_nonneg _)
     ⟨T / 2, ⟨le_of_lt (half_pos hT), half_le_self hT.le⟩, hφ⟩
 
-/-- GAPS entry 6.6 (vi), synopsis 6.7. On `(kT, (k + 1) T)` the Mellin modulus is at least the
-periodic numerator divided by `(k + 1) (|c| + T)`. -/
+/-- On `(kT, (k + 1) T)` the Mellin modulus is at least the periodic numerator divided by
+`(k + 1) (|c| + T)`. GAPS 6.6 (vi), Synopsis 6.7. -/
 theorem div_norm_two_cpow_le_norm_mellin {c τ T : ℝ} {k : ℕ} (hT : 0 < T)
     (hτ : (k : ℝ) * T < τ) (hτ' : τ < ((k : ℝ) + 1) * T) :
     ‖(2 : ℂ) ^ (↑c + ↑τ * I) - 1‖ / (((k : ℝ) + 1) * (|c| + T)) ≤
@@ -435,8 +408,8 @@ theorem div_norm_two_cpow_le_norm_mellin {c τ T : ℝ} {k : ℕ} (hT : 0 < T)
   rw [mellin_indicator_Icc_one_two, ite_eq_right hs0, norm_div]
   exact div_le_div_of_nonneg_left (norm_nonneg _) (norm_pos_iff.mpr hs0) hDle
 
-/-- GAPS entry 6.6 (vi), synopsis 6.7. On the `k`-th period the vertical modulus dominates a
-positive multiple of `1 / (k + 1)`. -/
+/-- On the `k`-th period the vertical modulus dominates a positive multiple of `1 / (k + 1)`.
+GAPS 6.6 (vi), Synopsis 6.7. -/
 theorem harmonic_le_norm_mellin_indicator_integral (c : ℝ) (k : ℕ)
     (hint : Integrable fun τ : ℝ =>
       mellin ((Icc (1 : ℝ) 2).indicator fun _ => (1 : ℂ)) (c + τ * I)) :
@@ -484,8 +457,8 @@ theorem harmonic_le_norm_mellin_indicator_integral (c : ℝ) (k : ℕ)
   exact (hconst.trans hinter.symm).trans_le hmono
 
 /-- The Mellin transform `(2^s - 1)/s` of the indicator of `[1, 2]` is integrable on no vertical
-line (GAPS entry 6.6 (vi); synopsis 6.7), so inversion by an absolutely convergent integral
-fails for it. Bertrand–Bertrand–Ovarlez in Poularikas, Example 12.5, p. 12-4. -/
+line, so inversion by an absolutely convergent integral fails for it. GAPS 6.6 (vi), Synopsis 6.7;
+Bertrand–Bertrand–Ovarlez in Poularikas, Example 12.5, p. 12-4. -/
 theorem not_integrable_mellin_indicator_Icc_one_two (c : ℝ) :
     ¬ Integrable fun τ : ℝ =>
       mellin ((Icc (1 : ℝ) 2).indicator fun _ => (1 : ℂ)) (c + τ * I) := by

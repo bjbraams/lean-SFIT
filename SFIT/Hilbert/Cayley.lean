@@ -15,7 +15,7 @@ import SFIT.Hilbert.Pairs
 /-!
 # Cayley eigenfunctions of the Hilbert transform
 
-GAPS and Synopsis 8.13. Expanding the Cayley functions in powers of a shifted pole
+GAPS 8.13, Synopsis 8.13. Expanding the Cayley functions in powers of a shifted pole
 gives `hasHilbertTransformAt_cayley` for every integer index. The normalized functions
 form the orthonormal system in `exists_orthonormal_cayley`.
 King, *Hilbert Transforms*, Vol. 1, (4.450)–(4.455), pp. 215–216.
@@ -30,40 +30,34 @@ namespace SFIT.Hilbert
 
 /-! ### Cayley eigenfunctions (synopsis 8.13) -/
 
-/-- GAPS and Synopsis 8.13: integer powers multiply on `ℂ`, including at zero. -/
-theorem mul_zpow (a b : ℂ) (n : ℤ) : (a * b) ^ n = a ^ n * b ^ n := by
-  cases n with
-  | ofNat n => simp [zpow_natCast, mul_pow]
-  | negSucc n => rw [zpow_negSucc, zpow_negSucc, zpow_negSucc, mul_pow, mul_inv_rev, mul_comm]
-
-/-- GAPS and Synopsis 8.13: `1 - it = -i (t + i)`. -/
-theorem one_sub_I_mul (t : ℝ) : (1 : ℂ) - I * t = -I * ((t : ℂ) + I) := by
+/-- GAPS 8.13, Synopsis 8.13: `1 - it = -i (t + i)`. -/
+private theorem one_sub_I_mul (t : ℝ) : (1 : ℂ) - I * t = -I * ((t : ℂ) + I) := by
   apply Complex.ext <;> simp [mul_add]
 
 /-- GAPS entry 8.13: `RCLike.ofReal` of `(x - y)⁻¹` is the inverse of the coerced difference.
 Synopsis 8.13. -/
-theorem ofReal_inv_sub (x y : ℝ) :
+private theorem ofReal_inv_sub (x y : ℝ) :
     RCLike.ofReal (K := ℂ) ((x - y)⁻¹) =
       (RCLike.ofReal (K := ℂ) x - RCLike.ofReal (K := ℂ) y)⁻¹ := by
   rw [RCLike.ofReal_inv, RCLike.ofReal_sub]
 
-/-- GAPS and Synopsis 8.13: `1 + it = i (t - i)`. -/
-theorem one_add_I_mul (t : ℝ) : (1 : ℂ) + I * t = I * ((t : ℂ) - I) := by
+/-- GAPS 8.13, Synopsis 8.13: `1 + it = i (t - i)`. -/
+private theorem one_add_I_mul (t : ℝ) : (1 : ℂ) + I * t = I * ((t : ℂ) - I) := by
   rw [mul_sub, ← pow_two, I_sq, sub_neg_eq_add, add_comm]
 
-/-- GAPS and Synopsis 8.13: `|α| ≤ |t + iα|` for real `t`. -/
-theorem abs_le_norm_add_mul_I (α t : ℝ) : |α| ≤ ‖(t : ℂ) + α * I‖ := by
+/-- GAPS 8.13, Synopsis 8.13: `|α| ≤ |t + iα|` for real `t`. -/
+private theorem abs_le_norm_add_mul_I (α t : ℝ) : |α| ≤ ‖(t : ℂ) + α * I‖ := by
   refine abs_le_of_sq_le_sq ?_ (norm_nonneg _)
   rw [← normSq_eq_norm_sq, normSq_add_mul_I]
   nlinarith
 
-/-- GAPS and Synopsis 8.13: `|t| ≤ |t + iα|`. -/
-theorem abs_le_norm_coe_add_mul_I (α t : ℝ) : |t| ≤ ‖(t : ℂ) + α * I‖ := by
+/-- GAPS 8.13, Synopsis 8.13: `|t| ≤ |t + iα|`. -/
+private theorem abs_le_norm_coe_add_mul_I (α t : ℝ) : |t| ≤ ‖(t : ℂ) + α * I‖ := by
   refine abs_le_of_sq_le_sq ?_ (norm_nonneg _)
   rw [← normSq_eq_norm_sq, normSq_add_mul_I]
   nlinarith
 
-/-- GAPS and Synopsis 8.13: `t ↦ 1/(t² + β²)` is integrable on `ℝ` for `β ≠ 0`. -/
+/-- GAPS 8.13, Synopsis 8.13: `t ↦ 1/(t² + β²)` is integrable on `ℝ` for `β ≠ 0`. -/
 theorem integrable_inv_sq_add_sq {β : ℝ} (hβ : β ≠ 0) :
     Integrable fun y : ℝ => (y ^ 2 + β ^ 2)⁻¹ := by
   have hcomp : Integrable fun y : ℝ => (1 + (y / β) ^ 2)⁻¹ :=
@@ -74,7 +68,7 @@ theorem integrable_inv_sq_add_sq {β : ℝ} (hβ : β ≠ 0) :
   field_simp [hβ, hβ2]
   ring
 
-/-- GAPS and Synopsis 8.13: decay of `(t + iα)^{-n}` for `n ≥ 2`. -/
+/-- GAPS 8.13, Synopsis 8.13: decay of `(t + iα)^{-n}` for `n ≥ 2`. -/
 theorem norm_zpow_add_mul_I_le {α : ℝ} (hα : α ≠ 0) {n : ℕ} (hn : 2 ≤ n) (y : ℝ) :
     ‖((y : ℂ) + α * I) ^ (-n : ℤ)‖ ≤ (|α| ^ (n - 2))⁻¹ * (y ^ 2 + α ^ 2)⁻¹ := by
   set z : ℂ := (y : ℂ) + α * I
@@ -91,7 +85,7 @@ theorem norm_zpow_add_mul_I_le {α : ℝ} (hα : α ≠ 0) {n : ℕ} (hn : 2 ≤
   refine (inv_anti₀ hpos' hpow).trans_eq ?_
   rw [mul_inv_rev, mul_comm, hsq]
 
-/-- GAPS and Synopsis 8.13: `(t + iα)^{-n}` is integrable on `ℝ` for `n ≥ 2` and `α ≠ 0`. -/
+/-- GAPS 8.13, Synopsis 8.13: `(t + iα)^{-n}` is integrable on `ℝ` for `n ≥ 2` and `α ≠ 0`. -/
 theorem integrable_zpow_add_mul_I {α : ℝ} (hα : α ≠ 0) {n : ℕ} (hn : 2 ≤ n) :
     Integrable fun y : ℝ => ((y : ℂ) + α * I) ^ (-n : ℤ) := by
   refine ((integrable_inv_sq_add_sq hα).smul ((|α| ^ (n - 2))⁻¹)).mono' ?_ ?_
@@ -101,7 +95,7 @@ theorem integrable_zpow_add_mul_I {α : ℝ} (hα : α ≠ 0) {n : ℕ} (hn : 2 
       (Or.inl (coe_add_mul_I_ne_zero hα (t := y))))
   · exact Eventually.of_forall (norm_zpow_add_mul_I_le hα hn)
 
-/-- GAPS and Synopsis 8.13: `(t + iα)^m → 0` as `t → +∞` when `m < 0`. -/
+/-- GAPS 8.13, Synopsis 8.13: `(t + iα)^m → 0` as `t → +∞` when `m < 0`. -/
 theorem tendsto_zpow_add_mul_I_atTop (α : ℝ) {m : ℤ} (hm : m < 0) :
     Tendsto (fun y : ℝ => ((y : ℂ) + α * I) ^ m) atTop (𝓝 0) := by
   rw [tendsto_zero_iff_norm_tendsto_zero]
@@ -109,7 +103,7 @@ theorem tendsto_zpow_add_mul_I_atTop (α : ℝ) {m : ℤ} (hm : m < 0) :
   exact (tendsto_zpow_atTop_zero hm).comp
     (tendsto_atTop_mono (fun y => abs_le_norm_coe_add_mul_I α y) tendsto_abs_atTop_atTop)
 
-/-- GAPS and Synopsis 8.13: `(t + iα)^m → 0` as `t → -∞` when `m < 0`. -/
+/-- GAPS 8.13, Synopsis 8.13: `(t + iα)^m → 0` as `t → -∞` when `m < 0`. -/
 theorem tendsto_zpow_add_mul_I_atBot (α : ℝ) {m : ℤ} (hm : m < 0) :
     Tendsto (fun y : ℝ => ((y : ℂ) + α * I) ^ m) atBot (𝓝 0) := by
   rw [tendsto_zero_iff_norm_tendsto_zero]
@@ -117,7 +111,7 @@ theorem tendsto_zpow_add_mul_I_atBot (α : ℝ) {m : ℤ} (hm : m < 0) :
   exact (tendsto_zpow_atTop_zero hm).comp
     (tendsto_atTop_mono (fun y => abs_le_norm_coe_add_mul_I α y) tendsto_abs_atBot_atTop)
 
-/-- GAPS and Synopsis 8.13: derivative of `t ↦ (t + iα)^m` on the real line. -/
+/-- GAPS 8.13, Synopsis 8.13: derivative of `t ↦ (t + iα)^m` on the real line. -/
 theorem hasDerivAt_zpow_add_mul_I {α : ℝ} (hα : α ≠ 0) (m : ℤ) (y : ℝ) :
     HasDerivAt (fun t : ℝ => ((t : ℂ) + α * I) ^ m)
       ((m : ℂ) * ((y : ℂ) + α * I) ^ (m - 1)) y := by
@@ -127,7 +121,7 @@ theorem hasDerivAt_zpow_add_mul_I {α : ℝ} (hα : α ≠ 0) (m : ℤ) (y : ℝ
     (Or.inl (coe_add_mul_I_ne_zero hα (t := y)))
   simpa [Function.comp_def, one_smul] using hpow.scomp y hlin
 
-/-- GAPS and Synopsis 8.13: `∫ (t + iα)^{-n} dt = 0` for `n ≥ 2` and `α ≠ 0`. -/
+/-- GAPS 8.13, Synopsis 8.13: `∫ (t + iα)^{-n} dt = 0` for `n ≥ 2` and `α ≠ 0`. -/
 theorem integral_zpow_add_mul_I_eq_zero {α : ℝ} (hα : α ≠ 0) {n : ℕ} (hn : 2 ≤ n) :
     ∫ y : ℝ, ((y : ℂ) + α * I) ^ (-n : ℤ) = 0 := by
   set m : ℤ := 1 - (n : ℤ)
@@ -152,20 +146,7 @@ theorem integral_zpow_add_mul_I_eq_zero {α : ℝ} (hα : α ≠ 0) {n : ℕ} (h
   rw [integral_const_mul] at hmul
   exact (mul_eq_zero.mp hmul).resolve_left hcast
 
-/-- GAPS and Synopsis 8.13: the complement of `[x - ε, x + ε]` is `{y | ε < |x - y|}`. -/
-theorem compl_Icc_eq_lt_abs (x ε : ℝ) :
-    (Icc (x - ε) (x + ε))ᶜ = {y : ℝ | ε < |x - y|} := by
-  ext y
-  simp only [mem_compl_iff, mem_Icc, mem_ofPred_eq, not_and_or, not_le, lt_abs]
-  constructor
-  · rintro (h | h)
-    · exact Or.inl (by linarith)
-    · exact Or.inr (by linarith)
-  · rintro (h | h)
-    · exact Or.inl (by linarith)
-    · exact Or.inr (by linarith)
-
-/-- GAPS and Synopsis 8.13: the integral of `(t + iα)^{-n}`, `n ≥ 2`, outside `[x - ε, x + ε]`
+/-- GAPS 8.13, Synopsis 8.13: the integral of `(t + iα)^{-n}`, `n ≥ 2`, outside `[x - ε, x + ε]`
 tends to `0` as `ε → 0+`. -/
 theorem tendsto_setIntegral_zpow_add_mul_I {α : ℝ} (hα : α ≠ 0) {n : ℕ} (hn : 2 ≤ n)
     (x : ℝ) :
@@ -200,14 +181,14 @@ theorem tendsto_setIntegral_zpow_add_mul_I {α : ℝ} (hα : α ≠ 0) {n : ℕ}
       simpa [hlen] using hle
     have hcompl : ∫ y in {y | ε < |x - y|}, g y =
         -∫ y in Icc (x - ε) (x + ε), g y := by
-      rw [← compl_Icc_eq_lt_abs, setIntegral_compl measurableSet_Icc hint, h0, zero_sub]
+      rw [setOf_lt_abs_sub_eq_compl_Icc, setIntegral_compl measurableSet_Icc hint, h0, zero_sub]
     rw [hcompl, norm_neg]
     exact hbound
   · refine tendsto_nhdsWithin_of_tendsto_nhds ?_
     simpa [mul_assoc] using
       ((continuous_id.const_mul ((|α| ^ n)⁻¹ * 2)).tendsto (0 : ℝ))
 
-/-- GAPS and Synopsis 8.13: kernel reduction `(x - y)⁻¹ (y + iα)^{-(k+1)} =
+/-- GAPS 8.13, Synopsis 8.13: kernel reduction `(x - y)⁻¹ (y + iα)^{-(k+1)} =
 z⁻¹ ((x - y)⁻¹ (y + iα)^{-k} + (y + iα)^{-(k+1)})` for `y ≠ x` and `k ≥ 1`. -/
 theorem inv_sub_mul_zpow_succ {α x y : ℝ} (hα : α ≠ 0) (hy : y ≠ x) (k : ℕ) :
     ((x : ℂ) - (y : ℂ))⁻¹ * ((y : ℂ) + α * I) ^ (-(k + 1 : ℕ) : ℤ) =
@@ -239,7 +220,7 @@ theorem inv_sub_mul_zpow_succ {α x y : ℝ} (hα : α ≠ 0) (hy : y ≠ x) (k 
     _ = z⁻¹ * (a⁻¹ * w * p + p) := by rw [add_mul, one_mul]
     _ = z⁻¹ * (a⁻¹ * (w * p) + p) := by rw [mul_assoc]
 
-/-- GAPS and Synopsis 8.13: the truncated kernel of `(t + iα)^{-k}`, `k ≥ 1`, is integrable. -/
+/-- GAPS 8.13, Synopsis 8.13: the truncated kernel of `(t + iα)^{-k}`, `k ≥ 1`, is integrable. -/
 theorem integrableOn_hilbertKernel_zpow {α x ε : ℝ} (hα : α ≠ 0) (hε : 0 < ε) {k : ℕ}
     (hk : 0 < k) :
     IntegrableOn (fun y => (x - y)⁻¹ • ((y : ℂ) + α * I) ^ (-k : ℤ))
@@ -275,7 +256,7 @@ theorem integrableOn_hilbertKernel_zpow {α x ε : ℝ} (hα : α ≠ 0) (hε : 
       simp only [smul_eq_mul, RCLike.real_smul_eq_coe_mul, ofReal_inv_sub]
       exact (inv_sub_mul_zpow_succ hα hyx k).symm
 
-/-- GAPS and Synopsis 8.13: truncation of `(t + iα)^{-(k+1)}` in terms of the previous power. -/
+/-- GAPS 8.13, Synopsis 8.13: truncation of `(t + iα)^{-(k+1)}` in terms of the previous power. -/
 theorem hilbertTruncated_zpow_succ {α x : ℝ} (hα : α ≠ 0) {k : ℕ} (hk : 0 < k) {ε : ℝ}
     (hε : 0 < ε) :
     hilbertTruncated (fun t => ((t : ℂ) + α * I) ^ (-(k + 1 : ℕ) : ℤ)) ε x =
@@ -362,57 +343,7 @@ theorem hasHilbertTransformAt_zpow_add_mul_I {α : ℝ} (hα : α ≠ 0) {k : �
       filter_upwards [hpos] with ε hε
       exact (hilbertTruncated_zpow_succ hα hk0 hε).symm
 
-/-- GAPS entry 8.13: a finite sum of principal values, when each truncated kernel is integrable.
-Synopsis 8.13. -/
-theorem hasHilbertTransformAt_finset_sum {ι : Type*} [DecidableEq ι] {s : Finset ι}
-    {f : ι → ℝ → ℂ} {L : ι → ℂ} {x : ℝ}
-    (hH : ∀ i ∈ s, HasHilbertTransformAt (f i) (L i) x)
-    (hI : ∀ i ∈ s, ∀ᶠ ε in 𝓝[>] (0 : ℝ),
-      IntegrableOn (fun y => (x - y)⁻¹ • f i y) {y | ε < |x - y|}) :
-    HasHilbertTransformAt (fun t => ∑ i ∈ s, f i t) (∑ i ∈ s, L i) x := by
-  suffices ∀ s : Finset ι,
-      (∀ i ∈ s, HasHilbertTransformAt (f i) (L i) x) →
-      (∀ i ∈ s, ∀ᶠ ε in 𝓝[>] (0 : ℝ),
-        IntegrableOn (fun y => (x - y)⁻¹ • f i y) {y | ε < |x - y|}) →
-      HasHilbertTransformAt (fun t => ∑ i ∈ s, f i t) (∑ i ∈ s, L i) x by
-    exact this s hH hI
-  intro s
-  induction s using Finset.induction with
-  | empty =>
-    intro _ _
-    have hfun : (fun t : ℝ => ∑ i ∈ (∅ : Finset ι), f i t) = 0 := by
-      ext t
-      simp
-    rw [hfun, Finset.sum_empty]
-    exact hasHilbertTransformAt_zero (E := ℂ) x
-  | insert a s ha ih =>
-    intro hH hI
-    have hsum := ih (fun i hi => hH i (Finset.mem_insert_of_mem hi))
-      (fun i hi => hI i (Finset.mem_insert_of_mem hi))
-    have hIa := hI a (Finset.mem_insert_self a s)
-    have hpieces : ∀ᶠ ε in 𝓝[>] (0 : ℝ), ∀ i ∈ s,
-        IntegrableOn (fun y => (x - y)⁻¹ • f i y) {y | ε < |x - y|} :=
-      (Finset.eventually_all s).2 fun i hi => hI i (Finset.mem_insert_of_mem hi)
-    have hIs : ∀ᶠ ε in 𝓝[>] (0 : ℝ),
-        IntegrableOn (fun y => (x - y)⁻¹ • ∑ i ∈ s, f i y) {y | ε < |x - y|} := by
-      filter_upwards [hpieces] with ε hε
-      have hsumI : IntegrableOn (fun y => ∑ i ∈ s, (x - y)⁻¹ • f i y)
-          {y | ε < |x - y|} := integrable_finsetSum s hε
-      refine hsumI.congr_fun ?_ (measurableSet_lt_abs_sub ε x)
-      intro y _
-      dsimp
-      rw [← Finset.mul_sum]
-    have hHa := hH a (Finset.mem_insert_self a s)
-    have hfun : (fun t => ∑ i ∈ insert a s, f i t) =
-        f a + fun t => ∑ i ∈ s, f i t := by
-      ext t
-      simp [Finset.sum_insert ha]
-    have hL : (∑ i ∈ insert a s, L i) = L a + ∑ i ∈ s, L i := by
-      simp [Finset.sum_insert ha]
-    rw [hfun, hL]
-    exact hHa.add hsum hIa hIs
-
-/-- GAPS and Synopsis 8.13: every finite linear combination of `(t + iα)^{-e}`, `e ≥ 1`, is an
+/-- GAPS 8.13, Synopsis 8.13: every finite linear combination of `(t + iα)^{-e}`, `e ≥ 1`, is an
 eigenfunction with eigenvalue `-i sgn(α)`. -/
 theorem hasHilbertTransformAt_sum_zpow {α : ℝ} (hα : α ≠ 0) (x : ℝ) {s : Finset ℕ}
     {c : ℕ → ℂ} {e : ℕ → ℕ} (he : ∀ k ∈ s, 0 < e k) :
@@ -492,7 +423,7 @@ theorem cayley_nonneg_eq (n : ℕ) (t : ℝ) :
   simp only [zpow_natCast]
   ac_rfl
 
-/-- GAPS and Synopsis 8.13: for `n ≥ 0`, `φₙ` is the eigenfunction with eigenvalue `-i`. -/
+/-- GAPS 8.13, Synopsis 8.13: for `n ≥ 0`, `φₙ` is the eigenfunction with eigenvalue `-i`. -/
 theorem hasHilbertTransformAt_cayley_nonneg (n : ℕ) (x : ℝ) :
     HasHilbertTransformAt (fun t : ℝ => (1 + I * t) ^ (n : ℤ) / (1 - I * t) ^ ((n : ℤ) + 1))
       (-I * ((1 + I * x) ^ (n : ℤ) / (1 - I * x) ^ ((n : ℤ) + 1))) x := by
@@ -542,11 +473,11 @@ theorem cayley_neg_eq (p : ℕ) (hp : 0 < p) (t : ℝ) :
   simp only [neg_neg, zpow_natCast]
   ac_rfl
 
-/-- GAPS and Synopsis 8.13: `i - (-1) · i = 2i`. -/
-theorem I_sub_neg_one_mul : (I : ℂ) - (-1 : ℝ) * I = 2 * I := by
+/-- GAPS 8.13, Synopsis 8.13: `i - (-1) · i = 2i`. -/
+private theorem I_sub_neg_one_mul : (I : ℂ) - (-1 : ℝ) * I = 2 * I := by
   apply Complex.ext <;> simp [two_mul]
 
-/-- GAPS and Synopsis 8.13: for `n < 0`, `φₙ` is the eigenfunction with eigenvalue `i`. -/
+/-- GAPS 8.13, Synopsis 8.13: for `n < 0`, `φₙ` is the eigenfunction with eigenvalue `i`. -/
 theorem hasHilbertTransformAt_cayley_neg {n : ℤ} (hn : n < 0) (x : ℝ) :
     HasHilbertTransformAt (fun t : ℝ => (1 + I * t) ^ n / (1 - I * t) ^ (n + 1))
       (I * ((1 + I * x) ^ n / (1 - I * x) ^ (n + 1))) x := by
@@ -608,8 +539,10 @@ theorem hasHilbertTransformAt_cayley (n : ℤ) (x : ℝ) :
       simp [hn]
     simpa [hif] using hasHilbertTransformAt_cayley_neg hn' x
 
-/-- Synopsis 8.13: the functions `π^{-1/2} φₙ`, `n ∈ ℤ`, form an orthonormal basis of `L²(ℝ)`.
-GAPS entry 8.13; King, *Hilbert Transforms*, Vol. 1, §4.17, (4.338)–(4.344), pp. 196–197. -/
+/-- Synopsis 8.13: there are `vₙ ∈ L²(ℝ)`, `n ∈ ℤ`, a.e. equal to
+`π^{-1/2} (1 + it)ⁿ/(1 - it)^{n+1}`, that are orthonormal with dense span.
+GAPS 8.13, Synopsis 8.13; King, *Hilbert Transforms*, Vol. 1, §4.17, (4.338)–(4.344),
+pp. 196–197. -/
 theorem exists_orthonormal_cayley :
     ∃ v : ℤ → Lp ℂ 2 (volume : Measure ℝ),
       (∀ n, ⇑(v n) =ᵐ[volume]

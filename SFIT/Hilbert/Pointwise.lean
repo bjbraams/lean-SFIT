@@ -27,7 +27,9 @@ form, but not differentiability: on `(0, δ)` the Hölder bound is an integrable
 
 ## Main results
 
-* Proved: `hasHilbertTransformAt_of_differentiableAt`, `SchwartzMap.hasHilbertTransformAt`,
+* `hasHilbertTransformAt_of_integrableOn_Ioi_inv_smul_sub`: the symmetric form of the
+  principal value under absolute convergence.
+* `hasHilbertTransformAt_of_differentiableAt`, `SchwartzMap.hasHilbertTransformAt`,
   `hasHilbertTransformAt_of_holderOnWith`.
 
 GAPS entry 8.1; synopsis 8.1. Sources: King, *Hilbert Transforms*, Vol. 1, §3.2, (3.5)–(3.8),
@@ -40,6 +42,19 @@ open MeasureTheory Filter Set
 open scoped Real Topology
 
 namespace SFIT.Hilbert
+
+/-- If `t ↦ t⁻¹ • (f(x - t) - f(x + t))` is integrable on `(0, ∞)` for an integrable `f`, then the
+principal value `Hf(x)` exists and equals `π⁻¹ ∫_0^∞ (f(x - t) - f(x + t))/t dt`.
+GAPS 8.1, Synopsis 8.1; Grafakos, (5.1.5), p. 315. -/
+theorem hasHilbertTransformAt_of_integrableOn_Ioi_inv_smul_sub {E : Type*}
+    [NormedAddCommGroup E] [NormedSpace ℝ E] {f : ℝ → E} (hf : Integrable f) {x : ℝ}
+    (hg : IntegrableOn (fun t => t⁻¹ • (f (x - t) - f (x + t))) (Ioi 0)) :
+    HasHilbertTransformAt f (π⁻¹ • ∫ t in Ioi (0 : ℝ), t⁻¹ • (f (x - t) - f (x + t))) x := by
+  refine ((hg.continuousWithinAt_Ici_primitive_Ioi.mono Ioi_subset_Ici_self).const_smul
+      π⁻¹).congr' ?_
+  filter_upwards [self_mem_nhdsWithin] with ε (hε : 0 < ε)
+  exact (hilbertTruncated_eq_integral_Ioi le_rfl ENNReal.one_ne_top
+    (memLp_one_iff_integrable.2 hf) x hε).symm
 
 /-- Synopsis 8.1(b), general form: if `f : ℝ → ℂ` is integrable, continuous, and
 differentiable at `x`, the principal value exists at `x` and
@@ -59,18 +74,13 @@ theorem hasHilbertTransformAt_of_differentiableAt {f : ℝ → ℂ} (hc : Contin
   replace hq : IntegrableOn (fun t : ℝ => t⁻¹ • (f (x - t) - f (x + t))) (Ioi 0) := by
     refine hq.congr_fun (fun t _ => ?_) measurableSet_Ioi
     simp [g, div_eq_inv_mul]
-  have hlim := (hq.continuousWithinAt_Ici_primitive_Ioi.mono Ioi_subset_Ici_self).const_smul
-    π⁻¹
   have he' : ∫ t in Ioi (0 : ℝ), (f (x - t) - f (x + t)) / t =
       ∫ t in Ioi (0 : ℝ), t⁻¹ • (f (x - t) - f (x + t)) := by
     congr 1
     funext t
     simp only [Complex.real_smul, Complex.ofReal_inv, div_eq_inv_mul]
   rw [he', ← Complex.real_smul]
-  refine hlim.congr' ?_
-  filter_upwards [self_mem_nhdsWithin] with ε (hε : 0 < ε)
-  exact (hilbertTruncated_eq_integral_Ioi le_rfl ENNReal.one_ne_top
-    (memLp_one_iff_integrable.2 hi) x hε).symm
+  exact hasHilbertTransformAt_of_integrableOn_Ioi_inv_smul_sub hi hq
 
 /-- Synopsis 8.1(b): for a Schwartz function `φ` the principal value exists at every `x` and
 `Hφ(x) = π⁻¹ ∫_0^∞ (φ(x - t) - φ(x + t))/t dt`. GAPS entry 8.1; King, *Hilbert Transforms*,
@@ -157,20 +167,14 @@ theorem integrableOn_Ioi_inv_smul_sub_of_holderOnWith {E : Type*} [NormedAddComm
   exact (integrableOn_inv_smul_sub_Ioo_of_holderOnWith hf hδ hr hH).union
     (integrableOn_inv_smul_sub_Ici hf x hδ)
 
-/-- Synopsis 8.1(c): if `f ∈ L¹(ℝ, E)` is Hölder continuous of order `r ∈ (0, 1]` on a ball
-around `x`, the principal value `Hf(x)` exists. GAPS entry 8.1; King, *Hilbert Transforms*,
-Vol. 1, §3.2, p. 51. -/
+/-- Synopsis 8.1(c): if `f ∈ L¹(ℝ, E)` is Hölder continuous of order `r > 0` on a ball around
+`x`, the principal value `Hf(x)` exists and equals `π⁻¹ ∫_0^∞ (f(x - t) - f(x + t))/t dt`.
+GAPS 8.1, Synopsis 8.1; King, *Hilbert Transforms*, Vol. 1, §3.2, p. 51. -/
 theorem hasHilbertTransformAt_of_holderOnWith {E : Type*} [NormedAddCommGroup E]
     [NormedSpace ℝ E] {f : ℝ → E} (hf : Integrable f) {x δ : ℝ} (hδ : 0 < δ)
     {C r : NNReal} (hr : 0 < r) (hH : HolderOnWith C r f (Metric.ball x δ)) :
-    ∃ L, HasHilbertTransformAt f L x := by
-  have hg : IntegrableOn (fun t => t⁻¹ • (f (x - t) - f (x + t))) (Ioi 0) :=
-    integrableOn_Ioi_inv_smul_sub_of_holderOnWith hf hδ hr hH
-  refine ⟨π⁻¹ • ∫ t in Ioi (0 : ℝ), t⁻¹ • (f (x - t) - f (x + t)), ?_⟩
-  refine ((hg.continuousWithinAt_Ici_primitive_Ioi.mono Ioi_subset_Ici_self).const_smul
-      π⁻¹).congr' ?_
-  filter_upwards [self_mem_nhdsWithin] with ε (hε : 0 < ε)
-  exact (hilbertTruncated_eq_integral_Ioi le_rfl ENNReal.one_ne_top
-    (memLp_one_iff_integrable.2 hf) x hε).symm
+    HasHilbertTransformAt f (π⁻¹ • ∫ t in Ioi (0 : ℝ), t⁻¹ • (f (x - t) - f (x + t))) x :=
+  hasHilbertTransformAt_of_integrableOn_Ioi_inv_smul_sub hf
+    (integrableOn_Ioi_inv_smul_sub_of_holderOnWith hf hδ hr hH)
 
 end SFIT.Hilbert

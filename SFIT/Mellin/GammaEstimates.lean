@@ -42,17 +42,15 @@ open Set Filter Complex Asymptotics MeasureTheory Bornology
 
 namespace SFIT.Mellin
 
-/-- Multiplicative Stirling on a sector (GAPS entry 7.1 (i); synopsis 7.1): for `0 < δ < π`,
-`Γ(z) / (√(2π) z^{z-1/2} e^{-z}) - 1 = O(|z|⁻¹)` as `|z| → ∞` in `|arg z| ≤ π - δ`. PK,
-(2.1.8), p. 31. -/
+/-- Multiplicative Stirling on a sector: for `0 < δ < π`, `Γ(z) / (√(2π) z^{z-1/2} e^{-z}) - 1 =
+O(|z|⁻¹)` as `|z| → ∞` in `|arg z| ≤ π - δ`. GAPS 7.1 (i), Synopsis 7.1; PK, (2.1.8), p. 31. -/
 theorem isBigO_Gamma_div_stirling_sub_one {δ : ℝ} (hδ : 0 < δ) (hδπ : δ < Real.pi) :
     (fun z : ℂ => Gamma z / (Real.sqrt (2 * Real.pi) * z ^ (z - 1 / 2) * cexp (-z)) - 1)
       =O[cobounded ℂ ⊓ 𝓟 {z | |z.arg| ≤ Real.pi - δ}] fun z => ‖z‖⁻¹ := by
   sorry
 
-/-- Vertical Stirling (GAPS entry 7.1 (i); synopsis 7.1): uniformly for `σ` in a compact
-interval `[σ₁, σ₂]`,
-`|Γ(σ + iτ)| / (√(2π) |τ|^{σ-1/2} e^{-π|τ|/2}) - 1 = O(|τ|⁻¹)` as `|τ| → ∞`. PK, (2.1.13),
+/-- Vertical Stirling: uniformly for `σ` in a compact interval `[σ₁, σ₂]`, `|Γ(σ + iτ)| / (√(2π)
+|τ|^{σ-1/2} e^{-π|τ|/2}) - 1 = O(|τ|⁻¹)` as `|τ| → ∞`. GAPS 7.1 (i), Synopsis 7.1; PK, (2.1.13),
 p. 33. -/
 theorem isBigO_norm_Gamma_div_vertical_sub_one (σ₁ σ₂ : ℝ) :
     (fun p : ℝ × ℝ => ‖Gamma (p.1 + p.2 * I)‖ /
@@ -60,20 +58,18 @@ theorem isBigO_norm_Gamma_div_vertical_sub_one (σ₁ σ₂ : ℝ) :
       =O[𝓟 (Icc σ₁ σ₂) ×ˢ cocompact ℝ] fun p => |p.2|⁻¹ := by
   sorry
 
-/-- Gamma ratios on a sector (GAPS entry 7.1 (ii); synopsis 7.1): for `0 < δ < π` and
-`a, b ∈ ℂ`, `Γ(z+a) / (Γ(z+b) z^{a-b}) - 1 = O(|z|⁻¹)` as `|z| → ∞` in `|arg z| ≤ π - δ`. PK,
-(2.1.16), p. 34. -/
+/-- Gamma ratios on a sector: for `0 < δ < π` and `a, b ∈ ℂ`, `Γ(z+a) / (Γ(z+b) z^{a-b}) - 1 =
+O(|z|⁻¹)` as `|z| → ∞` in `|arg z| ≤ π - δ`. GAPS 7.1 (ii), Synopsis 7.1; PK, (2.1.16), p. 34. -/
 theorem isBigO_Gamma_add_div_Gamma_add_sub_one {δ : ℝ} (hδ : 0 < δ) (hδπ : δ < Real.pi)
     (a b : ℂ) :
     (fun z : ℂ => Gamma (z + a) / (Gamma (z + b) * z ^ (a - b)) - 1)
       =O[cobounded ℂ ⊓ 𝓟 {z | |z.arg| ≤ Real.pi - δ}] fun z => ‖z‖⁻¹ := by
   sorry
 
-/-- The generalized Stirling formula (GAPS entry 7.1 (iii); synopsis 7.1): for `α_r, β_r > 0`
-and `a_r, b_r ∈ ℂ`, with `L(s) = ∑_r log Γ(α_r s + a_r) - ∑_r log Γ(β_r s + b_r)`,
-`L(s) = -κ s log s + s(κ + log h) + (ϑ - 1/2) log s + log A₀ + O(|s|⁻¹)` as `|s| → ∞` in
-`|arg s| ≤ π - δ`. PK, (2.1.18), p. 36 (the constant `A₀` computed there by summing shifted
-Stirling formulas). -/
+/-- The generalized Stirling formula: for `α_r, β_r > 0` and `a_r, b_r ∈ ℂ`, with `L(s) = ∑_r log
+Γ(α_r s + a_r) - ∑_r log Γ(β_r s + b_r)`, `L(s) = -κ s log s + s(κ + log h) + (ϑ - 1/2) log s + log
+A₀ + O(|s|⁻¹)` as `|s| → ∞` in `|arg s| ≤ π - δ`. GAPS 7.1 (iii), Synopsis 7.1; PK, (2.1.18), p. 36
+(the constant `A₀` computed there by summing shifted Stirling formulas). -/
 theorem isBigO_sum_logGamma_sub {p q : ℕ} {δ : ℝ} (hδ : 0 < δ) (hδπ : δ < Real.pi)
     (α : Fin p → ℝ) (hα : ∀ r, 0 < α r) (a : Fin p → ℂ)
     (β : Fin q → ℝ) (hβ : ∀ r, 0 < β r) (b : Fin q → ℂ) :
@@ -85,19 +81,18 @@ theorem isBigO_sum_logGamma_sub {p q : ℕ} {δ : ℝ} (hδ : 0 < δ) (hδπ : �
       =O[cobounded ℂ ⊓ 𝓟 {s | |s.arg| ≤ Real.pi - δ}] fun s => ‖s‖⁻¹ := by
   sorry
 
-/-- Decay of the Fox `H` kernel on vertical lines (GAPS entry 7.2 (i); synopsis 7.2): for valid
-parameters and a line `Re s = c` carrying no pole of a numerator Gamma factor, there are `C, K`
-with `|K(c + iτ)| ≤ C (1 + |τ|)^K e^{-(π/2) Δ |τ|}`. PK, (2.4.4), p. 63. -/
+/-- Decay of the Fox `H` kernel on vertical lines: for valid parameters and a line `Re s = c`
+carrying no pole of a numerator Gamma factor, there are `C, K` with `|K(c + iτ)| ≤ C (1 + |τ|)^K
+e^{-(π/2) Δ |τ|}`. GAPS 7.2 (i), Synopsis 7.2; PK, (2.4.4), p. 63. -/
 theorem exists_norm_foxHKernel_vertical_le {P : FoxHParameters} (hP : P.Valid) {c : ℝ}
     (hc : P.LineAvoidsPoles c) :
     ∃ C K : ℝ, ∀ τ : ℝ, ‖foxHKernel P (c + τ * I)‖ ≤
       C * (1 + |τ|) ^ K * Real.exp (-(Real.pi / 2 * P.delta * |τ|)) := by
   sorry
 
-/-- Absolute convergence of the vertical Mellin–Barnes integral (GAPS entry 7.2 (i); synopsis
-7.2): for valid parameters with `Δ > 0`, a line `Re s = c` avoiding the numerator poles and
-`|Im w| < (π/2) Δ` (`z = e^w`), `τ ↦ K(c + iτ) e^{-(c+iτ) w}` is integrable. PK, (2.4.5),
-p. 63. -/
+/-- Absolute convergence of the vertical Mellin–Barnes integral: for valid parameters with `Δ > 0`,
+a line `Re s = c` avoiding the numerator poles and `|Im w| < (π/2) Δ` (`z = e^w`),
+`τ ↦ K(c + iτ) e^{-(c+iτ) w}` is integrable. GAPS 7.2 (i), Synopsis 7.2; PK, (2.4.5), p. 63. -/
 theorem integrable_foxHKernel_mul_cexp {P : FoxHParameters} (hP : P.Valid) {c : ℝ}
     (hc : P.LineAvoidsPoles c) {w : ℂ}
     (hw : |w.im| < Real.pi / 2 * P.delta) :

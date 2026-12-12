@@ -83,13 +83,13 @@ private theorem sub_ofReal_ne_zero_of_im_pos {z : ℂ} (hz : 0 < z.im) (t : ℝ)
   simp only [Complex.sub_im, ofReal_im, sub_zero] at him
   exact hz.ne' him
 
-/-- GAPS and Synopsis 8.7: `|1 / (z - t)| = 1 / √((z.re - t)² + z.im²)`. -/
+/-- GAPS 8.7, Synopsis 8.7: `|1 / (z - t)| = 1 / √((z.re - t)² + z.im²)`. -/
 private theorem norm_inv_sub_ofReal (z : ℂ) (t : ℝ) :
     ‖(z - ↑t)⁻¹‖ = ((z.re - t) ^ 2 + z.im ^ 2).sqrt⁻¹ := by
   rw [norm_inv, Complex.norm_eq_sqrt_sq_add_sq, Complex.sub_re, Complex.ofReal_re,
     Complex.sub_im, Complex.ofReal_im, sub_zero]
 
-/-- GAPS and Synopsis 8.7: the Cauchy kernel splits into the Poisson and conjugate Poisson kernels.
+/-- GAPS 8.7, Synopsis 8.7: the Cauchy kernel splits into the Poisson and conjugate Poisson kernels.
 For `y > 0`, `(i/π) / (u + i y) = P_y(u) + i Q_y(u)`. -/
 private theorem div_I_div_pi_eq_cauchyPDFReal_add_I_conjugatePoissonKernel
     {u : ℝ} {y : ℝ≥0} (hy : 0 < y) :
@@ -127,7 +127,7 @@ private theorem div_I_div_pi_eq_cauchyPDFReal_add_I_conjugatePoissonKernel
   rw [div_eq_mul_inv]
   ring_nf
 
-/-- GAPS and Synopsis 8.7: scaling identity `(a² + y²)^(-q/2) = y^(-q) (1 + ((a/y)²))^(-q/2)`. -/
+/-- GAPS 8.7, Synopsis 8.7: scaling identity `(a² + y²)^(-q/2) = y^(-q) (1 + ((a/y)²))^(-q/2)`. -/
 private theorem rpow_neg_sq_add_sq_eq_mul {x y t q : ℝ} (hy : 0 < y) :
     ((x - t) ^ 2 + y ^ 2) ^ (-q / 2) =
       (y ^ 2) ^ (-q / 2) * (1 + ‖(t - x) / y‖ ^ 2) ^ (-q / 2) := by
@@ -138,7 +138,7 @@ private theorem rpow_neg_sq_add_sq_eq_mul {x y t q : ℝ} (hy : 0 < y) :
     rw [← neg_sub t x, neg_div, neg_sq, Real.norm_eq_abs, ← sq_abs]
   rw [hbase, Real.mul_rpow (sq_nonneg y) (by positivity : 0 ≤ 1 + ((x - t) / y) ^ 2), hnorm]
 
-/-- GAPS and Synopsis 8.7: `t ↦ ((x - t)² + y²)^(-q/2)` is integrable for `q > 1` and `y > 0`. -/
+/-- GAPS 8.7, Synopsis 8.7: `t ↦ ((x - t)² + y²)^(-q/2)` is integrable for `q > 1` and `y > 0`. -/
 private theorem integrable_rpow_neg_sq_add_sq {x y q : ℝ} (hy : 0 < y) (hq : 1 < q) :
     Integrable (fun t : ℝ => ((x - t) ^ 2 + y ^ 2) ^ (-q / 2)) := by
   have h0 : Integrable (fun s : ℝ => (1 + ‖s‖ ^ 2) ^ (-q / 2)) :=
@@ -198,7 +198,7 @@ private theorem memLp_inv_sqrt_sq_add_sq {x y : ℝ} {p : ℝ≥0∞} (hp : 1 �
     congr 1
     ring
 
-/-- GAPS and Synopsis 8.7: `|f|` times the Cauchy kernel `1/√((x - t)² + y²)` is integrable. -/
+/-- GAPS 8.7, Synopsis 8.7: `|f|` times the Cauchy kernel `1/√((x - t)² + y²)` is integrable. -/
 private theorem integrable_abs_mul_inv_sqrt_sq_add_sq {f : ℝ → ℝ} {p : ℝ≥0∞} (hp : 1 ≤ p)
     (hp' : p ≠ ∞) (hf : MemLp f p) {x y : ℝ} (hy : 0 < y) :
     Integrable (fun t => |f t| * ((x - t) ^ 2 + y ^ 2).sqrt⁻¹) := by
@@ -224,7 +224,7 @@ private theorem integrable_div_sub_of_memLp {f : ℝ → ℝ} {p : ℝ≥0∞} (
   · apply le_of_eq
     rw [div_eq_mul_inv, norm_mul, norm_inv_sub_ofReal, Complex.norm_real, Real.norm_eq_abs]
 
-/-- GAPS and Synopsis 8.7: the Poisson kernel is at most `π⁻¹` times `1/√(u² + y²)`. -/
+/-- GAPS 8.7, Synopsis 8.7: the Poisson kernel is at most `π⁻¹` times `1/√(u² + y²)`. -/
 private theorem cauchyPDFReal_le_pi_inv_mul_inv_sqrt {y : ℝ≥0} (hy : 0 < y) (u : ℝ) :
     ProbabilityTheory.cauchyPDFReal 0 y u ≤
       π⁻¹ * ((u ^ 2 + (y : ℝ) ^ 2).sqrt⁻¹) := by
@@ -247,7 +247,7 @@ private theorem cauchyPDFReal_le_pi_inv_mul_inv_sqrt {y : ℝ≥0} (hy : 0 < y) 
     _ ≤ π⁻¹ * (1 * ((u ^ 2 + (y : ℝ) ^ 2).sqrt⁻¹)) := by gcongr
     _ = π⁻¹ * ((u ^ 2 + (y : ℝ) ^ 2).sqrt⁻¹) := by ring
 
-/-- GAPS and Synopsis 8.7: the conjugate Poisson kernel is at most `π⁻¹` times `1/√(u² + y²)`. -/
+/-- GAPS 8.7, Synopsis 8.7: the conjugate Poisson kernel is at most `π⁻¹` times `1/√(u² + y²)`. -/
 private theorem abs_conjugatePoissonKernel_le_pi_inv_mul_inv_sqrt (y u : ℝ) :
     |conjugatePoissonKernel y u| ≤ π⁻¹ * ((u ^ 2 + y ^ 2).sqrt⁻¹) := by
   rcases eq_or_ne (u ^ 2 + y ^ 2) 0 with h0 | h0
@@ -320,7 +320,7 @@ private theorem integrable_conjugatePoissonKernel_mul {f : ℝ → ℝ} {p : ℝ
             exact abs_conjugatePoissonKernel_le_pi_inv_mul_inv_sqrt (y : ℝ) (x - t)
       _ = π⁻¹ * (|f t| * (((x - t) ^ 2 + (y : ℝ) ^ 2).sqrt⁻¹)) := by ring
 
-/-- GAPS and Synopsis 8.7: multiplying the split Cauchy kernel by a real value `c`. -/
+/-- GAPS 8.7, Synopsis 8.7: multiplying the split Cauchy kernel by a real value `c`. -/
 private theorem mul_div_I_pi_sub_ofReal {c x : ℝ} {y : ℝ≥0} (hy : 0 < y) (t : ℝ) :
     (I / π) * ((c : ℂ) / (↑x + (y : ℝ) * I - ↑t)) =
       ((ProbabilityTheory.cauchyPDFReal 0 y (x - t) * c : ℝ) : ℂ) +
@@ -333,7 +333,7 @@ private theorem mul_div_I_pi_sub_ofReal {c x : ℝ} {y : ℝ≥0} (hy : 0 < y) (
   push_cast
   ring_nf
 
-/-- GAPS and Synopsis 8.7: the closed ball of radius `z₀.im / 2` lies in the upper half-plane. -/
+/-- GAPS 8.7, Synopsis 8.7: the closed ball of radius `z₀.im / 2` lies in the upper half-plane. -/
 private theorem im_pos_of_mem_closedBall_half_im {z₀ z : ℂ} (hz₀ : 0 < z₀.im)
     (hz : z ∈ Metric.closedBall z₀ (z₀.im / 2)) : 0 < z.im := by
   have hball : ‖z - z₀‖ ≤ z₀.im / 2 := mem_closedBall_iff_norm.mp hz
@@ -378,7 +378,7 @@ private theorem norm_inv_sq_sub_ofReal_le {z₀ z : ℂ} (hz₀ : 0 < z₀.im)
       rw [Complex.norm_eq_sqrt_sq_add_sq, Complex.sub_re, Complex.ofReal_re, Complex.sub_im,
         Complex.ofReal_im, sub_zero]
 
-/-- GAPS and Synopsis 8.7: derivative of `w ↦ c / (w - t)` in the upper half-plane. -/
+/-- GAPS 8.7, Synopsis 8.7: derivative of `w ↦ c / (w - t)` in the upper half-plane. -/
 private theorem hasDerivAt_const_div_sub_ofReal {c : ℂ} {t : ℝ} {z : ℂ} (hz : 0 < z.im) :
     HasDerivAt (fun w : ℂ => c / (w - ↑t)) (c * -((z - ↑t) ^ 2)⁻¹) z := by
   have hne : z - ↑t ≠ 0 := sub_ofReal_ne_zero_of_im_pos hz t
@@ -493,58 +493,36 @@ theorem hasHilbertTransformAt_cauchyPDFReal {y : ℝ≥0} (hy : 0 < y) (x : ℝ)
   rw [hfun, hval]
   exact h
 
-/-- GAPS entry 8.7: coercing a real principal value to `ℂ` preserves it. Synopsis 8.7. -/
-private theorem hasHilbertTransformAt_complex_of_real {f : ℝ → ℝ} {L x : ℝ}
-    (h : HasHilbertTransformAt f L x) :
-    HasHilbertTransformAt (fun t => (f t : ℂ)) (L : ℂ) x := by
-  rw [HasHilbertTransformAt]
-  refine (tendsto_ofReal_iff.mpr ?_).congr fun ε => (hilbertTruncated_ofReal f ε x).symm
-  simpa [HasHilbertTransformAt] using h
-
 /-- GAPS entry 8.7: the Hilbert transform of the Poisson kernel `P_y` is the conjugate Poisson
 kernel `Q_y` at every real point. Synopsis 8.7. -/
 private theorem hilbertTransform_cauchyPDFReal_eq {y : ℝ} (hy : 0 < y) (x : ℝ) :
     hilbertTransform (fun t => (ProbabilityTheory.cauchyPDFReal 0 ⟨y, hy.le⟩ t : ℂ)) x =
       (conjugatePoissonKernel y x : ℂ) := by
   have hy0 : 0 < (⟨y, hy.le⟩ : ℝ≥0) := NNReal.coe_pos.mp hy
-  exact (hasHilbertTransformAt_complex_of_real
+  exact (hasHilbertTransformAt_ofReal_iff.2
     (hasHilbertTransformAt_cauchyPDFReal hy0 x)).hilbertTransform_eq
 
-/-- GAPS entry 8.7: the Fourier integral of the Poisson kernel `P_y` is the two-sided exponential
-`ξ ↦ exp(-(2 π y |ξ|))`. Synopsis 8.7. -/
-private theorem fourier_cauchyPDFReal_eq_exp_neg {y : ℝ} (hy : 0 < y) (ξ : ℝ) :
-    𝓕 (fun x : ℝ => (ProbabilityTheory.cauchyPDFReal 0 ⟨y, hy.le⟩ x : ℂ)) ξ =
-      cexp (-(2 * π * y * |ξ|)) := by
-  let γ : ℝ≥0 := ⟨y, hy.le⟩
-  have hγ : γ ≠ 0 := by
-    intro h
-    exact hy.ne' (congrArg Subtype.val h)
-  let e : ℝ → ℂ := fun x => (Real.exp (-(2 * Real.pi * γ * |x|)) : ℂ)
-  have hcont : Continuous e := by fun_prop
-  have ha : 0 < 2 * Real.pi * (γ : ℝ) := by positivity
-  have hint : Integrable e := by
-    refine ((TauCeti.integrable_exp_neg_mul_abs ha).ofReal (𝕜 := ℂ)).congr
-      (Eventually.of_forall fun x => ?_)
-    simp only [e]
-    congr 1
-  have hFf : 𝓕 e = fun x => (ProbabilityTheory.cauchyPDFReal 0 γ x : ℂ) :=
-    funext (TauCeti.Probability.fourier_exp_neg_mul_abs_eq_cauchyPDFReal_zero_loc hγ)
-  have hintF : Integrable (𝓕 e) := by
-    rw [hFf]
-    exact (ProbabilityTheory.integrable_cauchyPDFReal (0 : ℝ)).ofReal (𝕜 := ℂ)
-  have hinv := hcont.fourierInv_fourier_eq hint hintF
-  have hneg : 𝓕 (𝓕 e) ξ = e (-ξ) := by
-    calc
-      𝓕 (𝓕 e) ξ = 𝓕⁻ (𝓕 e) (-ξ) := by
-        simpa [neg_neg] using (Real.fourierInv_eq_fourier_neg (𝓕 e) (-ξ)).symm
-      _ = e (-ξ) := by simp [hinv]
-  rw [hFf.symm, hneg]
-  simp only [e, abs_neg, Complex.ofReal_exp]
-  congr 1
-  have hcoe : (γ : ℝ) = y := rfl
-  rw [hcoe]
-  push_cast
-  ring
+/-- The Fourier integral of the Poisson kernel `P_γ` (`γ > 0`) is the two-sided exponential
+`ξ ↦ exp(-2πγ|ξ|)`; from TauCeti's characteristic function of the Cauchy distribution,
+`TauCeti.Probability.integral_exp_mul_I_mul_cauchyPDFReal_zero_loc`. GAPS 8.7, Synopsis 8.7. -/
+private theorem fourier_cauchyPDFReal_eq_exp_neg {γ : ℝ≥0} (hγ : γ ≠ 0) (ξ : ℝ) :
+    𝓕 (fun x : ℝ => (ProbabilityTheory.cauchyPDFReal 0 γ x : ℂ)) ξ =
+      cexp (-(2 * π * γ * |ξ|)) := by
+  have h := TauCeti.Probability.integral_exp_mul_I_mul_cauchyPDFReal_zero_loc hγ (-(2 * π * ξ))
+  have he : |(-(2 * π * ξ))| = 2 * π * |ξ| := by
+    rw [abs_neg, abs_mul, abs_mul, abs_of_pos Real.pi_pos, abs_two]
+  rw [he, Complex.ofReal_exp] at h
+  rw [Real.fourier_real_eq_integral_exp_smul]
+  calc _ = ∫ x : ℝ, cexp (↑(-(2 * π * ξ)) * ↑x * I) *
+        (ProbabilityTheory.cauchyPDFReal 0 γ x : ℂ) := by
+        refine integral_congr_ae (Eventually.of_forall fun v => ?_)
+        simp only [smul_eq_mul]
+        push_cast
+        ring_nf
+    _ = _ := by
+        rw [h]
+        push_cast
+        ring_nf
 
 /-- GAPS entry 8.7: the Poisson kernel lies in `L²`, and its `L²` Fourier transform is the
 two-sided exponential. Synopsis 8.7. -/
@@ -576,7 +554,8 @@ private theorem fourier_cauchyPDFReal_toLp {y : ℝ} (hy : 0 < y) :
     (ProbabilityTheory.integrable_cauchyPDFReal (0 : ℝ)).ofReal (𝕜 := ℂ)
   refine ⟨h2, ?_⟩
   filter_upwards [hintP.coeFn_fourier_toLp h2] with ξ hξ
-  rw [hξ, fourier_cauchyPDFReal_eq_exp_neg hy]
+  rw [hξ]
+  exact fourier_cauchyPDFReal_eq_exp_neg hγ ξ
 
 /-- Synopsis 8.7: for `y > 0`, `Q_y ∈ L²` and its (`L²`) Fourier transform is
 `ξ ↦ -i sgn(ξ) e^{-2πy|ξ|}`. GAPS entry 8.7; Grafakos, (5.1.19), p. 318. -/

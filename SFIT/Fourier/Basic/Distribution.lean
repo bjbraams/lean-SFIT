@@ -6,6 +6,7 @@ Authors: Bastiaan J Braams
 module
 
 public import TauCeti.Analysis.Distribution.TemperedDistribution.ChangeOfVariables
+public import TauCeti.Topology.Algebra.Module.Determinant
 
 /-!
 # Translation, reflection, dilation and homogeneity of tempered distributions
@@ -30,7 +31,7 @@ pp. 132–133.
 
 public noncomputable section
 
-open MeasureTheory
+open MeasureTheory Module
 open scoped SchwartzMap
 
 namespace SFIT.Fourier
@@ -129,6 +130,30 @@ theorem dilate_def {a : ℝ} (ha : a ≠ 0) :
       (hasTemperateGrowth_const_smul a) (hasTemperateGrowth_const_smul a⁻¹) :=
   rfl
 
+/-- Evaluation of a translate: `(τ_y u)(φ) = u(P φ)`, with `P` the pushforward along `x ↦ x - y`,
+which is `φ(· + y)` by `pushforwardCLM_subRight_apply`. GAPS 3.2, Synopsis 3.2; Grafakos,
+Definition 2.3.11, p. 124. -/
+theorem translate_apply (y : V) (u : 𝓢'(V, F)) (φ : 𝓢(V, ℂ)) :
+    translate F y u φ = u (SchwartzMap.pushforwardCLM ℂ (Equiv.subRight y)
+      (hasTemperateGrowth_sub_const y) (hasTemperateGrowth_add_const y) φ) :=
+  TemperedDistribution.compCLM_apply_apply _ _ u φ
+
+/-- Evaluation of a reflection: `ũ(φ) = u(P φ)`, with `P` the pushforward along `x ↦ -x`,
+which is `φ(-·)` by `pushforwardCLM_neg_apply`. GAPS 3.2, Synopsis 3.2; Grafakos,
+Definition 2.3.11, p. 124. -/
+theorem reflect_apply (u : 𝓢'(V, F)) (φ : 𝓢(V, ℂ)) :
+    reflect F u φ = u (SchwartzMap.pushforwardCLM ℂ (Equiv.neg V) hasTemperateGrowth_neg
+      hasTemperateGrowth_neg φ) :=
+  TemperedDistribution.compCLM_apply_apply _ _ u φ
+
+/-- Evaluation of a dilation: `u(a ·)(φ) = u(P φ)`, with `P` the pushforward along `x ↦ a x`,
+which is `|a|^{-n} φ(a⁻¹ ·)` by `pushforwardCLM_dilation_apply`. GAPS 3.2, Synopsis 3.2;
+Grafakos, Definition 2.3.11, p. 124. -/
+theorem dilate_apply {a : ℝ} (ha : a ≠ 0) (u : 𝓢'(V, F)) (φ : 𝓢(V, ℂ)) :
+    dilate F ha u φ = u (SchwartzMap.pushforwardCLM ℂ (dilationEquiv ha)
+      (hasTemperateGrowth_const_smul a) (hasTemperateGrowth_const_smul a⁻¹) φ) :=
+  TemperedDistribution.compCLM_apply_apply _ _ u φ
+
 /-- **Homogeneity of degree `γ`**: `u(a ·) = a^γ u` for every `a > 0`. For a locally integrable
 function of temperate growth this is the pointwise homogeneity `u(ax) = a^γ u(x)`; `δ₀` is
 homogeneous of degree `-n`. Grafakos, *Classical Fourier Analysis*, Exercise 2.3.9, p. 132;
@@ -167,6 +192,113 @@ theorem IsHomogeneous.add {u v : 𝓢'(V, F)} {γ : ℂ} (hu : IsHomogeneous u �
   rw [map_add, hu a ha, hv a ha, smul_add]
 
 end TVS
+
+section Pushforward
+
+/-! ### Jacobians and the Schwartz pushforwards behind the pullbacks -/
+
+/-- Translation has Jacobian determinant of absolute value one. `GAPS.md` entry 3.2.
+Synopsis 3.2. -/
+theorem abs_det_fderiv_subRight (y x : V) :
+    |(fderiv ℝ (⇑(Equiv.subRight y)) x).det| = 1 := by
+  have hfun : (⇑(Equiv.subRight y) : V → V) = fun z => id z - y := by
+    ext z
+    exact Equiv.subRight_apply y z
+  rw [hfun, fderiv_sub_const, fderiv_id, ContinuousLinearMap.det_id, abs_one]
+
+/-- The inverse translation has Jacobian determinant of absolute value one.
+`GAPS.md` entry 3.2. Synopsis 3.2. -/
+theorem abs_det_fderiv_subRight_symm (y x : V) :
+    |(fderiv ℝ (⇑(Equiv.subRight y).symm) x).det| = 1 := by
+  have hfun : (⇑(Equiv.subRight y).symm : V → V) = fun z => id z + y := by
+    ext z
+    exact Equiv.subRight_symm_apply y z
+  rw [hfun, fderiv_add_const, fderiv_id, ContinuousLinearMap.det_id, abs_one]
+
+/-- Negation has Jacobian determinant of absolute value one. `GAPS.md` entry 3.2. Synopsis 3.2. -/
+theorem abs_det_fderiv_neg (x : V) : |(fderiv ℝ (fun z : V => -z) x).det| = 1 := by
+  rw [show (fun z : V => -z) = fun z => -id z from rfl, fderiv_fun_neg, fderiv_id]
+  have hsmul : (-ContinuousLinearMap.id ℝ V : V →L[ℝ] V) =
+      (-1 : ℝ) • ContinuousLinearMap.id ℝ V := by
+    ext v
+    simp
+  rw [hsmul, ContinuousLinearMap.det_smul, ContinuousLinearMap.det_id, mul_one, abs_pow,
+    abs_neg, abs_one, one_pow]
+
+/-- `Equiv.neg` has Jacobian determinant of absolute value one. `GAPS.md` entry 3.2.
+Synopsis 3.2. -/
+theorem abs_det_fderiv_equiv_neg (x : V) : |(fderiv ℝ (⇑(Equiv.neg V)) x).det| = 1 := by
+  have hfun : (⇑(Equiv.neg V) : V → V) = fun z => -z := by
+    rw [Equiv.neg_apply]
+  rw [hfun, abs_det_fderiv_neg]
+
+/-- Dilation by `a` has Jacobian determinant of absolute value `|a| ^ dim`. `GAPS.md` entry 3.2.
+Synopsis 3.2. -/
+theorem abs_det_fderiv_const_smul (a : ℝ) (x : V) :
+    |(fderiv ℝ (fun y : V => a • y) x).det| = |a| ^ finrank ℝ V := by
+  rw [show (fun y : V => a • y) = fun y => a • id y from rfl,
+    fderiv_fun_const_smul differentiableAt_id, fderiv_id, ContinuousLinearMap.det_smul,
+    ContinuousLinearMap.det_id, mul_one, abs_pow]
+
+variable [FiniteDimensional ℝ V]
+
+/-- Pushforward along `x ↦ x - y` is translation of the argument by `y`. `GAPS.md` entry 3.2.
+Synopsis 3.2. -/
+theorem pushforwardCLM_subRight_apply (y : V) (φ : 𝓢(V, ℂ)) (x : V) :
+    SchwartzMap.pushforwardCLM ℂ (Equiv.subRight y) (hasTemperateGrowth_sub_const y)
+      (hasTemperateGrowth_add_const y) φ x = φ (x + y) := by
+  refine Eq.trans (SchwartzMap.pushforwardCLM_apply ℂ (hasTemperateGrowth_sub_const y)
+    (hasTemperateGrowth_add_const y) φ x) ?_
+  refine Eq.trans (congrArg (fun r : ℝ => ((r : ℝ) : ℂ) • φ ((Equiv.subRight y).symm x))
+    (abs_det_fderiv_subRight_symm y x)) ?_
+  refine Eq.trans (congrArg (fun z : ℂ => z • φ ((Equiv.subRight y).symm x))
+    Complex.ofReal_one) ?_
+  exact (one_smul ℂ _).trans (congrArg φ (Equiv.subRight_symm_apply y x))
+
+/-- Pushforward along `x ↦ -x` is precomposition with negation. `GAPS.md` entry 3.2.
+Synopsis 3.2. -/
+theorem pushforwardCLM_neg_apply (φ : 𝓢(V, ℂ)) (x : V) :
+    SchwartzMap.pushforwardCLM ℂ (Equiv.neg V) hasTemperateGrowth_neg hasTemperateGrowth_neg φ x =
+      φ (-x) := by
+  refine Eq.trans (SchwartzMap.pushforwardCLM_apply ℂ hasTemperateGrowth_neg
+    hasTemperateGrowth_neg φ x) ?_
+  refine Eq.trans (congrArg
+    (fun e : V ≃ V => ((|(fderiv ℝ (⇑e) x).det| : ℝ) : ℂ) • φ (e x)) Equiv.neg_symm) ?_
+  refine Eq.trans (congrArg (fun r : ℝ => ((r : ℝ) : ℂ) • φ ((Equiv.neg V) x))
+    (abs_det_fderiv_equiv_neg x)) ?_
+  refine Eq.trans (congrArg (fun z : ℂ => z • φ ((Equiv.neg V) x)) Complex.ofReal_one) ?_
+  exact (one_smul ℂ _).trans (congrArg φ (congrFun (Equiv.neg_apply V) x))
+
+/-- Pushforward along `x ↦ a x` multiplies by `|a|⁻¹ ^ dim` and dilates the argument.
+`GAPS.md` entry 3.2. Synopsis 3.2. -/
+theorem pushforwardCLM_dilation_apply {a : ℝ} (ha : a ≠ 0) (φ : 𝓢(V, ℂ)) (x : V) :
+    SchwartzMap.pushforwardCLM ℂ (dilationEquiv ha) (hasTemperateGrowth_const_smul a)
+      (hasTemperateGrowth_const_smul a⁻¹) φ x =
+      ((|a|⁻¹ ^ finrank ℝ V : ℝ) : ℂ) • φ (a⁻¹ • x) := by
+  have hsymm : (⇑(dilationEquiv ha).symm : V → V) = fun y => a⁻¹ • y := by
+    ext y
+    exact dilationEquiv_symm_apply ha y
+  refine Eq.trans (SchwartzMap.pushforwardCLM_apply ℂ (hasTemperateGrowth_const_smul a)
+    (hasTemperateGrowth_const_smul a⁻¹) φ x) ?_
+  rw [hsymm, abs_det_fderiv_const_smul, abs_inv]
+  rfl
+
+/-- Pushforward along `x ↦ a⁻¹ x` multiplies by `|a| ^ dim` and dilates by `a`.
+`GAPS.md` entry 3.2. Synopsis 3.2. -/
+theorem pushforwardCLM_dilation_inv_apply {a : ℝ} (ha : a ≠ 0) (φ : 𝓢(V, ℂ)) (x : V) :
+    SchwartzMap.pushforwardCLM ℂ (dilationEquiv (inv_ne_zero ha))
+      (hasTemperateGrowth_const_smul a⁻¹) (hasTemperateGrowth_const_smul (a⁻¹)⁻¹) φ x =
+      ((|a| ^ finrank ℝ V : ℝ) : ℂ) • φ (a • x) := by
+  have hsymm : (⇑(dilationEquiv (inv_ne_zero ha)).symm : V → V) =
+      fun y => (a⁻¹)⁻¹ • y := by
+    ext y
+    exact dilationEquiv_symm_apply (inv_ne_zero ha) y
+  refine Eq.trans (SchwartzMap.pushforwardCLM_apply ℂ (hasTemperateGrowth_const_smul a⁻¹)
+    (hasTemperateGrowth_const_smul (a⁻¹)⁻¹) φ x) ?_
+  rw [hsymm, abs_det_fderiv_const_smul, inv_inv]
+  rfl
+
+end Pushforward
 
 section Function
 

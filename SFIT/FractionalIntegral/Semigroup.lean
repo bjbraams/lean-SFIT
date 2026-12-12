@@ -5,7 +5,7 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import SFIT.FractionalIntegral.Basic.RiemannLiouville
+public import SFIT.FractionalIntegral.Basic
 public import Mathlib.MeasureTheory.Integral.Prod
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 
@@ -64,7 +64,7 @@ theorem riemannLiouvilleIntegral_sub_cpow {α β : ℂ} (hα : 0 < α.re) (hβ :
     riemannLiouvilleIntegral α a (fun y ↦ ((y - a : ℝ) : ℂ) ^ (β - 1)) x =
       Complex.Gamma β / Complex.Gamma (α + β) * ((x - a : ℝ) : ℂ) ^ (α + β - 1) := by
   have h := DLMF.AlgebraicAnalytic.fractionalIntegral_cpow (α := α) (μ := β - 1) hα
-    (by simp; linarith) (sub_pos.mpr hx)
+    (by rw [Complex.sub_re, Complex.one_re]; linarith) (sub_pos.mpr hx)
   rw [DLMF.AlgebraicAnalytic.fractionalIntegral_def] at h
   rw [riemannLiouvilleIntegral_def, smul_eq_mul]
   have hs := intervalIntegral.integral_comp_add_right
@@ -124,36 +124,34 @@ theorem integral_Ioo_sub_rpow_mul_sub_rpow {A B : ℝ} (hA : 0 < A) (hB : 0 < B)
 
 /-! ### Integrability of the kernel on a square -/
 
-/-- The Riemann–Liouville kernel `1_{y < x} (x - y) ^ (α - 1)` on `ℝ × ℝ`, as a function of
-`p = (x, y)`. GAPS and Synopsis 13.1. -/
-@[expose]
-def riemannLiouvilleKernel (α : ℂ) (p : ℝ × ℝ) : ℂ :=
-  if p.2 < p.1 then ((p.1 - p.2 : ℝ) : ℂ) ^ (α - 1) else 0
+/-- For `u ∈ (a, b)`, `(u, ∞) ∩ (a, b) = (u, b)`. GAPS 13.1, Synopsis 13.1. -/
+private theorem Ioi_inter_Ioo_of_mem {a b u : ℝ} (hu : u ∈ Ioo a b) :
+    Ioi u ∩ Ioo a b = Ioo u b := by
+  ext x
+  exact ⟨fun h ↦ ⟨h.1, h.2.2⟩, fun h ↦ ⟨h.1, ⟨hu.1.trans h.1, h.2⟩⟩⟩
 
-/-- The defining formula of `riemannLiouvilleKernel`. GAPS and Synopsis 13.1. -/
-theorem riemannLiouvilleKernel_def (α : ℂ) (p : ℝ × ℝ) :
-    riemannLiouvilleKernel α p = if p.2 < p.1 then ((p.1 - p.2 : ℝ) : ℂ) ^ (α - 1) else 0 :=
-  rfl
+/-- On `u ∈ (a, b)`, the kernel weight `(b - u) ^ re α / re α` is at most its value at `u = a`.
+GAPS 13.1, Synopsis 13.1. -/
+private theorem rpow_div_le_of_mem_Ioo {α : ℂ} (hα : 0 < α.re) {a b u : ℝ} (hu : u ∈ Ioo a b)
+    (c : ℝ) (hc : 0 ≤ c) :
+    (b - u) ^ α.re / α.re * c ≤ (b - a) ^ α.re / α.re * c :=
+  mul_le_mul_of_nonneg_right (div_le_div_of_nonneg_right
+    (Real.rpow_le_rpow (sub_nonneg.mpr hu.2.le) (sub_le_sub_left hu.1.le _) hα.le) hα.le) hc
 
-/-- The one-sided power kernel is jointly measurable for every complex order.
-GAPS and Synopsis 13.1(i). -/
-theorem measurable_riemannLiouvilleKernel (α : ℂ) : Measurable (riemannLiouvilleKernel α) := by
-  unfold riemannLiouvilleKernel
-  apply Measurable.ite (measurableSet_lt measurable_snd measurable_fst) ?_ measurable_const
-  fun_prop
-
-/-- A general Tonelli criterion: if the sections `t ↦ K (t, u)` have integrable norms with
-integral `w u` for almost every `u`, and `w · ‖f‖` is integrable, then `K (t, u) • f u` is
-integrable on the square. GAPS and Synopsis 13.1. -/
-theorem integrable_prod_smul_of_integral_norm {μ : Measure ℝ} [SFinite μ] {K : ℝ × ℝ → ℂ}
-    (hK : Measurable K) {f : ℝ → E} (hf : AEStronglyMeasurable f μ) {w : ℝ → ℝ}
-    (hsec : ∀ᵐ u ∂μ, Integrable (fun t ↦ ‖K (t, u)‖) μ ∧ ∫ t, ‖K (t, u)‖ ∂μ = w u)
-    (hw : Integrable (fun u ↦ w u * ‖f u‖) μ) :
-    Integrable (fun p : ℝ × ℝ ↦ K p • f p.2) (μ.prod μ) := by
+/-- A Tonelli criterion: if the sections `t ↦ K (t, u)` have integrable norms with integral
+`w u` for almost every `u`, and `w · ‖f‖` is integrable, then `K (t, u) • f u` is integrable on
+the product. GAPS 13.1, Synopsis 13.1. -/
+theorem integrable_prod_smul_of_integral_norm {X Y : Type*} [MeasurableSpace X]
+    [MeasurableSpace Y] {μ : Measure X} {ν : Measure Y} [SFinite μ] [SFinite ν]
+    {K : X × Y → ℂ} (hK : Measurable K) {f : Y → E} (hf : AEStronglyMeasurable f ν)
+    {w : Y → ℝ}
+    (hsec : ∀ᵐ u ∂ν, Integrable (fun t ↦ ‖K (t, u)‖) μ ∧ ∫ t, ‖K (t, u)‖ ∂μ = w u)
+    (hw : Integrable (fun u ↦ w u * ‖f u‖) ν) :
+    Integrable (fun p : X × Y ↦ K p • f p.2) (μ.prod ν) := by
   refine (integrable_prod_iff' (hK.aestronglyMeasurable.smul hf.comp_snd)).mpr ⟨?_, ?_⟩
   · filter_upwards [hsec] with u hu
     have hm : AEStronglyMeasurable (fun t ↦ K (t, u)) μ :=
-      (hK.comp (by fun_prop : Measurable fun t : ℝ ↦ (t, u))).aestronglyMeasurable
+      (hK.comp (measurable_prodMk_right (y := u))).aestronglyMeasurable
     have hKu : Integrable (fun t ↦ K (t, u)) μ := (integrable_norm_iff hm).mp hu.1
     exact hKu.smul_const (f u)
   · refine hw.congr ?_
@@ -174,9 +172,7 @@ theorem integral_norm_riemannLiouvilleKernel_left {α : ℂ} (hα : 0 < α.re) {
       rw [Complex.norm_cpow_eq_rpow_re_of_pos (sub_pos.mpr hx)]
       simp
     · simp [riemannLiouvilleKernel, hx]
-  have hC : Ioi u ∩ Ioo a b = Ioo u b := by
-    ext x
-    exact ⟨fun h ↦ ⟨h.1, h.2.2⟩, fun h ↦ ⟨h.1, ⟨hu.1.trans h.1, h.2⟩⟩⟩
+  have hC : Ioi u ∩ Ioo a b = Ioo u b := Ioi_inter_Ioo_of_mem hu
   rw [hW, integral_indicator measurableSet_Ioi, Measure.restrict_restrict measurableSet_Ioi, hC,
     ← integral_Ioc_eq_integral_Ioo, ← intervalIntegral.integral_of_le hu.2.le,
     intervalIntegral.integral_comp_sub_right (fun x : ℝ ↦ x ^ (α.re - 1)), sub_self,
@@ -200,9 +196,7 @@ theorem integrable_riemannLiouvilleKernel_smul {α : ℂ} (hα : 0 < α.re) {a b
     filter_upwards [ae_restrict_mem measurableSet_Ioo] with u hu
     rw [Real.norm_of_nonneg (mul_nonneg
       (div_nonneg (Real.rpow_nonneg (sub_nonneg.mpr hu.2.le) _) hα.le) (norm_nonneg _))]
-    exact mul_le_mul_of_nonneg_right (div_le_div_of_nonneg_right
-      (Real.rpow_le_rpow (sub_nonneg.mpr hu.2.le) (sub_le_sub_left hu.1.le _) hα.le) hα.le)
-      (norm_nonneg _)
+    exact rpow_div_le_of_mem_Ioo hα hu _ (norm_nonneg _)
 
 /-- The section of the Riemann–Liouville kernel at `x ∈ (a, b)` integrates to the integral
 defining `I^α_{a+} f (x)`. GAPS and Synopsis 13.1. -/
@@ -214,9 +208,7 @@ theorem integral_riemannLiouvilleKernel_smul_eq {α : ℂ} {a b x : ℝ} (hx : x
       (Iio x).indicator (fun y ↦ ((x - y : ℝ) : ℂ) ^ (α - 1) • f y) := by
     funext y
     by_cases hy : y < x <;> simp [riemannLiouvilleKernel, hy]
-  have hC : Iio x ∩ Ioo a b = Ioo a x := by
-    ext y
-    exact ⟨fun h ↦ ⟨h.2.1, h.1⟩, fun h ↦ ⟨h.2, ⟨h.1, h.2.trans hx.2⟩⟩⟩
+  have hC : Iio x ∩ Ioo a b = Ioo a x := by rw [Set.Iio_inter_Ioo, min_eq_left hx.2.le]
   rw [hW, integral_indicator measurableSet_Iio, Measure.restrict_restrict measurableSet_Iio, hC,
     intervalIntegral.integral_of_le hx.1.le, integral_Ioc_eq_integral_Ioo]
 
@@ -265,9 +257,7 @@ theorem integral_norm_riemannLiouvilleIntegral_le {α : ℂ} (hα : 0 < α.re) {
     intro y hy
     simp only [norm_smul, integral_mul_const]
     rw [integral_norm_riemannLiouvilleKernel_left hα hy]
-    exact mul_le_mul_of_nonneg_right (div_le_div_of_nonneg_right
-      (Real.rpow_le_rpow (sub_nonneg.mpr hy.2.le) (sub_le_sub_left hy.1.le _) hα.le) hα.le)
-      (norm_nonneg _)
+    exact rpow_div_le_of_mem_Ioo hα hy _ (norm_nonneg _)
   calc ∫ x, ‖riemannLiouvilleIntegral α a f x‖ ∂μ
       ≤ ∫ x, ‖Complex.Gamma α‖⁻¹ * ∫ y, ‖riemannLiouvilleKernel α (x, y) • f y‖ ∂μ ∂μ :=
         setIntegral_mono_on (integrableOn_riemannLiouvilleIntegral hα hf).norm
@@ -303,9 +293,7 @@ private theorem integral_norm_triangleKernel {α β : ℂ} (hα : 0 < α.re) (h�
     ∫ t in Ioo a x, ‖triangleKernel α β x (t, u)‖ =
       Real.Gamma α.re * Real.Gamma β.re / Real.Gamma (α.re + β.re) *
         (x - u) ^ (α.re + β.re - 1) := by
-  have hC : Ioi u ∩ Ioo a x = Ioo u x := by
-    ext t
-    exact ⟨fun h ↦ ⟨h.1, h.2.2⟩, fun h ↦ ⟨h.1, ⟨hu.1.trans h.1, h.2⟩⟩⟩
+  have hC : Ioi u ∩ Ioo a x = Ioo u x := Ioi_inter_Ioo_of_mem hu
   calc ∫ t in Ioo a x, ‖triangleKernel α β x (t, u)‖
       = ∫ t in Ioo a x, (Ioi u).indicator
           (fun t ↦ (x - t) ^ (α.re - 1) * (t - u) ^ (β.re - 1)) t := by
@@ -340,6 +328,36 @@ private theorem integrable_triangleKernel_smul {α β : ℂ} (hα : 0 < α.re) (
 
 variable [CompleteSpace E]
 
+omit [CompleteSpace E] in
+/-- The `t`-section of the triangle integrand is `(x - t)^{α-1} • ∫_a^t (t - u)^{β-1} • f u`.
+GAPS 13.2, Synopsis 13.2. -/
+private theorem integral_triangleKernel_smul_right (α β : ℂ) {a x t : ℝ} (f : ℝ → E)
+    (ht : t ∈ Ioo a x) :
+    ∫ u in Ioo a x, triangleKernel α β x (t, u) • f u =
+      ((x - t : ℝ) : ℂ) ^ (α - 1) • ∫ u in a..t, ((t - u : ℝ) : ℂ) ^ (β - 1) • f u := by
+  have he : (fun u ↦ triangleKernel α β x (t, u) • f u) = (Iio t).indicator
+      (fun u ↦ ((x - t : ℝ) : ℂ) ^ (α - 1) • (((t - u : ℝ) : ℂ) ^ (β - 1) • f u)) := by
+    funext u
+    by_cases h : u < t <;> simp [triangleKernel, h, mul_smul]
+  have hs : Iio t ∩ Ioo a x = Ioo a t := by rw [Set.Iio_inter_Ioo, min_eq_left ht.2.le]
+  rw [he, integral_indicator measurableSet_Iio, Measure.restrict_restrict measurableSet_Iio, hs,
+    integral_smul, intervalIntegral.integral_of_le ht.1.le, integral_Ioc_eq_integral_Ioo]
+
+/-- The `u`-section of the triangle integrand is the Beta value
+`Γ(α) Γ(β) / Γ(α + β) (x - u)^{α+β-1} • f u`. GAPS 13.2, Synopsis 13.2. -/
+private theorem integral_triangleKernel_smul_left {α β : ℂ} (hα : 0 < α.re) (hβ : 0 < β.re)
+    {a x u : ℝ} (f : ℝ → E) (hu : u ∈ Ioo a x) :
+    ∫ t in Ioo a x, triangleKernel α β x (t, u) • f u =
+      (Complex.Gamma α * Complex.Gamma β / Complex.Gamma (α + β) *
+        ((x - u : ℝ) : ℂ) ^ (α + β - 1)) • f u := by
+  have he : (fun t ↦ triangleKernel α β x (t, u) • f u) = (Ioi u).indicator
+      (fun t ↦ (((x - t : ℝ) : ℂ) ^ (α - 1) * ((t - u : ℝ) : ℂ) ^ (β - 1)) • f u) := by
+    funext t
+    by_cases h : u < t <;> simp [triangleKernel, h]
+  rw [he, integral_indicator measurableSet_Ioi, Measure.restrict_restrict measurableSet_Ioi,
+    Ioi_inter_Ioo_of_mem hu, integral_smul_const, ← integral_Ioc_eq_integral_Ioo,
+    ← intervalIntegral.integral_of_le hu.2.le, integral_sub_cpow_mul_sub_cpow hα hβ hu.2]
+
 /-- The semigroup law at a point: for `0 < re α`, `0 < re β`, `a ≤ x` and `f` such that
 `u ↦ (x - u) ^ (re α + re β - 1) ‖f u‖` is integrable on `(a, x)` (absolute convergence of the
 triangle integral), `I^α_{a+} I^β_{a+} f (x) = I^{α+β}_{a+} f (x)`. Synopsis 13.2; GAPS entry
@@ -355,35 +373,12 @@ theorem riemannLiouvilleIntegral_riemannLiouvilleIntegral_of_integrableOn {α β
   set μ := volume.restrict (Ioo a x)
   set G : ℝ × ℝ → E := fun p ↦ triangleKernel α β x p • f p.2
   have hGi : Integrable G (μ.prod μ) := integrable_triangleKernel_smul hα hβ hm hw
-  have hA : ∀ t ∈ Ioo a x, ∫ u, G (t, u) ∂μ =
-      ((x - t : ℝ) : ℂ) ^ (α - 1) • ∫ u in a..t, ((t - u : ℝ) : ℂ) ^ (β - 1) • f u := by
-    intro t ht
-    have he : (fun u ↦ G (t, u)) = (Iio t).indicator
-        (fun u ↦ ((x - t : ℝ) : ℂ) ^ (α - 1) • (((t - u : ℝ) : ℂ) ^ (β - 1) • f u)) := by
-      funext u
-      by_cases h : u < t <;> simp [G, triangleKernel, h, mul_smul]
-    have hs : Iio t ∩ Ioo a x = Ioo a t := by
-      ext u
-      exact ⟨fun h ↦ ⟨h.2.1, h.1⟩, fun h ↦ ⟨h.2, ⟨h.1, h.2.trans ht.2⟩⟩⟩
-    rw [he, integral_indicator measurableSet_Iio, Measure.restrict_restrict measurableSet_Iio, hs,
-      integral_smul, intervalIntegral.integral_of_le ht.1.le, integral_Ioc_eq_integral_Ioo]
-  have hB : ∀ u ∈ Ioo a x, ∫ t, G (t, u) ∂μ =
-      (Complex.Gamma α * Complex.Gamma β / Complex.Gamma (α + β) *
-        ((x - u : ℝ) : ℂ) ^ (α + β - 1)) • f u := by
-    intro u hu
-    have he : (fun t ↦ G (t, u)) = (Ioi u).indicator
-        (fun t ↦ (((x - t : ℝ) : ℂ) ^ (α - 1) * ((t - u : ℝ) : ℂ) ^ (β - 1)) • f u) := by
-      funext t
-      by_cases h : u < t <;> simp [G, triangleKernel, h]
-    have hs : Ioi u ∩ Ioo a x = Ioo u x := by
-      ext t
-      exact ⟨fun h ↦ ⟨h.1, h.2.2⟩, fun h ↦ ⟨h.1, ⟨hu.1.trans h.1, h.2⟩⟩⟩
-    rw [he, integral_indicator measurableSet_Ioi, Measure.restrict_restrict measurableSet_Ioi, hs,
-      integral_smul_const, ← integral_Ioc_eq_integral_Ioo,
-      ← intervalIntegral.integral_of_le hu.2.le, integral_sub_cpow_mul_sub_cpow hα hβ hu.2]
+  have hA (t : ℝ) (ht : t ∈ Ioo a x) := integral_triangleKernel_smul_right α β f ht
+  have hB (u : ℝ) (hu : u ∈ Ioo a x) := integral_triangleKernel_smul_left hα hβ f hu
   have hΓα := Complex.Gamma_ne_zero_of_re_pos hα
   have hΓβ := Complex.Gamma_ne_zero_of_re_pos hβ
-  have hΓ := Complex.Gamma_ne_zero_of_re_pos (show 0 < (α + β).re by simp; linarith)
+  have hΓ := Complex.Gamma_ne_zero_of_re_pos (s := α + β)
+    (by rw [Complex.add_re]; linarith)
   have hL : ∫ t in a..x, ((x - t : ℝ) : ℂ) ^ (α - 1) • riemannLiouvilleIntegral β a f t =
       (Complex.Gamma β)⁻¹ • ∫ t, ∫ u, G (t, u) ∂μ ∂μ := by
     rw [intervalIntegral.integral_of_le hx.le, integral_Ioc_eq_integral_Ioo, ← integral_smul]
@@ -407,7 +402,7 @@ theorem riemannLiouvilleIntegral_riemannLiouvilleIntegral_ae {α β : ℂ} (hα 
     (hβ : 0 < β.re) {a b : ℝ} {f : ℝ → E} (hf : IntegrableOn f (Ioo a b)) :
     riemannLiouvilleIntegral α a (riemannLiouvilleIntegral β a f)
       =ᵐ[volume.restrict (Ioo a b)] riemannLiouvilleIntegral (α + β) a f := by
-  have hαβ : 0 < (α + β).re := by simp; linarith
+  have hαβ : 0 < (α + β).re := by rw [Complex.add_re]; linarith
   filter_upwards [ae_integrableOn_riemannLiouvilleIntegrand hαβ hf,
     ae_restrict_mem measurableSet_Ioo] with x hx hxab
   refine riemannLiouvilleIntegral_riemannLiouvilleIntegral_of_integrableOn hα hβ hxab.1.le
@@ -443,7 +438,7 @@ theorem riemannLiouvilleIntegral_natCast_add_one {n : ℕ} (hn : 1 ≤ n) {a x :
     riemannLiouvilleIntegral ((n : ℂ) + 1) a f x =
       ∫ y in a..x, riemannLiouvilleIntegral n a f y := by
   have h := riemannLiouvilleIntegral_riemannLiouvilleIntegral_of_one_le (α := 1) (β := n)
-    (by simp) (by simp; omega) (by simp) hax hf
+    (by simp) (by rw [Complex.natCast_re]; exact Nat.cast_pos.mpr (by omega)) (by simp) hax hf
   rw [riemannLiouvilleIntegral_one, add_comm] at h
   exact h.symm
 

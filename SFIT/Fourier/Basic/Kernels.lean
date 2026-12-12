@@ -97,6 +97,37 @@ theorem norm_bochnerRiesz_of_norm_lt_one (a : ℂ) {x : V} (hx : ‖x‖ < 1) :
   have hpos : 0 < 1 - ‖x‖ ^ 2 := by nlinarith [norm_nonneg x]
   rw [bochnerRiesz_of_norm_lt_one a hx, Complex.norm_cpow_eq_rpow_re_of_pos hpos]
 
+/-- **The Bochner–Riesz radial profile** `(1 - r²)^a` for `r < 1` and `0` for `r ≥ 1`, so that
+`bochnerRiesz a x = bochnerRieszProfile a ‖x‖` (`bochnerRiesz_eq_bochnerRieszProfile`). Values at
+`r < 0` play no role in the theorems. GAPS 1.12, Synopsis 1.12; Grafakos, Appendix B.5,
+p. 578. -/
+@[expose]
+def bochnerRieszProfile (a : ℂ) (r : ℝ) : ℂ :=
+  if r < 1 then ((1 - r ^ 2 : ℝ) : ℂ) ^ a else 0
+
+/-- The defining formula of `bochnerRieszProfile`. GAPS 1.12, Synopsis 1.12. -/
+theorem bochnerRieszProfile_def (a : ℂ) (r : ℝ) :
+    bochnerRieszProfile a r = if r < 1 then ((1 - r ^ 2 : ℝ) : ℂ) ^ a else 0 :=
+  rfl
+
+/-- The profile vanishes from `r = 1` on. GAPS 1.12, Synopsis 1.12. -/
+theorem bochnerRieszProfile_of_one_le (a : ℂ) {r : ℝ} (hr : 1 ≤ r) :
+    bochnerRieszProfile a r = 0 :=
+  by simp [bochnerRieszProfile_def, not_lt.mpr hr]
+
+/-- Below `r = 1` the profile is the complex power `(1 - r²)^a`. GAPS 1.12, Synopsis 1.12. -/
+theorem bochnerRieszProfile_of_lt_one (a : ℂ) {r : ℝ} (hr : r < 1) :
+    bochnerRieszProfile a r = ((1 - r ^ 2 : ℝ) : ℂ) ^ a :=
+  by simp [bochnerRieszProfile_def, hr]
+
+/-- The Bochner–Riesz function is its radial profile composed with the norm.
+GAPS 1.12, Synopsis 1.12. -/
+theorem bochnerRiesz_eq_bochnerRieszProfile (a : ℂ) (x : V) :
+    bochnerRiesz a x = bochnerRieszProfile a ‖x‖ := by
+  rcases lt_or_ge ‖x‖ 1 with hx | hx
+  · rw [bochnerRiesz_of_norm_lt_one a hx, bochnerRieszProfile_of_lt_one a hx]
+  · rw [bochnerRiesz_of_one_le_norm a hx, bochnerRieszProfile_of_one_le a hx]
+
 /-! ### The Poisson kernel -/
 
 variable [NormedSpace ℝ V]

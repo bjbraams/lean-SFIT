@@ -21,9 +21,21 @@ import Mathlib.Tactic.Field
 /-!
 # Bochner–Riesz profiles and radial integrals
 
-The Fourier transform of the radial profile `(1 - ‖x‖²)^a` inside the unit ball has value
-`π^{n/2} Γ(a+1)/Γ(n/2+a+1)` at frequency zero for `Re a > -1`. We prove this using polar
-coordinates and the beta integral and state the Bessel formula at nonzero frequencies.
+For `n = dim V ≥ 1` and `Re a > -1`, the Bochner–Riesz function
+`m_a(x) = (1 - ‖x‖²)^a` on the unit ball (`SFIT.Fourier.bochnerRiesz`, with radial profile
+`SFIT.Fourier.bochnerRieszProfile`) is integrable, and its Fourier transform at frequency zero is
+`π^{n/2} Γ(a+1)/Γ(n/2+a+1)`. The proof integrates in polar coordinates
+(`integral_fun_norm_addHaar`), substitutes `u = r²` and evaluates Mathlib's complex beta
+integral `Complex.betaIntegral`. The Bessel formula at nonzero frequency is stated.
+
+## Main results
+
+* `SFIT.Fourier.integrableOn_Ioi_pow_smul_profile`, `SFIT.Fourier.integral_Ioi_pow_smul_profile`:
+  the radial integral `∫₀^∞ r^{n-1} m_a(r) dr = B(n/2, a+1)/2`.
+* `SFIT.Fourier.integrable_bochnerRiesz`, `SFIT.Fourier.integral_bochnerRiesz`,
+  `SFIT.Fourier.fourier_bochnerRiesz_zero`.
+* `SFIT.Fourier.fourier_bochnerRiesz`: the Bessel formula for `ξ ≠ 0` (admitted).
+
 Synopsis 1.12–1.13, GAPS.md entries 1.12–1.13. Grafakos, Appendix B.5, pp. 577–578.
 -/
 
@@ -37,52 +49,12 @@ namespace SFIT.Fourier
 variable {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V]
   [FiniteDimensional ℝ V] [MeasurableSpace V] [BorelSpace V]
 
-/-- Radial profile of the Bochner–Riesz function: `(1 - r²)^a` for `r < 1` and `0` otherwise
-(Synopsis 1.12; `GAPS.md` entry 1.12). -/
-def bochnerRieszProfile (a : ℂ) (r : ℝ) : ℂ :=
-  if r < 1 then ((1 - r ^ 2 : ℝ) : ℂ) ^ a else 0
+/-! ### The radial integral of the Bochner–Riesz profile -/
 
-/-- On a subsingleton Euclidean space the Lebesgue measure of the whole space is `1`
-(Synopsis 1.12; `GAPS.md` entry 1.12). -/
-theorem volume_real_univ_of_subsingleton [Subsingleton V] :
-    (volume : Measure V).real Set.univ = 1 := by
-  have : IsEmpty (Fin (finrank ℝ V)) := by
-    rw [Module.finrank_zero_of_subsingleton (R := ℝ) (M := V)]
-    infer_instance
-  let b := (stdOrthonormalBasis ℝ V).toBasis
-  have hpara : parallelepiped (b : Fin (finrank ℝ V) → V) = ({0} : Set V) := by
-    ext x
-    simp only [mem_parallelepiped_iff, mem_singleton_iff]
-    constructor
-    · rintro ⟨t, _, rfl⟩
-      simp [Finset.univ_eq_empty]
-    · intro hx
-      refine ⟨0, ?_, ?_⟩
-      · simp [mem_Icc]
-      · simp [hx, Finset.univ_eq_empty]
-  have huniv : (Set.univ : Set V) = {0} := Set.univ_nonempty.eq_zero
-  have hvol : (volume : Measure V) = b.addHaar := rfl
-  rw [measureReal_def, hvol, huniv, ← hpara, Basis.addHaar_self, ENNReal.toReal_one]
-
-/-- Real volume of the unit ball, `π^{n/2} / Γ(n/2 + 1)` (Synopsis 1.12; `GAPS.md` entry 1.12). -/
-theorem volume_real_unitBall [Nontrivial V] :
-    (volume : Measure V).real (Metric.ball (0 : V) 1) =
-      Real.pi ^ ((finrank ℝ V : ℝ) / 2) / Real.Gamma ((finrank ℝ V : ℝ) / 2 + 1) := by
-  rw [measureReal_def, InnerProductSpace.volume_ball (0 : V) 1, ENNReal.ofReal_one, one_pow,
-    one_mul]
-  have hΓ : 0 < Real.Gamma ((finrank ℝ V : ℝ) / 2 + 1) :=
-    Real.Gamma_pos_of_pos (by positivity)
-  have hnn : 0 ≤ √π ^ finrank ℝ V / Real.Gamma ((finrank ℝ V : ℝ) / 2 + 1) :=
-    div_nonneg (pow_nonneg (Real.sqrt_nonneg _) _) hΓ.le
-  rw [ENNReal.toReal_ofReal hnn, ← Real.rpow_natCast, Real.sqrt_eq_rpow,
-    ← Real.rpow_mul Real.pi_nonneg]
-  congr 1
-  ring_nf
-
-/-- `2r` times the beta integrand at `r²` is the radial weight `r^{n-1} (1 - r²)^a`
-(Synopsis 1.12; `GAPS.md` entry 1.12). -/
-theorem two_mul_smul_one_sub_sq_cpow {n : ℕ} (hn : n ≠ 0) (a : ℂ) {r : ℝ} (hr0 : 0 < r)
-    (_hr1 : r < 1) :
+/-- `2r` times the beta integrand at `r²` is the radial weight `r^{n-1} (1 - r²)^a`.
+GAPS 1.12, Synopsis 1.12. -/
+private theorem two_mul_smul_one_sub_sq_cpow {n : ℕ} (hn : n ≠ 0) (a : ℂ) {r : ℝ}
+    (hr0 : 0 < r) :
     ↑(2 * r) * ((1 / 2 : ℂ) * (↑(r ^ 2) ^ ((n : ℂ) / 2 - 1) * (1 - ↑(r ^ 2)) ^ a)) =
       ↑(r ^ (n - 1)) * (((1 - r ^ 2 : ℝ) : ℂ) ^ a) := by
   have hbase : 1 - ↑(r ^ 2) = ((1 - r ^ 2 : ℝ) : ℂ) := by
@@ -124,6 +96,18 @@ theorem two_mul_smul_one_sub_sq_cpow {n : ℕ} (hn : n ≠ 0) (a : ℂ) {r : ℝ
           ((1 - r ^ 2 : ℝ) : ℂ) ^ a := by rw [← Complex.ofReal_mul]
     _ = ↑(r ^ (n - 1)) * ((1 - r ^ 2 : ℝ) : ℂ) ^ a := by rw [hpow]
 
+/-- The substitution `u = r²` on `[0, 1]`: the derivative of `r ↦ r²`. GAPS 1.12. -/
+private theorem hasDerivAt_sq_of_mem_Ioo :
+    ∀ r ∈ Ioo (min (0 : ℝ) 1) (max (0 : ℝ) 1), HasDerivAt (fun r : ℝ => r ^ 2) (2 * r) r :=
+  fun r _ => by simpa only [Nat.cast_ofNat, Nat.add_one_sub_one, pow_one] using hasDerivAt_pow 2 r
+
+/-- The substitution `u = r²` on `[0, 1]` is monotone. GAPS 1.12. -/
+private theorem two_mul_nonneg_of_mem_Ioo :
+    ∀ r ∈ Ioo (min (0 : ℝ) 1) (max (0 : ℝ) 1), 0 ≤ 2 * r := by
+  intro r hr
+  rw [min_eq_left (zero_le_one : (0 : ℝ) ≤ 1), max_eq_right zero_le_one] at hr
+  exact mul_nonneg zero_le_two hr.1.le
+
 /-- The radial weight `r^{n-1} (1 - r²)^a` is interval integrable on `[0, 1]` for `n ≥ 1` and
 `Re a > -1` (Synopsis 1.12; `GAPS.md` entry 1.12). -/
 theorem intervalIntegrable_pow_smul_one_sub_sq_cpow {n : ℕ} (hn : n ≠ 0) {a : ℂ}
@@ -148,13 +132,8 @@ theorem intervalIntegrable_pow_smul_one_sub_sq_cpow {n : ℕ} (hn : n ≠ 0) {a 
       Complex.betaIntegral_convergent (u := (n : ℂ) / 2) (v := a + 1) hu hv
   have hg : IntervalIntegrable g volume 0 1 := by
     simpa [g] using hβ.const_mul ((1 : ℂ) / 2)
-  have hder : ∀ r ∈ Ioo (min (0 : ℝ) 1) (max (0 : ℝ) 1), HasDerivAt φ (2 * r) r := by
-    intro r _
-    simpa [φ, pow_one] using hasDerivAt_pow 2 r
-  have hnonneg : ∀ r ∈ Ioo (min (0 : ℝ) 1) (max (0 : ℝ) 1), 0 ≤ 2 * r := by
-    intro r hr
-    rw [min_eq_left (zero_le_one : (0 : ℝ) ≤ 1), max_eq_right zero_le_one] at hr
-    exact mul_nonneg zero_le_two hr.1.le
+  have hder := hasDerivAt_sq_of_mem_Ioo
+  have hnonneg := two_mul_nonneg_of_mem_Ioo
   have hsub : IntervalIntegrable (fun r => (2 * r) • (g ∘ φ) r) volume 0 1 := by
     rw [integrable_deriv_smul_comp_iff_of_deriv_nonneg (f := φ) (f' := fun r => 2 * r)
       (a := 0) (b := 1) (continuous_pow 2).continuousOn hder hnonneg]
@@ -165,7 +144,7 @@ theorem intervalIntegrable_pow_smul_one_sub_sq_cpow {n : ℕ} (hn : n ≠ 0) {a 
   refine hsub.congr_uIoo fun r hr => ?_
   rw [uIoo, inf_of_le_left (zero_le_one : (0 : ℝ) ≤ 1),
     sup_of_le_right zero_le_one] at hr
-  have hpt := two_mul_smul_one_sub_sq_cpow hn a hr.1 hr.2
+  have hpt := two_mul_smul_one_sub_sq_cpow hn a hr.1
   dsimp [φ, g] at hpt ⊢
   exact hpt
 
@@ -176,13 +155,8 @@ theorem intervalIntegral_pow_smul_one_sub_sq_cpow {n : ℕ} (hn : n ≠ 0) {a : 
   let φ : ℝ → ℝ := fun r => r ^ 2
   let g : ℝ → ℂ := fun u =>
     (1 / 2) * ((u : ℂ) ^ ((n : ℂ) / 2 - 1) * (1 - (u : ℂ)) ^ a)
-  have hder : ∀ r ∈ Ioo (min (0 : ℝ) 1) (max (0 : ℝ) 1), HasDerivAt φ (2 * r) r := by
-    intro r _
-    simpa [φ, pow_one] using hasDerivAt_pow 2 r
-  have hnonneg : ∀ r ∈ Ioo (min (0 : ℝ) 1) (max (0 : ℝ) 1), 0 ≤ 2 * r := by
-    intro r hr
-    rw [min_eq_left (zero_le_one : (0 : ℝ) ≤ 1), max_eq_right zero_le_one] at hr
-    exact mul_nonneg zero_le_two hr.1.le
+  have hder := hasDerivAt_sq_of_mem_Ioo
+  have hnonneg := two_mul_nonneg_of_mem_Ioo
   have hsub := integral_deriv_smul_comp_of_deriv_nonneg (f := φ) (f' := fun r => 2 * r)
     (g := g) (a := 0) (b := 1) (continuous_pow 2).continuousOn hder hnonneg
   have hφ0 : φ 0 = 0 := by simp [φ, zero_pow two_ne_zero]
@@ -193,7 +167,7 @@ theorem intervalIntegral_pow_smul_one_sub_sq_cpow {n : ℕ} (hn : n ≠ 0) {a : 
     refine integral_congr_uIoo fun r hr => ?_
     rw [uIoo, inf_of_le_left (zero_le_one : (0 : ℝ) ≤ 1),
       sup_of_le_right zero_le_one] at hr
-    have hpt := (two_mul_smul_one_sub_sq_cpow hn a hr.1 hr.2).symm
+    have hpt := (two_mul_smul_one_sub_sq_cpow hn a hr.1).symm
     dsimp [φ, g] at hpt ⊢
     exact hpt
   rw [hcong, hsub]
@@ -255,191 +229,6 @@ theorem integral_Ioi_pow_smul_profile {n : ℕ} (hn : n ≠ 0) {a : ℂ} (ha : -
   rw [← integral_interval_add_Ioi hIoi0 hIoi1, hzero, add_zero, heq,
     intervalIntegral_pow_smul_one_sub_sq_cpow hn]
 
-/-- `∫_0^1 t^{a-1} (1 - t)^{b-1} dt = B(a, b)` (Synopsis 1.13; `GAPS.md` entry 1.13). -/
-theorem intervalIntegral_rpow_mul_one_sub_rpow {a b : ℝ} (ha : 0 < a) (hb : 0 < b) :
-    ∫ t in (0 : ℝ)..1, t ^ (a - 1) * (1 - t) ^ (b - 1) =
-      ProbabilityTheory.beta a b := by
-  rw [ProbabilityTheory.beta_eq_betaIntegralReal a b ha hb, Complex.betaIntegral,
-    intervalIntegral.integral_of_le (zero_le_one : (0 : ℝ) ≤ 1),
-    intervalIntegral.integral_of_le (zero_le_one : (0 : ℝ) ≤ 1)]
-  have hf : IntegrableOn (fun t : ℝ => (t : ℂ) ^ ((a : ℂ) - 1) *
-      (1 - (t : ℂ)) ^ ((b : ℂ) - 1)) (Ioc 0 1) := by
-    rw [← intervalIntegrable_iff_integrableOn_Ioc_of_le (zero_le_one : (0 : ℝ) ≤ 1)]
-    simpa using Complex.betaIntegral_convergent (u := a) (v := b)
-      (by simpa using ha) (by simpa using hb)
-  rw [← RCLike.re_eq_complex_re, ← integral_re hf]
-  refine setIntegral_congr_fun measurableSet_Ioc fun t ht => ?_
-  have ht0 : 0 < t := ht.1
-  have ht1 : t ≤ 1 := ht.2
-  have hsub : (1 - (t : ℂ)) = ((1 - t : ℝ) : ℂ) := by
-    push_cast
-    ring
-  have ha1 : (a : ℂ) - 1 = ↑(a - 1) := by
-    push_cast
-    ring
-  have hb1 : (b : ℂ) - 1 = ↑(b - 1) := by
-    push_cast
-    ring
-  rw [ha1, hb1, hsub, ← Complex.ofReal_cpow ht0.le,
-    ← Complex.ofReal_cpow (sub_nonneg.mpr ht1), ← Complex.ofReal_mul]
-  exact (RCLike.ofReal_re _).symm
-
-/-- The map `u ↦ u / (u + 1)` sends `(0, ∞)` onto `(0, 1)`
-(Synopsis 1.13; `GAPS.md` entry 1.13). -/
-theorem image_div_add_one_Ioi :
-    (fun u : ℝ => u / (u + 1)) '' Ioi 0 = Ioo 0 1 := by
-  ext x
-  constructor
-  · rintro ⟨u, hu, rfl⟩
-    have hu0 : (0 : ℝ) < u := hu
-    have hden : 0 < u + 1 := by linarith
-    refine ⟨div_pos hu0 hden, ?_⟩
-    rw [div_lt_one hden]
-    linarith
-  · intro hx
-    have hx0 : 0 < x := hx.1
-    have hx1 : x < 1 := hx.2
-    have hne : 1 - x ≠ 0 := sub_ne_zero.mpr hx1.ne.symm
-    refine ⟨x / (1 - x), div_pos hx0 (sub_pos.mpr hx1), ?_⟩
-    have hden : x / (1 - x) + 1 = 1 / (1 - x) := by
-      rw [div_add_one hne]
-      congr 1
-      ring
-    dsimp
-    rw [hden, div_div_div_eq, mul_one]
-    exact mul_div_cancel_right₀ x hne
-
-/-- The chart `u ↦ u/(u+1)` multiplies the beta integrand by the derivative factor
-(Synopsis 1.13; `GAPS.md` entry 1.13). -/
-theorem mul_div_add_one_rpow {a b u : ℝ} (hu : 0 < u) :
-    (1 / (u + 1) ^ 2) * ((u / (u + 1)) ^ (a - 1) * (1 / (u + 1)) ^ (b - 1)) =
-      u ^ (a - 1) * (1 + u) ^ (-(a + b)) := by
-  have hden : 0 < u + 1 := by linarith
-  have h2 : 1 / (u + 1) ^ 2 = (u + 1) ^ (-(2 : ℝ)) := by
-    rw [one_div, ← Real.rpow_natCast (u + 1) 2, ← Real.rpow_neg hden.le]
-    have htwo : (↑(2 : ℕ) : ℝ) = (2 : ℝ) := by norm_cast
-    rw [htwo]
-  have hneg (c : ℝ) : 1 / (u + 1) ^ c = (u + 1) ^ (-c) := by
-    rw [one_div, ← Real.rpow_neg hden.le]
-  have hstep : (u + 1) ^ (-(2 : ℝ)) * (u ^ (a - 1) / (u + 1) ^ (a - 1) *
-        (1 / (u + 1) ^ (b - 1))) =
-      (u + 1) ^ (-(2 : ℝ)) * (u ^ (a - 1) * (u + 1) ^ (-(a - 1)) *
-        (u + 1) ^ (-(b - 1))) := by
-    rw [div_eq_mul_inv, ← Real.rpow_neg hden.le, hneg (b - 1)]
-  have hmove : (u + 1) ^ (-(2 : ℝ)) * (u ^ (a - 1) * (u + 1) ^ (-(a - 1)) *
-        (u + 1) ^ (-(b - 1))) =
-      u ^ (a - 1) * ((u + 1) ^ (-(2 : ℝ)) * (u + 1) ^ (-(a - 1)) *
-        (u + 1) ^ (-(b - 1))) := by ring
-  have hpow : (u + 1) ^ (-(2 : ℝ)) * (u + 1) ^ (-(a - 1)) * (u + 1) ^ (-(b - 1)) =
-      (u + 1) ^ (-(a + b)) := by
-    rw [← Real.rpow_add hden, ← Real.rpow_add hden]
-    congr 1
-    ring
-  calc
-    (1 / (u + 1) ^ 2) * ((u / (u + 1)) ^ (a - 1) * (1 / (u + 1)) ^ (b - 1)) =
-        (u + 1) ^ (-(2 : ℝ)) * (u ^ (a - 1) / (u + 1) ^ (a - 1) *
-          (1 / (u + 1) ^ (b - 1))) := by
-        rw [h2, Real.div_rpow hu.le hden.le, Real.div_rpow zero_le_one hden.le, Real.one_rpow]
-    _ = u ^ (a - 1) * ((u + 1) ^ (-(2 : ℝ)) * (u + 1) ^ (-(a - 1)) *
-          (u + 1) ^ (-(b - 1))) := by rw [hstep, hmove]
-    _ = u ^ (a - 1) * (u + 1) ^ (-(a + b)) := by rw [hpow]
-    _ = u ^ (a - 1) * (1 + u) ^ (-(a + b)) := by rw [add_comm u 1]
-
-/-- `∫_0^∞ u^{a-1} (1 + u)^{-(a+b)} du = B(a, b)` (Synopsis 1.13; `GAPS.md` entry 1.13). -/
-theorem integral_rpow_mul_one_add_rpow_Ioi {a b : ℝ} (ha : 0 < a) (hb : 0 < b) :
-    ∫ u in Ioi (0 : ℝ), u ^ (a - 1) * (1 + u) ^ (-(a + b)) =
-      ProbabilityTheory.beta a b := by
-  let f : ℝ → ℝ := fun u => u / (u + 1)
-  have hderiv : ∀ u ∈ Ioi (0 : ℝ),
-      HasDerivWithinAt f (1 / (u + 1) ^ 2) (Ioi 0) u := by
-    intro u hu
-    have hu0 : (0 : ℝ) < u := hu
-    have hne : u + 1 ≠ 0 := by linarith
-    have hd := (hasDerivAt_id u).div ((hasDerivAt_id u).add_const (1 : ℝ)) hne
-    dsimp [id] at hd
-    have hval : (1 * (u + 1) - u * 1) / (u + 1) ^ 2 = 1 / (u + 1) ^ 2 := by
-      congr 1
-      ring
-    rw [hval] at hd
-    exact hd.hasDerivWithinAt
-  have hinj : InjOn f (Ioi 0) := by
-    intro u hu v hv huv
-    have hu0 : (0 : ℝ) < u := hu
-    have hv0 : (0 : ℝ) < v := hv
-    have hu' : u + 1 ≠ 0 := by linarith
-    have hv' : v + 1 ≠ 0 := by linarith
-    rw [div_eq_div_iff hu' hv'] at huv
-    linarith
-  have hint := integral_image_eq_integral_abs_deriv_smul (f := f)
-    (f' := fun u => 1 / (u + 1) ^ 2) measurableSet_Ioi hderiv hinj
-    (fun x => x ^ (a - 1) * (1 - x) ^ (b - 1))
-  rw [image_div_add_one_Ioi] at hint
-  have hbeta : ∫ x in Ioo (0 : ℝ) 1, x ^ (a - 1) * (1 - x) ^ (b - 1) =
-      ProbabilityTheory.beta a b := by
-    rw [← intervalIntegral_rpow_mul_one_sub_rpow ha hb,
-      intervalIntegral.integral_of_le (zero_le_one : (0 : ℝ) ≤ 1), integral_Ioc_eq_integral_Ioo]
-  rw [← hbeta, hint]
-  refine setIntegral_congr_fun measurableSet_Ioi fun u hu => ?_
-  have hu0 : (0 : ℝ) < u := hu
-  have hden : 0 < u + 1 := by linarith
-  rw [abs_of_pos (by positivity : 0 < 1 / (u + 1) ^ 2), smul_eq_mul]
-  have hsub : 1 - f u = 1 / (u + 1) := by
-    dsimp [f]
-    nth_rw 1 [← div_self hden.ne']
-    rw [div_sub_div_same]
-    congr 1
-    ring
-  rw [hsub]
-  dsimp [f]
-  exact (mul_div_add_one_rpow hu0).symm
-
-/-- `∫_0^∞ r^{s-1} (1 + r²)^{-p/2} dr = B(s/2, (p - s)/2) / 2`
-(Synopsis 1.13; `GAPS.md` entry 1.13). -/
-theorem integral_rpow_mul_one_add_sq_rpow_Ioi {s p : ℝ} (hs : 0 < s) (hp : s < p) :
-    ∫ r in Ioi (0 : ℝ), r ^ (s - 1) * (1 + r ^ 2) ^ (-(p / 2)) =
-      ProbabilityTheory.beta (s / 2) ((p - s) / 2) / 2 := by
-  have ha : 0 < s / 2 := by positivity
-  have hb : 0 < (p - s) / 2 := by positivity
-  have hsecond := integral_rpow_mul_one_add_rpow_Ioi ha hb
-  have hsum : s / 2 + (p - s) / 2 = p / 2 := by ring
-  rw [hsum] at hsecond
-  have hsub := integral_comp_rpow_Ioi_of_pos (p := (2 : ℝ))
-    (g := fun u => u ^ (s / 2 - 1) * (1 + u) ^ (-(p / 2))) zero_lt_two
-  have heq : ∫ r in Ioi (0 : ℝ), (2 * r ^ ((2 : ℝ) - 1)) •
-      ((r ^ (2 : ℝ)) ^ (s / 2 - 1) * (1 + r ^ (2 : ℝ)) ^ (-(p / 2))) =
-      ∫ r in Ioi (0 : ℝ), 2 * (r ^ (s - 1) * (1 + r ^ 2) ^ (-(p / 2))) := by
-    refine setIntegral_congr_fun measurableSet_Ioi fun r hr => ?_
-    rw [smul_eq_mul]
-    have hr0 : 0 < r := hr
-    have hone : r ^ ((2 : ℝ) - 1) = r := by
-      have hsub : (2 : ℝ) - 1 = 1 := by ring
-      rw [hsub, Real.rpow_one]
-    have hsq : (r ^ (2 : ℝ)) ^ (s / 2 - 1) = r ^ ((2 : ℝ) * (s / 2 - 1)) :=
-      (Real.rpow_mul hr0.le 2 _).symm
-    have hpow : r * (r ^ (2 : ℝ)) ^ (s / 2 - 1) = r ^ (s - 1) := by
-      have hjoin : r * (r ^ (2 : ℝ)) ^ (s / 2 - 1) =
-          r ^ (1 : ℝ) * (r ^ (2 : ℝ)) ^ (s / 2 - 1) := by
-        congr 1
-        exact (Real.rpow_one r).symm
-      rw [hjoin, hsq, ← Real.rpow_add hr0]
-      congr 1
-      ring
-    calc
-      2 * r ^ ((2 : ℝ) - 1) *
-            ((r ^ (2 : ℝ)) ^ (s / 2 - 1) * (1 + r ^ (2 : ℝ)) ^ (-(p / 2))) =
-          2 * r * ((r ^ (2 : ℝ)) ^ (s / 2 - 1) *
-            (1 + r ^ (2 : ℝ)) ^ (-(p / 2))) := by rw [hone]
-      _ = 2 * (r * (r ^ (2 : ℝ)) ^ (s / 2 - 1) *
-            (1 + r ^ (2 : ℝ)) ^ (-(p / 2))) := by ring
-      _ = 2 * (r ^ (s - 1) * (1 + r ^ 2) ^ (-(p / 2))) := by
-        have htwo : r ^ (2 : ℝ) = r ^ 2 := by
-          have hc : (2 : ℝ) = (↑(2 : ℕ) : ℝ) := by norm_cast
-          rw [hc, Real.rpow_natCast]
-        rw [hpow, htwo]
-  rw [heq, MeasureTheory.integral_const_mul] at hsub
-  rw [eq_div_iff two_ne_zero, mul_comm]
-  exact hsub.trans hsecond
-
 /-! ### Bochner–Riesz functions and the Bessel function `J₀` -/
 
 /-- **Integrability of the Bochner–Riesz function** (Synopsis 1.12; `GAPS.md` entry 1.12): for
@@ -448,19 +237,11 @@ Analysis*, Appendix B.5, p. 578. -/
 theorem integrable_bochnerRiesz {a : ℂ} (ha : -1 < a.re) :
     Integrable (bochnerRiesz (V := V) a) := by
   obtain hV | hV := subsingleton_or_nontrivial V
-  · have : Subsingleton V := hV
-    have : CompactSpace V := Subsingleton.compactSpace
-    have : IsFiniteMeasure (volume : Measure V) := CompactSpace.isFiniteMeasure
-    exact Integrable.of_subsingleton
+  · exact integrable_of_subsingleton _
   · have : Nontrivial V := hV
     have hn : finrank ℝ V ≠ 0 := (Module.finrank_pos (R := ℝ) (M := V)).ne'
-    have hrad : ∀ x : V, bochnerRiesz a x = bochnerRieszProfile a ‖x‖ := by
-      intro x
-      by_cases hx : ‖x‖ < 1
-      · rw [bochnerRiesz_of_norm_lt_one a hx, bochnerRieszProfile, ite_eq_left hx]
-      · rw [bochnerRiesz_of_one_le_norm a (le_of_not_gt hx), bochnerRieszProfile,
-          ite_eq_right hx]
-    rw [funext hrad, integrable_fun_norm_addHaar (volume : Measure V)]
+    rw [funext (bochnerRiesz_eq_bochnerRieszProfile a),
+      integrable_fun_norm_addHaar (volume : Measure V)]
     exact integrableOn_Ioi_pow_smul_profile hn ha
 
 /-- **Fourier transform of the Bochner–Riesz function** (Synopsis 1.12(a); `GAPS.md`
@@ -527,15 +308,8 @@ theorem integral_bochnerRiesz {a : ℂ} (ha : -1 < a.re) :
       (π : ℂ) ^ ((finrank ℝ V : ℂ) / 2) * Complex.Gamma (a + 1) /
         Complex.Gamma ((finrank ℝ V : ℂ) / 2 + a + 1) := by
   obtain hV | hV := subsingleton_or_nontrivial V
-  · have : Subsingleton V := hV
-    have : CompactSpace V := Subsingleton.compactSpace
-    have : IsFiniteMeasure (volume : Measure V) := CompactSpace.isFiniteMeasure
-    let : Unique V := uniqueOfSubsingleton (0 : V)
-    rw [integral_unique, volume_real_univ_of_subsingleton, one_smul]
-    have hpt : bochnerRiesz a (default : V) = bochnerRiesz a (0 : V) :=
-      congr_arg (bochnerRiesz a) (Subsingleton.elim (default : V) (0 : V))
-    refine hpt.trans ?_
-    rw [bochnerRiesz_zero_apply, Module.finrank_zero_of_subsingleton (R := ℝ) (M := V),
+  · rw [integral_eq_apply_zero_of_subsingleton, bochnerRiesz_zero_apply,
+      Module.finrank_zero_of_subsingleton (R := ℝ) (M := V),
       Nat.cast_zero, zero_div, Complex.cpow_zero, one_mul, zero_add]
     have hΓ : Complex.Gamma (a + 1) ≠ 0 :=
       Complex.Gamma_ne_zero_of_re_pos (by
@@ -546,13 +320,8 @@ theorem integral_bochnerRiesz {a : ℂ} (ha : -1 < a.re) :
     let n := finrank ℝ V
     have hn : n ≠ 0 := (Module.finrank_pos (R := ℝ) (M := V)).ne'
     have hn_def : n = finrank ℝ V := rfl
-    have hrad : ∀ x : V, bochnerRiesz a x = bochnerRieszProfile a ‖x‖ := by
-      intro x
-      by_cases hx : ‖x‖ < 1
-      · rw [bochnerRiesz_of_norm_lt_one a hx, bochnerRieszProfile, ite_eq_left hx]
-      · rw [bochnerRiesz_of_one_le_norm a (le_of_not_gt hx), bochnerRieszProfile,
-          ite_eq_right hx]
-    rw [funext hrad, integral_fun_norm_addHaar (volume : Measure V), ← hn_def]
+    rw [funext (bochnerRiesz_eq_bochnerRieszProfile a),
+      integral_fun_norm_addHaar (volume : Measure V), ← hn_def]
     have hIoi := integral_Ioi_pow_smul_profile hn ha
     rw [hIoi, volume_real_unitBall, ← hn_def, nsmul_eq_mul, RCLike.real_smul_eq_coe_mul,
       Complex.betaIntegral_eq_Gamma_mul_div _ _

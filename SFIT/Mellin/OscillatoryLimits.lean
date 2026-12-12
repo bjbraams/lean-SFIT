@@ -30,6 +30,11 @@ integral by damping and a uniform bound on the tail. Combining opposite signs yi
 `tendsto_integral_cpow_mul_cos` with value `Γ(s) cos(π s / 2)`.
 
 GAPS 6.12, Synopsis 6.12.
+
+## Main results
+
+* `SFIT.Mellin.tendsto_integral_cpow_mul_cexp_I`: `∫₀^R x^{s-1} e^{ix} dx → e^{iπs/2} Γ(s)`.
+* `SFIT.Mellin.tendsto_integral_cpow_mul_cos`: `∫₀^R x^{s-1} cos x dx → Γ(s) cos(πs/2)`.
 -/
 
 public section
@@ -39,20 +44,20 @@ open scoped Nat
 
 namespace SFIT.Mellin
 
-/-- GAPS and Synopsis 6.12. The principal value `(-I)^{-s}` is `exp(i π s / 2)`. -/
-lemma cpow_neg_I_neg (s : ℂ) : (-I) ^ (-s) = cexp (I * Real.pi * s / 2) := by
+/-- The principal value `(-I)^{-s}` is `exp(i π s / 2)`. GAPS 6.12, Synopsis 6.12. -/
+private lemma cpow_neg_I_neg (s : ℂ) : (-I) ^ (-s) = cexp (I * Real.pi * s / 2) := by
   rw [cpow_def_of_ne_zero (neg_ne_zero.mpr I_ne_zero), log_neg_I]
   congr 1
   ring
 
-/-- GAPS and Synopsis 6.12. The principal value `I^{-s}` is `exp(-i π s / 2)`. -/
-lemma cpow_I_neg (s : ℂ) : I ^ (-s) = cexp (-I * Real.pi * s / 2) := by
+/-- The principal value `I^{-s}` is `exp(-i π s / 2)`. GAPS 6.12, Synopsis 6.12. -/
+private lemma cpow_I_neg (s : ℂ) : I ^ (-s) = cexp (-I * Real.pi * s / 2) := by
   rw [cpow_def_of_ne_zero I_ne_zero, log_I]
   congr 1
   ring
 
-/-- GAPS and Synopsis 6.12. `‖e^{-z x}/(-z)‖ ≤ 1` when `Re z ≥ 0` and `‖z‖ ≥ 1`. -/
-lemma norm_cexp_neg_div_le {z : ℂ} {x : ℝ} (hx : 0 ≤ x) (hre : 0 ≤ z.re) (hn : 1 ≤ ‖z‖) :
+/-- `‖e^{-z x}/(-z)‖ ≤ 1` when `Re z ≥ 0` and `‖z‖ ≥ 1`. GAPS 6.12, Synopsis 6.12. -/
+private lemma norm_cexp_neg_div_le {z : ℂ} {x : ℝ} (hx : 0 ≤ x) (hre : 0 ≤ z.re) (hn : 1 ≤ ‖z‖) :
     ‖cexp (-(z * x)) / -z‖ ≤ 1 := by
   have hz : z ≠ 0 := by
     intro h
@@ -70,17 +75,17 @@ lemma norm_cexp_neg_div_le {z : ℂ} {x : ℝ} (hx : 0 ≤ x) (hre : 0 ≤ z.re)
     Real.exp (-(z.re * x)) / ‖z‖ ≤ 1 / ‖z‖ := by gcongr
     _ ≤ 1 := by rw [div_le_one hnorm]; exact hn
 
-/-- GAPS and Synopsis 6.12. Derivative of `e^{-z y}/(-z)` is `e^{-z y}`. -/
-lemma hasDerivAt_cexp_neg_div {z : ℂ} (hz : z ≠ 0) (x : ℝ) :
+/-- Derivative of `e^{-z y}/(-z)` is `e^{-z y}`. GAPS 6.12, Synopsis 6.12. -/
+private lemma hasDerivAt_cexp_neg_div {z : ℂ} (hz : z ≠ 0) (x : ℝ) :
     HasDerivAt (fun y : ℝ => cexp (-(z * y)) / -z) (cexp (-(z * x))) x := by
   have hdiv :=
     (((hasDerivAt_const_mul (x := (x : ℂ)) z).neg.cexp).comp_ofReal).div_const (-z)
   simp only [Pi.neg_apply, mul_div_cancel_right₀ _ (neg_ne_zero.mpr hz)] at hdiv
   exact hdiv
 
-/-- GAPS entry 6.12. Integration by parts for `x^{s-1} e^{-z x}` on an interval in `(0, ∞)`.
+/-- Integration by parts for `x^{s-1} e^{-z x}` on an interval in `(0, ∞)`. GAPS 6.12,
 Synopsis 6.12. -/
-lemma integral_cpow_mul_cexp_neg_parts {s z : ℂ} {a b : ℝ} (ha : 0 < a) (hab : a ≤ b)
+private lemma integral_cpow_mul_cexp_neg_parts {s z : ℂ} {a b : ℝ} (ha : 0 < a) (hab : a ≤ b)
     (hs : s ≠ 1) (hz : z ≠ 0) :
     ∫ x in a..b, (x : ℂ) ^ (s - 1) * cexp (-(z * x)) =
       (b : ℂ) ^ (s - 1) * (cexp (-(z * b)) / -z) -
@@ -106,8 +111,8 @@ lemma integral_cpow_mul_cexp_neg_parts {s z : ℂ} {a b : ℝ} (ha : 0 < a) (hab
     (continuous_exp.comp (continuous_const.mul continuous_ofReal).neg).intervalIntegrable a b
   exact integral_mul_deriv_eq_deriv_mul hu hv hu' hv'
 
-/-- GAPS and Synopsis 6.12. `∫_a^b x^{p} dx ≤ a^{p+1}/(-(p+1))` for `p < -1` and `0 < a ≤ b`. -/
-lemma integral_rpow_le_of_antitone {p a b : ℝ} (ha : 0 < a) (hab : a ≤ b) (hp : p < -1) :
+/-- `∫_a^b x^{p} dx ≤ a^{p+1}/(-(p+1))` for `p < -1` and `0 < a ≤ b`. GAPS 6.12, Synopsis 6.12. -/
+private lemma integral_rpow_le_of_antitone {p a b : ℝ} (ha : 0 < a) (hab : a ≤ b) (hp : p < -1) :
     ∫ x in a..b, x ^ p ≤ a ^ (p + 1) / -(p + 1) := by
   have h0 : (0 : ℝ) ∉ uIcc a b := by
     rw [uIcc_of_le hab]
@@ -119,8 +124,8 @@ lemma integral_rpow_le_of_antitone {p a b : ℝ} (ha : 0 < a) (hab : a ≤ b) (h
   exact div_le_div_of_nonneg_right
     (sub_le_self _ (Real.rpow_nonneg (ha.trans_le hab).le _)) (neg_pos.mpr hden).le
 
-/-- GAPS and Synopsis 6.12. The remainder after one integration by parts is `O(a^{Re s - 1})`. -/
-lemma norm_integral_cpow_deriv_cexp_neg_le {s z : ℂ} {a b : ℝ} (ha : 0 < a) (hab : a ≤ b)
+/-- The remainder after one integration by parts is `O(a^{Re s - 1})`. GAPS 6.12, Synopsis 6.12. -/
+private lemma norm_integral_cpow_deriv_cexp_neg_le {s z : ℂ} {a b : ℝ} (ha : 0 < a) (hab : a ≤ b)
     (hs₁ : s.re < 1) (hre : 0 ≤ z.re) (hn : 1 ≤ ‖z‖) :
     ‖∫ x in a..b, ((s - 1) * (x : ℂ) ^ (s - 2)) * (cexp (-(z * x)) / -z)‖ ≤
       ‖s - 1‖ * (a ^ (s.re - 1) / (1 - s.re)) := by
@@ -160,7 +165,7 @@ lemma norm_integral_cpow_deriv_cexp_neg_le {s z : ℂ} {a b : ℝ} (ha : 0 < a) 
   have hden : -(s.re - 1) = 1 - s.re := by ring
   rw [hnum, hden]
 
-/-- GAPS entry 6.12. Norm bound for `∫_a^b x^{s-1} e^{-z x} dx` when `‖z‖ ≥ 1` and `Re z ≥ 0`.
+/-- Norm bound for `∫_a^b x^{s-1} e^{-z x} dx` when `‖z‖ ≥ 1` and `Re z ≥ 0`. GAPS 6.12,
 Synopsis 6.12. -/
 lemma norm_integral_cpow_mul_cexp_neg_le {s z : ℂ} {a b : ℝ} (ha : 0 < a) (hab : a ≤ b)
     (hs₁ : s.re < 1) (hre : 0 ≤ z.re) (hn : 1 ≤ ‖z‖) :
@@ -201,8 +206,8 @@ lemma norm_integral_cpow_mul_cexp_neg_le {s z : ℂ} {a b : ℝ} (ha : 0 < a) (h
         rw [← mul_add]
       rw [add_assoc, add_comm (b ^ (s.re - 1)), hcomm, hfac]
 
-/-- GAPS and Synopsis 6.12. `x^p e^{-c x}` is integrable on `(a, ∞)` for `a > 0` and `c > 0`. -/
-lemma integrableOn_rpow_mul_exp_neg_Ioi {p c a : ℝ} (ha : 0 < a) (hc : 0 < c) :
+/-- `x^p e^{-c x}` is integrable on `(a, ∞)` for `a > 0` and `c > 0`. GAPS 6.12, Synopsis 6.12. -/
+private lemma integrableOn_rpow_mul_exp_neg_Ioi {p c a : ℝ} (ha : 0 < a) (hc : 0 < c) :
     IntegrableOn (fun x : ℝ => x ^ p * Real.exp (-c * x)) (Ioi a) := by
   have ho : (fun x => x ^ p * Real.exp (-c * x)) =o[atTop]
       (fun x => Real.exp (-(c / 2) * x)) := by
@@ -241,9 +246,9 @@ lemma integrableOn_rpow_mul_exp_neg_Ioi {p c a : ℝ} (ha : 0 < a) (hc : 0 < c) 
   rw [← Ioc_union_Ioi_eq_Ioi hB]
   exact hcomp.union htail
 
-/-- GAPS entry 6.12. `x^{s-1} e^{-z x}` is integrable on `(a, ∞)` for `a > 0` and `Re z > 0`.
+/-- `x^{s-1} e^{-z x}` is integrable on `(a, ∞)` for `a > 0` and `Re z > 0`. GAPS 6.12,
 Synopsis 6.12. -/
-lemma integrableOn_cpow_mul_cexp_neg_Ioi {s z : ℂ} {a : ℝ} (ha : 0 < a) (hz : 0 < z.re) :
+private lemma integrableOn_cpow_mul_cexp_neg_Ioi {s z : ℂ} {a : ℝ} (ha : 0 < a) (hz : 0 < z.re) :
     IntegrableOn (fun x : ℝ => (x : ℂ) ^ (s - 1) * cexp (-(z * x))) (Ioi a) := by
   have hmeas : AEStronglyMeasurable (fun x : ℝ => (x : ℂ) ^ (s - 1) * cexp (-(z * x)))
       (volume.restrict (Ioi a)) :=
@@ -263,8 +268,8 @@ lemma integrableOn_cpow_mul_cexp_neg_Ioi {s z : ℂ} {a : ℝ} (ha : 0 < a) (hz 
     rw [neg_re, mul_re, ofReal_re, ofReal_im, mul_zero, sub_zero]
   rw [hre, ← neg_mul]
 
-/-- GAPS and Synopsis 6.12. The tail `∫_a^∞ x^{s-1} e^{-z x} dx` is `O(a^{Re s - 1})`. -/
-lemma norm_integral_Ioi_cpow_mul_cexp_neg_le {s z : ℂ} {a : ℝ} (ha : 0 < a) (hs₁ : s.re < 1)
+/-- The tail `∫_a^∞ x^{s-1} e^{-z x} dx` is `O(a^{Re s - 1})`. GAPS 6.12, Synopsis 6.12. -/
+private lemma norm_integral_Ioi_cpow_mul_cexp_neg_le {s z : ℂ} {a : ℝ} (ha : 0 < a) (hs₁ : s.re < 1)
     (hz : 0 < z.re) (hn : 1 ≤ ‖z‖) :
     ‖∫ x in Ioi a, (x : ℂ) ^ (s - 1) * cexp (-(z * x))‖ ≤
       a ^ (s.re - 1) * (1 + ‖s - 1‖ / (1 - s.re)) := by
@@ -282,8 +287,8 @@ lemma norm_integral_Ioi_cpow_mul_cexp_neg_le {s z : ℂ} {a : ℝ} (ha : 0 < a) 
   rw [sub_zero] at hle0
   exact hle0
 
-/-- GAPS and Synopsis 6.12. `(ε - θ)^{-s} → (-θ)^{-s}` as `ε → 0⁺`, for `θ = ±I`. -/
-lemma tendsto_sub_I_cpow {θ s : ℂ} (hθ : θ = I ∨ θ = -I) :
+/-- `(ε - θ)^{-s} → (-θ)^{-s}` as `ε → 0⁺`, for `θ = ±I`. GAPS 6.12, Synopsis 6.12. -/
+private lemma tendsto_sub_I_cpow {θ s : ℂ} (hθ : θ = I ∨ θ = -I) :
     Tendsto (fun ε : ℝ => ((ε : ℂ) - θ) ^ (-s)) (𝓝[>] 0) (𝓝 ((-θ) ^ (-s))) := by
   have hbase : Tendsto (fun ε : ℝ => (ε : ℂ) - θ) (𝓝[>] 0) (𝓝 ((0 : ℂ) - θ)) :=
     (tendsto_nhdsWithin_of_tendsto_nhds (continuous_ofReal.tendsto (0 : ℝ))).sub
@@ -293,8 +298,9 @@ lemma tendsto_sub_I_cpow {θ s : ℂ} (hθ : θ = I ∨ θ = -I) :
   rcases hθ with rfl | rfl <;>
     simp [mem_slitPlane_iff, neg_neg, neg_re, neg_im, I_re, I_im]
 
-/-- GAPS and Synopsis 6.12. The damped Gamma integral tends to `(-θ)^{-s} Γ(s)`. -/
-lemma tendsto_integral_cpow_mul_cexp_damped {s θ : ℂ} (hs₀ : 0 < s.re) (hθ : θ = I ∨ θ = -I) :
+/-- The damped Gamma integral tends to `(-θ)^{-s} Γ(s)`. GAPS 6.12, Synopsis 6.12. -/
+private lemma tendsto_integral_cpow_mul_cexp_damped {s θ : ℂ} (hs₀ : 0 < s.re)
+    (hθ : θ = I ∨ θ = -I) :
     Tendsto (fun ε : ℝ => ∫ t in Ioi (0 : ℝ), (t : ℂ) ^ (s - 1) * cexp (-(((ε : ℂ) - θ) * t)))
       (𝓝[>] 0) (𝓝 ((-θ) ^ (-s) * Gamma s)) := by
   have hre : ∀ ε : ℝ, 0 < ε → 0 < ((ε : ℂ) - θ).re := by
@@ -304,8 +310,8 @@ lemma tendsto_integral_cpow_mul_cexp_damped {s θ : ℂ} (hs₀ : 0 < s.re) (hθ
   filter_upwards [self_mem_nhdsWithin] with ε hε
   rw [integral_cpow_mul_exp_neg_mul_Ioi_of_re_pos hs₀ (hre ε hε), mul_comm]
 
-/-- GAPS and Synopsis 6.12. On a finite interval, the damping `e^{-ε x}` may be removed. -/
-lemma tendsto_integral_cpow_mul_cexp_nhdsGT {s θ : ℂ} (hs₀ : 0 < s.re) (hθ : θ = I ∨ θ = -I)
+/-- On a finite interval, the damping `e^{-ε x}` may be removed. GAPS 6.12, Synopsis 6.12. -/
+private lemma tendsto_integral_cpow_mul_cexp_nhdsGT {s θ : ℂ} (hs₀ : 0 < s.re) (hθ : θ = I ∨ θ = -I)
     {R : ℝ} (hR : 0 < R) :
     Tendsto (fun ε : ℝ => ∫ x in (0 : ℝ)..R, (x : ℂ) ^ (s - 1) * cexp (-(((ε : ℂ) - θ) * x)))
       (𝓝[>] 0) (𝓝 (∫ x in (0 : ℝ)..R, (x : ℂ) ^ (s - 1) * cexp (θ * x))) := by
@@ -345,8 +351,8 @@ lemma tendsto_integral_cpow_mul_cexp_nhdsGT {s θ : ℂ} (hs₀ : 0 < s.re) (hθ
     rw [hpt] at harg
     exact ((continuous_exp.tendsto _).comp harg).const_mul _
 
-/-- GAPS and Synopsis 6.12. `‖θ‖ = 1` and `θ` is pure imaginary, for `θ = ±I`. -/
-lemma one_le_norm_sub_I {ε : ℝ} {θ : ℂ} (hθ : θ = I ∨ θ = -I) : 1 ≤ ‖(ε : ℂ) - θ‖ := by
+/-- `‖θ‖ = 1` and `θ` is pure imaginary, for `θ = ±I`. GAPS 6.12, Synopsis 6.12. -/
+private lemma one_le_norm_sub_I {ε : ℝ} {θ : ℂ} (hθ : θ = I ∨ θ = -I) : 1 ≤ ‖(ε : ℂ) - θ‖ := by
   have hsq : ‖(ε : ℂ) - θ‖ ^ 2 = ε ^ 2 + 1 := by
     rw [← normSq_eq_norm_sq, normSq_apply]
     rcases hθ with rfl | rfl
@@ -356,9 +362,9 @@ lemma one_le_norm_sub_I {ε : ℝ} {θ : ℂ} (hθ : θ = I ∨ θ = -I) : 1 ≤
       ring
   exact le_of_sq_le_sq (by nlinarith [sq_nonneg ε, hsq]) (norm_nonneg _)
 
-/-- GAPS entry 6.12. Distance from the partial integral of `x^{s-1} e^{θ x}` to its Gamma limit.
+/-- Distance from the partial integral of `x^{s-1} e^{θ x}` to its Gamma limit. GAPS 6.12,
 Synopsis 6.12. -/
-lemma norm_integral_cpow_mul_cexp_sub_le {s θ : ℂ} (hs₀ : 0 < s.re) (hs₁ : s.re < 1)
+private lemma norm_integral_cpow_mul_cexp_sub_le {s θ : ℂ} (hs₀ : 0 < s.re) (hs₁ : s.re < 1)
     (hθ : θ = I ∨ θ = -I) {R : ℝ} (hR : 0 < R) :
     ‖(∫ x in (0 : ℝ)..R, (x : ℂ) ^ (s - 1) * cexp (θ * x)) - (-θ) ^ (-s) * Gamma s‖ ≤
       R ^ (s.re - 1) * (1 + ‖s - 1‖ / (1 - s.re)) := by
@@ -404,7 +410,7 @@ lemma norm_integral_cpow_mul_cexp_sub_le {s θ : ℂ} (hs₀ : 0 < s.re) (hs₁ 
 
 /-- A power bound on the error implies convergence at infinity for every negative exponent.
 This controls the oscillatory Mellin tails in GAPS 6.12, Synopsis 6.12. -/
-lemma tendsto_of_norm_sub_le_rpow_mul {f : ℝ → ℂ} {L : ℂ} {p C : ℝ} (hp : p < 0)
+private lemma tendsto_of_norm_sub_le_rpow_mul {f : ℝ → ℂ} {L : ℂ} {p C : ℝ} (hp : p < 0)
     (h : ∀ᶠ R in atTop, ‖f R - L‖ ≤ R ^ p * C) :
     Tendsto f atTop (𝓝 L) := by
   have hsmall := (tendsto_rpow_neg_atTop (neg_pos.mpr hp)).mul_const C
@@ -414,8 +420,8 @@ lemma tendsto_of_norm_sub_le_rpow_mul {f : ℝ → ℂ} {L : ℂ} {p C : ℝ} (h
   rw [dist_eq_norm]
   exact hR.trans_lt hεR
 
-/-- GAPS and Synopsis 6.12. Improper integral of `x^{s-1} e^{θ x}` for `θ = ±I`. -/
-lemma tendsto_integral_cpow_mul_cexp_mul {s θ : ℂ} (hs₀ : 0 < s.re) (hs₁ : s.re < 1)
+/-- Improper integral of `x^{s-1} e^{θ x}` for `θ = ±I`. GAPS 6.12, Synopsis 6.12. -/
+private lemma tendsto_integral_cpow_mul_cexp_mul {s θ : ℂ} (hs₀ : 0 < s.re) (hs₁ : s.re < 1)
     (hθ : θ = I ∨ θ = -I) :
     Tendsto (fun R : ℝ => ∫ x in (0 : ℝ)..R, (x : ℂ) ^ (s - 1) * cexp (θ * x)) atTop
       (𝓝 ((-θ) ^ (-s) * Gamma s)) := by
@@ -424,8 +430,8 @@ lemma tendsto_integral_cpow_mul_cexp_mul {s θ : ℂ} (hs₀ : 0 < s.re) (hs₁ 
   filter_upwards [eventually_gt_atTop (0 : ℝ)] with R hR
   exact norm_integral_cpow_mul_cexp_sub_le hs₀ hs₁ hθ hR
 
-/-- The oscillatory exponential pair (GAPS entry 6.12; synopsis 6.12): for `0 < Re s < 1`,
-`∫₀^R x^{s-1} e^{ix} dx → e^{iπs/2} Γ(s)` as `R → ∞`. PK, (3.3.9), p. 91. -/
+/-- The oscillatory exponential pair: for `0 < Re s < 1`, `∫₀^R x^{s-1} e^{ix} dx → e^{iπs/2} Γ(s)`
+as `R → ∞`. GAPS 6.12, Synopsis 6.12; PK, (3.3.9), p. 91. -/
 theorem tendsto_integral_cpow_mul_cexp_I {s : ℂ} (hs₀ : 0 < s.re) (hs₁ : s.re < 1) :
     Tendsto (fun R : ℝ => ∫ x in (0 : ℝ)..R, (x : ℂ) ^ (s - 1) * cexp (x * I)) atTop
       (𝓝 (cexp (I * Real.pi * s / 2) * Gamma s)) := by
@@ -435,8 +441,8 @@ theorem tendsto_integral_cpow_mul_cexp_I {s : ℂ} (hs₀ : 0 < s.re) (hs₁ : s
   refine integral_congr fun x _ => ?_
   rw [mul_comm I (x : ℂ)]
 
-/-- GAPS and Synopsis 6.12. `x^{s-1} e^{θ x}` is interval integrable on `[0, R]` for `θ = ±I`. -/
-lemma intervalIntegrable_cpow_mul_cexp_I {s θ : ℂ} (hs₀ : 0 < s.re) (hθ : θ = I ∨ θ = -I)
+/-- `x^{s-1} e^{θ x}` is interval integrable on `[0, R]` for `θ = ±I`. GAPS 6.12, Synopsis 6.12. -/
+private lemma intervalIntegrable_cpow_mul_cexp_I {s θ : ℂ} (hs₀ : 0 < s.re) (hθ : θ = I ∨ θ = -I)
     {R : ℝ} (hR : 0 ≤ R) :
     IntervalIntegrable (fun x : ℝ => (x : ℂ) ^ (s - 1) * cexp (θ * x)) volume 0 R := by
   rw [intervalIntegrable_iff_integrableOn_Ioc_of_le hR]
@@ -458,9 +464,9 @@ lemma intervalIntegrable_cpow_mul_cexp_I {s θ : ℂ} (hs₀ : 0 < s.re) (hθ : 
     rw [sub_re, one_re]
   rw [hre, hrexp, Real.exp_zero, mul_one]
 
-/-- The cosine pair (GAPS entry 6.12; synopsis 6.12): for `0 < Re s < 1`,
-`∫₀^R x^{s-1} cos x dx → Γ(s) cos(πs/2)` as `R → ∞`. Sneddon, (4-1-12), p. 264. For real `s`
-this is lean-DLMF's `DLMF.Gamma.Gamma_cos`. -/
+/-- The cosine pair: for `0 < Re s < 1`, `∫₀^R x^{s-1} cos x dx → Γ(s) cos(πs/2)` as `R → ∞`.
+Sneddon, (4-1-12), p. 264. For real `s` this is lean-DLMF's `DLMF.Gamma.Gamma_cos`. GAPS 6.12,
+Synopsis 6.12. -/
 theorem tendsto_integral_cpow_mul_cos {s : ℂ} (hs₀ : 0 < s.re) (hs₁ : s.re < 1) :
     Tendsto (fun R : ℝ => ∫ x in (0 : ℝ)..R, (x : ℂ) ^ (s - 1) * Real.cos x) atTop
       (𝓝 (Gamma s * Complex.cos (Real.pi * s / 2))) := by

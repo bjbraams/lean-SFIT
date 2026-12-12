@@ -31,6 +31,11 @@ p. 130.
 
 * `SFIT.Mellin.mellinDeriv c f`: the operator `Θ_c`.
 * `SFIT.Mellin.MemMellinSobolev r c g`: membership of `g` in `W^{r,1}_c`.
+
+## Main results
+
+* `SFIT.Mellin.mellinDeriv_add_apply`, `SFIT.Mellin.mellinDeriv_const_mul`: linearity of `Θ_c`.
+* `SFIT.Mellin.memMellinSobolev_iff`: the defining characterization of `W^{r,1}_c`.
 -/
 
 public section
@@ -40,7 +45,7 @@ open Set MeasureTheory
 namespace SFIT.Mellin
 
 /-- The Mellin differential operator `Θ_c f(x) = x f'(x) + c f(x)` (BBMS, Definition 3.11,
-p. 57). Uses `deriv`, which is `0` at points of non-differentiability. GAPS and Synopsis 6.4. -/
+p. 57). Uses `deriv`, which is `0` at points of non-differentiability. GAPS 6.4(v), Synopsis 6.5. -/
 @[expose]
 noncomputable def mellinDeriv (c : ℝ) (f : ℝ → ℂ) : ℝ → ℂ :=
   fun x => x * deriv f x + c * f x
@@ -57,26 +62,26 @@ theorem mellinDeriv_def (c : ℝ) (f : ℝ → ℂ) :
     mellinDeriv c f = fun x => x * deriv f x + c * f x :=
   rfl
 
-/-- `Θ_c` maps the zero function to zero. GAPS and Synopsis 6.4. -/
+/-- `Θ_c` maps the zero function to zero. GAPS 6.4(v), Synopsis 6.5. -/
 @[simp]
 theorem mellinDeriv_zero (c : ℝ) : mellinDeriv c (0 : ℝ → ℂ) = 0 := by
   ext x
   simp [mellinDeriv_apply]
 
-/-- `Θ_0 f(x) = x f'(x)`. GAPS and Synopsis 6.4. -/
+/-- `Θ_0 f(x) = x f'(x)`. GAPS 6.4(v), Synopsis 6.5. -/
 @[simp]
 theorem mellinDeriv_zero_left (f : ℝ → ℂ) : mellinDeriv 0 f = fun x => x * deriv f x := by
   ext x
   simp [mellinDeriv_apply]
 
-/-- `Θ_c` is additive on functions differentiable at the point. GAPS and Synopsis 6.4. -/
+/-- `Θ_c` is additive on functions differentiable at the point. GAPS 6.4(v), Synopsis 6.5. -/
 theorem mellinDeriv_add_apply {c x : ℝ} {f g : ℝ → ℂ} (hf : DifferentiableAt ℝ f x)
     (hg : DifferentiableAt ℝ g x) :
     mellinDeriv c (f + g) x = mellinDeriv c f x + mellinDeriv c g x := by
   simp only [mellinDeriv_apply, deriv_add hf hg, Pi.add_apply]
   ring
 
-/-- `Θ_c` is homogeneous. GAPS and Synopsis 6.4. -/
+/-- `Θ_c` is homogeneous. GAPS 6.4(v), Synopsis 6.5. -/
 theorem mellinDeriv_const_mul (c : ℝ) (a : ℂ) (f : ℝ → ℂ) :
     mellinDeriv c (fun x => a * f x) = fun x => a * mellinDeriv c f x := by
   ext x

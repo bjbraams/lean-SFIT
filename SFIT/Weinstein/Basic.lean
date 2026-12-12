@@ -10,7 +10,8 @@ public import SFIT.Weinstein.Basic.Kernel
 /-!
 # The Weinstein transform (GAPS and Synopsis section 16)
 
-Definitions and their basic API for this area: the normalized Bessel function, the Weinstein
-measure, kernel, transform, operator, the space `𝒮_*`, the Weinstein translation and convolution
-(`SFIT.Weinstein.Basic.Kernel`).
+Definitions and their basic API for this area: the Weinstein measure, kernel, transform,
+operator, the space `𝒮_*`, the Weinstein translation and convolution
+(`SFIT.Weinstein.Basic.Kernel`). The normalized Bessel function is
+`SFIT.Hankel.besselJNormalized`, imported from `SFIT.Hankel.Basic.Convolution`.
 -/

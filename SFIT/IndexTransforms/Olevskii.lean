@@ -31,11 +31,10 @@ open scoped Real
 
 namespace SFIT.IndexTransforms
 
-/-- **Plancherel theorem for the Olevskii transform** (GAPS 12.9; synopsis 12.9;
-Yakubovich–Luchko, Corollary 7.4, p. 136): for `a > 0` there is a linear isometry of
-`L²((0,∞), y^{1-2a} dy)` onto `L²((0,∞), (π² Γ(2a)²)^{-1} τ sinh(2πτ) |Γ(a+iτ)|⁴ dτ)` which
-equals `g(τ) = ∫₀^∞ ₂F₁(a+iτ, a-iτ; 2a; -y) f(y) dy` almost everywhere whenever this integral
-converges absolutely for every `τ`. -/
+/-- **Plancherel theorem for the Olevskii transform**: for `a > 0` there is a linear isometry of
+`L²((0,∞), y^{1-2a} dy)` onto `L²((0,∞), (π² Γ(2a)²)^{-1} τ sinh(2πτ) |Γ(a+iτ)|⁴ dτ)` which equals
+`g(τ) = ∫₀^∞ ₂F₁(a+iτ, a-iτ; 2a; -y) f(y) dy` almost everywhere whenever this integral converges
+absolutely for every `τ`. GAPS 12.9, Synopsis 12.9; Yakubovich–Luchko, Corollary 7.4, p. 136. -/
 theorem exists_olevskii_linearIsometryEquiv {a : ℝ} (ha : 0 < a) :
     ∃ T : Lp ℂ 2 (powerMeasure (1 - 2 * a)) ≃ₗᵢ[ℂ] Lp ℂ 2 (olevskiiWeight a),
       ∀ f : Lp ℂ 2 (powerMeasure (1 - 2 * a)),

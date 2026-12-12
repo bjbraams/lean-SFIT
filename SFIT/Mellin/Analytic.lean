@@ -6,6 +6,7 @@ Authors: Bastiaan J Braams
 module
 
 public import SFIT.Mellin.Basic.WeightedNorm
+import SFIT.Mellin.Basic.Pullback
 public import Mathlib.Analysis.Calculus.IteratedDeriv.Defs
 public import Mathlib.Topology.Defs.Filter
 public import Mathlib.Topology.UniformSpace.UniformConvergence
@@ -57,13 +58,8 @@ namespace SFIT.Mellin
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
 
-/-- Absolute convergence of the Mellin transform depends only on `Re s`. GAPS and Synopsis 6.3. -/
-theorem mellinConvergent_of_re_eq {f : ℝ → E} {s t : ℂ} (hf : MellinConvergent f s)
-    (hst : t.re = s.re) : MellinConvergent f t :=
-  mellinConvergent_of_re_le_of_le_re hf hf hst.ge hst.le
-
 /-- Elementary bound on powers of the logarithm: `|log x|^r ≤ (r/δ)^r (x^δ + x^{-δ})` for
-`x, δ > 0`. GAPS and Synopsis 6.3. -/
+`x, δ > 0`. GAPS 6.3, Synopsis 6.3. -/
 theorem abs_log_pow_le (r : ℕ) {δ x : ℝ} (hδ : 0 < δ) (hx : 0 < x) :
     |Real.log x| ^ r ≤ (r / δ) ^ r * (x ^ δ + x ^ (-δ)) := by
   have hp := Real.rpow_pos_of_pos hx δ
@@ -97,9 +93,8 @@ theorem abs_log_pow_le (r : ℕ) {δ x : ℝ} (hδ : 0 < δ) (hx : 0 < x) :
         rw [div_pow, div_eq_mul_inv, ← inv_pow, hεdef, inv_div, mul_comm]
     _ ≤ _ := mul_le_mul_of_nonneg_left hmax (by positivity)
 
-/-- Domination of a logarithmic weight inside a strip: for `σ₁ < σ < σ₂` and `x > 0`,
-`x^{σ-1} |log x|^r ≤ 2 (r/δ)^r (x^{σ₁-1} + x^{σ₂-1})` with `δ = min (σ - σ₁) (σ₂ - σ)`.
-GAPS and Synopsis 6.3. -/
+/-- Domination of a logarithmic weight inside a strip: for `σ₁ < σ < σ₂` and `x > 0`, `x^{σ-1} |log
+x|^r ≤ 2 (r/δ)^r (x^{σ₁-1} + x^{σ₂-1})` with `δ = min (σ - σ₁) (σ₂ - σ)`. GAPS 6.3, Synopsis 6.3. -/
 theorem rpow_mul_abs_log_pow_le (r : ℕ) {σ₁ σ σ₂ x : ℝ} (hx : 0 < x) (h₁ : σ₁ < σ)
     (h₂ : σ < σ₂) :
     x ^ (σ - 1) * |Real.log x| ^ r ≤
@@ -126,12 +121,12 @@ theorem rpow_mul_abs_log_pow_le (r : ℕ) {σ₁ σ σ₂ x : ℝ} (hx : 0 < x) 
         mul_le_mul_of_nonneg_left (by linarith) hC
     _ = _ := by ring
 
-/-- The logarithm power `x ↦ (log x)^r` is measurable. GAPS and Synopsis 6.3. -/
+/-- The logarithm power `x ↦ (log x)^r` is measurable. GAPS 6.3, Synopsis 6.3. -/
 theorem measurable_log_pow (r : ℕ) : Measurable fun x : ℝ => (Real.log x : ℂ) ^ r :=
   (Complex.measurable_ofReal.comp Real.measurable_log).pow_const r
 
-/-- The logarithm rule, convergence part: if `f ∈ X_{(a,b)}`, then `(log x)^r f ∈ X_{(a,b)}`
-for every `r ∈ ℕ` (BBMS, Theorem 6.5, p. 127). GAPS and Synopsis 6.3. -/
+/-- The logarithm rule, convergence part: if `f ∈ X_{(a,b)}`, then `(log x)^r f ∈ X_{(a,b)}` for
+every `r ∈ ℕ` (BBMS, Theorem 6.5, p. 127). GAPS 6.3, Synopsis 6.3. -/
 theorem mellinConvergent_log_pow_smul {f : ℝ → E} {a b : ℝ}
     (hf : ∀ σ ∈ Ioo a b, MellinConvergent f σ) (r : ℕ) {s : ℂ} (hs : s.re ∈ Ioo a b) :
     MellinConvergent (fun x => (Real.log x : ℂ) ^ r • f x) s := by
@@ -155,7 +150,7 @@ theorem mellinConvergent_log_pow_smul {f : ℝ → E} {a b : ℝ}
         mul_le_mul_of_nonneg_right hb (norm_nonneg _)
     _ = _ := by ring
 
-/-- The derivative of the Mellin integrand in `s`. GAPS and Synopsis 6.3. -/
+/-- The derivative of the Mellin integrand in `s`. GAPS 6.3, Synopsis 6.3. -/
 theorem hasDerivAt_cpow_smul {x : ℝ} (hx : 0 < x) (y : E) (z : ℂ) :
     HasDerivAt (fun w : ℂ => (x : ℂ) ^ (w - 1) • y)
       ((x : ℂ) ^ (z - 1) • ((Real.log x : ℂ) • y)) z := by
@@ -167,7 +162,7 @@ theorem hasDerivAt_cpow_smul {x : ℝ} (hx : 0 < x) (y : E) (z : ℂ) :
   rw [ofReal_log hx.le, smul_smul]
 
 /-- The logarithm rule, first derivative: on the strip of `f ∈ X_{(a,b)}`,
-`(𝓜f)'(s) = 𝓜[(log x) f](s)` (BBMS, Theorem 6.5, p. 127). GAPS and Synopsis 6.3. -/
+`(𝓜f)'(s) = 𝓜[(log x) f](s)` (BBMS, Theorem 6.5, p. 127). GAPS 6.3, Synopsis 6.3. -/
 theorem hasDerivAt_mellin {f : ℝ → E} {a b : ℝ} (hf : ∀ σ ∈ Ioo a b, MellinConvergent f σ)
     {s : ℂ} (hs : s.re ∈ Ioo a b) :
     HasDerivAt (mellin f) (mellin (fun x => (Real.log x : ℂ) • f x) s) s := by
@@ -208,25 +203,20 @@ theorem hasDerivAt_mellin {f : ℝ → E} {a b : ℝ} (hf : ∀ σ ∈ Ioo a b, 
   · filter_upwards [ae_restrict_mem measurableSet_Ioi] with x hx z _
     exact hasDerivAt_cpow_smul hx (f x) z
 
-/-- Holomorphy in the strip: if `f ∈ X_{(a,b)}`, then `𝓜f` is holomorphic on `a < Re s < b`
-(BBMS, Lemma 6.4, p. 126). GAPS and Synopsis 6.3. -/
+/-- Holomorphy in the strip: if `f ∈ X_{(a,b)}`, then `𝓜f` is holomorphic on `a < Re s < b` (BBMS,
+Lemma 6.4, p. 126). GAPS 6.3, Synopsis 6.3. -/
 theorem differentiableOn_mellin {f : ℝ → E} {a b : ℝ}
     (hf : ∀ σ ∈ Ioo a b, MellinConvergent f σ) :
     DifferentiableOn ℂ (mellin f) {s | s.re ∈ Ioo a b} := fun _ hs =>
   (hasDerivAt_mellin hf hs).differentiableAt.differentiableWithinAt
 
-/-- The strip `a < Re s < b` is open. GAPS and Synopsis 6.3. -/
-theorem isOpen_re_mem_Ioo (a b : ℝ) : IsOpen {s : ℂ | s.re ∈ Ioo a b} :=
-  isOpen_Ioo.preimage continuous_re
-
-/-- The logarithm rule (GAPS and Synopsis 6.3): for `f ∈ X_{(a,b)}` and `a < Re s < b`,
-`(log x)^r f ∈ X_{Re s}` and `(𝓜f)^{(r)}(s) = 𝓜[(log x)^r f](s)` (BBMS, Theorem 6.5, p. 127;
-PK, (3.1.10), p. 82). -/
+/-- The logarithm rule: for `f ∈ X_{(a,b)}` and `a < Re s < b`,
+`(𝓜f)^{(r)}(s) = 𝓜[(log x)^r f](s)`; the convergence of the right side is
+`mellinConvergent_log_pow_smul`. GAPS 6.3, Synopsis 6.3; BBMS, Theorem 6.5, p. 127; PK, (3.1.10),
+p. 82. -/
 theorem iteratedDeriv_mellin {f : ℝ → E} {a b : ℝ} (hf : ∀ σ ∈ Ioo a b, MellinConvergent f σ)
     (r : ℕ) {s : ℂ} (hs : s.re ∈ Ioo a b) :
-    MellinConvergent (fun x => (Real.log x : ℂ) ^ r • f x) s ∧
-      iteratedDeriv r (mellin f) s = mellin (fun x => (Real.log x : ℂ) ^ r • f x) s := by
-  refine ⟨mellinConvergent_log_pow_smul hf r hs, ?_⟩
+    iteratedDeriv r (mellin f) s = mellin (fun x => (Real.log x : ℂ) ^ r • f x) s := by
   induction r generalizing s with
   | zero => simp
   | succ r ih =>
@@ -240,43 +230,40 @@ theorem iteratedDeriv_mellin {f : ℝ → E} {a b : ℝ} (hf : ∀ σ ∈ Ioo a 
     ext x
     rw [smul_smul, pow_succ, mul_comm]
 
-/-- Riemann–Lebesgue on vertical lines: `𝓜f(σ + iτ) → 0` as `|τ| → ∞`, for every `σ` (for
-`f ∉ X_σ` the transform is `0`). BBMS, Theorem 6.11, p. 131. Generalizes lean-DLMF's
-`DLMF.AlgebraicAnalytic.tendsto_mellin_vertical` to vector values. GAPS and Synopsis 6.3. -/
+/-- The rescaling `τ ↦ τ / (2π)` maps the cocompact filter to itself. GAPS 6.3,
+Synopsis 6.3. -/
+private theorem tendsto_div_two_pi_cocompact :
+    Tendsto (fun τ : ℝ => τ / (2 * Real.pi)) (cocompact ℝ) (cocompact ℝ) := by
+  have h2 : (1 / (2 * Real.pi) : ℝ) ≠ 0 := by positivity
+  refine (Filter.tendsto_cocompact_mul_left₀ (K := ℝ) h2).congr fun t => ?_
+  ring
+
+/-- Riemann–Lebesgue on vertical lines: `𝓜f(σ + iτ) → 0` as `|τ| → ∞`, for every `σ` (for `f ∉ X_σ`
+the transform is `0`). BBMS, Theorem 6.11, p. 131. Generalizes lean-DLMF's
+`DLMF.AlgebraicAnalytic.tendsto_mellin_vertical` to vector values. GAPS 6.3, Synopsis 6.3. -/
 theorem tendsto_mellin_vertical (f : ℝ → E) (σ : ℝ) :
     Tendsto (fun τ : ℝ => mellin f (σ + τ * I)) (cocompact ℝ) (𝓝 0) := by
-  have hlin : Tendsto (fun τ : ℝ => τ / (2 * Real.pi)) (cocompact ℝ) (cocompact ℝ) := by
-    have h2 : (1 / (2 * Real.pi) : ℝ) ≠ 0 := by positivity
-    refine (Filter.tendsto_cocompact_mul_left₀ (K := ℝ) h2).congr fun t => ?_
-    ring
   refine ((Real.zero_at_infty_fourier (fun u : ℝ => Real.exp (-σ * u) •
-    f (Real.exp (-u)))).comp hlin).congr fun t => ?_
+    f (Real.exp (-u)))).comp tendsto_div_two_pi_cocompact).congr fun t => ?_
   simp [mellin_eq_fourier, Function.comp]
 
-/-- For `α ≤ σ ≤ β`, the weight `exp(-σ u)` is at most the sum of the endpoint weights
-(GAPS and Synopsis 6.3). -/
+/-- For `α ≤ σ ≤ β`, the weight `exp(-σ u)` is at most the sum of the endpoint weights. GAPS 6.3,
+Synopsis 6.3. -/
 theorem exp_neg_mul_le_add {α β σ u : ℝ} (hα : α ≤ σ) (hβ : σ ≤ β) :
     Real.exp (-σ * u) ≤ Real.exp (-α * u) + Real.exp (-β * u) := by
   rcases le_total 0 u with hu | hu
   · exact le_add_of_le_of_nonneg (Real.exp_le_exp.mpr (by nlinarith)) (Real.exp_nonneg _)
   · exact le_add_of_nonneg_of_le (Real.exp_nonneg _) (Real.exp_le_exp.mpr (by nlinarith))
 
-/-- Absolute Mellin convergence at a real abscissa `σ` is integrability of
-`u ↦ exp(-σ u) • f(exp(-u))` on `ℝ` (GAPS and Synopsis 6.3). -/
-theorem integrable_exp_neg_mul_smul_comp_exp_neg {f : ℝ → E} {σ : ℝ}
-    (hf : MellinConvergent f σ) :
-    Integrable (fun u : ℝ => Real.exp (-σ * u) • f (Real.exp (-u))) := by
-  have hEq : (fun u : ℝ => cexp (-(σ : ℂ) * u) • f (Real.exp (-u))) =
-      fun u => Real.exp (-σ * u) • f (Real.exp (-u)) := by
-    ext u
-    rw [← Complex.coe_smul, Complex.ofReal_exp]
-    congr 1
-    push_cast
-    ring
-  rw [← hEq]
-  exact (TauCeti.mellinConvergent_iff_integrable_exp_smul f σ).1 hf
+/-- On a compact interval of abscissae inside the convergence set, the logarithmic pullbacks
+are integrable. GAPS 6.3, Synopsis 6.3. -/
+private theorem integrable_mellinPullback_of_mem_Icc {f : ℝ → E} {α β σ : ℝ}
+    (hα : MellinConvergent f α) (hβ : MellinConvergent f β) (hσ : σ ∈ Icc α β) :
+    Integrable (fun u : ℝ => Real.exp (-σ * u) • f (Real.exp (-u))) :=
+  integrable_mellinPullback
+    (mellinConvergent_of_re_le_of_le_re hα hβ (by simpa using hσ.1) (by simpa using hσ.2))
 
-/-- An `L¹` approximation controls the Fourier transform (GAPS and Synopsis 6.3). -/
+/-- An `L¹` approximation controls the Fourier transform. GAPS 6.3, Synopsis 6.3. -/
 private theorem norm_fourier_le_integral_norm_sub_add {f g : ℝ → E} {ξ : ℝ}
     (hf : Integrable f)
     (hg : Integrable g) :
@@ -292,8 +279,8 @@ private theorem norm_fourier_le_integral_norm_sub_add {f g : ℝ → E} {ξ : �
   exact (norm_add_le _ _).trans
     (add_le_add_left (Real.norm_fourier_le_integral_norm (fun u => f u - g u) ξ) _)
 
-/-- On a compact interval of abscissae, `σ ↦ exp(-σ ·) • f(exp(-·))` is uniformly continuous
-into `L¹(ℝ)` (GAPS and Synopsis 6.3). -/
+/-- On a compact interval of abscissae, `σ ↦ exp(-σ ·) • f(exp(-·))` is uniformly continuous into
+`L¹(ℝ)`. GAPS 6.3, Synopsis 6.3. -/
 theorem exists_forall_integral_norm_sub_exp_neg_mul_smul_lt {f : ℝ → E} {α β : ℝ}
     (hα : MellinConvergent f α) (hβ : MellinConvergent f β) (hle : α ≤ β) {ε : ℝ}
     (hε : 0 < ε) :
@@ -301,10 +288,8 @@ theorem exists_forall_integral_norm_sub_exp_neg_mul_smul_lt {f : ℝ → E} {α 
       ∫ u : ℝ, ‖Real.exp (-σ * u) • f (Real.exp (-u)) -
         Real.exp (-τ * u) • f (Real.exp (-u))‖ < ε := by
   let g : ℝ → ℝ → E := fun σ u => Real.exp (-σ * u) • f (Real.exp (-u))
-  have hint : ∀ σ ∈ Icc α β, Integrable (g σ) := by
-    intro σ hσ
-    refine integrable_exp_neg_mul_smul_comp_exp_neg ?_
-    exact mellinConvergent_of_re_le_of_le_re hα hβ (by simpa using hσ.1) (by simpa using hσ.2)
+  have hint : ∀ σ ∈ Icc α β, Integrable (g σ) := fun σ hσ =>
+    integrable_mellinPullback_of_mem_Icc hα hβ hσ
   let d : ℝ × ℝ → ℝ := fun p => ∫ u, ‖g p.1 u - g p.2 u‖
   let s := Icc α β ×ˢ Icc α β
   have hmeas : ∀ p ∈ s, AEStronglyMeasurable (fun u => ‖g p.1 u - g p.2 u‖) := fun p hp =>
@@ -345,9 +330,9 @@ theorem exists_forall_integral_norm_sub_exp_neg_mul_smul_lt {f : ℝ → E} {α 
   rw [Real.dist_eq, hself, zero_sub, abs_neg, abs_of_nonneg hnn] at hclose
   exact hclose
 
-/-- Fourier transforms of the logarithmic Mellin integrands tend to `0` at infinity, uniformly
-for the abscissa in a compact subinterval of the strip of absolute convergence
-(GAPS and Synopsis 6.3). -/
+/-- Fourier transforms of the logarithmic Mellin integrands tend to `0` at infinity, uniformly for
+the abscissa in a compact subinterval of the strip of absolute convergence. GAPS 6.3,
+Synopsis 6.3. -/
 private theorem tendstoUniformlyOn_fourier_exp_neg_mul_smul_comp_exp_neg {f : ℝ → E}
     {α β : ℝ}
     (hα : MellinConvergent f α) (hβ : MellinConvergent f β) (hle : α ≤ β) :
@@ -355,10 +340,8 @@ private theorem tendstoUniformlyOn_fourier_exp_neg_mul_smul_comp_exp_neg {f : �
       (fun (ξ σ : ℝ) => 𝓕 (fun u : ℝ => Real.exp (-σ * u) • f (Real.exp (-u))) ξ)
       0 (cocompact ℝ) (Icc α β) := by
   let g : ℝ → ℝ → E := fun σ u => Real.exp (-σ * u) • f (Real.exp (-u))
-  have hint : ∀ σ ∈ Icc α β, Integrable (g σ) := by
-    intro σ hσ
-    refine integrable_exp_neg_mul_smul_comp_exp_neg ?_
-    exact mellinConvergent_of_re_le_of_le_re hα hβ (by simpa using hσ.1) (by simpa using hσ.2)
+  have hint : ∀ σ ∈ Icc α β, Integrable (g σ) := fun σ hσ =>
+    integrable_mellinPullback_of_mem_Icc hα hβ hσ
   rw [Metric.tendstoUniformlyOn_iff]
   intro ε hε
   have hε3 : 0 < ε / 3 := by positivity
@@ -400,9 +383,9 @@ private theorem tendstoUniformlyOn_fourier_exp_neg_mul_smul_comp_exp_neg {f : �
   refine (hleF.trans_lt (add_lt_add (add_lt_add_of_lt_of_le hnear (hnorm σt)) (hξ σt))).trans_eq ?_
   ring
 
-/-- Uniform Riemann–Lebesgue on closed substrips (GAPS entry 6.3; synopsis 6.3): if
-`f ∈ X_{(a,b)}` and `[α, β] ⊆ (a, b)`, then `𝓜f(σ + iτ) → 0` as `|τ| → ∞`, uniformly in
-`σ ∈ [α, β]`. BBMS, Theorem 6.11, p. 131; PK, Lemma 3.1, p. 85. -/
+/-- Uniform Riemann–Lebesgue on closed substrips: if `f ∈ X_{(a,b)}` and `[α, β] ⊆ (a, b)`, then
+`𝓜f(σ + iτ) → 0` as `|τ| → ∞`, uniformly in `σ ∈ [α, β]`. GAPS 6.3, Synopsis 6.3; BBMS, Theorem
+6.11, p. 131; PK, Lemma 3.1, p. 85. -/
 theorem tendstoUniformlyOn_mellin_vertical {f : ℝ → E} {a b α β : ℝ}
     (hf : ∀ σ ∈ Ioo a b, MellinConvergent f σ) (hαβ : Icc α β ⊆ Ioo a b) :
     TendstoUniformlyOn (fun (τ σ : ℝ) => mellin f (σ + τ * I)) 0 (cocompact ℝ)
@@ -412,13 +395,9 @@ theorem tendstoUniformlyOn_mellin_vertical {f : ℝ → E} {a b α β : ℝ}
     have hβm : MellinConvergent f β := hf β (hαβ (right_mem_Icc.mpr hle))
     rw [Metric.tendstoUniformlyOn_iff]
     intro ε hε
-    have hlin : Tendsto (fun τ : ℝ => τ / (2 * Real.pi)) (cocompact ℝ) (cocompact ℝ) := by
-      have h2 : (1 / (2 * Real.pi) : ℝ) ≠ 0 := by positivity
-      refine (Filter.tendsto_cocompact_mul_left₀ (K := ℝ) h2).congr fun t => ?_
-      ring
     have hF := Metric.tendstoUniformlyOn_iff.mp
       (tendstoUniformlyOn_fourier_exp_neg_mul_smul_comp_exp_neg hαm hβm hle) ε hε
-    filter_upwards [hlin.eventually hF] with τ hτ σ hσ
+    filter_upwards [tendsto_div_two_pi_cocompact.eventually hF] with τ hτ σ hσ
     have hre : ((σ : ℂ) + τ * I).re = σ := by simp
     have him : ((σ : ℂ) + τ * I).im = τ := by simp
     rw [mellin_eq_fourier, hre, him]

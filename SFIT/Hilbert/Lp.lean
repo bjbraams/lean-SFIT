@@ -25,7 +25,7 @@ function of `H 𝟙_E`, Davis's constant, and the endpoint results of Kober and 
 
 ## Main results
 
-* `memLp_hilbertTransform_and_eLpNorm_le` (proved; GAPS entry 8.4).
+* `memLp_hilbertTransform`, `eLpNorm_hilbertTransform_le` (proved; GAPS entry 8.4).
 * `pichoridesConstant_le_two_mul`, `pichoridesConstant_le_two_mul_div` (proved).
 * Admitted: `integral_hilbertTransform_mul`, `integral_hilbertTransform_mul_hilbertTransform`,
   `hilbertTransform_hilbertTransform_ae` (8.3(b)), `tendsto_eLpNorm_hilbertTruncated_sub`,
@@ -55,7 +55,7 @@ namespace SFIT.Hilbert
 
 /-! ### The M. Riesz–Pichorides bound -/
 
-/-- The Pichorides constant is nonnegative for `p > 1`. GAPS and Synopsis 8.4. -/
+/-- The Pichorides constant is nonnegative for `p > 1`. GAPS 8.4, Synopsis 8.4. -/
 theorem pichoridesConstant_nonneg {p : ℝ} (hp : 1 < p) : 0 ≤ pichoridesConstant p := by
   have hp0 : 0 < p := zero_lt_one.trans hp
   have hx0 : 0 < π / (2 * p) := by positivity
@@ -68,11 +68,13 @@ theorem pichoridesConstant_nonneg {p : ℝ} (hp : 1 < p) : 0 ≤ pichoridesConst
     exact div_nonneg (Real.cos_nonneg_of_mem_Icc ⟨by linarith, hx1.le⟩)
       (Real.sin_nonneg_of_nonneg_of_le_pi hx0.le (by linarith))
 
-/-- Synopsis 8.4 (M. Riesz theorem with Pichorides' constant, upper bound): for `1 < p < ∞` and
-complex-valued `f ∈ Lᵖ(ℝ)`, the principal value `Hf` lies in `Lᵖ` and
-`‖Hf‖_p ≤ A_p ‖f‖_p`. GAPS entry 8.4; Grafakos, Theorem 5.1.7 and (5.1.23), p. 320, and
-Remark 5.1.8, p. 322. -/
-theorem memLp_hilbertTransform_and_eLpNorm_le {p : ℝ} (hp : 1 < p) {f : ℝ → ℂ}
+/-- For `1 < p < ∞`, `1 < p.toReal`. -/
+private theorem one_lt_toReal {p : ℝ≥0∞} (hp : 1 < p) (hp' : p ≠ ∞) : 1 < p.toReal := by
+  simpa using (ENNReal.toReal_lt_toReal ENNReal.one_ne_top hp').2 hp
+
+/-- The M. Riesz–Pichorides bound for a real exponent `p > 1`, written with
+`ENNReal.ofReal p`: `Hf ∈ Lᵖ` and `‖Hf‖_p ≤ A_p ‖f‖_p`. GAPS 8.4, Synopsis 8.4. -/
+private theorem memLp_hilbertTransform_and_eLpNorm_le_ofReal {p : ℝ} (hp : 1 < p) {f : ℝ → ℂ}
     (hf : MemLp f (ENNReal.ofReal p)) :
     MemLp (hilbertTransform f) (ENNReal.ofReal p) ∧
       eLpNorm (hilbertTransform f) (ENNReal.ofReal p) ≤
@@ -101,6 +103,25 @@ theorem memLp_hilbertTransform_and_eLpNorm_le {p : ℝ} (hp : 1 < p) {f : ℝ �
     _ = pichoridesConstant p * (∫ t, ‖f t‖ ^ p) ^ p⁻¹ := by
         rw [Real.mul_rpow (by positivity) hI, ← Real.rpow_mul hA, mul_inv_cancel₀ hp0.ne',
           Real.rpow_one]
+
+/-- Synopsis 8.4 (M. Riesz theorem): for `1 < p < ∞` and complex-valued `f ∈ Lᵖ(ℝ)`, the
+principal value `Hf` lies in `Lᵖ`. GAPS 8.4, Synopsis 8.4; Grafakos, Theorem 5.1.7, p. 320. -/
+theorem memLp_hilbertTransform {p : ℝ≥0∞} (hp : 1 < p) (hp' : p ≠ ∞) {f : ℝ → ℂ}
+    (hf : MemLp f p) : MemLp (hilbertTransform f) p := by
+  rw [← ENNReal.ofReal_toReal hp'] at hf ⊢
+  exact (memLp_hilbertTransform_and_eLpNorm_le_ofReal (one_lt_toReal hp hp') hf).1
+
+/-- Synopsis 8.4 (M. Riesz theorem with Pichorides' constant, upper bound): for `1 < p < ∞` and
+complex-valued `f ∈ Lᵖ(ℝ)`, `‖Hf‖_p ≤ A_p ‖f‖_p` with `A_p = pichoridesConstant p`.
+GAPS 8.4, Synopsis 8.4; Grafakos, Theorem 5.1.7 and (5.1.23), p. 320, and Remark 5.1.8,
+p. 322. -/
+theorem eLpNorm_hilbertTransform_le {p : ℝ≥0∞} (hp : 1 < p) (hp' : p ≠ ∞) {f : ℝ → ℂ}
+    (hf : MemLp f p) :
+    eLpNorm (hilbertTransform f) p ≤
+      ENNReal.ofReal (pichoridesConstant p.toReal) * eLpNorm f p := by
+  rw [← ENNReal.ofReal_toReal hp'] at hf ⊢
+  rw [ENNReal.toReal_ofReal ENNReal.toReal_nonneg]
+  exact (memLp_hilbertTransform_and_eLpNorm_le_ofReal (one_lt_toReal hp hp') hf).2
 
 /-- Synopsis 8.4: `A_p ≤ 2p` for `p ≥ 2`. Grafakos, Remark 5.1.8, p. 322. GAPS 8.4. -/
 theorem pichoridesConstant_le_two_mul {p : ℝ} (hp : 2 ≤ p) : pichoridesConstant p ≤ 2 * p := by
@@ -142,11 +163,10 @@ theorem pichoridesConstant_le_two_mul_div {p : ℝ} (hp : 1 < p) (hp2 : p ≤ 2)
 `f ∈ Lᵖ` with `‖Hf‖_p > C ‖f‖_p`; so `A_p` is the norm of `H` on `Lᵖ`, for real-valued and
 hence for complex-valued functions. GAPS entry 8.4; Grafakos, Remark 5.1.8, p. 322, and
 Exercise 5.1.12, p. 332. -/
-theorem exists_eLpNorm_hilbertTransform_gt {p : ℝ} (hp : 1 < p) {C : ℝ}
-    (hC : C < pichoridesConstant p) :
-    ∃ f : ℝ → ℝ, MemLp f (ENNReal.ofReal p) ∧
-      ENNReal.ofReal C * eLpNorm f (ENNReal.ofReal p) <
-        eLpNorm (hilbertTransform f) (ENNReal.ofReal p) := by
+theorem exists_eLpNorm_hilbertTransform_gt {p : ℝ≥0∞} (hp : 1 < p) (hp' : p ≠ ∞) {C : ℝ}
+    (hC : C < pichoridesConstant p.toReal) :
+    ∃ f : ℝ → ℝ, MemLp f p ∧
+      ENNReal.ofReal C * eLpNorm f p < eLpNorm (hilbertTransform f) p := by
   sorry
 
 /-- Synopsis 8.4 (Cotlar's identity): for a real Schwartz function `f`, the principal value of
@@ -197,9 +217,9 @@ theorem tendsto_eLpNorm_hilbertTruncated_sub {f : ℝ → ℂ} {p : ℝ≥0∞} 
 most `C max(p, (p - 1)⁻²)` for an absolute constant `C`. GAPS entry 8.2; Grafakos,
 Theorem 5.1.12, p. 323. -/
 theorem exists_eLpNorm_maximalHilbertTransform_le :
-    ∃ C : ℝ≥0, ∀ {p : ℝ}, 1 < p → ∀ f : ℝ → ℂ, MemLp f (ENNReal.ofReal p) →
-      eLpNorm (maximalHilbertTransform f) (ENNReal.ofReal p) ≤
-        C * ENNReal.ofReal (max p ((p - 1) ^ (-2 : ℤ))) * eLpNorm f (ENNReal.ofReal p) := by
+    ∃ C : ℝ≥0, ∀ {p : ℝ≥0∞}, 1 < p → p ≠ ∞ → ∀ f : ℝ → ℂ, MemLp f p →
+      eLpNorm (maximalHilbertTransform f) p ≤
+        C * ENNReal.ofReal (max p.toReal ((p.toReal - 1) ^ (-2 : ℤ))) * eLpNorm f p := by
   sorry
 
 /-! ### Weak type `(1, 1)` (synopsis 8.5) -/

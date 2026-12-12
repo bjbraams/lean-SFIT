@@ -14,9 +14,19 @@ import Mathlib.MeasureTheory.Integral.Lebesgue.Markov
 /-!
 # Weighted tail criteria for the Weyl integral
 
-GAPS and Synopsis 13.4(i), Rubin, Lemma 2.12, p. 41. For positive real order, weighted
-integrability implies almost-everywhere absolute convergence of the shifted integral.
-For nonnegative data the converse divergence comparison works at every real order.
+Convergence of the Weyl integral `I^α_- f (x) = Γ(α)⁻¹ ∫_0^∞ t^{α-1} f (x + t) dt` is governed by
+the weighted tail `∫_a^∞ ‖f(y)‖ y^{α-1} dy`. The statements here are for a real order `α` and the
+real kernel `t^{α-1}`; for complex `α` the norm of the kernel is `t^{re α - 1}`, so they apply
+with `α` replaced by `re α`.
+
+## Main results
+
+* `ae_integrableOn_weylIntegrand`: for `0 < α` and `a > 0`, if `y ↦ y^{α-1} f(y)` is integrable
+  on `(a, ∞)`, then `t ↦ t^{α-1} f(x + t)` is integrable on `(0, ∞)` for almost every `x > a`.
+* `lintegral_weylIntegrand_eq_top`: for every real `α` and nonnegative locally integrable `f`
+  with divergent weighted tail, `∫_0^∞ t^{α-1} f(x + t) dt = ∞` for every `x ≥ a`.
+
+GAPS 13.4(i), Synopsis 13.4; Rubin, Lemma 2.12, p. 41.
 -/
 
 public noncomputable section
@@ -34,22 +44,8 @@ open Complex
 private theorem lintegral_weyl_shift (α x : ℝ) (f : ℝ → ℝ≥0∞) :
     ∫⁻ t in Ioi 0, ENNReal.ofReal (t ^ (α - 1)) * f (x + t) =
       ∫⁻ y in Ioi x, ENNReal.ofReal ((y - x) ^ (α - 1)) * f y := by
-  have himg : (fun t : ℝ ↦ x + t) '' Ioi 0 = Ioi x := by
-    ext y
-    constructor
-    · rintro ⟨t, ht, rfl⟩
-      rw [mem_Ioi] at ht ⊢
-      linarith
-    · intro hy
-      rw [mem_Ioi] at hy
-      exact ⟨y - x, by rw [mem_Ioi]; linarith, add_sub_cancel x y⟩
-  have hinj : InjOn (fun t : ℝ ↦ x + t) (Ioi 0) := fun _ _ _ _ h => add_left_cancel h
-  rw [← himg]
-  simpa [abs_one, ENNReal.ofReal_one, one_mul, add_sub_cancel_left] using
-    (lintegral_image_eq_lintegral_abs_deriv_mul (f := fun t : ℝ ↦ x + t)
-      (f' := fun _ ↦ (1 : ℝ)) measurableSet_Ioi
-      (fun t _ ↦ ((hasDerivAt_id t).const_add x).hasDerivWithinAt (s := Ioi 0)) hinj
-      (fun y ↦ ENNReal.ofReal ((y - x) ^ (α - 1)) * f y)).symm
+  rw [← setLIntegral_Ioi_comp_add x]
+  simp only [add_sub_cancel_left]
 
 /-- A divergent weighted integral on `(a, ∞)` stays divergent on every tail `(c, ∞)`.
 GAPS and Synopsis 13.4(i). -/
@@ -434,7 +430,7 @@ private theorem aestronglyMeasurable_weylSlice {α a : ℝ} {f F : ℝ → E} (h
   rw [ht]
 
 omit [CompleteSpace E] in
-/-- Almost-everywhere finiteness of the Weyl integral: for real `α`, `a > 0` and `f` with
+/-- Almost-everywhere finiteness of the Weyl integral: for real `α > 0`, `a > 0` and `f` with
 `∫_a^∞ ‖f(y)‖ y^{α-1} dy < ∞`, the integral `∫_0^∞ t^{α-1} f(x + t) dt` converges absolutely
 for almost every `x > a`. Synopsis 13.4; GAPS entry 13.4(i); Rubin, Lemma 2.12, p. 41. -/
 theorem ae_integrableOn_weylIntegrand {α a : ℝ} (hα : 0 < α) (ha : 0 < a) {f : ℝ → E}

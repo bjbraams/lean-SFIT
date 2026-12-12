@@ -39,12 +39,18 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Real
 /-!
 # The Haar wavelet
 
-Synopsis 15.7; GAPS entry 15.7(i). The integral is `0`, the `L²` norm is `1`, and the
+GAPS 15.7(i), Synopsis 15.7. The integral is `0`, the `L²` norm is `1`, and the
 admissibility constant is `2 log 2`. The wavelet and its
 transform are in Debnath–Bhatta, Example 19.2.1, pp. 594–595, with angular frequency and
 the unitary normalization. Here the Fourier kernel is `exp(-2πi t ξ)`.
 
 The general admissibility and covariance lemmas are in `SFIT.Wavelet.Elementary`.
+
+## Main results
+
+* `SFIT.Wavelet.integral_haarWavelet`, `eLpNorm_haarWavelet`: mean zero and unit norm.
+* `SFIT.Wavelet.fourier_haarWavelet_of_ne_zero`, `norm_fourier_haarWavelet`: the transform.
+* `SFIT.Wavelet.waveletAdmissibility_haarWavelet`: `C_ψ = 2 log 2`.
 -/
 
 public noncomputable section
@@ -55,28 +61,28 @@ open scoped ENNReal FourierTransform Real InnerProductSpace Topology
 namespace SFIT.Wavelet
 
 /-- Haar is the difference of the two adjacent half-interval indicators.
-Synopsis 15.7, GAPS entry 15.7(i). Debnath–Bhatta, Example 19.2.1, p. 594. -/
-lemma haarWavelet_eq_indicator_sub :
+GAPS 15.7(i), Synopsis 15.7. Debnath–Bhatta, Example 19.2.1, p. 594. -/
+theorem haarWavelet_eq_indicator_sub :
     haarWavelet = (Ico (0 : ℝ) (1 / 2)).indicator (fun _ ↦ (1 : ℂ)) -
       (Ico (1 / 2 : ℝ) 1).indicator (fun _ ↦ (1 : ℂ)) := by
   funext t
   exact haarWavelet_def t
 
 /-- Each constant piece of the Haar wavelet is integrable on its bounded interval.
-Synopsis 15.7, GAPS entry 15.7(i). Debnath–Bhatta, Example 19.2.1, p. 594. -/
-lemma integrable_indicator_Ico_one {a b : ℝ} :
+GAPS 15.7(i), Synopsis 15.7. Debnath–Bhatta, Example 19.2.1, p. 594. -/
+private lemma integrable_indicator_Ico_one {a b : ℝ} :
     Integrable ((Ico a b).indicator (fun _ ↦ (1 : ℂ))) :=
   (integrableOn_const measure_Ico_lt_top.ne).integrable_indicator measurableSet_Ico
 
-/-- The Haar wavelet is integrable. Synopsis 15.7, GAPS entry 15.7(i).
+/-- The Haar wavelet is integrable. GAPS 15.7(i), Synopsis 15.7.
 Debnath–Bhatta, Example 19.2.1, p. 594. -/
-lemma integrable_haarWavelet : Integrable haarWavelet := by
+theorem integrable_haarWavelet : Integrable haarWavelet := by
   rw [haarWavelet_eq_indicator_sub]
   exact integrable_indicator_Ico_one.sub integrable_indicator_Ico_one
 
-/-- The Haar wavelet has integral zero. Synopsis 15.7, GAPS entry 15.7(i).
+/-- The Haar wavelet has integral zero. GAPS 15.7(i), Synopsis 15.7.
 Debnath–Bhatta, Example 19.2.1, p. 594. -/
-lemma integral_haarWavelet : ∫ t, haarWavelet t = 0 := by
+theorem integral_haarWavelet : ∫ t, haarWavelet t = 0 := by
   rw [haarWavelet_eq_indicator_sub,
     integral_sub' integrable_indicator_Ico_one integrable_indicator_Ico_one,
     integral_indicator_const _ measurableSet_Ico, integral_indicator_const _ measurableSet_Ico,
@@ -84,9 +90,8 @@ lemma integral_haarWavelet : ∫ t, haarWavelet t = 0 := by
     Real.volume_real_Ico_of_le (by norm_num : (1 / 2 : ℝ) ≤ 1)]
   norm_num
 
-/-- Squared enorm of the Haar wavelet is the indicator of `[0, 1)`. Synopsis 15.7; GAPS entry
-15.7(i). -/
-lemma eNorm_sq_haarWavelet (t : ℝ) :
+/-- Squared enorm of the Haar wavelet is the indicator of `[0, 1)`. GAPS 15.7(i), Synopsis 15.7. -/
+private lemma eNorm_sq_haarWavelet (t : ℝ) :
     ‖haarWavelet t‖ₑ ^ 2 = (Set.Ico (0 : ℝ) 1).indicator (fun _ ↦ (1 : ℝ≥0∞)) t := by
   rw [haarWavelet_def]
   by_cases h1 : t ∈ Set.Ico (0 : ℝ) (1 / 2)
@@ -109,8 +114,8 @@ lemma eNorm_sq_haarWavelet (t : ℝ) :
         Set.indicator_of_notMem hm]
       simp
 
-/-- The Haar wavelet has `L²` norm one. Synopsis 15.7; GAPS entry 15.7(i). -/
-lemma eLpNorm_haarWavelet : eLpNorm haarWavelet 2 volume = 1 := by
+/-- The Haar wavelet has `L²` norm one. GAPS 15.7(i), Synopsis 15.7. -/
+theorem eLpNorm_haarWavelet : eLpNorm haarWavelet 2 volume = 1 := by
   rw [eLpNorm_eq_lintegral_rpow_eNorm_toReal (by simp) (by simp)
     integrable_haarWavelet.aestronglyMeasurable]
   have hpt : ∀ t, ‖haarWavelet t‖ₑ ^ ENNReal.toReal 2 =
@@ -121,16 +126,16 @@ lemma eLpNorm_haarWavelet : eLpNorm haarWavelet 2 volume = 1 := by
   rw [lintegral_congr hpt, lintegral_indicator_const measurableSet_Ico, Real.volume_Ico]
   simp [sub_zero, ENNReal.ofReal_one, ENNReal.toReal_ofNat, ENNReal.one_rpow]
 
-/-- Integral of a complex exponential on a half-open interval. Synopsis 15.7; GAPS entry 15.7(i). -/
-lemma integral_exp_linear_Ico {a b : ℝ} {c : ℂ} (hab : a ≤ b) (hc : c ≠ 0) :
+/-- Integral of a complex exponential on a half-open interval. GAPS 15.7(i), Synopsis 15.7. -/
+private lemma integral_exp_linear_Ico {a b : ℝ} {c : ℂ} (hab : a ≤ b) (hc : c ≠ 0) :
     ∫ t in Set.Ico a b, exp (c * t) = (exp (c * b) - exp (c * a)) / c := by
   rw [setIntegral_congr_set (Ico_ae_eq_Ioc : Set.Ico a b =ᵐ[volume] Set.Ioc a b),
     ← intervalIntegral.integral_of_le hab]
   exact integral_exp_mul_complex hc
 
-/-- The modulated Haar wavelet is a difference of exponential indicators. Synopsis 15.7; GAPS
-entry 15.7(i). -/
-lemma haarKernel_eq_indicator_sub (c : ℂ) (t : ℝ) :
+/-- The modulated Haar wavelet is a difference of exponential indicators. GAPS 15.7(i),
+Synopsis 15.7. -/
+private lemma exp_mul_smul_haarWavelet_eq_indicator_sub (c : ℂ) (t : ℝ) :
     exp (c * t) • haarWavelet t =
       (Set.Ico (0 : ℝ) (1 / 2)).indicator (fun s : ℝ ↦ exp (c * s)) t -
         (Set.Ico (1 / 2 : ℝ) 1).indicator (fun s : ℝ ↦ exp (c * s)) t := by
@@ -148,8 +153,8 @@ lemma haarKernel_eq_indicator_sub (c : ℂ) (t : ℝ) :
   · rw [hout h1, hind h2]
   · rw [hout h1, hout h2]
 
-/-- Closed form of the Haar Fourier integral for `ξ ≠ 0`. Synopsis 15.7; GAPS entry 15.7(i). -/
-lemma fourier_haarWavelet_of_ne_zero {ξ : ℝ} (hξ : ξ ≠ 0) :
+/-- Closed form of the Haar Fourier integral for `ξ ≠ 0`. GAPS 15.7(i), Synopsis 15.7. -/
+theorem fourier_haarWavelet_of_ne_zero {ξ : ℝ} (hξ : ξ ≠ 0) :
     𝓕 haarWavelet ξ =
       (2 * exp ((↑(-2 * π * ξ) * I) / 2) - 1 - exp (↑(-2 * π * ξ) * I)) /
         (↑(-2 * π * ξ) * I) := by
@@ -180,7 +185,7 @@ lemma fourier_haarWavelet_of_ne_zero {ξ : ℝ} (hξ : ξ ≠ 0) :
       (Set.Ico (0 : ℝ) (1 / 2)).indicator (fun t : ℝ ↦ exp (c * t)) -
         (Set.Ico (1 / 2 : ℝ) 1).indicator (fun t : ℝ ↦ exp (c * t)) := by
     ext t
-    exact haarKernel_eq_indicator_sub c t
+    exact exp_mul_smul_haarWavelet_eq_indicator_sub c t
   have hexp : Continuous fun t : ℝ ↦ exp (c * t) := by fun_prop
   have hint (a b : ℝ) : Integrable ((Set.Ico a b).indicator (fun t ↦ exp (c * t))) := by
     rw [integrable_indicator_iff measurableSet_Ico]
@@ -197,9 +202,9 @@ lemma fourier_haarWavelet_of_ne_zero {ξ : ℝ} (hξ : ξ ≠ 0) :
   rw [hh]
   ring
 
-/-- Squared distance from `1` to the phase factor of the Haar transform. Synopsis 15.7; GAPS entry
-15.7(i). -/
-lemma norm_sq_haarPhase (ξ : ℝ) :
+/-- Squared distance from `1` to the phase factor of the Haar transform. GAPS 15.7(i),
+Synopsis 15.7. -/
+private lemma norm_exp_neg_pi_mul_I_sub_one_sq (ξ : ℝ) :
     ‖exp ((↑(-2 * π * ξ) * I) / 2) - 1‖ ^ 2 = 4 * Real.sin (π * ξ / 2) ^ 2 := by
   have hc2 : (↑(-2 * π * ξ) * I) / 2 = ↑(-π * ξ) * I := by
     have hdiv : (-2 * π * ξ : ℝ) / 2 = -π * ξ := by ring
@@ -226,8 +231,8 @@ lemma norm_sq_haarPhase (ξ : ℝ) :
   rw [hsum, hcos]
   ring
 
-/-- Norm of the Haar Fourier transform. Synopsis 15.7; GAPS entry 15.7(i). -/
-lemma norm_fourier_haarWavelet (ξ : ℝ) :
+/-- Norm of the Haar Fourier transform. GAPS 15.7(i), Synopsis 15.7. -/
+theorem norm_fourier_haarWavelet (ξ : ℝ) :
     ‖𝓕 haarWavelet ξ‖ = 2 * Real.sin (π * ξ / 2) ^ 2 / (π * |ξ|) := by
   by_cases hξ : ξ = 0
   · rw [hξ, fourier_zero_eq_integral, integral_haarWavelet]
@@ -244,12 +249,12 @@ lemma norm_fourier_haarWavelet (ξ : ℝ) :
     have hcnorm : ‖c‖ = 2 * π * |ξ| := by
       rw [norm_mul, Complex.norm_I, mul_one, Complex.norm_real, Real.norm_eq_abs, abs_mul,
         abs_mul, abs_neg, abs_of_pos (by positivity : (0 : ℝ) < 2), abs_of_pos Real.pi_pos]
-    rw [hnum, norm_div, norm_neg, norm_pow, norm_sq_haarPhase, hcnorm]
+    rw [hnum, norm_div, norm_neg, norm_pow, norm_exp_neg_pi_mul_I_sub_one_sq, hcnorm]
     field_simp
     ring
 
-/-- `cos(2u) - cos(4u) = 6 sin² u - 8 sin⁴ u`. Synopsis 15.7; GAPS entry 15.7(i). -/
-lemma cos_two_sub_cos_four (u : ℝ) :
+/-- `cos(2u) - cos(4u) = 6 sin² u - 8 sin⁴ u`. GAPS 15.7(i), Synopsis 15.7. -/
+private lemma cos_two_sub_cos_four (u : ℝ) :
     Real.cos (2 * u) - Real.cos (4 * u) = 6 * Real.sin u ^ 2 - 8 * Real.sin u ^ 4 := by
   have h2 : Real.cos (2 * u) = 1 - 2 * Real.sin u ^ 2 := by
     simpa [mul_comm] using Real.cos_two_mul_eq_one_sub u
@@ -263,8 +268,8 @@ lemma cos_two_sub_cos_four (u : ℝ) :
   rw [hsq, Real.cos_sq']
   ring
 
-/-- Derivative of `-1 / (2 u²)`. Synopsis 15.7; GAPS entry 15.7(i). -/
-lemma hasDerivAt_neg_one_div_two_sq {x : ℝ} (hx : x ≠ 0) :
+/-- Derivative of `-1 / (2 u²)`. GAPS 15.7(i), Synopsis 15.7. -/
+private lemma hasDerivAt_neg_one_div_two_sq {x : ℝ} (hx : x ≠ 0) :
     HasDerivAt (fun u ↦ -1 / (2 * u ^ 2)) (1 / x ^ 3) x := by
   have hpow : HasDerivAt (fun u ↦ u ^ 2) (2 * x) x := by
     simpa using hasDerivAt_pow 2 x
@@ -280,14 +285,14 @@ lemma hasDerivAt_neg_one_div_two_sq {x : ℝ} (hx : x ≠ 0) :
   rw [hfun] at hmul
   exact hmul.congr_deriv hder
 
-/-- Derivative of `-u⁻¹`. Synopsis 15.7; GAPS entry 15.7(i). -/
-lemma hasDerivAt_neg_inv {x : ℝ} (hx : x ≠ 0) :
+/-- Derivative of `-u⁻¹`. GAPS 15.7(i), Synopsis 15.7. -/
+private lemma hasDerivAt_neg_inv {x : ℝ} (hx : x ≠ 0) :
     HasDerivAt (fun u ↦ -u⁻¹) ((x ^ 2)⁻¹) x := by
   refine (hasDerivAt_inv hx).neg.congr_deriv ?_
   ring
 
-/-- Derivative of `sin³ · cos`. Synopsis 15.7; GAPS entry 15.7(i). -/
-lemma hasDerivAt_sin_pow_three_cos (x : ℝ) :
+/-- Derivative of `sin³ · cos`. GAPS 15.7(i), Synopsis 15.7. -/
+private lemma hasDerivAt_sin_pow_three_cos (x : ℝ) :
     HasDerivAt (fun u ↦ Real.sin u ^ 3 * Real.cos u)
       (3 * Real.sin x ^ 2 - 4 * Real.sin x ^ 4) x := by
   refine (((Real.hasDerivAt_sin x).pow 3).mul (Real.hasDerivAt_cos x)).congr_deriv ?_
@@ -300,9 +305,9 @@ lemma hasDerivAt_sin_pow_three_cos (x : ℝ) :
       rw [← pow_two, Real.cos_sq']
     _ = 3 * Real.sin x ^ 2 - 4 * Real.sin x ^ 4 := by ring
 
-/-- `1 / uⁿ` is interval integrable on an interval bounded away from zero. Synopsis 15.7; GAPS
-entry 15.7(i). -/
-lemma intervalIntegrable_inv_pow {ε R : ℝ} (hε : 0 < ε) (hR : ε ≤ R) (n : ℕ) :
+/-- `1 / uⁿ` is interval integrable on an interval bounded away from zero. GAPS 15.7(i),
+Synopsis 15.7. -/
+private lemma intervalIntegrable_inv_pow {ε R : ℝ} (hε : 0 < ε) (hR : ε ≤ R) (n : ℕ) :
     IntervalIntegrable (fun u : ℝ ↦ 1 / u ^ n) volume ε R := by
   refine ContinuousOn.intervalIntegrable ?_
   refine (continuousOn_const.div (continuousOn_id.pow n) ?_)
@@ -310,8 +315,9 @@ lemma intervalIntegrable_inv_pow {ε R : ℝ} (hε : 0 < ε) (hR : ε ≤ R) (n 
   rw [Set.uIcc_of_le hR] at hu
   exact pow_ne_zero n (lt_of_lt_of_le hε hu.1).ne'
 
-/-- First integration by parts for `sin⁴ / u³`. Synopsis 15.7; GAPS entry 15.7(i). -/
-lemma integral_sin_pow_four_div_cube_eq_boundary_add_integral {ε R : ℝ} (hε : 0 < ε) (hR : ε ≤ R) :
+/-- First integration by parts for `sin⁴ / u³`. GAPS 15.7(i), Synopsis 15.7. -/
+private lemma integral_sin_pow_four_div_cube_eq_boundary_add_integral {ε R : ℝ} (hε : 0 < ε)
+    (hR : ε ≤ R) :
     ∫ u in ε..R, Real.sin u ^ 4 / u ^ 3 =
       Real.sin ε ^ 4 / (2 * ε ^ 2) - Real.sin R ^ 4 / (2 * R ^ 2) +
         2 * ∫ u in ε..R, Real.sin u ^ 3 * Real.cos u / u ^ 2 := by
@@ -351,8 +357,8 @@ lemma integral_sin_pow_four_div_cube_eq_boundary_add_integral {ε R : ℝ} (hε 
   rw [hsub]
   ring
 
-/-- Second integration by parts for `sin³ cos / u²`. Synopsis 15.7; GAPS entry 15.7(i). -/
-lemma integral_sin_cube_mul_cos_div_sq_eq_boundary_add_integral {ε R : ℝ}
+/-- Second integration by parts for `sin³ cos / u²`. GAPS 15.7(i), Synopsis 15.7. -/
+private lemma integral_sin_cube_mul_cos_div_sq_eq_boundary_add_integral {ε R : ℝ}
     (hε : 0 < ε) (hR : ε ≤ R) :
     ∫ u in ε..R, Real.sin u ^ 3 * Real.cos u / u ^ 2 =
       Real.sin ε ^ 3 * Real.cos ε / ε - Real.sin R ^ 3 * Real.cos R / R +
@@ -388,9 +394,9 @@ lemma integral_sin_cube_mul_cos_div_sq_eq_boundary_add_integral {ε R : ℝ}
   rw [hsub]
   ring
 
-/-- Two integrations by parts reduce `sin⁴ / u³` to a cosine difference. Synopsis 15.7; GAPS
-entry 15.7(i). -/
-lemma integral_sin_pow_four_div_cube_eq_boundary_add_cos_difference {ε R : ℝ}
+/-- Two integrations by parts reduce `sin⁴ / u³` to a cosine difference. GAPS 15.7(i),
+Synopsis 15.7. -/
+private lemma integral_sin_pow_four_div_cube_eq_boundary_add_cos_difference {ε R : ℝ}
     (hε : 0 < ε) (hR : ε ≤ R) :
     ∫ u in ε..R, Real.sin u ^ 4 / u ^ 3 =
       Real.sin ε ^ 4 / (2 * ε ^ 2) - Real.sin R ^ 4 / (2 * R ^ 2) +
@@ -418,9 +424,9 @@ lemma integral_sin_pow_four_div_cube_eq_boundary_add_cos_difference {ε R : ℝ}
           2 * (Real.sin ε ^ 3 * Real.cos ε / ε - Real.sin R ^ 3 * Real.cos R / R) +
           ∫ u in ε..R, (Real.cos (2 * u) - Real.cos (4 * u)) / u := by rw [hint]
 
-/-- `(cos(2u) - cos(4u)) / u` is an integral of `sin(u t)` for `u > 0`. Synopsis 15.7; GAPS entry
-15.7(i). -/
-lemma integral_cos_two_sub_four_div {ε R : ℝ} (hε : 0 < ε) (hR : ε ≤ R) :
+/-- `(cos(2u) - cos(4u)) / u` is an integral of `sin(u t)` for `u > 0`. GAPS 15.7(i), Synopsis 15.7.
+-/
+private lemma integral_cos_two_sub_four_div {ε R : ℝ} (hε : 0 < ε) (hR : ε ≤ R) :
     ∫ u in ε..R, (Real.cos (2 * u) - Real.cos (4 * u)) / u =
       ∫ t in (2 : ℝ)..4, (Real.cos (ε * t) - Real.cos (R * t)) / t := by
   have hpt : EqOn (fun u ↦ (Real.cos (2 * u) - Real.cos (4 * u)) / u)
@@ -454,8 +460,8 @@ lemma integral_cos_two_sub_four_div {ε R : ℝ} (hε : 0 < ε) (hR : ε ≤ R) 
     smul_eq_mul, mul_comm t ε, mul_comm t R]
   ring
 
-/-- Split the parameter integral at `1`. Synopsis 15.7; GAPS entry 15.7(i). -/
-lemma integral_cos_sub_split (ε R : ℝ) :
+/-- Split the parameter integral at `1`. GAPS 15.7(i), Synopsis 15.7. -/
+private lemma integral_cos_sub_split (ε R : ℝ) :
     ∫ t in (2 : ℝ)..4, (Real.cos (ε * t) - Real.cos (R * t)) / t =
       (∫ t in (2 : ℝ)..4, (Real.cos (ε * t) - 1) / t) + Real.log 2 -
         (∫ t in (2 : ℝ)..4, Real.cos (R * t) / t) := by
@@ -494,9 +500,8 @@ lemma integral_cos_sub_split (ε R : ℝ) :
   set C : ℝ := ∫ t in (2 : ℝ)..4, Real.cos (R * t) / t
   rw [hsub, hadd, hinv, h42]
 
-/-- The boundary terms of the sine-power integration vanish at `0`. Synopsis 15.7; GAPS entry
-15.7(i). -/
-lemma tendsto_haarSinBoundary_nhdsGT :
+/-- The boundary terms of the sine-power integration vanish at `0`. GAPS 15.7(i), Synopsis 15.7. -/
+private lemma tendsto_sin_pow_four_boundary_nhdsGT :
     Tendsto (fun ε : ℝ ↦ Real.sin ε ^ 4 / (2 * ε ^ 2) +
       2 * (Real.sin ε ^ 3 * Real.cos ε / ε)) (𝓝[>] 0) (𝓝 0) := by
   refine squeeze_zero_norm' (a := fun ε : ℝ ↦ (5 / 2) * ε ^ 2) ?_ ?_
@@ -537,9 +542,9 @@ lemma tendsto_haarSinBoundary_nhdsGT :
       simpa [mul_zero] using hc.tendsto 0
     exact hten.mono_left nhdsWithin_le_nhds
 
-/-- The boundary terms of the sine-power integration vanish at infinity. Synopsis 15.7; GAPS
-entry 15.7(i). -/
-lemma tendsto_haarSinBoundary_atTop :
+/-- The boundary terms of the sine-power integration vanish at infinity. GAPS 15.7(i),
+Synopsis 15.7. -/
+private lemma tendsto_sin_pow_four_boundary_atTop :
     Tendsto (fun R : ℝ ↦ Real.sin R ^ 4 / (2 * R ^ 2) +
       2 * (Real.sin R ^ 3 * Real.cos R / R)) atTop (𝓝 0) := by
   refine squeeze_zero_norm' (a := fun R : ℝ ↦ 3 / R) ?_ (by
@@ -572,8 +577,8 @@ lemma tendsto_haarSinBoundary_atTop :
     _ ≤ 1 / R + 2 / R := by linarith [h12]
     _ = 3 / R := by ring
 
-/-- `∫_2^4 (cos(ε t) - 1) / t dt` vanishes as `ε → 0`. Synopsis 15.7; GAPS entry 15.7(i). -/
-lemma tendsto_integral_cos_sub_one_div :
+/-- `∫_2^4 (cos(ε t) - 1) / t dt` vanishes as `ε → 0`. GAPS 15.7(i), Synopsis 15.7. -/
+private lemma tendsto_integral_cos_sub_one_div :
     Tendsto (fun ε : ℝ ↦ ∫ t in (2 : ℝ)..4, (Real.cos (ε * t) - 1) / t) (𝓝[>] 0) (𝓝 0) := by
   refine squeeze_zero_norm' (a := fun ε : ℝ ↦ |ε| * 2) ?_ ?_
   · filter_upwards [self_mem_nhdsWithin] with ε _
@@ -595,8 +600,8 @@ lemma tendsto_integral_cos_sub_one_div :
       simpa [mul_zero] using hc.tendsto 0
     exact hten.mono_left nhdsWithin_le_nhds
 
-/-- `∫_2^4 t⁻² = 1/4`. Synopsis 15.7; GAPS entry 15.7(i). -/
-lemma integral_inv_sq_two_four : ∫ t in (2 : ℝ)..4, (t ^ 2)⁻¹ = (1 / 4 : ℝ) := by
+/-- `∫_2^4 t⁻² = 1/4`. GAPS 15.7(i), Synopsis 15.7. -/
+private lemma integral_inv_sq_two_four : ∫ t in (2 : ℝ)..4, (t ^ 2)⁻¹ = (1 / 4 : ℝ) := by
   have h0 : (0 : ℝ) ∉ Set.uIcc 2 4 := by
     rw [Set.uIcc_of_le (by norm_num : (2 : ℝ) ≤ 4)]
     intro h
@@ -610,8 +615,8 @@ lemma integral_inv_sq_two_four : ∫ t in (2 : ℝ)..4, (t ^ 2)⁻¹ = (1 / 4 : 
   norm_num at hz
   exact hz
 
-/-- Integration by parts for `∫ cos(R t) / t` on `[2, 4]`. Synopsis 15.7; GAPS entry 15.7(i). -/
-lemma integral_cos_div_two_four_eq {R : ℝ} (hR : 0 < R) :
+/-- Integration by parts for `∫ cos(R t) / t` on `[2, 4]`. GAPS 15.7(i), Synopsis 15.7. -/
+private lemma integral_cos_div_two_four_eq {R : ℝ} (hR : 0 < R) :
     ∫ t in (2 : ℝ)..4, Real.cos (R * t) / t =
       4⁻¹ * (Real.sin (R * 4) / R) - 2⁻¹ * (Real.sin (R * 2) / R) -
         ∫ t in (2 : ℝ)..4, (-(t ^ 2)⁻¹) * (Real.sin (R * t) / R) := by
@@ -640,8 +645,8 @@ lemma integral_cos_div_two_four_eq {R : ℝ} (hR : 0 < R) :
   rw [heq]
   exact hint
 
-/-- `|∫_2^4 cos(R t) / t dt| ≤ 1 / R` for `R > 0`. Synopsis 15.7; GAPS entry 15.7(i). -/
-lemma abs_integral_cos_div_two_four {R : ℝ} (hR : 0 < R) :
+/-- `|∫_2^4 cos(R t) / t dt| ≤ 1 / R` for `R > 0`. GAPS 15.7(i), Synopsis 15.7. -/
+private lemma abs_integral_cos_div_two_four {R : ℝ} (hR : 0 < R) :
     |∫ t in (2 : ℝ)..4, Real.cos (R * t) / t| ≤ 1 / R := by
   rw [integral_cos_div_two_four_eq hR]
   have hle : (2 : ℝ) ≤ 4 := by norm_num
@@ -693,8 +698,8 @@ lemma abs_integral_cos_div_two_four {R : ℝ} (hR : 0 < R) :
       _ ≤ (1 / 4) / R + (1 / 2) / R + (1 / 4) / R := by gcongr
       _ = 1 / R := by ring
 
-/-- `sin⁴(u) / u³` is integrable on `(0, ∞)`. Synopsis 15.7; GAPS entry 15.7(i). -/
-lemma integrableOn_sin_pow_four_div_cube :
+/-- `sin⁴(u) / u³` is integrable on `(0, ∞)`. GAPS 15.7(i), Synopsis 15.7. -/
+private lemma integrableOn_sin_pow_four_div_cube :
     IntegrableOn (fun u : ℝ ↦ Real.sin u ^ 4 / u ^ 3) (Set.Ioi 0) := by
   set f : ℝ → ℝ := fun u ↦ Real.sin u ^ 4 / u ^ 3
   have hm : Measurable f :=
@@ -733,9 +738,8 @@ lemma integrableOn_sin_pow_four_div_cube :
   rw [← hun]
   exact hnear.union hfar
 
-/-- The tail of `∫ sin⁴(u) / u³` after the boundary terms vanish. Synopsis 15.7; GAPS entry
-15.7(i). -/
-lemma integral_Ioi_sin_lower {ε : ℝ} (hε : 0 < ε) :
+/-- The tail of `∫ sin⁴(u) / u³` after the boundary terms vanish. GAPS 15.7(i), Synopsis 15.7. -/
+private lemma integral_Ioi_sin_lower {ε : ℝ} (hε : 0 < ε) :
     ∫ u in Set.Ioi ε, Real.sin u ^ 4 / u ^ 3 =
       Real.sin ε ^ 4 / (2 * ε ^ 2) + 2 * (Real.sin ε ^ 3 * Real.cos ε / ε) +
         (∫ t in (2 : ℝ)..4, (Real.cos (ε * t) - 1) / t) + Real.log 2 := by
@@ -766,19 +770,19 @@ lemma integral_Ioi_sin_lower {ε : ℝ} (hε : 0 < ε) :
     filter_upwards [eventually_gt_atTop (0 : ℝ)] with R hR
     rw [Real.norm_eq_abs]
     simpa [one_div] using abs_integral_cos_div_two_four hR
-  have hsub := (((tendsto_const_nhds (x := L)).sub tendsto_haarSinBoundary_atTop).sub hB)
+  have hsub := (((tendsto_const_nhds (x := L)).sub tendsto_sin_pow_four_boundary_atTop).sub hB)
   have hL : L - 0 - 0 = L := by ring
   rw [hL] at hsub
   refine hsub.congr' ?_
   filter_upwards [eventually_ge_atTop ε] with R hR
   exact (hfin R hR).symm
 
-/-- `∫_0^∞ sin⁴(u) / u³ du = log 2`. Synopsis 15.7; GAPS entry 15.7(i). -/
-lemma integral_Ioi_sin_pow_four_div_cube :
+/-- `∫_0^∞ sin⁴(u) / u³ du = log 2`. GAPS 15.7(i), Synopsis 15.7. -/
+private lemma integral_Ioi_sin_pow_four_div_cube :
     ∫ u in Set.Ioi (0 : ℝ), Real.sin u ^ 4 / u ^ 3 = Real.log 2 := by
   set f : ℝ → ℝ := fun u ↦ Real.sin u ^ 4 / u ^ 3
   have hnear : Tendsto (fun ε : ℝ ↦ ∫ u in Set.Ioi ε, f u) (𝓝[>] 0) (𝓝 (Real.log 2)) := by
-    have hsum := (tendsto_haarSinBoundary_nhdsGT.add tendsto_integral_cos_sub_one_div).add
+    have hsum := (tendsto_sin_pow_four_boundary_nhdsGT.add tendsto_integral_cos_sub_one_div).add
       (tendsto_const_nhds (x := Real.log 2))
     refine Tendsto.congr' ?_ (by simpa using hsum)
     filter_upwards [self_mem_nhdsWithin] with ε hε
@@ -811,12 +815,12 @@ lemma integral_Ioi_sin_pow_four_div_cube :
           (tendsto_atTop_add_const_right atTop (1 : ℝ) tendsto_natCast_atTop_atTop)
       simpa [one_div, Function.comp_apply] using ht
     · filter_upwards with n
-      simp [Set.mem_Ioi]
+      simp only [Set.mem_Ioi]
       positivity
   exact tendsto_nhds_unique hseq (hnear.comp hto)
 
-/-- Squared norm of the Haar transform, divided by `|ξ|`. Synopsis 15.7; GAPS entry 15.7(i). -/
-lemma sq_norm_fourier_haar_div (ξ : ℝ) :
+/-- Squared norm of the Haar transform, divided by `|ξ|`. GAPS 15.7(i), Synopsis 15.7. -/
+private lemma sq_norm_fourier_haar_div (ξ : ℝ) :
     ‖𝓕 haarWavelet ξ‖ ^ 2 / |ξ| =
       4 * Real.sin (π * ξ / 2) ^ 4 / (π ^ 2 * |ξ| ^ 3) := by
   rw [norm_fourier_haarWavelet]
@@ -825,15 +829,15 @@ lemma sq_norm_fourier_haar_div (ξ : ℝ) :
   · field_simp [hξ]
     ring
 
-/-- The Haar admissibility density is even. Synopsis 15.7; GAPS entry 15.7(i). -/
-lemma haarDensity_neg (ξ : ℝ) :
+/-- The Haar admissibility density is even. GAPS 15.7(i), Synopsis 15.7. -/
+private lemma norm_fourier_haarWavelet_neg_sq_div (ξ : ℝ) :
     ‖𝓕 haarWavelet (-ξ)‖ ^ 2 / |-ξ| = ‖𝓕 haarWavelet ξ‖ ^ 2 / |ξ| := by
   rw [sq_norm_fourier_haar_div, sq_norm_fourier_haar_div, abs_neg]
   rw [show π * -ξ / 2 = -(π * ξ / 2) by ring, Real.sin_neg,
     Even.neg_pow (by decide : Even 4)]
 
-/-- The Haar admissibility density is integrable. Synopsis 15.7; GAPS entry 15.7(i). -/
-lemma integrable_haarAdmissibilityDensity :
+/-- The Haar admissibility density is integrable. GAPS 15.7(i), Synopsis 15.7. -/
+private lemma integrable_norm_fourier_haarWavelet_sq_div :
     Integrable fun ξ : ℝ ↦ ‖𝓕 haarWavelet ξ‖ ^ 2 / |ξ| := by
   set f : ℝ → ℝ := fun ξ ↦ ‖𝓕 haarWavelet ξ‖ ^ 2 / |ξ|
   have hbase : IntegrableOn (fun u ↦ Real.sin u ^ 4 / u ^ 3) (Set.Ioi (π / 2 * 0)) := by
@@ -862,13 +866,13 @@ lemma integrable_haarAdmissibilityDensity :
     rw [hpre]
     refine ((integrableOn_Ici_iff_integrableOn_Ioi).2 hIoi).congr_fun ?_ measurableSet_Ici
     intro ξ _
-    exact (haarDensity_neg ξ).symm
+    exact (norm_fourier_haarWavelet_neg_sq_div ξ).symm
   have huni := hIic.union hIoi
   rw [Set.Iic_union_Ioi, integrableOn_univ] at huni
   exact huni
 
-/-- `∫ ‖𝓕 haar(ξ)‖² / |ξ| dξ = 2 log 2`. Synopsis 15.7; GAPS entry 15.7(i). -/
-lemma integral_haarAdmissibilityDensity :
+/-- `∫ ‖𝓕 haar(ξ)‖² / |ξ| dξ = 2 log 2`. GAPS 15.7(i), Synopsis 15.7. -/
+private lemma integral_norm_fourier_haarWavelet_sq_div :
     ∫ ξ, ‖𝓕 haarWavelet ξ‖ ^ 2 / |ξ| = 2 * Real.log 2 := by
   set f : ℝ → ℝ := fun ξ ↦ ‖𝓕 haarWavelet ξ‖ ^ 2 / |ξ|
   have heven : ∀ ξ, f ξ = f |ξ| := by
@@ -899,9 +903,9 @@ lemma integral_haarAdmissibilityDensity :
       _ = Real.log 2 := integral_Ioi_sin_pow_four_div_cube
   rw [hIoi]
 
-/-- Pointwise bridge from the enorm quotient to the real Haar density. Synopsis 15.7; GAPS entry
-15.7(i). -/
-lemma eNorm_sq_div_fourier_haar (ξ : ℝ) :
+/-- Pointwise bridge from the enorm quotient to the real Haar density. GAPS 15.7(i), Synopsis 15.7.
+-/
+private lemma eNorm_sq_div_fourier_haar (ξ : ℝ) :
     ‖𝓕 haarWavelet ξ‖ₑ ^ 2 / ‖ξ‖ₑ = ENNReal.ofReal (‖𝓕 haarWavelet ξ‖ ^ 2 / |ξ|) := by
   by_cases hξ : ξ = 0
   · rw [hξ, fourier_zero_eq_integral, integral_haarWavelet, norm_zero, abs_zero]
@@ -910,25 +914,16 @@ lemma eNorm_sq_div_fourier_haar (ξ : ℝ) :
       ← ENNReal.ofReal_pow (norm_nonneg _),
       ← ENNReal.ofReal_div_of_pos (abs_pos.mpr hξ)]
 
-/-- The Haar wavelet: `∫ ψ = 0`, `‖ψ‖₂ = 1` and `C_ψ = 2 log 2`. Synopsis 15.7; GAPS entry
-15.7(i); The wavelet and its
-transform are in Debnath–Bhatta, Example 19.2.1, pp. 594–595, with angular frequency and
-the unitary normalization. Here the Fourier kernel is `exp(-2πi t ξ)`. -/
-theorem haarWavelet_properties (h : MemLp haarWavelet 2) :
-    ∫ t, haarWavelet t = 0 ∧ eLpNorm haarWavelet 2 volume = 1 ∧
-      waveletAdmissibility (h.toLp haarWavelet) = ENNReal.ofReal (2 * Real.log 2) := by
-  refine ⟨integral_haarWavelet, eLpNorm_haarWavelet, ?_⟩
-  rw [waveletAdmissibility_def]
-  have hft := integrable_haarWavelet.coeFn_fourier_toLp h
-  have hint : ∫⁻ ξ, ‖((𝓕 (h.toLp haarWavelet) : Lp ℂ 2 (volume : Measure ℝ)) : ℝ → ℂ) ξ‖ₑ ^ 2 /
-      ‖ξ‖ₑ = ∫⁻ ξ, ‖(𝓕 haarWavelet) ξ‖ₑ ^ 2 / ‖ξ‖ₑ := by
-    refine lintegral_congr_ae ?_
-    filter_upwards [hft] with ξ hξ
-    rw [hξ]
-  rw [hint, lintegral_congr eNorm_sq_div_fourier_haar,
-    ← ofReal_integral_eq_lintegral_ofReal integrable_haarAdmissibilityDensity
+/-- The admissibility constant of the Haar wavelet is `C_ψ = 2 log 2`. Mean zero and unit norm
+are `integral_haarWavelet` and `eLpNorm_haarWavelet`. The Fourier kernel is `exp(-2πi t ξ)`;
+Debnath–Bhatta use angular frequency and the unitary normalization. GAPS 15.7(i), Synopsis 15.7;
+Debnath–Bhatta, Example 19.2.1, pp. 594–595. -/
+theorem waveletAdmissibility_haarWavelet (h : MemLp haarWavelet 2) :
+    waveletAdmissibility (h.toLp haarWavelet) = ENNReal.ofReal (2 * Real.log 2) := by
+  rw [waveletAdmissibility_toLp_eq_lintegral integrable_haarWavelet h,
+    lintegral_congr eNorm_sq_div_fourier_haar,
+    ← ofReal_integral_eq_lintegral_ofReal integrable_norm_fourier_haarWavelet_sq_div
       (ae_of_all _ fun ξ ↦ div_nonneg (sq_nonneg _) (abs_nonneg _)),
-    integral_haarAdmissibilityDensity]
-
+    integral_norm_fourier_haarWavelet_sq_div]
 
 end SFIT.Wavelet

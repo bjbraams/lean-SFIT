@@ -34,6 +34,7 @@ p. 83; Sneddon, (4-2-1)–(4-2-4), pp. 266–267.
 
 ## Main results
 
+* `SFIT.Mellin.memLp_mellin_vertical`: `𝓜f(c + i·) ∈ L²` for `f ∈ X_c ∩ X²_c`.
 * `SFIT.Mellin.integral_norm_sq_mul_rpow_eq`: the Plancherel identity.
 * `SFIT.Mellin.integral_mul_conj_mul_rpow_eq`: the polarized identity.
 * `SFIT.Mellin.existsUnique_mellinL2`: the unitary `X²_c → L²(ℝ)` (admitted).
@@ -46,16 +47,8 @@ open scoped FourierTransform ComplexInnerProductSpace
 
 namespace SFIT.Mellin
 
-/-- Dilation by `2π` multiplies a Bochner integral by `2π` (GAPS and Synopsis 6.10). -/
-theorem integral_comp_div_two_pi {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
-    (φ : ℝ → E) :
-    ∫ τ : ℝ, φ (τ / (2 * Real.pi)) = (2 * Real.pi) • ∫ ξ : ℝ, φ ξ := by
-  have h := Measure.integral_comp_mul_left φ (2 * Real.pi)⁻¹
-  rw [inv_inv, abs_of_pos (mul_pos two_pos Real.pi_pos)] at h
-  simpa [div_eq_mul_inv, mul_comm] using h
-
-/-- On `L¹ ∩ L²` the Fourier integral preserves the integral of the squared norm
-(GAPS and Synopsis 6.10). -/
+/-- On `L¹ ∩ L²` the Fourier integral preserves the integral of the squared norm. GAPS 6.10,
+Synopsis 6.10. -/
 theorem integral_norm_sq_fourier {g : ℝ → ℂ} (hg : Integrable g) (hg₂ : MemLp g 2) :
     ∫ ξ : ℝ, ‖𝓕 g ξ‖ ^ 2 = ∫ ξ : ℝ, ‖g ξ‖ ^ 2 := by
   have hF : MemLp (𝓕 g) 2 := hg.memLp_fourier_two hg₂
@@ -76,7 +69,7 @@ theorem integral_norm_sq_fourier {g : ℝ → ℂ} (hg : Integrable g) (hg₂ : 
     Real.rpow_one] at hsq
   simpa [Real.rpow_ofNat] using hsq
 
-/-- The pointwise inner product of logarithmic pullbacks (GAPS and Synopsis 6.10). -/
+/-- The pointwise inner product of logarithmic pullbacks. GAPS 6.10, Synopsis 6.10. -/
 theorem inner_mellinPullback (c : ℝ) (f g : ℝ → ℂ) (u : ℝ) :
     ⟪mellinPullback c g u, mellinPullback c f u⟫ =
       cexp (-((2 * c : ℂ) * u)) *
@@ -90,8 +83,8 @@ theorem inner_mellinPullback (c : ℝ) (f g : ℝ → ℂ) (u : ℝ) :
     push_cast
     ring))
 
-/-- The weighted integral of `f conj(g)` is the inner product of the logarithmic pullbacks
-(GAPS and Synopsis 6.10). -/
+/-- The weighted integral of `f conj(g)` is the inner product of the logarithmic pullbacks.
+GAPS 6.10, Synopsis 6.10. -/
 theorem integral_mul_conj_eq_integral_inner_mellinPullback (c : ℝ) (f g : ℝ → ℂ) :
     ∫ x in Ioi 0, f x * conj (g x) * (x ^ (2 * c - 1) : ℝ) =
       ∫ u : ℝ, ⟪mellinPullback c g u, mellinPullback c f u⟫ := by
@@ -117,8 +110,8 @@ theorem integral_mul_conj_eq_integral_inner_mellinPullback (c : ℝ) (f g : ℝ 
     ring
   rw [← hleft, hmel, hright]
 
-/-- On `L¹ ∩ L²` the Fourier integral preserves the integral of the pointwise inner product
-(GAPS and Synopsis 6.10). -/
+/-- On `L¹ ∩ L²` the Fourier integral preserves the integral of the pointwise inner product.
+GAPS 6.10, Synopsis 6.10. -/
 theorem integral_inner_fourier {f g : ℝ → ℂ} (hf : Integrable f) (hf₂ : MemLp f 2)
     (hg : Integrable g) (hg₂ : MemLp g 2) :
     ∫ ξ : ℝ, ⟪𝓕 g ξ, 𝓕 f ξ⟫ = ∫ ξ : ℝ, ⟪g ξ, f ξ⟫ := by
@@ -145,18 +138,14 @@ theorem integral_inner_fourier {f g : ℝ → ℂ} (hf : Integrable f) (hf₂ : 
     _ = ∫ ξ, ⟪(hg₂.toLp g : ℝ → ℂ) ξ, (hf₂.toLp f : ℝ → ℂ) ξ⟫ := L2.inner_def _ _
     _ = ∫ ξ, ⟪g ξ, f ξ⟫ := integral_congr_ae h1
 
-/-- The Mellin–Plancherel identity (GAPS entry 6.10 (i); synopsis 6.10): if `f ∈ X_c ∩ X²_c`
-then `τ ↦ 𝓜f(c+iτ)` is square integrable and
-`∫₀^∞ |f(x)|² x^{2c-1} dx = (2π)⁻¹ ∫ |𝓜f(c+iτ)|² dτ`. BBMS, Theorem 7.3, p. 204. -/
-theorem integral_norm_sq_mul_rpow_eq {f : ℝ → ℂ} {c : ℝ} (hf : MellinConvergent f c)
+/-- The Mellin transform on the line `Re s = c` of `f ∈ X_c ∩ X²_c` is square integrable.
+GAPS 6.10 (i), Synopsis 6.10; BBMS, Theorem 7.3, p. 204. -/
+theorem memLp_mellin_vertical {f : ℝ → ℂ} {c : ℝ} (hf : MellinConvergent f c)
     (hf₂ : MemLp f 2 (mellinL2Measure c)) :
-    MemLp (fun τ : ℝ => mellin f (c + τ * I)) 2 ∧
-      ∫ x in Ioi 0, ‖f x‖ ^ 2 * x ^ (2 * c - 1) =
-        (2 * Real.pi)⁻¹ * ∫ τ : ℝ, ‖mellin f (c + τ * I)‖ ^ 2 := by
+    MemLp (fun τ : ℝ => mellin f (c + τ * I)) 2 := by
   set φ := mellinPullback c f
   have hφ : Integrable φ := integrable_mellinPullback hf
-  have hφ₂ : MemLp φ 2 := memLp_mellinPullback hf hf₂
-  have hF : MemLp (𝓕 φ) 2 := hφ.memLp_fourier_two hφ₂
+  have hF : MemLp (𝓕 φ) 2 := hφ.memLp_fourier_two (memLp_mellinPullback hf hf₂)
   have hcont : Continuous fun τ : ℝ ↦ 𝓕 φ (τ / (2 * Real.pi)) :=
     hφ.continuous_fourier.comp (continuous_id.div_const _)
   have hint : Integrable fun τ ↦ ‖𝓕 φ (τ / (2 * Real.pi))‖ ^ 2 := by
@@ -167,12 +156,22 @@ theorem integral_norm_sq_mul_rpow_eq {f : ℝ → ℂ} {c : ℝ} (hf : MellinCon
   have hm : MemLp (fun τ ↦ 𝓕 φ (τ / (2 * Real.pi))) 2 := by
     rw [← integrable_norm_rpow_iff hcont.aestronglyMeasurable two_ne_zero ENNReal.ofNat_ne_top]
     simpa [ENNReal.toReal_ofNat, Real.rpow_ofNat] using hint
-  refine ⟨(memLp_congr_ae (ae_of_all _ fun τ ↦
-    (mellin_eq_fourier_mellinPullback f c τ).symm)).1 hm, ?_⟩
+  exact (memLp_congr_ae (ae_of_all _ fun τ ↦ (mellin_eq_fourier_mellinPullback f c τ).symm)).1 hm
+
+/-- The Mellin–Plancherel identity: if `f ∈ X_c ∩ X²_c` then
+`∫₀^∞ |f(x)|² x^{2c-1} dx = (2π)⁻¹ ∫ |𝓜f(c+iτ)|² dτ`; square integrability of the right side is
+`memLp_mellin_vertical`. GAPS 6.10 (i), Synopsis 6.10; BBMS, Theorem 7.3, p. 204. -/
+theorem integral_norm_sq_mul_rpow_eq {f : ℝ → ℂ} {c : ℝ} (hf : MellinConvergent f c)
+    (hf₂ : MemLp f 2 (mellinL2Measure c)) :
+    ∫ x in Ioi 0, ‖f x‖ ^ 2 * x ^ (2 * c - 1) =
+      (2 * Real.pi)⁻¹ * ∫ τ : ℝ, ‖mellin f (c + τ * I)‖ ^ 2 := by
+  set φ := mellinPullback c f
+  have hφ : Integrable φ := integrable_mellinPullback hf
+  have hφ₂ : MemLp φ 2 := memLp_mellinPullback hf hf₂
   have hd : ∫ τ : ℝ, ‖mellin f (c + τ * I)‖ ^ 2 =
       (2 * Real.pi) * ∫ ξ : ℝ, ‖𝓕 φ ξ‖ ^ 2 := by
-    have h := integral_comp_div_two_pi fun ξ : ℝ ↦ ‖𝓕 φ ξ‖ ^ 2
-    rw [smul_eq_mul] at h
+    have h := Measure.integral_comp_div (fun ξ : ℝ ↦ ‖𝓕 φ ξ‖ ^ 2) (2 * Real.pi)
+    rw [abs_of_pos Real.two_pi_pos, smul_eq_mul] at h
     rw [← h]
     refine integral_congr_ae (ae_of_all _ fun τ ↦ ?_)
     dsimp only []
@@ -185,11 +184,10 @@ theorem integral_norm_sq_mul_rpow_eq {f : ℝ → ℂ} {c : ℝ} (hf : MellinCon
       (inv_mul_cancel_left₀ (mul_ne_zero two_ne_zero Real.pi_ne_zero) _).symm
     _ = (2 * Real.pi)⁻¹ * ∫ τ : ℝ, ‖mellin f (c + τ * I)‖ ^ 2 := by rw [hd]
 
-/-- The polarized Mellin–Plancherel identity (GAPS entry 6.10 (iii); synopsis 6.10): for
-`f, g ∈ X_c ∩ X²_c`,
-`∫₀^∞ f(x) conj(g(x)) x^{2c-1} dx = (2π)⁻¹ ∫ 𝓜f(c+iτ) conj(𝓜g(c+iτ)) dτ`. BBMS, Theorem 7.4,
-p. 206. Compare lean-DLMF's Parseval formula `integral_mul_eq_mellin_parseval`
-(DLMFMathlib), which pairs `𝓜f(s)` with `𝓜g(1-s)`. -/
+/-- The polarized Mellin–Plancherel identity: for `f, g ∈ X_c ∩ X²_c`, `∫₀^∞ f(x) conj(g(x))
+x^{2c-1} dx = (2π)⁻¹ ∫ 𝓜f(c+iτ) conj(𝓜g(c+iτ)) dτ`. BBMS, Theorem 7.4, p. 206. Compare lean-DLMF's
+Parseval formula `integral_mul_eq_mellin_parseval` (DLMFMathlib), which pairs `𝓜f(s)` with
+`𝓜g(1-s)`. GAPS 6.10 (iii), Synopsis 6.10. -/
 theorem integral_mul_conj_mul_rpow_eq {f g : ℝ → ℂ} {c : ℝ} (hf : MellinConvergent f c)
     (hf₂ : MemLp f 2 (mellinL2Measure c)) (hg : MellinConvergent g c)
     (hg₂ : MemLp g 2 (mellinL2Measure c)) :
@@ -205,7 +203,8 @@ theorem integral_mul_conj_mul_rpow_eq {f g : ℝ → ℂ} {c : ℝ} (hf : Mellin
   have hfour := integral_inner_fourier hφ hφ₂ hψ hψ₂
   have hd : ∫ τ : ℝ, mellin f (c + τ * I) * conj (mellin g (c + τ * I)) =
       (2 * Real.pi) • ∫ ξ : ℝ, ⟪𝓕 ψ ξ, 𝓕 φ ξ⟫ := by
-    have h := integral_comp_div_two_pi fun ξ : ℝ ↦ ⟪𝓕 ψ ξ, 𝓕 φ ξ⟫
+    have h := Measure.integral_comp_div (fun ξ : ℝ ↦ ⟪𝓕 ψ ξ, 𝓕 φ ξ⟫) (2 * Real.pi)
+    rw [abs_of_pos Real.two_pi_pos] at h
     rw [← h]
     refine integral_congr_ae (ae_of_all _ fun τ ↦ ?_)
     dsimp only []
@@ -213,10 +212,9 @@ theorem integral_mul_conj_mul_rpow_eq {f g : ℝ → ℂ} {c : ℝ} (hf : Mellin
   rw [hsub, ← hfour, hd]
   exact (inv_smul_smul₀ (mul_ne_zero two_ne_zero Real.pi_ne_zero) _).symm
 
-/-- The unitary Mellin transform on `X²_c` (GAPS entry 6.10 (ii); synopsis 6.10): there is a
-unique linear isometric equivalence `𝓜_c : X²_c ≃ L²(ℝ)` such that for every
-`f ∈ X_c ∩ X²_c`, `𝓜_c f = (2π)^{-1/2} 𝓜f(c + i·)` almost everywhere. BBMS, Theorem 7.4,
-p. 206. -/
+/-- The unitary Mellin transform on `X²_c`: there is a unique linear isometric equivalence
+`𝓜_c : X²_c ≃ L²(ℝ)` such that for every `f ∈ X_c ∩ X²_c`, `𝓜_c f = (2π)^{-1/2} 𝓜f(c + i·)` almost
+everywhere. GAPS 6.10 (ii), Synopsis 6.10; BBMS, Theorem 7.4, p. 206. -/
 theorem existsUnique_mellinL2 (c : ℝ) :
     ∃! U : Lp ℂ 2 (mellinL2Measure c) ≃ₗᵢ[ℂ] Lp ℂ 2 (volume : Measure ℝ),
       ∀ (f : ℝ → ℂ), MellinConvergent f c → ∀ hf₂ : MemLp f 2 (mellinL2Measure c),

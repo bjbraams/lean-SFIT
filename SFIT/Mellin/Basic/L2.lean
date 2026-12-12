@@ -34,8 +34,8 @@ open scoped ENNReal
 
 namespace SFIT.Mellin
 
-/-- The measure `x^{2c-1} dx` on `(0, ∞)`, so that `X²_c = Lp ℂ 2 (mellinL2Measure c)`
-(BBMS, Definition 7.2, p. 203). GAPS and Synopsis 6.10. -/
+/-- The measure `x^{2c-1} dx` on `(0, ∞)`, so that `X²_c = Lp ℂ 2 (mellinL2Measure c)` (BBMS,
+Definition 7.2, p. 203). GAPS 6.10, Synopsis 6.10. -/
 @[expose]
 noncomputable def mellinL2Measure (c : ℝ) : Measure ℝ :=
   (volume.restrict (Ioi 0)).withDensity fun x => ENNReal.ofReal (x ^ (2 * c - 1))
@@ -47,14 +47,13 @@ theorem mellinL2Measure_def (c : ℝ) :
       (volume.restrict (Ioi 0)).withDensity fun x => ENNReal.ofReal (x ^ (2 * c - 1)) :=
   rfl
 
-/-- The weight `x ↦ x^{2c-1}` of `mellinL2Measure c` is measurable. GAPS and Synopsis 6.10. -/
+/-- The weight `x ↦ x^{2c-1}` of `mellinL2Measure c` is measurable. GAPS 6.10, Synopsis 6.10. -/
 theorem measurable_mellinL2Weight (c : ℝ) :
     Measurable fun x : ℝ => ENNReal.ofReal (x ^ (2 * c - 1)) :=
   (measurable_id.pow_const _).ennreal_ofReal
 
-/-- Lower integrals against `mellinL2Measure c`:
-`∫⁻ g d(mellinL2Measure c) = ∫⁻_{(0,∞)} x^{2c-1} g(x) dx` for a.e.-measurable `g`.
-GAPS and Synopsis 6.10. -/
+/-- Lower integrals against `mellinL2Measure c`: `∫⁻ g d(mellinL2Measure c) = ∫⁻_{(0,∞)} x^{2c-1}
+g(x) dx` for a.e.-measurable `g`. GAPS 6.10, Synopsis 6.10. -/
 theorem lintegral_mellinL2Measure (c : ℝ) {g : ℝ → ℝ≥0∞}
     (hg : AEMeasurable g (volume.restrict (Ioi 0))) :
     ∫⁻ x, g x ∂mellinL2Measure c = ∫⁻ x in Ioi 0, ENNReal.ofReal (x ^ (2 * c - 1)) * g x := by
@@ -62,7 +61,7 @@ theorem lintegral_mellinL2Measure (c : ℝ) {g : ℝ → ℝ≥0∞}
     (measurable_mellinL2Weight c).aemeasurable hg]
   rfl
 
-/-- `mellinL2Measure c` is carried by `(0, ∞)`. GAPS and Synopsis 6.10. -/
+/-- `mellinL2Measure c` is carried by `(0, ∞)`. GAPS 6.10, Synopsis 6.10. -/
 theorem mellinL2Measure_Iic_zero (c : ℝ) : mellinL2Measure c (Iic 0) = 0 := by
   rw [mellinL2Measure_def, withDensity_apply _ measurableSet_Iic,
     Measure.restrict_restrict measurableSet_Iic]

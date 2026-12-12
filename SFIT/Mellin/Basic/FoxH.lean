@@ -79,7 +79,7 @@ def Valid (P : FoxHParameters) : Prop :=
   P.m ≤ P.q ∧ P.n ≤ P.p ∧ (∀ j, 0 < P.α j) ∧ ∀ j, 0 < P.β j
 
 /-- Validity bounds the numerator counts and requires all weights to be positive.
-GAPS 7.2, Synopsis 7.2 and 7.11. -/
+GAPS 7.9, Synopsis 7.11. -/
 theorem valid_def (P : FoxHParameters) :
     P.Valid ↔ P.m ≤ P.q ∧ P.n ≤ P.p ∧ (∀ j, 0 < P.α j) ∧ ∀ j, 0 < P.β j :=
   Iff.rfl
@@ -93,7 +93,7 @@ noncomputable def delta (P : FoxHParameters) : ℝ :=
     ∑ j : Fin P.q, if (j : ℕ) < P.m then P.β j else -P.β j
 
 /-- Weights contribute positively below their zero-based cutoff and negatively thereafter.
-GAPS 7.2, Synopsis 7.2 and 7.11. -/
+GAPS 7.9, Synopsis 7.11. -/
 theorem delta_def (P : FoxHParameters) :
     P.delta = (∑ j : Fin P.p, if (j : ℕ) < P.n then P.α j else -P.α j) +
       ∑ j : Fin P.q, if (j : ℕ) < P.m then P.β j else -P.β j :=
@@ -108,7 +108,7 @@ def LineAvoidsPoles (P : FoxHParameters) (c : ℝ) : Prop :=
     ∀ j : Fin P.p, (j : ℕ) < P.n → ∀ k : ℕ, ∀ τ : ℝ, 1 - P.a j - P.α j * (c + τ * I) ≠ -k
 
 /-- A line avoids numerator poles when no numerator argument is a nonpositive integer there.
-GAPS 7.2, Synopsis 7.2 and 7.11. -/
+GAPS 7.9, Synopsis 7.11. -/
 theorem lineAvoidsPoles_def (P : FoxHParameters) (c : ℝ) :
     P.LineAvoidsPoles c ↔
       (∀ j : Fin P.q, (j : ℕ) < P.m → ∀ k : ℕ, ∀ τ : ℝ, P.b j + P.β j * (c + τ * I) ≠ -k) ∧
@@ -128,7 +128,7 @@ noncomputable def foxHKernel (P : FoxHParameters) (s : ℂ) : ℂ :=
       else (Gamma (P.a j + P.α j * s))⁻¹
 
 /-- The Fox kernel splits into lower and upper products with reciprocal denominator factors.
-GAPS 7.2, Synopsis 7.2 and 7.11. -/
+GAPS 7.9, Synopsis 7.11. -/
 theorem foxHKernel_def (P : FoxHParameters) (s : ℂ) :
     foxHKernel P s =
       (∏ j : Fin P.q, if (j : ℕ) < P.m then Gamma (P.b j + P.β j * s)
@@ -145,14 +145,14 @@ noncomputable def foxHLine (P : FoxHParameters) (c : ℝ) (w : ℂ) : ℂ :=
   (2 * Real.pi)⁻¹ * ∫ τ : ℝ, foxHKernel P (c + τ * I) * cexp (-((c + τ * I) * w))
 
 /-- The vertical-line integral uses `e^{-sw}` with the logarithmic argument `w`.
-GAPS 7.2, Synopsis 7.2 and 7.11. -/
+GAPS 7.9, Synopsis 7.11. -/
 theorem foxHLine_def (P : FoxHParameters) (c : ℝ) (w : ℂ) :
     foxHLine P c w =
       (2 * Real.pi)⁻¹ * ∫ τ : ℝ, foxHKernel P (c + τ * I) * cexp (-((c + τ * I) * w)) :=
   rfl
 
 /-- The kernel of `H^{1,0}_{0,1}(z | (0, 1))` is `Γ(s)`. GAPS 7.9, Synopsis 7.11. -/
-theorem foxHKernel_gamma (s : ℂ) :
+theorem foxHKernel_Gamma (s : ℂ) :
     foxHKernel ⟨0, 1, 1, 0, ![], ![], ![0], ![1]⟩ s = Gamma s := by
   simp [foxHKernel_def]
 

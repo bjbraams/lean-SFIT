@@ -29,9 +29,21 @@ import Mathlib.Topology.Connected.PathConnected
 
 `hasSum_exp_mul_upperIncompleteGamma_zero` expands `e^z Γ(0,z)` using the entire series for
 `Ein(z)` and the principal logarithm. The Mellin–Barnes representation and asymptotic
-expansion in closed subsectors are stated separately.
+expansion in closed subsectors are stated separately. The identification of TauCeti's
+`Complex.upperIncompleteGamma 0` with the series is proved here; lean-DLMF's
+`DLMF.Confluent.expIntE1_horizontal_integral` would shorten it, but its module is not built in
+lean-DLMF's build directory.
 
 GAPS 7.15, Synopsis 7.15.
+
+## Main results
+
+* `SFIT.Mellin.hasSum_exp_mul_upperIncompleteGamma_zero`: the convergent series of `e^z E₁(z)`
+  (proved).
+* `SFIT.Mellin.exp_mul_upperIncompleteGamma_zero_eq_integral`: the Mellin–Barnes integral
+  (admitted).
+* `SFIT.Mellin.hasAsymptoticExpansion_exp_mul_upperIncompleteGamma_zero`: the asymptotic series
+  (admitted).
 -/
 
 public section
@@ -41,7 +53,7 @@ open scoped Nat
 
 namespace SFIT.Mellin
 
-/-- `z + t ≠ 0` for `z` in the slit plane and `t ≥ 0` (GAPS and Synopsis 7.15). -/
+/-- `z + t ≠ 0` for `z` in the slit plane and `t ≥ 0`. GAPS 7.15, Synopsis 7.15. -/
 private theorem slitPlane_add_ofReal_ne_zero {z : ℂ} (hz : z ∈ slitPlane) {t : ℝ}
     (ht : 0 ≤ t) : z + ↑t ≠ 0 := by
   intro h
@@ -51,8 +63,8 @@ private theorem slitPlane_add_ofReal_ne_zero {z : ℂ} (hz : z ∈ slitPlane) {t
   · exact not_lt_of_ge (by linarith) hpos
   · exact hne him
 
-/-- A ball in the slit plane on which `‖w + t‖` is bounded below for `t ≥ 0`
-(GAPS and Synopsis 7.15). -/
+/-- A ball in the slit plane on which `‖w + t‖` is bounded below for `t ≥ 0`. GAPS 7.15,
+Synopsis 7.15. -/
 private theorem exists_ray_norm_lower {z₀ : ℂ} (hz₀ : z₀ ∈ slitPlane) :
     ∃ δ > 0, ∃ s ∈ 𝓝 z₀, s ⊆ slitPlane ∧
       ∀ w ∈ s, ∀ t : ℝ, 0 ≤ t → δ ≤ ‖w + ↑t‖ := by
@@ -94,7 +106,7 @@ private theorem exists_ray_norm_lower {z₀ : ℂ} (hz₀ : z₀ ∈ slitPlane) 
         _ = |(w + ↑t).im| := by simp [add_im, ofReal_im]
         _ ≤ ‖w + ↑t‖ := abs_im_le_norm _
 
-/-- The segment from `1` to a slit-plane point stays in the slit plane (GAPS and Synopsis 7.15). -/
+/-- The segment from `1` to a slit-plane point stays in the slit plane. GAPS 7.15, Synopsis 7.15. -/
 private theorem segment_one_slitPlane {z : ℂ} (hz : z ∈ slitPlane) {s : ℝ}
     (hs0 : 0 ≤ s) (hs1 : s ≤ 1) : (1 - s : ℂ) + (s : ℂ) * z ∈ slitPlane := by
   have hre : ((1 - s : ℂ) + (s : ℂ) * z).re = 1 - s + s * z.re := by
@@ -114,7 +126,7 @@ private theorem segment_one_slitPlane {z : ℂ} (hz : z ∈ slitPlane) {s : ℝ}
     · exact mem_slitPlane_iff.mpr (Or.inr (by
         rw [himw]; exact mul_ne_zero (lt_of_le_of_ne hs0 (Ne.symm hs)).ne' hzim))
 
-/-- The slit plane is preconnected (GAPS and Synopsis 7.15). -/
+/-- The slit plane is preconnected. GAPS 7.15, Synopsis 7.15. -/
 private theorem isPreconnected_slitPlane : IsPreconnected slitPlane := by
   refine (IsPathConnected.isConnected ?_).isPreconnected
   refine ⟨1, one_mem_slitPlane, ?_⟩
@@ -128,7 +140,7 @@ private theorem isPreconnected_slitPlane : IsPreconnected slitPlane := by
     intro s hs
     exact segment_one_slitPlane hz hs.1 hs.2
 
-/-- Partial geometric sums as binomial polynomials (GAPS and Synopsis 7.15). -/
+/-- Partial geometric sums as binomial polynomials. GAPS 7.15, Synopsis 7.15. -/
 private theorem sum_choose_pow_eq_geom (n : ℕ) (t : ℝ) :
     ∑ m ∈ Finset.range n, (Nat.choose n (m + 1) : ℝ) * (-1) ^ m * t ^ m =
       ∑ i ∈ Finset.range n, (1 - t) ^ i := by
@@ -170,7 +182,7 @@ private theorem sum_choose_pow_eq_geom (n : ℕ) (t : ℝ) :
     simp [Nat.choose_one_right, Finset.sum_const, Finset.card_range, nsmul_eq_mul]
   · exact mul_right_cancel₀ ht hmul
 
-/-- `∫₀¹ tⁿ = 1/(n+1)` (GAPS and Synopsis 7.15). -/
+/-- `∫₀¹ tⁿ = 1/(n+1)`. GAPS 7.15, Synopsis 7.15. -/
 private theorem integral_pow_zero_one (n : ℕ) :
     ∫ t in (0 : ℝ)..1, t ^ n = 1 / (n + 1 : ℝ) := by
   have hn : (n + 1 : ℝ) ≠ 0 := by
@@ -186,13 +198,13 @@ private theorem integral_pow_zero_one (n : ℕ) :
     ((continuous_id.pow n).continuousOn.intervalIntegrable),
     zero_pow (Nat.succ_ne_zero n), zero_div, sub_zero, one_pow]
 
-/-- `∫₀¹ (1-t)ⁿ = 1/(n+1)` (GAPS and Synopsis 7.15). -/
+/-- `∫₀¹ (1-t)ⁿ = 1/(n+1)`. GAPS 7.15, Synopsis 7.15. -/
 private theorem integral_one_sub_pow_zero_one (n : ℕ) :
     ∫ t in (0 : ℝ)..1, (1 - t) ^ n = 1 / (n + 1 : ℝ) := by
   rw [intervalIntegral.integral_comp_sub_left (f := fun t : ℝ => t ^ n) 1, sub_self, sub_zero]
   exact integral_pow_zero_one n
 
-/-- `Hₙ = ∑_{m<n} (-1)^m C(n,m+1)/(m+1)` (GAPS and Synopsis 7.15). -/
+/-- `Hₙ = ∑_{m<n} (-1)^m C(n,m+1)/(m+1)`. GAPS 7.15, Synopsis 7.15. -/
 private theorem harmonic_eq_sum_choose_div (n : ℕ) :
     (harmonic n : ℝ) = ∑ m ∈ Finset.range n,
       (-1 : ℝ) ^ m * (Nat.choose n (m + 1) : ℝ) / (m + 1) := by
@@ -234,19 +246,19 @@ private theorem harmonic_eq_sum_choose_div (n : ℕ) :
     ring
   rw [hL', hintEq, ← hR']
 
-/-- Coefficient of the exponential integral series (GAPS and Synopsis 7.15). -/
+/-- Coefficient of the exponential integral series. GAPS 7.15, Synopsis 7.15. -/
 private noncomputable def einCoeff (n : ℕ) : ℂ :=
   (-1 : ℂ) ^ n / ((n + 1 : ℂ) * ↑(n + 1)!)
 
-/-- Term of the exponential integral series (GAPS and Synopsis 7.15). -/
+/-- Term of the exponential integral series. GAPS 7.15, Synopsis 7.15. -/
 private noncomputable def einTerm (n : ℕ) (z : ℂ) : ℂ := einCoeff n * z ^ (n + 1)
 
-/-- `einTerm` with a leading zero, for the Cauchy product (GAPS and Synopsis 7.15). -/
+/-- `einTerm` with a leading zero, for the Cauchy product. GAPS 7.15, Synopsis 7.15. -/
 private noncomputable def einMulTerm (z : ℂ) : ℕ → ℂ
   | 0 => 0
   | n + 1 => einTerm n z
 
-/-- The exponential integral series `∑ (-1)^n z^{n+1}/((n+1)·(n+1)!)` (GAPS and Synopsis 7.15). -/
+/-- The exponential integral series `∑ (-1)^n z^{n+1}/((n+1)·(n+1)!)`. GAPS 7.15, Synopsis 7.15. -/
 private noncomputable def einSeries (z : ℂ) : ℂ := ∑' n, einTerm n z
 
 /-- The constant term of the shifted series vanishes.
@@ -257,7 +269,7 @@ GAPS 7.15, Synopsis 7.15. -/
 GAPS 7.15, Synopsis 7.15. -/
 @[simp] private lemma einMulTerm_succ (z : ℂ) (n : ℕ) : einMulTerm z (n + 1) = einTerm n z := rfl
 
-/-- Norm bound for one exponential-integral term (GAPS and Synopsis 7.15). -/
+/-- Norm bound for one exponential-integral term. GAPS 7.15, Synopsis 7.15. -/
 private theorem norm_einTerm_le (n : ℕ) (z : ℂ) :
     ‖einTerm n z‖ ≤ ‖z‖ ^ (n + 1) / ↑(n + 1)! := by
   have h1 : (1 : ℝ) ≤ (n + 1 : ℝ) :=
@@ -277,27 +289,27 @@ private theorem norm_einTerm_le (n : ℕ) (z : ℂ) :
         div_le_div_of_nonneg_left (pow_nonneg (norm_nonneg z) _)
           (Nat.cast_pos.mpr (Nat.factorial_pos _)) hfac
 
-/-- Absolute convergence of the exponential-integral series (GAPS and Synopsis 7.15). -/
+/-- Absolute convergence of the exponential-integral series. GAPS 7.15, Synopsis 7.15. -/
 private theorem summable_norm_einTerm (z : ℂ) : Summable fun n => ‖einTerm n z‖ := by
   refine Summable.of_nonneg_of_le (fun n => norm_nonneg _) (fun n => norm_einTerm_le n z) ?_
   exact (summable_nat_add_iff (f := fun n : ℕ => ‖z‖ ^ n / ↑n !) 1).mpr
     (Real.summable_pow_div_factorial ‖z‖)
 
-/-- Convergence of the exponential-integral series (GAPS and Synopsis 7.15). -/
+/-- Convergence of the exponential-integral series. GAPS 7.15, Synopsis 7.15. -/
 private theorem summable_einTerm (z : ℂ) : Summable (einTerm · z) :=
   (summable_norm_einTerm z).of_norm
 
-/-- Absolute convergence of the shifted exponential-integral series (GAPS and Synopsis 7.15). -/
+/-- Absolute convergence of the shifted exponential-integral series. GAPS 7.15, Synopsis 7.15. -/
 private theorem summable_norm_einMulTerm (z : ℂ) : Summable fun n => ‖einMulTerm z n‖ := by
   refine (summable_nat_add_iff (f := fun n => ‖einMulTerm z n‖) 1).mp ?_
   simpa [einMulTerm] using summable_norm_einTerm z
 
-/-- The shifted series sums to `einSeries` (GAPS and Synopsis 7.15). -/
+/-- The shifted series sums to `einSeries`. GAPS 7.15, Synopsis 7.15. -/
 private theorem tsum_einMulTerm (z : ℂ) : ∑' n, einMulTerm z n = einSeries z := by
   have h := (summable_norm_einMulTerm z).of_norm.sum_add_tsum_nat_add 1
   simpa [einSeries, einMulTerm] using h.symm
 
-/-- Cancelling the extra factor in an exponential-integral coefficient (GAPS and Synopsis 7.15). -/
+/-- Cancelling the extra factor in an exponential-integral coefficient. GAPS 7.15, Synopsis 7.15. -/
 private theorem einCoeff_mul_succ (n : ℕ) :
     einCoeff n * (n + 1) = (-1 : ℂ) ^ n / ↑(n + 1)! := by
   have hn : (n + 1 : ℂ) ≠ 0 := by
@@ -308,14 +320,14 @@ private theorem einCoeff_mul_succ (n : ℕ) :
   have hnum : (-1 : ℂ) ^ n * (n + 1) = (n + 1) * (-1) ^ n := by ring
   rw [hnum, mul_div_mul_left _ _ hn]
 
-/-- Termwise derivative of the exponential-integral series (GAPS and Synopsis 7.15). -/
+/-- Termwise derivative of the exponential-integral series. GAPS 7.15, Synopsis 7.15. -/
 private theorem hasDerivAt_einTerm (n : ℕ) (z : ℂ) :
     HasDerivAt (einTerm n) (einCoeff n * ((n + 1 : ℂ) * z ^ n)) z := by
   unfold einTerm
   simpa [Nat.add_sub_cancel, Nat.cast_succ] using
     (hasDerivAt_pow (n + 1) z).const_mul (einCoeff n)
 
-/-- The exponential-integral series is entire (GAPS and Synopsis 7.15). -/
+/-- The exponential-integral series is entire. GAPS 7.15, Synopsis 7.15. -/
 private theorem hasDerivAt_einSeries {R : ℝ} (hR : 0 < R) {z : ℂ} (hz : ‖z‖ < R) :
     HasDerivAt einSeries (∑' n, einCoeff n * ((n + 1 : ℂ) * z ^ n)) z := by
   refine hasDerivAt_tsum_of_isPreconnected (u := fun n : ℕ => R ^ n / ↑n !)
@@ -344,7 +356,7 @@ private theorem hasDerivAt_einSeries {R : ℝ} (hR : 0 < R) {z : ℂ} (hz : ‖z
           (Nat.cast_pos.mpr (Nat.factorial_pos n)) hfac
   · simp [einTerm, zero_pow (Nat.succ_ne_zero _)]
 
-/-- Sum of the differentiated exponential-integral series (GAPS and Synopsis 7.15). -/
+/-- Sum of the differentiated exponential-integral series. GAPS 7.15, Synopsis 7.15. -/
 private theorem tsum_einDeriv {z : ℂ} (hz : z ≠ 0) :
     ∑' n, einCoeff n * ((n + 1 : ℂ) * z ^ n) = (1 - cexp (-z)) / z := by
   have hterm : ∀ n, einCoeff n * ((n + 1 : ℂ) * z ^ n) =
@@ -374,12 +386,12 @@ private theorem tsum_einDeriv {z : ℂ} (hz : z ≠ 0) :
   refine (tsum_congr fun n => ?_).trans hsign
   ring
 
-/-- The exponential-integral series is complex differentiable (GAPS and Synopsis 7.15). -/
+/-- The exponential-integral series is complex differentiable. GAPS 7.15, Synopsis 7.15. -/
 private theorem differentiable_einSeries (z : ℂ) : DifferentiableAt ℂ einSeries z :=
   (hasDerivAt_einSeries (R := ‖z‖ + 1) (by linarith [norm_nonneg z])
     (by linarith [norm_nonneg z])).differentiableAt
 
-/-- One summand of the Cauchy product for `e^z Ein(z)` (GAPS and Synopsis 7.15). -/
+/-- One summand of the Cauchy product for `e^z Ein(z)`. GAPS 7.15, Synopsis 7.15. -/
 private theorem cauchy_summand_eq (z : ℂ) {n k : ℕ} (hk : k < n) :
     z ^ k / ↑(k !) * einMulTerm z (n - k) =
       (-1 : ℂ) ^ (n - 1 - k) * ↑(Nat.choose n ((n - 1 - k) + 1)) /
@@ -417,7 +429,7 @@ private theorem cauchy_summand_eq (z : ℂ) {n k : ℕ} (hk : k < n) :
     ac_rfl
   exact hL.trans hR.symm
 
-/-- The Cauchy convolution is the harmonic series of `e^z Ein(z)` (GAPS and Synopsis 7.15). -/
+/-- The Cauchy convolution is the harmonic series of `e^z Ein(z)`. GAPS 7.15, Synopsis 7.15. -/
 private theorem ein_cauchy_sum (z : ℂ) (n : ℕ) :
     ∑ k ∈ Finset.range (n + 1), z ^ k / ↑(k !) * einMulTerm z (n - k) =
       (harmonic n : ℂ) * z ^ n / ↑(n !) := by
@@ -454,7 +466,7 @@ private theorem ein_cauchy_sum (z : ℂ) (n : ℕ) :
       Complex.ofReal_one, Complex.ofReal_natCast, ← Nat.cast_succ, Complex.ofReal_natCast]
   rw [hcoeff, mul_div]
 
-/-- `∑ Hₖ zᵏ/k! = e^z Ein(z)` (GAPS and Synopsis 7.15). -/
+/-- `∑ Hₖ zᵏ/k! = e^z Ein(z)`. GAPS 7.15, Synopsis 7.15. -/
 private theorem hasSum_harmonic_mul_pow_div_factorial (z : ℂ) :
     HasSum (fun n => (harmonic n : ℂ) * z ^ n / ↑n !) (cexp z * einSeries z) := by
   have hf : Summable fun k : ℕ => ‖z ^ k / ↑(k !)‖ := NormedSpace.norm_expSeries_div_summable z
@@ -466,7 +478,7 @@ private theorem hasSum_harmonic_mul_pow_div_factorial (z : ℂ) :
   rw [htsum_f, tsum_einMulTerm] at hsum
   exact hsum.congr_fun fun n => (ein_cauchy_sum z n).symm
 
-/-- The digamma form of the harmonic series, for every complex `z` (GAPS and Synopsis 7.15). -/
+/-- The digamma form of the harmonic series, for every complex `z`. GAPS 7.15, Synopsis 7.15. -/
 private theorem hasSum_digamma_mul_pow_div_factorial (z : ℂ) :
     HasSum (fun k : ℕ => z ^ k / ↑(k !) * (digamma (k + 1) - log z))
       (cexp z * einSeries z - ((Real.eulerMascheroniConstant : ℂ) + log z) * cexp z) := by
@@ -478,7 +490,7 @@ private theorem hasSum_digamma_mul_pow_div_factorial (z : ℂ) :
   rw [digamma_nat_add_one]
   ring
 
-/-- `e^{-c t}/t → 0` at infinity for `c > 0` (GAPS and Synopsis 7.15). -/
+/-- `e^{-c t}/t → 0` at infinity for `c > 0`. GAPS 7.15, Synopsis 7.15. -/
 private theorem tendsto_exp_neg_div_id_atTop {c : ℝ} (hc : 0 < c) :
     Tendsto (fun t : ℝ => Real.exp (-c * t) / t) atTop (𝓝 0) := by
   have hct : Tendsto (fun t : ℝ => c * t) atTop atTop :=
@@ -491,7 +503,7 @@ private theorem tendsto_exp_neg_div_id_atTop {c : ℝ} (hc : 0 < c) :
   refine hmul.congr fun t => ?_
   rw [div_eq_mul_inv]
 
-/-- `e^{-t}/t` is integrable on `(a, ∞)` for `a > 0` (GAPS and Synopsis 7.15). -/
+/-- `e^{-t}/t` is integrable on `(a, ∞)` for `a > 0`. GAPS 7.15, Synopsis 7.15. -/
 private theorem integrableOn_exp_neg_div {a : ℝ} (ha : 0 < a) :
     IntegrableOn (fun t : ℝ => Real.exp (-t) / t) (Ioi a) := by
   have hcont : ContinuousOn (fun t : ℝ => Real.exp (-t) / t) (Ici a) :=
@@ -555,7 +567,7 @@ private theorem integral_log_mul_exp_neg_eq {ε A : ℝ} (hε : 0 < ε) (hA : ε
   convert h using 1
   ring
 
-/-- `e^{-A} log A → 0` at infinity (GAPS and Synopsis 7.15). -/
+/-- `e^{-A} log A → 0` at infinity. GAPS 7.15, Synopsis 7.15. -/
 private theorem tendsto_exp_neg_mul_log_atTop :
     Tendsto (fun A : ℝ => Real.exp (-A) * Real.log A) atTop (𝓝 0) := by
   have hlog := Real.isLittleO_log_id_atTop.tendsto_div_nhds_zero
@@ -566,7 +578,7 @@ private theorem tendsto_exp_neg_mul_log_atTop :
   filter_upwards [eventually_gt_atTop (0 : ℝ)] with A hA
   rw [id, ← mul_assoc, div_mul_cancel₀ _ hA.ne', mul_comm]
 
-/-- The improper form of the integration by parts (GAPS and Synopsis 7.15). -/
+/-- The improper form of the integration by parts. GAPS 7.15, Synopsis 7.15. -/
 private theorem integral_exp_neg_div_Ioi_eq {ε : ℝ} (hε : 0 < ε) :
     ∫ t in Ioi ε, Real.exp (-t) / t =
       (∫ t in Ioi ε, Real.log t * Real.exp (-t)) - Real.exp (-ε) * Real.log ε := by
@@ -589,7 +601,7 @@ private theorem integral_exp_neg_div_Ioi_eq {ε : ℝ} (hε : 0 < ε) :
   rw [← hlim, neg_zero, add_zero, add_comm (Real.exp (-ε) * Real.log ε),
     add_sub_cancel_right]
 
-/-- `(1 - e^{-ε}) log ε → 0` as `ε → 0⁺` (GAPS and Synopsis 7.15). -/
+/-- `(1 - e^{-ε}) log ε → 0` as `ε → 0⁺`. GAPS 7.15, Synopsis 7.15. -/
 private theorem tendsto_one_sub_exp_mul_log_nhdsGT_zero :
     Tendsto (fun ε : ℝ => (1 - Real.exp (-ε)) * Real.log ε) (𝓝[>] 0) (𝓝 0) := by
   have hlog : Tendsto (fun ε => Real.log ε * ε) (𝓝[>] 0) (𝓝 0) := by
@@ -611,7 +623,7 @@ private theorem tendsto_one_sub_exp_mul_log_nhdsGT_zero :
   filter_upwards [self_mem_nhdsWithin] with ε hε
   rw [mul_comm (Real.log ε) ε, ← mul_assoc, div_mul_cancel₀ _ hε.ne']
 
-/-- `∫_ε^∞ e^{-t}/t dt + log ε → -γ` as `ε → 0⁺` (GAPS and Synopsis 7.15). -/
+/-- `∫_ε^∞ e^{-t}/t dt + log ε → -γ` as `ε → 0⁺`. GAPS 7.15, Synopsis 7.15. -/
 private theorem tendsto_integral_exp_neg_div_add_log :
     Tendsto (fun ε : ℝ => (∫ t in Ioi ε, Real.exp (-t) / t) + Real.log ε)
       (𝓝[>] 0) (𝓝 (-Real.eulerMascheroniConstant)) := by
@@ -655,7 +667,7 @@ private theorem tendsto_integral_exp_neg_div_add_log :
     ac_rfl
   exact hadd.congr' hpoint
 
-/-- The real tail `∫_x^∞ e^{-t}/t` casts to the complex tail (GAPS and Synopsis 7.15). -/
+/-- The real tail `∫_x^∞ e^{-t}/t` casts to the complex tail. GAPS 7.15, Synopsis 7.15. -/
 private theorem integral_tail_eq_ofReal {x : ℝ} (hx : 0 < x) :
     Complex.ofReal (∫ t in Ioi x, Real.exp (-t) / t) =
       ∫ t in Ioi x, (t : ℂ)⁻¹ * cexp (-(t : ℂ)) := by
@@ -676,13 +688,13 @@ private theorem upperIncompleteGamma_zero_eq_tail (x : ℝ) :
   refine setIntegral_congr_fun measurableSet_Ioi fun _ _ => ?_
   simp only [zero_sub, cpow_neg_one]
 
-/-- Derivative of `log` along the positive real axis (GAPS and Synopsis 7.15). -/
+/-- Derivative of `log` along the positive real axis. GAPS 7.15, Synopsis 7.15. -/
 private theorem hasDerivAt_log_ofReal {x : ℝ} (hx : 0 < x) :
     HasDerivAt (fun y : ℝ => log (y : ℂ)) (x : ℂ)⁻¹ x := by
   have hlog := (hasDerivAt_id x).ofReal_comp.clog_real (ofReal_mem_slitPlane.2 hx)
   simpa [div_eq_mul_inv] using hlog
 
-/-- Derivative of the complex tail `∫_y^∞ t^{-1} e^{-t} dt` (GAPS and Synopsis 7.15). -/
+/-- Derivative of the complex tail `∫_y^∞ t^{-1} e^{-t} dt`. GAPS 7.15, Synopsis 7.15. -/
 private theorem hasDerivAt_tail {x : ℝ} (hx : 0 < x) :
     HasDerivAt (fun y : ℝ => ∫ t in Ioi y, (t : ℂ)⁻¹ * cexp (-(t : ℂ)))
       (-((x : ℂ)⁻¹ * cexp (-(x : ℂ)))) x := by
@@ -721,7 +733,7 @@ private theorem hasDerivAt_tail {x : ℝ} (hx : 0 < x) :
   exact (((hasDerivAt_const x (∫ t in Ioi a, f t)).sub hder).congr_of_eventuallyEq
     hev).congr_deriv (by simp [f, zero_sub])
 
-/-- Norm of the exponential-integral series (GAPS and Synopsis 7.15). -/
+/-- Norm of the exponential-integral series. GAPS 7.15, Synopsis 7.15. -/
 private theorem norm_einSeries_le (z : ℂ) : ‖einSeries z‖ ≤ Real.exp ‖z‖ - 1 := by
   have hexp := NormedSpace.expSeries_div_hasSum_exp ‖z‖
   have hsplit := hexp.summable.sum_add_tsum_nat_add 1
@@ -732,7 +744,7 @@ private theorem norm_einSeries_le (z : ℂ) : ‖einSeries z‖ ≤ Real.exp ‖
     ((summable_nat_add_iff 1).mpr (Real.summable_pow_div_factorial ‖z‖))
   exact (norm_tsum_le_tsum_norm (summable_norm_einTerm z)).trans (hle.trans_eq hmaj)
 
-/-- `Ein(x) → 0` as `x → 0⁺` (GAPS and Synopsis 7.15). -/
+/-- `Ein(x) → 0` as `x → 0⁺`. GAPS 7.15, Synopsis 7.15. -/
 private theorem tendsto_einSeries_nhdsGT_zero :
     Tendsto (fun ε : ℝ => einSeries (ε : ℂ)) (𝓝[>] 0) (𝓝 0) := by
   refine squeeze_zero_norm' (a := fun ε : ℝ => Real.exp ε - 1) ?_ ?_
@@ -745,12 +757,12 @@ private theorem tendsto_einSeries_nhdsGT_zero :
     rw [Real.exp_zero, sub_self] at h
     exact h
 
-/-- `Γ(0,x) - Ein(x) + log x + γ` on the positive reals (GAPS and Synopsis 7.15). -/
+/-- `Γ(0,x) - Ein(x) + log x + γ` on the positive reals. GAPS 7.15, Synopsis 7.15. -/
 private noncomputable def e1Gap (x : ℝ) : ℂ :=
   (∫ t in Ioi x, (t : ℂ)⁻¹ * cexp (-(t : ℂ))) - einSeries (x : ℂ) + log (x : ℂ) +
     (Real.eulerMascheroniConstant : ℂ)
 
-/-- The gap has derivative zero on `(0, ∞)` (GAPS and Synopsis 7.15). -/
+/-- The gap has derivative zero on `(0, ∞)`. GAPS 7.15, Synopsis 7.15. -/
 private theorem hasDerivAt_e1Gap {x : ℝ} (hx : 0 < x) : HasDerivAt e1Gap 0 x := by
   have htail := hasDerivAt_tail hx
   have hnorm : ‖(x : ℂ)‖ = x := by
@@ -764,7 +776,7 @@ private theorem hasDerivAt_e1Gap {x : ℝ} (hx : 0 < x) : HasDerivAt e1Gap 0 x :
   rw [tsum_einDeriv (ofReal_ne_zero.2 hx.ne'), div_eq_mul_inv]
   ring
 
-/-- The gap tends to zero at `0⁺` (GAPS and Synopsis 7.15). -/
+/-- The gap tends to zero at `0⁺`. GAPS 7.15, Synopsis 7.15. -/
 private theorem tendsto_e1Gap_zero : Tendsto e1Gap (𝓝[>] 0) (𝓝 0) := by
   have hreal := Complex.continuous_ofReal.tendsto (-Real.eulerMascheroniConstant) |>.comp
     tendsto_integral_exp_neg_div_add_log
@@ -778,14 +790,14 @@ private theorem tendsto_e1Gap_zero : Tendsto e1Gap (𝓝[>] 0) (𝓝 0) := by
   have hlim := ((hreal.add tendsto_const_nhds).sub tendsto_einSeries_nhdsGT_zero).congr' hpoint
   simpa [ofReal_neg, neg_add_cancel, sub_zero] using hlim
 
-/-- The gap vanishes on `(0, ∞)` (GAPS and Synopsis 7.15). -/
+/-- The gap vanishes on `(0, ∞)`. GAPS 7.15, Synopsis 7.15. -/
 private theorem e1Gap_eq_zero {x : ℝ} (hx : 0 < x) : e1Gap x = 0 := by
   have hftc := intervalIntegral.integral_eq_sub_of_hasDerivAt_of_tendsto (a := (0 : ℝ)) (b := x)
     hx (fun y hy => hasDerivAt_e1Gap hy.1) intervalIntegrable_const tendsto_e1Gap_zero
     ((hasDerivAt_e1Gap hx).continuousAt.tendsto.mono_left nhdsWithin_le_nhds)
   simpa [intervalIntegral.integral_zero] using hftc.symm
 
-/-- `Γ(0, x) = Ein(x) - γ - log x` for `x > 0` (GAPS and Synopsis 7.15). -/
+/-- `Γ(0, x) = Ein(x) - γ - log x` for `x > 0`. GAPS 7.15, Synopsis 7.15. -/
 private theorem upperIncompleteGamma_zero_pos_eq {x : ℝ} (hx : 0 < x) :
     upperIncompleteGamma 0 (x : ℂ) =
       einSeries (x : ℂ) - (Real.eulerMascheroniConstant : ℂ) - log (x : ℂ) := by
@@ -795,7 +807,7 @@ private theorem upperIncompleteGamma_zero_pos_eq {x : ℝ} (hx : 0 < x) :
   rw [← add_zero (einSeries (x : ℂ) - (Real.eulerMascheroniConstant : ℂ) - log (x : ℂ)), ← h0]
   ring
 
-/-- The horizontal-ray integral `∫₀^∞ e^{-t}/(z+t) dt` (GAPS and Synopsis 7.15). -/
+/-- The horizontal-ray integral `∫₀^∞ e^{-t}/(z+t) dt`. GAPS 7.15, Synopsis 7.15. -/
 private noncomputable def rayIntegral (z : ℂ) : ℂ :=
   ∫ t in Ioi (0 : ℝ), cexp (-(t : ℂ)) / (z + ↑t)
 
@@ -808,21 +820,21 @@ private theorem rayIntegral_eq_exp_mul (z : ℂ) :
   refine setIntegral_congr_fun measurableSet_Ioi fun t _ => ?_
   simp only [zero_sub, cpow_neg_one, div_eq_mul_inv, mul_comm]
 
-/-- The ray integrand is continuous on `(0, ∞)` (GAPS and Synopsis 7.15). -/
+/-- The ray integrand is continuous on `(0, ∞)`. GAPS 7.15, Synopsis 7.15. -/
 private theorem continuousOn_rayIntegrand {z : ℂ} (hz : z ∈ slitPlane) :
     ContinuousOn (fun t : ℝ => cexp (-(t : ℂ)) / (z + ↑t)) (Ioi 0) :=
   (continuous_exp.comp continuous_ofReal.neg).continuousOn.div
     (continuous_const.add continuous_ofReal).continuousOn
     fun _ ht => slitPlane_add_ofReal_ne_zero hz ht.le
 
-/-- The ray integrand is integrable on `(0, ∞)` (GAPS and Synopsis 7.15). -/
+/-- The ray integrand is integrable on `(0, ∞)`. GAPS 7.15, Synopsis 7.15. -/
 private theorem integrableOn_rayIntegrand {z : ℂ} (hz : z ∈ slitPlane) :
     IntegrableOn (fun t : ℝ => cexp (-(t : ℂ)) / (z + ↑t)) (Ioi 0) := by
   refine (integrableOn_upperIncompleteGamma_integrand 0 hz).congr ?_
   refine (ae_restrict_iff' measurableSet_Ioi).2 (ae_of_all _ fun _ _ => ?_)
   simp only [zero_sub, cpow_neg_one, div_eq_mul_inv, mul_comm]
 
-/-- Derivative in the endpoint of one ray summand (GAPS and Synopsis 7.15). -/
+/-- Derivative in the endpoint of one ray summand. GAPS 7.15, Synopsis 7.15. -/
 private theorem hasDerivAt_rayIntegrand {z : ℂ} (hz : z ∈ slitPlane) {t : ℝ} (ht : 0 ≤ t) :
     HasDerivAt (fun w => cexp (-(t : ℂ)) / (w + ↑t))
       (-cexp (-(t : ℂ)) / (z + ↑t) ^ 2) z := by
@@ -837,7 +849,7 @@ private theorem hasDerivAt_rayIntegrand {z : ℂ} (hz : z ∈ slitPlane) {t : �
   rw [div_eq_mul_inv, pow_two]
   ring
 
-/-- The ray integral is holomorphic on the slit plane (GAPS and Synopsis 7.15). -/
+/-- The ray integral is holomorphic on the slit plane. GAPS 7.15, Synopsis 7.15. -/
 private theorem hasDerivAt_rayIntegral {z₀ : ℂ} (hz₀ : z₀ ∈ slitPlane) :
     HasDerivAt rayIntegral (∫ t in Ioi (0 : ℝ), -cexp (-(t : ℂ)) / (z₀ + ↑t) ^ 2) z₀ := by
   obtain ⟨δ, hδ, s, hs, hsub, hlow⟩ := exists_ray_norm_lower hz₀
@@ -879,12 +891,12 @@ private theorem hasDerivAt_rayIntegral {z₀ : ℂ} (hz₀ : z₀ ∈ slitPlane)
   exact (hasDerivAt_integral_of_dominated_loc_of_deriv_le (μ := volume.restrict (Ioi (0 : ℝ)))
     (x₀ := z₀) (s := s) hs hmeas (integrableOn_rayIntegrand hz₀) hmeas' hbd hdom hdiff).2
 
-/-- The ray integral is complex differentiable on the slit plane (GAPS and Synopsis 7.15). -/
+/-- The ray integral is complex differentiable on the slit plane. GAPS 7.15, Synopsis 7.15. -/
 private theorem differentiableOn_rayIntegral : DifferentiableOn ℂ rayIntegral slitPlane :=
   fun _ hz => (hasDerivAt_rayIntegral hz).differentiableAt.differentiableWithinAt
 
-/-- The closed form `e^z Ein(z) - (γ + log z) e^z` is holomorphic on the slit plane
-(GAPS and Synopsis 7.15). -/
+/-- The closed form `e^z Ein(z) - (γ + log z) e^z` is holomorphic on the slit plane. GAPS 7.15,
+Synopsis 7.15. -/
 private theorem differentiableOn_closedForm : DifferentiableOn ℂ
     (fun z => cexp z * einSeries z - ((Real.eulerMascheroniConstant : ℂ) + log z) * cexp z)
     slitPlane := fun z hz =>
@@ -892,14 +904,14 @@ private theorem differentiableOn_closedForm : DifferentiableOn ℂ
     (((differentiableAt_const _).add (differentiableAt_log hz)).mul
       differentiableAt_exp)).differentiableWithinAt)
 
-/-- The ray integral matches the closed form on the positive reals (GAPS and Synopsis 7.15). -/
+/-- The ray integral matches the closed form on the positive reals. GAPS 7.15, Synopsis 7.15. -/
 private theorem rayIntegral_eq_closedForm_of_pos {x : ℝ} (hx : 0 < x) :
     rayIntegral (x : ℂ) = cexp (x : ℂ) * einSeries (x : ℂ) -
       ((Real.eulerMascheroniConstant : ℂ) + log (x : ℂ)) * cexp (x : ℂ) := by
   rw [rayIntegral_eq_exp_mul x, upperIncompleteGamma_zero_pos_eq hx]
   ring
 
-/-- The ray integral matches the closed form on the slit plane (GAPS and Synopsis 7.15). -/
+/-- The ray integral matches the closed form on the slit plane. GAPS 7.15, Synopsis 7.15. -/
 private theorem rayIntegral_eq_closedForm {z : ℂ} (hz : z ∈ slitPlane) :
     rayIntegral z = cexp z * einSeries z -
       ((Real.eulerMascheroniConstant : ℂ) + log z) * cexp z := by
@@ -925,9 +937,9 @@ private theorem rayIntegral_eq_closedForm {z : ℂ} (hz : z ∈ slitPlane) :
   exact hf.eqOn_of_preconnected_of_mem_closure hg isPreconnected_slitPlane one_mem_slitPlane
     hclose hz
 
-/-- The Mellin–Barnes integral of `e^z E₁(z)` (GAPS entry 7.15 (iii); synopsis 7.15): for
-`0 < c < 1` and `z` in the slit plane,
-`e^z Γ(0, z) = (2π)⁻¹ ∫ Γ(c+iτ) π / sin(π(c+iτ)) z^{-(c+iτ)} dτ`. PK, (5.1.10), p. 149. -/
+/-- The Mellin–Barnes integral of `e^z E₁(z)`: for `0 < c < 1` and `z` in the slit plane, `e^z Γ(0,
+z) = (2π)⁻¹ ∫ Γ(c+iτ) π / sin(π(c+iτ)) z^{-(c+iτ)} dτ`. GAPS 7.15 (iii), Synopsis 7.15; PK,
+(5.1.10), p. 149. -/
 theorem exp_mul_upperIncompleteGamma_zero_eq_integral {c : ℝ} (hc₀ : 0 < c)
     (hc₁ : c < 1) {z : ℂ} (hz : z ∈ slitPlane) :
     cexp z * upperIncompleteGamma 0 z =
@@ -937,9 +949,9 @@ theorem exp_mul_upperIncompleteGamma_zero_eq_integral {c : ℝ} (hc₀ : 0 < c)
   -- contour-integral form is cited.
   sorry
 
-/-- The convergent series of `e^z E₁(z)` (GAPS entry 7.15 (iii); synopsis 7.15): for `z` in
-the slit plane, `e^z E₁(z) = ∑_{k≥0} z^k/k! (ψ(k+1) - log z)`. PK, p. 149; DLMF 6.6.2 (in its
-form multiplied by `e^z`). -/
+/-- The convergent series of `e^z E₁(z)`: for `z` in the slit plane, `e^z E₁(z) = ∑_{k≥0} z^k/k!
+(ψ(k+1) - log z)`. GAPS 7.15 (iii), Synopsis 7.15; PK, p. 149; DLMF 6.6.2 (in its form multiplied by
+`e^z`). -/
 theorem hasSum_exp_mul_upperIncompleteGamma_zero {z : ℂ} (hz : z ∈ slitPlane) :
     HasSum (fun k : ℕ => z ^ k / k ! * (digamma (k + 1) - Complex.log z))
       (cexp z * upperIncompleteGamma 0 z) := by
@@ -947,10 +959,10 @@ theorem hasSum_exp_mul_upperIncompleteGamma_zero {z : ℂ} (hz : z ∈ slitPlane
   rw [← rayIntegral_eq_closedForm hz, rayIntegral_eq_exp_mul z] at hsum
   exact hsum
 
-/-- The asymptotic series of `e^z E₁(z)` (GAPS entry 7.15 (iii); synopsis 7.15): for
-`0 < δ < π`, `e^z E₁(z) ∼ ∑_k (-1)^k k! z^{-k-1}` as `|z| → ∞` in `|arg z| ≤ π - δ`. PK,
-p. 149; DLMF 6.12.1. GAPS states the logarithmic sector `|arg z| ≤ 3π/2 - δ`; the principal
-branch covers `|arg z| ≤ π - δ`. -/
+/-- The asymptotic series of `e^z E₁(z)`: for `0 < δ < π`, `e^z E₁(z) ∼ ∑_k (-1)^k k! z^{-k-1}` as
+`|z| → ∞` in `|arg z| ≤ π - δ`. PK, p. 149; DLMF 6.12.1. GAPS states the logarithmic sector
+`|arg z| ≤ 3π/2 - δ`; the principal branch covers `|arg z| ≤ π - δ`. GAPS 7.15 (iii),
+Synopsis 7.15. -/
 theorem hasAsymptoticExpansion_exp_mul_upperIncompleteGamma_zero {δ : ℝ} (hδ : 0 < δ)
     (hδπ : δ < Real.pi) :
     HasAsymptoticExpansion (cobounded ℂ ⊓ 𝓟 {z | |z.arg| ≤ Real.pi - δ})

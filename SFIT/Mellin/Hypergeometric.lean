@@ -48,8 +48,8 @@ open scoped Nat
 
 namespace SFIT.Mellin
 
-/-- The integrand `Γ(a+s) Γ(b+s) Γ(-s) Γ(c+s)⁻¹ (-z)^s` of Barnes' integral for `₂F₁`.
-GAPS and Synopsis 7.7. -/
+/-- The integrand `Γ(a+s) Γ(b+s) Γ(-s) Γ(c+s)⁻¹ (-z)^s` of Barnes' integral for `₂F₁`. GAPS 7.7,
+Synopsis 7.7. -/
 @[expose]
 noncomputable def gaussBarnesIntegrand (a b c z s : ℂ) : ℂ :=
   Gamma (a + s) * Gamma (b + s) * Gamma (-s) * (Gamma (c + s))⁻¹ * (-z) ^ s
@@ -61,11 +61,10 @@ theorem gaussBarnesIntegrand_def (a b c z s : ℂ) :
       Gamma (a + s) * Gamma (b + s) * Gamma (-s) * (Gamma (c + s))⁻¹ * (-z) ^ s :=
   rfl
 
-/-- Barnes' integral for the Gauss function (GAPS entry 7.7 (i); synopsis 7.7): for every
-contour `C` separating the poles `-a - k`, `-b - k` from `0, 1, 2, …`, and `-z` in the slit
-plane, the integrand is integrable on `C` and
-`Γ(a) Γ(b) ₂F̃₁(a, b; c; z) = (2πi)⁻¹ ∫_C Γ(a+s) Γ(b+s) Γ(-s) Γ(c+s)⁻¹ (-z)^s ds`. PK, (3.4.13),
-p. 106; DLMF 15.6.6. -/
+/-- Barnes' integral for the Gauss function: for every contour `C` separating the poles `-a - k`,
+`-b - k` from `0, 1, 2, …`, and `-z` in the slit plane, the integrand is integrable on `C` and `Γ(a)
+Γ(b) ₂F̃₁(a, b; c; z) = (2πi)⁻¹ ∫_C Γ(a+s) Γ(b+s) Γ(-s) Γ(c+s)⁻¹ (-z)^s ds`. GAPS 7.7 (i),
+Synopsis 7.7; PK, (3.4.13), p. 106; DLMF 15.6.6. -/
 theorem regularizedGaussHypergeometric_eq_barnesContour {a b c z : ℂ}
     (C : BarnesContour ![a, b] ![0]) (hz : -z ∈ slitPlane) :
     C.IsIntegrable (gaussBarnesIntegrand a b c z) ∧
@@ -74,11 +73,10 @@ theorem regularizedGaussHypergeometric_eq_barnesContour {a b c z : ℂ}
           (2 * Real.pi * I * Gamma a * Gamma b) := by
   sorry
 
-/-- The connection formula at `z⁻¹` (GAPS entry 7.7 (ii); synopsis 7.8): for `a - b ∉ ℤ` and
-`-z` in the slit plane,
-`₂F̃₁(a,b;c;z) = Γ(b-a) Γ(1+a-b)/(Γ(b) Γ(c-a)) (-z)^{-a} ₂F̃₁(a, 1+a-c; 1+a-b; z⁻¹)
-  + Γ(a-b) Γ(1+b-a)/(Γ(a) Γ(c-b)) (-z)^{-b} ₂F̃₁(b, 1+b-c; 1+b-a; z⁻¹)`, valid also when `c` is
-a non-positive integer. PK, (3.4.19), p. 108; DLMF 15.8.2. -/
+/-- The connection formula at `z⁻¹`: for `a - b ∉ ℤ` and `-z` in the slit plane, `₂F̃₁(a,b;c;z) =
+Γ(b-a) Γ(1+a-b)/(Γ(b) Γ(c-a)) (-z)^{-a} ₂F̃₁(a, 1+a-c; 1+a-b; z⁻¹) + Γ(a-b) Γ(1+b-a)/(Γ(a) Γ(c-b))
+(-z)^{-b} ₂F̃₁(b, 1+b-c; 1+b-a; z⁻¹)`, valid also when `c` is a non-positive integer. GAPS 7.7 (ii),
+Synopsis 7.8; PK, (3.4.19), p. 108; DLMF 15.8.2. -/
 theorem regularizedGaussHypergeometric_connection {a b c z : ℂ}
     (hab : ∀ k : ℤ, a - b ≠ k) (hz : -z ∈ slitPlane) :
     DLMF.Hypergeometric.regularizedGaussHypergeometric a b c z =
@@ -90,10 +88,10 @@ theorem regularizedGaussHypergeometric_connection {a b c z : ℂ}
             Gamma (1 + b - a) := by
   sorry
 
-/-- Barnes' integral for Kummer's function (GAPS entry 7.7 (iii); synopsis 7.7): for every
-contour `C` separating `-a - k` from `0, 1, 2, …` and `Re z < 0`, the integrand is integrable
-on `C` and `Γ(a) ₁F̃₁(a; b; z) = (2πi)⁻¹ ∫_C Γ(-s) Γ(a+s) Γ(b+s)⁻¹ (-z)^s ds`. PK, (3.4.20),
-p. 108; DLMF 13.4.16. -/
+/-- Barnes' integral for Kummer's function: for every contour `C` separating `-a - k` from
+`0, 1, 2, …` and `Re z < 0`, the integrand is integrable on `C` and `Γ(a) ₁F̃₁(a; b; z) = (2πi)⁻¹
+∫_C Γ(-s) Γ(a+s) Γ(b+s)⁻¹ (-z)^s ds`. GAPS 7.7 (iii), Synopsis 7.7; PK, (3.4.20), p. 108; DLMF
+13.4.16. -/
 theorem regularizedHGFun_one_one_eq_barnesContour {a b z : ℂ}
     (C : BarnesContour ![a] ![0]) (hz : z.re < 0) :
     C.IsIntegrable (fun s => Gamma (-s) * Gamma (a + s) * (Gamma (b + s))⁻¹ * (-z) ^ s) ∧
@@ -102,10 +100,9 @@ theorem regularizedHGFun_one_one_eq_barnesContour {a b z : ℂ}
           (2 * Real.pi * I) := by
   sorry
 
-/-- The large-argument expansion of `₁F̃₁` in the left half-plane (GAPS entry 7.7 (iii);
-synopsis 7.7): for `0 < δ < π/2` and `N ∈ ℕ`, as `|z| → ∞` in `|arg(-z)| ≤ π/2 - δ`,
-`₁F̃₁(a; b; z) = Γ(b-a)⁻¹ (-z)^{-a} ∑_{k<N} (a)_k (1+a-b)_k/k! (-z)^{-k}
-  + O(|z|^{-Re a - N})`. PK, (3.4.21), p. 109; DLMF 13.7.2. -/
+/-- The large-argument expansion of `₁F̃₁` in the left half-plane: for `0 < δ < π/2` and `N ∈ ℕ`, as
+`|z| → ∞` in `|arg(-z)| ≤ π/2 - δ`, `₁F̃₁(a; b; z) = Γ(b-a)⁻¹ (-z)^{-a} ∑_{k<N} (a)_k (1+a-b)_k/k!
+(-z)^{-k} + O(|z|^{-Re a - N})`. GAPS 7.7 (iii), Synopsis 7.7; PK, (3.4.21), p. 109; DLMF 13.7.2. -/
 theorem isBigO_regularizedHGFun_one_one_sub_sum (a b : ℂ) {δ : ℝ} (hδ : 0 < δ)
     (hδπ : δ < Real.pi / 2) (N : ℕ) :
     (fun z : ℂ => regularizedHGFun {a} {b} z - (Gamma (b - a))⁻¹ * (-z) ^ (-a) *
@@ -115,12 +112,11 @@ theorem isBigO_regularizedHGFun_one_one_sub_sum (a b : ℂ) {δ : ℝ} (hδ : 0 
         fun z => ‖z‖ ^ (-a.re - N) := by
   sorry
 
-/-- Barnes' integral for Tricomi's function (GAPS entry 7.7 (iv); synopsis 7.7): for `c < 0`
-with `Re a + c > 0` and `Re(1+a-b) + c > 0`, and `z` in the slit plane,
-`Γ(a) Γ(1+a-b) z^a U(a; b; z) = (2π)⁻¹ ∫ Γ(-s) Γ(a+s) Γ(1+a-b+s) z^{-s} dτ` on `s = c + iτ`.
-PK, (3.4.20), p. 108; DLMF 13.4.18. GAPS states `Re z > 0` in the shape and
-`|arg z| < 3π/2` (logarithmic variable) in prose; the principal-branch statement here covers
-the slit plane. -/
+/-- Barnes' integral for Tricomi's function: for `c < 0` with `Re a + c > 0` and
+`Re(1+a-b) + c > 0`, and `z` in the slit plane, `Γ(a) Γ(1+a-b) z^a U(a; b; z) = (2π)⁻¹ ∫ Γ(-s)
+Γ(a+s) Γ(1+a-b+s) z^{-s} dτ` on `s = c + iτ`. PK, (3.4.20), p. 108; DLMF 13.4.18. GAPS states
+`Re z > 0` in the shape and `|arg z| < 3π/2` (logarithmic variable) in prose; the principal-branch
+statement here covers the slit plane. GAPS 7.7 (iv), Synopsis 7.7. -/
 theorem kummerU_eq_integral_barnes {a b : ℂ} {c : ℝ} (ha : 0 < a.re + c)
     (hab : 0 < (1 + a - b).re + c) (hc : c < 0) {z : ℂ} (hz : z ∈ slitPlane) :
     Gamma a * Gamma (1 + a - b) * z ^ a * DLMF.Confluent.kummerU a b z =
@@ -128,11 +124,10 @@ theorem kummerU_eq_integral_barnes {a b : ℂ} {c : ℝ} (ha : 0 < a.re + c)
         Gamma (1 + a - b + (c + τ * I)) * z ^ (-(c + τ * I)) := by
   sorry
 
-/-- The large-argument expansion of Tricomi's function (GAPS entry 7.7 (iv); synopsis 7.7):
-for `0 < δ < π` and `N ∈ ℕ`, as `|z| → ∞` in `|arg z| ≤ π - δ`,
-`U(a; b; z) = z^{-a} ∑_{k<N} (a)_k (1+a-b)_k/k! (-z)^{-k} + O(|z|^{-Re a - N})`. PK, (3.4.21),
-p. 109; DLMF 13.7.3. The sector `|arg z| ≤ 3π/2 - δ` of the logarithmic variable is cut to the
-principal sheet. -/
+/-- The large-argument expansion of Tricomi's function: for `0 < δ < π` and `N ∈ ℕ`, as `|z| → ∞` in
+`|arg z| ≤ π - δ`, `U(a; b; z) = z^{-a} ∑_{k<N} (a)_k (1+a-b)_k/k! (-z)^{-k} + O(|z|^{-Re a - N})`.
+PK, (3.4.21), p. 109; DLMF 13.7.3. The sector `|arg z| ≤ 3π/2 - δ` of the logarithmic variable is
+cut to the principal sheet. GAPS 7.7 (iv), Synopsis 7.7. -/
 theorem isBigO_kummerU_sub_sum (a b : ℂ) {δ : ℝ} (hδ : 0 < δ) (hδπ : δ < Real.pi) (N : ℕ) :
     (fun z : ℂ => DLMF.Confluent.kummerU a b z - z ^ (-a) *
         ∑ k ∈ Finset.range N, (ascPochhammer ℂ k).eval a * (ascPochhammer ℂ k).eval (1 + a - b) /

@@ -6,7 +6,7 @@ Authors: Bastiaan J Braams
 module
 
 public import SFIT.Fourier.Basic
-public import SFIT.Fourier.BochnerRiesz
+import TauCeti.Analysis.SpecialFunctions.Beta.Basic
 public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Sinc
 public import Mathlib.Analysis.Convolution
 public import DLMF.Bessel.Basic.Definitions
@@ -33,9 +33,20 @@ In the normalization `𝓕 f (ξ) = ∫ e^{-2πi⟪x, ξ⟫} f(x) dx`, `n = dim 
   `𝓕[sin πa / (2(cosh πx + cos πa))](ξ) = sinh 2πaξ / sinh 2πξ`;
 * (Synopsis 1.16) `𝓕 1_{[-1,1]}(ξ) = 2 sinc(2πξ)` and `𝓕 (1 - |x|)_+ (ξ) = sinc(πξ)²`.
 
-We prove integrability of the Macdonald input for `Re ν > 0` and `∫ P_t = 1`.
-The transforms of `1_{[-1, 1]}` and of the triangle are proved by direct
-integration; the remaining transform identities are admitted.
+We prove integrability of the Macdonald input for `Re ν > 0` and `∫ P_t = 1`; the radial
+integral behind the latter is Tau Ceti's beta integral
+`TauCeti.integral_rpow_mul_one_add_sq_rpow`. The transforms of `1_{[-1, 1]}` and of the
+triangle are proved by direct integration; the remaining transform identities are admitted.
+
+## Main results
+
+* `SFIT.Fourier.integrable_one_add_sq_cpow`, `SFIT.Fourier.fourier_one_add_sq_cpow`,
+  `SFIT.Fourier.tendsto_intervalIntegral_one_add_sq_cpow`: the Macdonald pair.
+* `SFIT.Fourier.integral_one_add_norm_sq_rpow`, `SFIT.Fourier.integral_sq_add_norm_sq_rpow`,
+  `SFIT.Fourier.integral_poissonKernel`, `SFIT.Fourier.fourier_poissonKernel`,
+  `SFIT.Fourier.convolution_poissonKernel`, `SFIT.Fourier.fourier_exp_neg_two_pi_norm`.
+* `SFIT.Fourier.fourier_cosh_pi_cpow_neg`, `SFIT.Fourier.fourier_sin_div_cosh_add_cos`.
+* `SFIT.Fourier.fourier_indicator_Icc`, `SFIT.Fourier.fourier_triangle`.
 
 `GAPS.md` entries 1.12 and 1.13. Grafakos, *Classical Fourier Analysis*, Appendix B.5,
 pp. 577–578, Exercise 2.2.11(b), p. 118, Exercises 2.4.4 and 2.4.6, pp. 143–144;
@@ -57,7 +68,8 @@ variable {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V]
 /-! ### The Macdonald pair -/
 
 /-- **Integrability of `(1 + x²)^{-ν-1/2}`** (Synopsis 1.14): for `Re ν > 0` the function is
-integrable on `ℝ`; for `Re ν ≤ 0` it is not. Oberhettinger, *Tables of Fourier Transforms*,
+integrable on `ℝ`. (For `Re ν ≤ 0` it is not; that converse is not formalized.)
+Oberhettinger, *Tables of Fourier Transforms*,
 Table I, entry 2.7, p. 8. GAPS 1.12. -/
 theorem integrable_one_add_sq_cpow {ν : ℂ} (hν : 0 < ν.re) :
     Integrable (fun x : ℝ => ((1 + x ^ 2 : ℝ) : ℂ) ^ (-ν - 1 / 2)) := by
@@ -87,12 +99,13 @@ theorem fourier_one_add_sq_cpow {ν : ℂ} (hν : 0 < ν.re) {ξ : ℝ} (hξ : �
   sorry
 
 /-- **The Macdonald pair as an improper integral** (Synopsis 1.14; `GAPS.md` entry 1.12(d)): for
-`-1/2 < Re ν ≤ 0` and `ξ ≠ 0`, the function `(1 + x²)^{-ν-1/2}` is not integrable, but
+`Re ν > -1/2` and `ξ ≠ 0`,
 `lim_{R→∞} ∫_{-R}^{R} e^{-2πixξ} (1 + x²)^{-ν-1/2} dx = 2π^{ν+1/2} Γ(ν+1/2)⁻¹ |ξ|^ν K_ν(2π|ξ|)`.
-Oberhettinger, *Tables of Fourier Transforms*, Table I, entry 2.7, p. 8 (stated there for
-`Re ν > -1/2`). -/
-theorem tendsto_intervalIntegral_one_add_sq_cpow {ν : ℂ} (hν₁ : -(1 / 2) < ν.re)
-    (hν₂ : ν.re ≤ 0) {ξ : ℝ} (hξ : ξ ≠ 0) :
+For `-1/2 < Re ν ≤ 0` the function is not integrable and only this limit form makes sense; for
+`Re ν > 0` the limit is the Lebesgue integral of `fourier_one_add_sq_cpow`.
+Oberhettinger, *Tables of Fourier Transforms*, Table I, entry 2.7, p. 8. -/
+theorem tendsto_intervalIntegral_one_add_sq_cpow {ν : ℂ} (hν : -(1 / 2) < ν.re)
+    {ξ : ℝ} (hξ : ξ ≠ 0) :
     Tendsto (fun R : ℝ => ∫ x in -R..R,
         Complex.exp (-(2 * π * Complex.I * x * ξ)) * ((1 + x ^ 2 : ℝ) : ℂ) ^ (-ν - 1 / 2))
       atTop (𝓝 (2 * (π : ℂ) ^ (ν + 1 / 2) / Complex.Gamma (ν + 1 / 2) * ((|ξ| : ℝ) : ℂ) ^ ν *
@@ -117,7 +130,7 @@ theorem fourier_exp_neg_two_pi_norm (ξ : V) :
 
 /-- `∫ (1 + ‖x‖²)^{-(n+1)/2} dx = π^{(n+1)/2} / Γ((n+1)/2)`
 (Synopsis 1.13; `GAPS.md` entry 1.13). -/
-theorem integral_one_add_normSq_rpow [Nontrivial V] :
+theorem integral_one_add_norm_sq_rpow [Nontrivial V] :
     ∫ x : V, (1 + ‖x‖ ^ 2) ^ (-((finrank ℝ V + 1 : ℝ) / 2)) =
       Real.pi ^ ((finrank ℝ V + 1 : ℝ) / 2) /
         Real.Gamma ((finrank ℝ V + 1 : ℝ) / 2) := by
@@ -132,14 +145,14 @@ theorem integral_one_add_normSq_rpow [Nontrivial V] :
     have hcongr : ∫ y in Ioi (0 : ℝ),
           y ^ (n - 1) • (1 + y ^ 2) ^ (-((n + 1 : ℝ) / 2)) =
         ∫ y in Ioi (0 : ℝ), y ^ ((n : ℝ) - 1) * (1 + y ^ 2) ^
-          (-(((n : ℝ) + 1) / 2)) := by
+          (-((n : ℝ) + 1) / 2) := by
       refine setIntegral_congr_fun measurableSet_Ioi fun y _ => ?_
       have hcexp : (↑(n - 1) : ℝ) = (n : ℝ) - 1 := by
         rw [Nat.cast_sub (Nat.one_le_iff_ne_zero.mpr hn), Nat.cast_one]
-      rw [smul_eq_mul, ← Real.rpow_natCast y (n - 1), hcexp]
+      rw [smul_eq_mul, ← Real.rpow_natCast y (n - 1), hcexp, neg_div]
     rw [hcongr]
     have hs : 0 < (n : ℝ) := Nat.cast_pos.mpr (Nat.pos_of_ne_zero hn)
-    have htail := integral_rpow_mul_one_add_sq_rpow_Ioi hs
+    have htail := TauCeti.integral_rpow_mul_one_add_sq_rpow hs
       (by linarith : (n : ℝ) < (n : ℝ) + 1)
     have hparam : ((n : ℝ) + 1 - (n : ℝ)) / 2 = 1 / 2 := by ring
     rw [hparam] at htail
@@ -153,48 +166,30 @@ theorem integral_one_add_normSq_rpow [Nontrivial V] :
       zero_lt_two)).ne'
   have hΓ2 : Real.Gamma (((n : ℝ) + 1) / 2) ≠ 0 :=
     (Real.Gamma_pos_of_pos (by positivity)).ne'
+  rw [show ((n : ℝ) + 1) / 2 = (n : ℝ) / 2 + 1 / 2 by ring, Real.rpow_add Real.pi_pos]
   field_simp [hhalf, hn0, hΓ1, hΓ2]
-  rw [← Real.rpow_add Real.pi_pos]
-  congr 1
-  ring
 
-/-- Scaling `x = t • y` in `∫ (t² + ‖x‖²)^e`, when `2e = -(n + 1)`
-(Synopsis 1.13; `GAPS.md` entry 1.13). -/
-theorem integral_sq_add_norm_scale {t e : ℝ} (ht : 0 < t)
-    (he : (2 : ℝ) * e = -((finrank ℝ V : ℝ) + 1)) :
+/-- `(t²)^e = t^{2e}` for `t ≥ 0`. GAPS 1.13. -/
+private theorem sq_rpow_of_nonneg {t : ℝ} (ht : 0 ≤ t) (e : ℝ) : (t ^ 2) ^ e = t ^ (2 * e) := by
+  rw [← Real.rpow_natCast t 2, ← Real.rpow_mul ht, Nat.cast_ofNat]
+
+/-- **Scaling of `∫ (t² + ‖x‖²)^e`**: for `t > 0` and every real `e`, the substitution `x = t y`
+gives `∫ (t² + ‖x‖²)^e dx = t^{2e + n} ∫ (1 + ‖y‖²)^e dy`, `n = dim V`. Both sides use the
+Bochner integral, so the identity also holds between junk values. GAPS 1.13, Synopsis 1.13. -/
+theorem integral_sq_add_norm_sq_rpow {t : ℝ} (ht : 0 < t) (e : ℝ) :
     ∫ x : V, (t ^ 2 + ‖x‖ ^ 2) ^ e =
-      t ^ (-1 : ℝ) * ∫ x : V, (1 + ‖x‖ ^ 2) ^ e := by
+      t ^ (2 * e + finrank ℝ V) * ∫ x : V, (1 + ‖x‖ ^ 2) ^ e := by
   have hpow : t ^ finrank ℝ V ≠ 0 := pow_ne_zero _ ht.ne'
   have hjac := Measure.integral_comp_smul_of_nonneg (volume : Measure V)
     (fun x : V => (t ^ 2 + ‖x‖ ^ 2) ^ e) t (hR := ht.le)
-  have hpt : ∀ x : V, (t ^ 2 + ‖t • x‖ ^ 2) ^ e =
-      t ^ (-((finrank ℝ V : ℝ) + 1)) * (1 + ‖x‖ ^ 2) ^ e := by
+  have hpt : ∀ x : V, (t ^ 2 + ‖t • x‖ ^ 2) ^ e = t ^ (2 * e) * (1 + ‖x‖ ^ 2) ^ e := by
     intro x
-    have hnorm : ‖t • x‖ = t * ‖x‖ := by
-      rw [norm_smul, Real.norm_eq_abs, abs_of_nonneg ht.le]
-    have hsum : t ^ 2 + (t * ‖x‖) ^ 2 = t ^ 2 * (1 + ‖x‖ ^ 2) := by ring
-    rw [hnorm, hsum, Real.mul_rpow (sq_nonneg t) (by positivity)]
-    have hte : (t ^ 2) ^ e = t ^ (-((finrank ℝ V : ℝ) + 1)) := by
-      rw [← Real.rpow_natCast t 2]
-      have htwo : (↑(2 : ℕ) : ℝ) = (2 : ℝ) := by norm_cast
-      rw [htwo, (Real.rpow_mul ht.le (2 : ℝ) e).symm, he]
-    rw [hte]
-  have hscale : ∫ x : V, (t ^ 2 + ‖t • x‖ ^ 2) ^ e =
-      t ^ (-((finrank ℝ V : ℝ) + 1)) * ∫ x : V, (1 + ‖x‖ ^ 2) ^ e := by
-    rw [integral_congr_ae (ae_of_all _ hpt), MeasureTheory.integral_const_mul]
-  calc
-    ∫ x : V, (t ^ 2 + ‖x‖ ^ 2) ^ e =
-        (t ^ finrank ℝ V) • ∫ x : V, (t ^ 2 + ‖t • x‖ ^ 2) ^ e := by
-      rw [← smul_inv_smul₀ hpow (∫ x : V, (t ^ 2 + ‖x‖ ^ 2) ^ e), ← hjac]
-    _ = (t ^ finrank ℝ V) •
-        (t ^ (-((finrank ℝ V : ℝ) + 1)) * ∫ x : V, (1 + ‖x‖ ^ 2) ^ e) := by
-      rw [hscale]
-    _ = t ^ finrank ℝ V * t ^ (-((finrank ℝ V : ℝ) + 1)) *
-        ∫ x : V, (1 + ‖x‖ ^ 2) ^ e := by rw [smul_eq_mul, mul_assoc]
-    _ = t ^ (-1 : ℝ) * ∫ x : V, (1 + ‖x‖ ^ 2) ^ e := by
-      rw [← Real.rpow_natCast t (finrank ℝ V), ← Real.rpow_add ht]
-      congr 1
-      ring_nf
+    rw [norm_smul, Real.norm_eq_abs, abs_of_nonneg ht.le,
+      show t ^ 2 + (t * ‖x‖) ^ 2 = t ^ 2 * (1 + ‖x‖ ^ 2) by ring,
+      Real.mul_rpow (sq_nonneg t) (by positivity), sq_rpow_of_nonneg ht.le]
+  rw [← smul_inv_smul₀ hpow (∫ x : V, (t ^ 2 + ‖x‖ ^ 2) ^ e), ← hjac,
+    integral_congr_ae (ae_of_all _ hpt), MeasureTheory.integral_const_mul, smul_eq_mul, ← mul_assoc,
+    ← Real.rpow_natCast t (finrank ℝ V), ← Real.rpow_add ht, add_comm (finrank ℝ V : ℝ)]
 
 omit [FiniteDimensional ℝ V] [MeasurableSpace V] [BorelSpace V] in
 /-- On a one-point space, `P_t(0) = 1` (Synopsis 1.13; `GAPS.md` entry 1.13). -/
@@ -205,11 +200,7 @@ theorem poissonKernel_zero_of_subsingleton [Subsingleton V] {t : ℝ} (ht : 0 < 
   repeat rw [zero_add]
   rw [Real.Gamma_one_half_eq, Real.sqrt_eq_rpow]
   have htpow : (t ^ 2) ^ (-(1 / 2 : ℝ)) = t⁻¹ := by
-    rw [← Real.rpow_natCast t 2]
-    have htwo : (↑(2 : ℕ) : ℝ) = (2 : ℝ) := by norm_cast
-    rw [htwo, (Real.rpow_mul ht.le (2 : ℝ) (-(1 / 2))).symm]
-    have hexp : (2 : ℝ) * (-(1 / 2)) = -1 := by ring
-    rw [hexp, Real.rpow_neg ht.le, Real.rpow_one]
+    rw [sq_rpow_of_nonneg ht.le, show (2 : ℝ) * -(1 / 2) = -1 by ring, Real.rpow_neg_one]
   rw [htpow, ← Real.rpow_add Real.pi_pos]
   have hzero : (1 / 2 : ℝ) + -(1 / 2) = 0 := by ring
   rw [hzero, Real.rpow_zero, one_mul, mul_inv_cancel₀ ht.ne']
@@ -218,47 +209,20 @@ theorem poissonKernel_zero_of_subsingleton [Subsingleton V] {t : ℝ} (ht : 0 < 
 Grafakos, *Classical Fourier Analysis*, Exercise 2.2.11(b), p. 118. GAPS 1.13. -/
 theorem integral_poissonKernel {t : ℝ} (ht : 0 < t) : ∫ x : V, poissonKernel t x = 1 := by
   obtain hV | hV := subsingleton_or_nontrivial V
-  · have : Subsingleton V := hV
-    have : CompactSpace V := Subsingleton.compactSpace
-    have : IsFiniteMeasure (volume : Measure V) := CompactSpace.isFiniteMeasure
-    let : Unique V := uniqueOfSubsingleton (0 : V)
-    rw [integral_unique, volume_real_univ_of_subsingleton, one_smul]
-    have hpt : poissonKernel t (default : V) = poissonKernel t (0 : V) :=
-      congr_arg (poissonKernel t) (Subsingleton.elim (default : V) (0 : V))
-    refine hpt.trans ?_
+  · rw [integral_eq_apply_zero_of_subsingleton]
     exact poissonKernel_zero_of_subsingleton ht
   · have : Nontrivial V := hV
-    let n := finrank ℝ V
-    let e : ℝ := -((n + 1 : ℝ) / 2)
-    have hn_def : n = finrank ℝ V := rfl
-    have he : (2 : ℝ) * e = -((n : ℝ) + 1) := by
-      dsimp only [e]
-      ring
-    have hfun : ∀ x : V, poissonKernel t x =
-        (Real.Gamma ((n + 1 : ℝ) / 2) * Real.pi ^ e) * t * (t ^ 2 + ‖x‖ ^ 2) ^ e := by
-      intro x
-      rw [poissonKernel_def, hn_def]
-    have he' : (2 : ℝ) * e = -((finrank ℝ V : ℝ) + 1) := by
-      rw [hn_def] at he
-      exact he
-    rw [funext hfun, MeasureTheory.integral_const_mul, integral_sq_add_norm_scale ht he',
-      integral_one_add_normSq_rpow, ← hn_def]
-    dsimp only [e]
-    have hΓ : Real.Gamma ((n + 1 : ℝ) / 2) ≠ 0 :=
+    have hfun : ∀ x : V, poissonKernel t x = (Real.Gamma ((finrank ℝ V + 1) / 2) *
+        π ^ (-((finrank ℝ V + 1 : ℝ) / 2)) * t) *
+          (t ^ 2 + ‖x‖ ^ 2) ^ (-((finrank ℝ V + 1 : ℝ) / 2)) := fun x => poissonKernel_def t x
+    have hΓ : Real.Gamma ((finrank ℝ V + 1 : ℝ) / 2) ≠ 0 :=
       (Real.Gamma_pos_of_pos (by positivity)).ne'
-    field_simp [hΓ, ht.ne']
-    have hπ : Real.pi ^ (-((n + 1 : ℝ) / 2)) * Real.pi ^ ((n + 1 : ℝ) / 2) = 1 := by
-      rw [← Real.rpow_add Real.pi_pos]
-      have hz : -((n + 1 : ℝ) / 2) + (n + 1 : ℝ) / 2 = 0 := by ring
-      rw [hz, Real.rpow_zero]
-    have ht1 : t * t ^ (-1 : ℝ) = 1 := by
-      rw [Real.rpow_neg ht.le, Real.rpow_one, mul_inv_cancel₀ ht.ne']
-    calc
-      Real.pi ^ (-((n + 1 : ℝ) / 2)) * t * t ^ (-1 : ℝ) *
-          Real.pi ^ ((n + 1 : ℝ) / 2) =
-          (Real.pi ^ (-((n + 1 : ℝ) / 2)) * Real.pi ^ ((n + 1 : ℝ) / 2)) *
-            (t * t ^ (-1 : ℝ)) := by ring
-      _ = 1 := by rw [hπ, ht1, one_mul]
+    have hπ : π ^ ((finrank ℝ V + 1 : ℝ) / 2) ≠ 0 := by positivity
+    rw [funext hfun, MeasureTheory.integral_const_mul, integral_sq_add_norm_sq_rpow ht,
+      integral_one_add_norm_sq_rpow,
+      show 2 * -((finrank ℝ V + 1 : ℝ) / 2) + finrank ℝ V = -1 by ring, Real.rpow_neg_one,
+      Real.rpow_neg Real.pi_nonneg]
+    field_simp
 
 /-- **Fourier transform of the Poisson kernel** (Synopsis 1.13(b); `GAPS.md` entry 1.13): for
 `t > 0`, `𝓕 P_t(ξ) = e^{-2πt‖ξ‖}`. Grafakos, *Classical Fourier Analysis*, Exercise 2.2.11(b),
@@ -317,7 +281,7 @@ theorem integrable_indicator_Icc_one {a b : ℝ} :
 
 /-- Length of the intersection of `[-a, a]` and `[x - a, x + a]` (Synopsis 1.16; `GAPS.md`
 entry 1.13(d)). -/
-theorem sub_inf_sup_symm_interval (a x : ℝ) :
+private theorem inf_sub_sup_eq_two_mul_sub_abs (a x : ℝ) :
     a ⊓ (x + a) - (-a ⊔ (x - a)) = 2 * a - |x| := by
   rcases le_total 0 x with hx | hx
   · rw [abs_of_nonneg hx, inf_eq_left.mpr (by linarith), sup_eq_right.mpr (by linarith)]
@@ -327,7 +291,7 @@ theorem sub_inf_sup_symm_interval (a x : ℝ) :
 
 /-- Rescaling and reflecting the exponential on a symmetric interval.
 Synopsis 1.16, GAPS.md entry 1.13(d). Stein–Shakarchi, Exercise 2, pp. 161–162. -/
-theorem integral_exp_neg_two_pi_mul_I_symm {a ξ : ℝ} (hc : 2 * π * ξ ≠ 0) :
+private theorem intervalIntegral_exp_neg_two_pi_mul_I_eq_smul {a ξ : ℝ} (hc : 2 * π * ξ ≠ 0) :
     (∫ x in -a..a, Complex.exp (↑(-2 * π * x * ξ) * Complex.I)) =
       (2 * π * ξ)⁻¹ • ∫ x in -(2 * π * ξ * a)..2 * π * ξ * a,
         Complex.exp (x * Complex.I) := by
@@ -381,7 +345,8 @@ theorem fourier_indicator_Icc_symm {a : ℝ} (ha : 0 ≤ a) (ξ : ℝ) :
     exact Complex.ofReal_add a a
   · set c : ℝ := 2 * π * ξ
     have hc : c ≠ 0 := mul_ne_zero (mul_ne_zero two_ne_zero Real.pi_ne_zero) hξ
-    rw [integral_exp_neg_two_pi_mul_I_symm hc, integral_exp_mul_I_eq_sinc, Complex.real_smul]
+    rw [intervalIntegral_exp_neg_two_pi_mul_I_eq_smul hc, integral_exp_mul_I_eq_sinc,
+      Complex.real_smul]
     have hre : c⁻¹ * (2 * (c * a) * Real.sinc (c * a)) =
         2 * a * Real.sinc (2 * π * a * ξ) := by
       rw [show c * a = 2 * π * a * ξ by dsimp only [c]; ring]
@@ -421,7 +386,7 @@ theorem convolution_indicator_Icc_symm (a x : ℝ) :
     ext t
     rw [mul_apply', hpt t]
   rw [hmul, MeasureTheory.integral_indicator (measurableSet_Icc.inter measurableSet_Icc),
-    setIntegral_const, Icc_inter_Icc, Real.volume_real_Icc, sub_inf_sup_symm_interval,
+    setIntegral_const, Icc_inter_Icc, Real.volume_real_Icc, inf_sub_sup_eq_two_mul_sub_abs,
     Complex.real_smul, mul_one]
 
 /-- **Fourier transform of the indicator of `[-1, 1]`** (Synopsis 1.16; `GAPS.md`

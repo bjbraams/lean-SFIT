@@ -29,7 +29,7 @@ converge absolutely, and the regions are those of absolute convergence.
 ## Main results
 
 * `SFIT.Laplace.hasLaplace_cpow_mul_cexp` and its special cases `hasLaplace_cexp_mul`,
-  `hasLaplace_cpow`, `hasLaplace_pow`, `hasLaplace_one`.
+  `hasLaplace_cpow`, `hasLaplace_pow` (the constant `hasLaplace_one` is in `Basic.Primitive`).
 * `SFIT.Laplace.hasLaplace_sin`, `hasLaplace_cos`, `hasLaplace_sinh`, `hasLaplace_cosh`.
 * `SFIT.Laplace.hasLaplace_laguerre`.
 * `SFIT.Laplace.hasLaplace_cpow_mul_log`, `SFIT.Laplace.hasLaplace_log`.
@@ -47,7 +47,7 @@ namespace SFIT.Laplace
 section Powers
 
 /-- The Laplace integral of `t^ν e^{at}` converges absolutely for `re ν > -1`, `re s > re a`.
-GAPS and Synopsis 5.11. -/
+GAPS 5.11, Synopsis 5.11. -/
 theorem laplaceIntegrable_cpow_mul_cexp {ν a s : ℂ} (hν : -1 < ν.re) (hs : a.re < s.re) :
     LaplaceIntegrable (fun t : ℝ ↦ (t : ℂ) ^ ν * cexp (a * t)) s := by
   have h₁ : 0 < (ν + 1).re := by simp only [add_re, one_re]; linarith
@@ -57,9 +57,9 @@ theorem laplaceIntegrable_cpow_mul_cexp {ν a s : ℂ} (hν : -1 < ν.re) (hs : 
   rw [add_sub_cancel_right, smul_eq_mul, mul_left_comm, ← Complex.exp_add]
   ring_nf
 
-/-- **Powers times exponentials** (Doetsch, corollary of Theorem 7.7, p. 36; Schiff, formula
-(2.2), p. 42): for `re ν > -1` and `re s > re a`,
-`𝓛 [t^ν e^{at}] (s) = Γ(ν + 1) / (s - a)^{ν + 1}`, principal power. Synopsis 5.11. GAPS 5.11. -/
+/-- **Powers times exponentials**: for `re ν > -1` and `re s > re a`,
+`𝓛 [t^ν e^{at}] (s) = Γ(ν + 1) / (s - a)^{ν + 1}`, principal power. GAPS 5.11, Synopsis 5.11;
+Doetsch, corollary of Theorem 7.7, p. 36; Schiff, formula (2.2), p. 42. -/
 theorem hasLaplace_cpow_mul_cexp {ν a s : ℂ} (hν : -1 < ν.re) (hs : a.re < s.re) :
     HasLaplace (fun t : ℝ ↦ (t : ℂ) ^ ν * cexp (a * t)) s
       (Complex.Gamma (ν + 1) / (s - a) ^ (ν + 1)) := by
@@ -75,19 +75,18 @@ theorem hasLaplace_cpow_mul_cexp {ν a s : ℂ} (hν : -1 < ν.re) (hs : a.re < 
   rw [smul_eq_mul, mul_left_comm, ← Complex.exp_add]
   ring_nf
 
-/-- **Exponentials**: `𝓛 [e^{at}] (s) = 1 / (s - a)` for `re s > re a`. Synopsis 5.11.
-GAPS 5.11. -/
+/-- **Exponentials**: `𝓛 [e^{at}] (s) = 1 / (s - a)` for `re s > re a`. GAPS 5.11, Synopsis 5.11. -/
 theorem hasLaplace_cexp_mul {a s : ℂ} (hs : a.re < s.re) :
     HasLaplace (fun t : ℝ ↦ cexp (a * t)) s (s - a)⁻¹ := by
   simpa using hasLaplace_cpow_mul_cexp (ν := 0) (by norm_num) hs
 
-/-- **Powers**: `𝓛 [t^ν] (s) = Γ(ν + 1) / s^{ν + 1}` for `re ν > -1`, `re s > 0` (Schiff,
-formula (2.2), p. 42). Synopsis 5.11. GAPS 5.11. -/
+/-- **Powers**: `𝓛 [t^ν] (s) = Γ(ν + 1) / s^{ν + 1}` for `re ν > -1`, `re s > 0`. GAPS 5.11,
+Synopsis 5.11; Schiff, formula (2.2), p. 42. -/
 theorem hasLaplace_cpow {ν s : ℂ} (hν : -1 < ν.re) (hs : 0 < s.re) :
     HasLaplace (fun t : ℝ ↦ (t : ℂ) ^ ν) s (Complex.Gamma (ν + 1) / s ^ (ν + 1)) := by
   simpa using hasLaplace_cpow_mul_cexp (a := 0) hν (by simpa using hs)
 
-/-- **Natural powers**: `𝓛 [t^n] (s) = n! / s^{n + 1}` for `re s > 0`. Synopsis 5.11. GAPS 5.11. -/
+/-- **Natural powers**: `𝓛 [t^n] (s) = n! / s^{n + 1}` for `re s > 0`. GAPS 5.11, Synopsis 5.11. -/
 theorem hasLaplace_pow (n : ℕ) {s : ℂ} (hs : 0 < s.re) :
     HasLaplace (fun t : ℝ ↦ (t : ℂ) ^ n) s (n ! / s ^ (n + 1)) := by
   have h := hasLaplace_cpow (ν := n) (by simp only [natCast_re]; linarith [n.cast_nonneg (α := ℝ)])
@@ -96,18 +95,14 @@ theorem hasLaplace_pow (n : ℕ) {s : ℂ} (hs : 0 < s.re) :
     cpow_natCast] at h
   simpa only [cpow_natCast] using h
 
-/-- **Constants**: `𝓛 [1] (s) = 1 / s` for `re s > 0`. Synopsis 5.11. GAPS 5.11. -/
-theorem hasLaplace_one {s : ℂ} (hs : 0 < s.re) : HasLaplace (fun _ : ℝ ↦ (1 : ℂ)) s s⁻¹ := by
-  simpa using hasLaplace_pow 0 hs
-
 end Powers
 
 section Trigonometric
 
 variable {a s : ℂ}
 
-/-- **Sine** (Doetsch, table, p. 319): `𝓛 [sin at] (s) = a / (s² + a²)` for `re s > |im a|`.
-Synopsis 5.11. GAPS 5.11. -/
+/-- **Sine**: `𝓛 [sin at] (s) = a / (s² + a²)` for `re s > |im a|`. GAPS 5.11, Synopsis 5.11;
+Doetsch, table, p. 319. -/
 theorem hasLaplace_sin (hs : |a.im| < s.re) :
     HasLaplace (fun t : ℝ ↦ Complex.sin (a * t)) s (a / (s ^ 2 + a ^ 2)) := by
   have h₁ : (I * a).re < s.re := by simp; linarith [neg_abs_le a.im]
@@ -126,8 +121,8 @@ theorem hasLaplace_sin (hs : |a.im| < s.re) :
       show (s - I * a) * (s - -(I * a)) = s ^ 2 + a ^ 2 by ring_nf; simp [I_sq]]
     field_simp
 
-/-- **Cosine** (Doetsch, table, p. 319): `𝓛 [cos at] (s) = s / (s² + a²)` for `re s > |im a|`.
-Synopsis 5.11. GAPS 5.11. -/
+/-- **Cosine**: `𝓛 [cos at] (s) = s / (s² + a²)` for `re s > |im a|`. GAPS 5.11, Synopsis 5.11;
+Doetsch, table, p. 319. -/
 theorem hasLaplace_cos (hs : |a.im| < s.re) :
     HasLaplace (fun t : ℝ ↦ Complex.cos (a * t)) s (s / (s ^ 2 + a ^ 2)) := by
   have h₁ : (I * a).re < s.re := by simp; linarith [neg_abs_le a.im]
@@ -143,8 +138,8 @@ theorem hasLaplace_cos (hs : |a.im| < s.re) :
     field_simp
     ring
 
-/-- **Hyperbolic sine** (Doetsch, table, p. 319): `𝓛 [sinh at] (s) = a / (s² - a²)` for
-`re s > |re a|`. Synopsis 5.11. GAPS 5.11. -/
+/-- **Hyperbolic sine**: `𝓛 [sinh at] (s) = a / (s² - a²)` for `re s > |re a|`. GAPS 5.11,
+Synopsis 5.11; Doetsch, table, p. 319. -/
 theorem hasLaplace_sinh (hs : |a.re| < s.re) :
     HasLaplace (fun t : ℝ ↦ Complex.sinh (a * t)) s (a / (s ^ 2 - a ^ 2)) := by
   have h₁ : a.re < s.re := (le_abs_self a.re).trans_lt hs
@@ -160,8 +155,8 @@ theorem hasLaplace_sinh (hs : |a.re| < s.re) :
     field_simp
     ring
 
-/-- **Hyperbolic cosine** (Doetsch, table, p. 319): `𝓛 [cosh at] (s) = s / (s² - a²)` for
-`re s > |re a|`. Synopsis 5.11. GAPS 5.11. -/
+/-- **Hyperbolic cosine**: `𝓛 [cosh at] (s) = s / (s² - a²)` for `re s > |re a|`. GAPS 5.11,
+Synopsis 5.11; Doetsch, table, p. 319. -/
 theorem hasLaplace_cosh (hs : |a.re| < s.re) :
     HasLaplace (fun t : ℝ ↦ Complex.cosh (a * t)) s (s / (s ^ 2 - a ^ 2)) := by
   have h₁ : a.re < s.re := (le_abs_self a.re).trans_lt hs
@@ -181,9 +176,9 @@ end Trigonometric
 
 section Laguerre
 
-/-- **Laguerre polynomials** (Doetsch, table, p. 319, no. 25; Schiff, Example 2.13, p. 57):
-`𝓛 [L_n] (s) = (s - 1)^n / s^{n+1}` for `re s > 0`; Schiff's region `re s > 1` comes from his use
-of the shift rule. Synopsis 5.16. GAPS 5.11. -/
+/-- **Laguerre polynomials**: `𝓛 [L_n] (s) = (s - 1)^n / s^{n+1}` for `re s > 0`; Schiff's region
+`re s > 1` comes from his use of the shift rule. GAPS 5.11, Synopsis 5.16; Doetsch,
+table, p. 319, no. 25; Schiff, Example 2.13, p. 57. -/
 theorem hasLaplace_laguerre (n : ℕ) {s : ℂ} (hs : 0 < s.re) :
     HasLaplace (fun t : ℝ ↦ (((laguerre n).eval t : ℝ) : ℂ)) s ((s - 1) ^ n / s ^ (n + 1)) := by
   have hs0 : s ≠ 0 := fun h ↦ by simp [h] at hs
@@ -208,7 +203,7 @@ end Laguerre
 section Logarithm
 
 /-- The derivative of `z ↦ Γ(z) s^{-z}` for `re z > 0` and `re s > 0` is
-`Γ(z) s^{-z} (ψ(z) - log s)`, with `ψ` the digamma function. Synopsis 5.12; `GAPS.md` entry 5.11. -/
+`Γ(z) s^{-z} (ψ(z) - log s)`, with `ψ` the digamma function. GAPS 5.11, Synopsis 5.12. -/
 theorem hasDerivAt_Gamma_mul_cpow_neg {s z : ℂ} (hs : 0 < s.re) (hz : 0 < z.re) :
     HasDerivAt (fun w ↦ Gamma w * s ^ (-w))
       (Gamma z / s ^ z * (digamma z - log s)) z := by
@@ -229,9 +224,9 @@ theorem hasDerivAt_Gamma_mul_cpow_neg {s z : ℂ} (hs : 0 < s.re) (hz : 0 < z.re
   rw [cpow_neg, div_eq_mul_inv]
   ring
 
-/-- **Powers times logarithm** (Schiff, Exercises 2.1, Question 4, p. 47): for `re ν > -1` and
-`re s > 0`, `𝓛 [t^ν log t] (s) = Γ(ν + 1) s^{-ν-1} (ψ(ν + 1) - log s)`, principal branches, with
-`ψ` the digamma function. Synopsis 5.12. GAPS 5.11. -/
+/-- **Powers times logarithm**: for `re ν > -1` and `re s > 0`,
+`𝓛 [t^ν log t] (s) = Γ(ν + 1) s^{-ν-1} (ψ(ν + 1) - log s)`, principal branches, with `ψ` the
+digamma function. GAPS 5.11, Synopsis 5.12; Schiff, Exercises 2.1, Question 4, p. 47. -/
 theorem hasLaplace_cpow_mul_log {ν s : ℂ} (hν : -1 < ν.re) (hs : 0 < s.re) :
     HasLaplace (fun t : ℝ ↦ (t : ℂ) ^ ν * Real.log t) s
       (Complex.Gamma (ν + 1) / s ^ (ν + 1) * (Complex.digamma (ν + 1) - Complex.log s)) := by
@@ -272,9 +267,9 @@ theorem hasLaplace_cpow_mul_log {ν s : ℂ} (hν : -1 < ν.re) (hs : 0 < s.re) 
   refine setIntegral_congr_fun measurableSet_Ioi fun t _ ↦ ?_
   ring
 
-/-- **Logarithm** (Schiff, Example 2.2 and formula (2.6), pp. 43–44; Doetsch, table, p. 320,
-no. 37): `𝓛 [log t] (s) = -(γ + log s) / s` for `re s > 0`, with `γ` Euler's constant and the
-principal logarithm. Synopsis 5.12. GAPS 5.11. -/
+/-- **Logarithm**: `𝓛 [log t] (s) = -(γ + log s) / s` for `re s > 0`, with `γ` Euler's constant
+and the principal logarithm. GAPS 5.11, Synopsis 5.12; Schiff, Example 2.2 and formula (2.6),
+pp. 43–44; Doetsch, table, p. 320, no. 37. -/
 theorem hasLaplace_log {s : ℂ} (hs : 0 < s.re) :
     HasLaplace (fun t : ℝ ↦ (Real.log t : ℂ)) s
       (-(Real.eulerMascheroniConstant + Complex.log s) / s) := by

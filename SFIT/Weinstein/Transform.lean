@@ -16,34 +16,41 @@ import Mathlib.Analysis.InnerProductSpace.Calculus
 import TauCeti.Analysis.SpecialFunctions.RegularizedHypergeometric
 
 /-!
-# The Weinstein transform: Bessel function, kernel, transform, inversion and convolution
+# The Weinstein transform: kernel, transform, inversion, translation and convolution
 
-* 16.1: `memLp_of_mem_weinsteinSchwartz`, `weinsteinMeasure_hasTemperateGrowth`,
-  `dense_weinsteinSchwartz`.
-* 16.3: `hasSum_normalizedBesselJ`, `normalizedBesselJ_eq_integral_cos`,
-  `norm_iteratedDeriv_normalizedBesselJ_le`, `forall_norm_normalizedBesselJ_le_one_iff`.
-* 16.4: `normalizedBesselJ_bessel_operator`, `eq_normalizedBesselJ_of_bessel_ode`,
-  `weinsteinOperator_weinsteinKernel`, `norm_weinsteinKernel_le_one`.
-* 16.5: `continuousOn_weinsteinTransform`, `norm_weinsteinTransform_le`,
-  `integral_weinsteinTransform_mul`, `tendsto_weinsteinTransform_cocompact`.
-* 16.6 (with 16.8): `weinsteinTransform_inversion`, `exists_weinsteinTransformₗᵢ`,
-  `integral_mul_conj_weinsteinTransform`.
-* 16.7: `weinsteinTransform_gaussian`. 16.9: `weinsteinTransform_weinsteinOperator`.
-* 16.10 (with 16.11): `normalizedBesselJ_mul_normalizedBesselJ`,
-  `weinsteinTransform_weinsteinTranslation`, `weinsteinTranslation_one`,
-  `eLpNorm_weinsteinTranslation_le`, `weinsteinTransform_weinsteinConvolution`,
+Notation as in `SFIT.Weinstein.Basic.Kernel`: `E` is a finite-dimensional real inner product
+space, `x = (x', x_d) ∈ E × ℝ`, `μ_α = weinsteinMeasure E α`, `Λ_α = weinsteinKernel α`,
+`𝓕_α = weinsteinTransform α` and `𝒥_α = SFIT.Hankel.besselJNormalized α`. All theorems assume
+real `α > -1/2` unless stated otherwise.
+
+## Main results
+
+* 16.1: `weinsteinMeasure_hasTemperateGrowth`, `memLp_of_mem_weinsteinSchwartz`,
+  `dense_weinsteinSchwartz` (admitted).
+* 16.3: `besselJNormalized_eq_integral_cos` (the Poisson integral, lean-DLMF's
+  `DLMF.Bessel.regularized0F1_eq_poisson_cos` times `Γ(α+1)`),
+  `norm_iteratedDeriv_besselJNormalized_le`, `forall_norm_besselJNormalized_le_one_iff`
+  (admitted).
+* 16.4: `eq_besselJNormalized_of_bessel_ode`, `norm_besselJNormalized_real_le_one`,
+  `norm_weinsteinKernel_le_one`, `weinsteinOperator_weinsteinKernel` (admitted).
+* 16.5: `continuous_weinsteinTransform`, `norm_weinsteinTransform_le`,
+  `integral_weinsteinTransform_mul`, `tendsto_weinsteinTransform_cocompact` (admitted).
+* 16.6 and 16.8 (admitted): `weinsteinTransform_inversion`,
+  `weinsteinTransform_mem_weinsteinSchwartz`, `weinsteinTransform_weinsteinTransform_neg_fst`,
+  `integral_mul_conj_weinsteinTransform`, `exists_linearIsometryEquiv_eq_weinsteinTransform`.
+* 16.7 and 16.9 (admitted): `weinsteinTransform_gaussian`, `weinsteinTransform_weinsteinOperator`.
+* 16.10 and 16.11 (admitted): `besselJNormalized_mul_besselJNormalized`,
+  `weinsteinTranslation_one`, `re_weinsteinTranslation_nonneg`,
+  `eLpNorm_weinsteinTranslation_le`, `weinsteinTransform_weinsteinTranslation`,
+  `integrable_weinsteinConvolution`, `weinsteinTransform_weinsteinConvolution`,
   `eLpNorm_weinsteinConvolution_le`.
-
-`hasSum_normalizedBesselJ` is the series of `Γ(α+1) ₀F̃₁(; α+1; -z²/4)`, and
-`normalizedBesselJ_bessel_operator` is the Bessel equation obtained by differentiating that
-series. `normalizedBesselJ_eq_integral_cos` is lean-DLMF's
-`DLMF.Bessel.regularized0F1_eq_poisson_cos` multiplied by `Γ(α+1)`.
 
 For `α > -1/2` the measure is supported on `{x_d > 0}` and has temperate growth, so an even
 Schwartz representative lies in every `L^p`. The weighted energy of the difference of two
-solutions gives uniqueness at the singular endpoint. The decreasing energy
-`|𝒥_α|² + |𝒥_α′|²` on the positive real axis controls the kernel. Dominated convergence
-and Fubini give continuity and the multiplication formula for integrable inputs.
+solutions of the Bessel equation (`SFIT.Hankel.deriv_deriv_besselJNormalized_add`) gives
+uniqueness at the singular endpoint. The decreasing energy `|𝒥_α|² + |𝒥_α′|²` on the positive
+real axis controls the kernel. Dominated convergence and Fubini give continuity and the
+multiplication formula for integrable inputs.
 
 Synopsis 16.1–16.11; GAPS entries 16.1, 16.3–16.7, 16.9 and 16.10. Upadhyay–Sartaj, §4,
 pp. 29–42.
@@ -55,6 +62,8 @@ open MeasureTheory Set Filter Complex
 open scoped RealInnerProductSpace ENNReal Topology
 
 namespace SFIT.Weinstein
+
+open SFIT.Hankel
 
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
   [MeasurableSpace E] [BorelSpace E]
@@ -182,30 +191,14 @@ theorem memLp_of_mem_weinsteinSchwartz {α : ℝ} (hα : -1 / 2 < α) {p : ℝ�
   contrapose! hx
   exact (hg x hx).symm
 
-/-- The power series of `𝒥_α` for every complex order and argument,
-`𝒥_α (z) = Γ(α+1) ∑ (-1)^k (z/2)^{2k} / (k! Γ(α+k+1))`. Synopsis 16.3; GAPS entry 16.3(i);
-Upadhyay–Sartaj, (4.15), p. 33. -/
-theorem hasSum_normalizedBesselJ (α : ℂ) (z : ℂ) :
-    HasSum (fun k : ℕ ↦ Gamma (α + 1) * ((-1) ^ k * (z / 2) ^ (2 * k) /
-      (k.factorial * Gamma (α + k + 1)))) (normalizedBesselJ α z) := by
-  have hsum := hasSum_regularizedHGFun (a := 0) (b := {α + 1}) (by simp) (-(z ^ 2 / 4))
-  rw [normalizedBesselJ_def]
-  refine (hsum.mul_left (Gamma (α + 1))).congr_fun fun k ↦ ?_
-  have hpow : (-(z ^ 2 / 4)) ^ k = (-1) ^ k * (z / 2) ^ (2 * k) := by
-    rw [show -(z ^ 2 / 4) = -((z / 2) ^ 2) by ring, neg_pow, ← pow_mul]
-  rw [regularizedHGFunCoeff_zero_singleton, hpow,
-    show α + 1 + k = α + k + 1 by ring, div_eq_mul_inv]
-  congr 1
-  exact mul_comm _ _
-
 /-- The Poisson integral: for `re α > -1/2` and every `z`,
 `𝒥_α (z) = 2 Γ(α+1) / (√π Γ(α+1/2)) ∫_0^1 (1 - t²)^{α-1/2} cos (z t) dt`. Synopsis 16.3; GAPS
 entry 16.3(i); Upadhyay–Sartaj, (4.16), p. 33; lean-DLMF
 `DLMF.Bessel.regularized0F1_eq_poisson_cos`. -/
-theorem normalizedBesselJ_eq_integral_cos {α : ℂ} (hα : -1 / 2 < α.re) (z : ℂ) :
-    normalizedBesselJ α z = 2 * Gamma (α + 1) / (Real.sqrt Real.pi * Gamma (α + 1 / 2)) *
+theorem besselJNormalized_eq_integral_cos {α : ℂ} (hα : -1 / 2 < α.re) (z : ℂ) :
+    besselJNormalized α z = 2 * Gamma (α + 1) / (Real.sqrt Real.pi * Gamma (α + 1 / 2)) *
       ∫ t in (0 : ℝ)..1, (1 - (t : ℂ) ^ 2) ^ (α - 1 / 2) * cos (z * t) := by
-  rw [normalizedBesselJ_def]
+  rw [besselJNormalized_def']
   refine (congrArg (Gamma (α + 1) * ·)
     (DLMF.Bessel.regularized0F1_eq_poisson_cos hα z)).trans ?_
   ring
@@ -213,9 +206,9 @@ theorem normalizedBesselJ_eq_integral_cos {α : ℂ} (hα : -1 / 2 < α.re) (z :
 /-- Derivative bounds: for real `α > -1/2`, `k ≥ 0`, real `x` and complex `ζ`,
 `|d^k/dζ^k 𝒥_α (x ζ)| ≤ |x|^k e^{|im ζ| |x|}`. Synopsis 16.3; GAPS entry 16.3(iii);
 Upadhyay–Sartaj, Proposition 4.1, p. 34. -/
-theorem norm_iteratedDeriv_normalizedBesselJ_le {α : ℝ} (hα : -1 / 2 < α) (k : ℕ) (x : ℝ)
+theorem norm_iteratedDeriv_besselJNormalized_le {α : ℝ} (hα : -1 / 2 < α) (k : ℕ) (x : ℝ)
     (ζ : ℂ) :
-    ‖iteratedDeriv k (fun w ↦ normalizedBesselJ α (x * w)) ζ‖ ≤
+    ‖iteratedDeriv k (fun w ↦ besselJNormalized α (x * w)) ζ‖ ≤
       |x| ^ k * Real.exp (|ζ.im| * |x|) := by
   -- Differentiating the cosine integral requires an integrable majorant uniform
   -- in a neighborhood of each complex frequency.
@@ -224,149 +217,11 @@ theorem norm_iteratedDeriv_normalizedBesselJ_le {α : ℝ} (hα : -1 / 2 < α) (
 /-- Boundedness characterizes real arguments: for real `α > -1/2`,
 `|𝒥_α (x ζ)| ≤ 1` for every real `x` if and only if `ζ` is real. Synopsis 16.3; GAPS entry
 16.3(iv); Upadhyay–Sartaj, Proposition 4.1, p. 34. -/
-theorem forall_norm_normalizedBesselJ_le_one_iff {α : ℝ} (hα : -1 / 2 < α) (ζ : ℂ) :
-    (∀ x : ℝ, ‖normalizedBesselJ α (x * ζ)‖ ≤ 1) ↔ ζ.im = 0 := by
+theorem forall_norm_besselJNormalized_le_one_iff {α : ℝ} (hα : -1 / 2 < α) (ζ : ℂ) :
+    (∀ x : ℝ, ‖besselJNormalized α (x * ζ)‖ ≤ 1) ↔ ζ.im = 0 := by
   -- The real direction follows from the energy estimate below. Necessity
   -- requires ruling out boundedness along every non-real line.
   sorry
-
-/-- The derivative of `₀F₁(; b; ·)` is `₀F₁(; b + 1; ·)`. Synopsis 16.4; GAPS entry 16.4. -/
-theorem hasDerivAt_regularizedHGFun_zero_singleton (b z : ℂ) :
-    HasDerivAt (regularizedHGFun 0 {b}) (regularizedHGFun 0 {b + 1} z) z := by
-  have hdiff : DifferentiableAt ℂ (regularizedHGFun 0 {b}) z :=
-    (analyticAt_regularizedHGFun_zero z).differentiableAt
-  have hsum := hasSum_deriv_regularizedHGFun (a := 0) (b := {b}) (by simp) z
-  have htarget := hasSum_regularizedHGFun (a := 0) (b := {b + 1}) (by simp) z
-  have hcoeff (n : ℕ) : ((n : ℂ) + 1) * regularizedHGFunCoeff 0 {b} (n + 1) * z ^ n =
-      regularizedHGFunCoeff 0 {b + 1} n * z ^ n := by
-    rw [regularizedHGFunCoeff_zero_singleton, regularizedHGFunCoeff_zero_singleton]
-    have hfac : ((n + 1).factorial : ℂ) = (n + 1 : ℂ) * n.factorial := by
-      rw [Nat.factorial_succ]
-      push_cast
-      ring
-    rw [hfac, show b + ↑(n + 1) = b + 1 + ↑n by push_cast; ring]
-    have ha : (n + 1 : ℂ) ≠ 0 := by exact_mod_cast Nat.succ_ne_zero n
-    field_simp [ha]
-  exact hdiff.hasDerivAt.congr_deriv (hsum.unique (htarget.congr_fun hcoeff))
-
-/-- `d/dz (-z²/4) = -z/2`. Synopsis 16.4; GAPS entry 16.4. -/
-theorem hasDerivAt_neg_sq_div_four (z : ℂ) :
-    HasDerivAt (fun w : ℂ ↦ -(w ^ 2 / 4)) (-(z / 2)) z := by
-  refine (((hasDerivAt_pow 2 z).div_const (4 : ℂ)).neg).congr_deriv ?_
-  ring
-
-/-- Complex derivative of `𝒥_α`. Synopsis 16.4; GAPS entry 16.4. -/
-theorem hasDerivAt_normalizedBesselJ (α z : ℂ) :
-    HasDerivAt (normalizedBesselJ α)
-      (Gamma (α + 1) * regularizedHGFun 0 {α + 2} (-(z ^ 2 / 4)) * -(z / 2)) z := by
-  have hw := hasDerivAt_neg_sq_div_four z
-  have hF := (hasDerivAt_regularizedHGFun_zero_singleton (α + 1) (-(z ^ 2 / 4))).comp z hw
-  have hb : α + 1 + 1 = α + 2 := by ring
-  rw [hb] at hF
-  have hfun : (fun y ↦ Gamma (α + 1) * regularizedHGFun 0 {α + 1} (-(y ^ 2 / 4))) =
-      normalizedBesselJ α := by
-    ext y
-    rw [normalizedBesselJ_def]
-  rw [← hfun]
-  exact (hF.const_mul (Gamma (α + 1))).congr_deriv (by ring)
-
-/-- Second complex derivative of `𝒥_α`. Synopsis 16.4; GAPS entry 16.4. -/
-theorem hasDerivAt_deriv_normalizedBesselJ (α z : ℂ) :
-    HasDerivAt (deriv (normalizedBesselJ α))
-      (Gamma (α + 1) * (regularizedHGFun 0 {α + 3} (-(z ^ 2 / 4)) * (z ^ 2 / 4) -
-        regularizedHGFun 0 {α + 2} (-(z ^ 2 / 4)) / 2)) z := by
-  have hfun : deriv (normalizedBesselJ α) = fun w ↦
-      Gamma (α + 1) * regularizedHGFun 0 {α + 2} (-(w ^ 2 / 4)) * -(w / 2) := by
-    ext w
-    exact (hasDerivAt_normalizedBesselJ α w).deriv
-  rw [hfun]
-  set c : ℂ := Gamma (α + 1)
-  set F : ℂ → ℂ := fun w ↦ regularizedHGFun 0 {α + 2} (-(w ^ 2 / 4))
-  have hF : HasDerivAt F (regularizedHGFun 0 {α + 3} (-(z ^ 2 / 4)) * -(z / 2)) z := by
-    have hb : α + 2 + 1 = α + 3 := by ring
-    have hcomp := (hasDerivAt_regularizedHGFun_zero_singleton (α + 2)
-      (-(z ^ 2 / 4))).comp z (hasDerivAt_neg_sq_div_four z)
-    rw [hb] at hcomp
-    have hfun : (regularizedHGFun 0 {α + 2} ∘ fun w ↦ -(w ^ 2 / 4)) = F := by
-      ext w
-      rfl
-    rw [hfun] at hcomp
-    exact hcomp.congr_deriv (by ring)
-  have hlin : HasDerivAt (fun w : ℂ ↦ -(w / 2)) (-(1 / 2 : ℂ)) z := by
-    refine ((hasDerivAt_id z).div_const (2 : ℂ)).neg.congr_deriv ?_
-    ring
-  have hmul := (hF.const_mul c).mul hlin
-  refine hmul.congr_deriv ?_
-  ring
-
-/-- `d/ds ((s : ℂ) λ) = λ`. Synopsis 16.4; GAPS entry 16.4. -/
-theorem hasDerivAt_ofReal_mul_const (lam : ℂ) (s : ℝ) :
-    HasDerivAt (fun r : ℝ ↦ (r : ℂ) * lam) lam s := by
-  convert (HasDerivAt.ofReal_comp (hasDerivAt_id s)).mul_const lam using 1
-  · ext r
-    rfl
-  · rw [Complex.ofReal_one, one_mul]
-
-/-- Real derivative of `s ↦ 𝒥_α (s λ)`. Synopsis 16.4; GAPS entry 16.4. -/
-theorem hasDerivAt_normalizedBesselJ_mul_real (α lam : ℂ) (s : ℝ) :
-    HasDerivAt (fun r : ℝ ↦ normalizedBesselJ α (r * lam))
-      (lam * deriv (normalizedBesselJ α) ((s : ℂ) * lam)) s := by
-  have hchain := ((differentiable_normalizedBesselJ α ((s : ℂ) * lam)).hasDerivAt.scomp s
-    (hasDerivAt_ofReal_mul_const lam s))
-  have hfun : (normalizedBesselJ α ∘ fun r : ℝ ↦ (r : ℂ) * lam) =
-      fun r : ℝ ↦ normalizedBesselJ α (r * lam) := by
-    ext r
-    rfl
-  rw [hfun] at hchain
-  exact hchain.congr_deriv (by rw [smul_eq_mul])
-
-/-- Real derivative of `s ↦ deriv 𝒥_α (s λ)`. Synopsis 16.4; GAPS entry 16.4. -/
-theorem hasDerivAt_deriv_normalizedBesselJ_mul_real (α lam : ℂ) (t : ℝ) :
-    HasDerivAt (fun s : ℝ ↦ deriv (normalizedBesselJ α) ((s : ℂ) * lam))
-      (lam * deriv (deriv (normalizedBesselJ α)) ((t : ℂ) * lam)) t := by
-  have hsec := hasDerivAt_deriv_normalizedBesselJ α ((t : ℂ) * lam)
-  have hchain := hsec.scomp t (hasDerivAt_ofReal_mul_const lam t)
-  have hfun : (deriv (normalizedBesselJ α) ∘ fun r : ℝ ↦ (r : ℂ) * lam) =
-      fun r : ℝ ↦ deriv (normalizedBesselJ α) ((r : ℂ) * lam) := by
-    ext r
-    rfl
-  rw [hfun] at hchain
-  exact hchain.congr_deriv (by rw [smul_eq_mul, hsec.deriv])
-
-/-- The Bessel equation for any real `α`, complex `λ` and `t > 0`, `u (t) = 𝒥_α (t λ)`
-satisfies `u'' + (2α+1)/t u' = -λ² u`. Synopsis 16.4; GAPS entry 16.4; Upadhyay–Sartaj, (4.13),
-p. 33. -/
-theorem normalizedBesselJ_bessel_operator (α : ℝ) (lam : ℂ) {t : ℝ}
-    (ht : 0 < t) :
-    deriv (deriv fun s : ℝ ↦ normalizedBesselJ α (s * lam)) t +
-        (2 * α + 1) / t * deriv (fun s : ℝ ↦ normalizedBesselJ α (s * lam)) t =
-      -lam ^ 2 * normalizedBesselJ α (t * lam) := by
-  set z : ℂ := (t : ℂ) * lam with hz
-  have hu'' : deriv (deriv fun s : ℝ ↦ normalizedBesselJ α (s * lam)) t =
-      lam * (lam * deriv (deriv (normalizedBesselJ (α : ℂ))) z) := by
-    have hfun : deriv (fun s : ℝ ↦ normalizedBesselJ α (s * lam)) =
-        fun s : ℝ ↦ lam * deriv (normalizedBesselJ (α : ℂ)) ((s : ℂ) * lam) := by
-      ext s
-      exact (hasDerivAt_normalizedBesselJ_mul_real (α : ℂ) lam s).deriv
-    rw [hfun, deriv_const_mul_field,
-      (hasDerivAt_deriv_normalizedBesselJ_mul_real (α : ℂ) lam t).deriv, ← hz]
-  rw [(hasDerivAt_normalizedBesselJ_mul_real (α : ℂ) lam t).deriv, ← hz, hu'', neg_mul,
-    eq_neg_iff_add_eq_zero]
-  have hf := (hasDerivAt_normalizedBesselJ (α : ℂ) z).deriv
-  have hf' := (hasDerivAt_deriv_normalizedBesselJ (α : ℂ) z).deriv
-  rw [hf, hf', normalizedBesselJ_def]
-  set w : ℂ := -(z ^ 2 / 4) with hw
-  set F0 : ℂ := regularizedHGFun 0 {(α : ℂ) + 1} w
-  set F1 : ℂ := regularizedHGFun 0 {(α : ℂ) + 2} w
-  set F2 : ℂ := regularizedHGFun 0 {(α : ℂ) + 3} w
-  have hrel : F0 = ((α : ℂ) + 1) * F1 + w * F2 := by
-    simpa [F0, F1, F2, w, show (α : ℂ) + 1 + 1 = (α : ℂ) + 2 by ring,
-      show (α : ℂ) + 1 + 2 = (α : ℂ) + 3 by ring] using
-      regularizedHGFun_zero_singleton_eq_mul_add_mul ((α : ℂ) + 1) w
-  rw [hrel, hw, hz]
-  have ht0 : (t : ℂ) ≠ 0 := by exact_mod_cast ht.ne'
-  field_simp [ht0]
-  ring
 
 /-- Zero initial data force a solution of the Bessel system to vanish. The damping is
 nonnegative, so an exponential weight controls the energy even for complex frequency.
@@ -410,29 +265,29 @@ private theorem besselSystem_eq_zero {u v : ℝ → ℂ} {α : ℝ} (hα : -1 / 
 /-- Uniqueness for the singular Bessel problem: for real `α > -1/2`, a `C²` function `u` on
 `[0, ∞)` with `u'' + (2α+1)/t u' = -λ² u` on `t > 0`, `u (0) = 1` and `u' (0) = 0` is
 `u (t) = 𝒥_α (t λ)`. Synopsis 16.4; GAPS entry 16.4; Upadhyay–Sartaj, Proposition 4.2, p. 34. -/
-theorem eq_normalizedBesselJ_of_bessel_ode {α : ℝ} (hα : -1 / 2 < α) (lam : ℂ)
+theorem eq_besselJNormalized_of_bessel_ode {α : ℝ} (hα : -1 / 2 < α) (lam : ℂ)
     {u : ℝ → ℂ} (hu : ContDiffOn ℝ 2 u (Ici 0))
     (hode : ∀ t > 0, deriv (deriv u) t + (2 * α + 1) / t * deriv u t = -lam ^ 2 * u t)
     (h0 : u 0 = 1) (h1 : derivWithin u (Ici 0) 0 = 0) :
-    ∀ t ≥ 0, u t = normalizedBesselJ α (t * lam) := by
-  let j := fun t : ℝ ↦ normalizedBesselJ α (t * lam)
+    ∀ t ≥ 0, u t = besselJNormalized α (t * lam) := by
+  let j := fun t : ℝ ↦ besselJNormalized α (t * lam)
   let v := derivWithin u (Ici 0)
   have hv : ContDiffOn ℝ 1 v (Ici 0) := hu.derivWithin (uniqueDiffOn_Ici _) (by norm_num)
   have dj : Differentiable ℝ j := fun t ↦
-    (hasDerivAt_normalizedBesselJ_mul_real α lam t).differentiableAt
-  have hj : deriv j = fun t : ℝ ↦ lam * deriv (normalizedBesselJ α) (t * lam) :=
-    funext fun t ↦ (hasDerivAt_normalizedBesselJ_mul_real α lam t).deriv
+    (hasDerivAt_besselJNormalized_mul_real α lam t).differentiableAt
+  have hj : deriv j = fun t : ℝ ↦ lam * deriv (besselJNormalized α) (t * lam) :=
+    funext fun t ↦ (hasDerivAt_besselJNormalized_mul_real α lam t).deriv
   have ddj : Differentiable ℝ (deriv j) := by
     rw [hj]
-    exact fun t ↦ ((hasDerivAt_deriv_normalizedBesselJ_mul_real α lam t).const_mul
+    exact fun t ↦ ((hasDerivAt_deriv_besselJNormalized_mul_real α lam t).const_mul
       lam).differentiableAt
   have ve (t : ℝ) (ht : 0 < t) : v t = deriv u t :=
     derivWithin_of_mem_nhds (Ici_mem_nhds ht)
   suffices ∀ t ≥ 0, (u - j) t = 0 from fun t ht ↦ sub_eq_zero.mp (this t ht)
   refine besselSystem_eq_zero hα (-lam ^ 2) (hu.continuousOn.sub dj.continuous.continuousOn)
     (hv.continuousOn.sub ddj.continuous.continuousOn) ?_ ?_ ?_ ?_
-  · simp [j, h0, normalizedBesselJ_zero_right_of_re (α := α) (by simp; linarith)]
-  · simp [v, h1, hj, (hasDerivAt_normalizedBesselJ α 0).deriv]
+  · simp [j, h0, besselJNormalized_zero_of_re (α := α) (by simp; linarith)]
+  · simp [v, h1, hj, (hasDerivAt_besselJNormalized α 0).deriv]
   · intro t ht
     rw [Pi.sub_apply, ve t ht]
     exact (((hu.differentiableOn (by norm_num)) t ht.le).differentiableAt
@@ -445,7 +300,7 @@ theorem eq_normalizedBesselJ_of_bessel_ode {α : ℝ} (hα : -1 / 2 < α) (lam :
     rw [he.deriv_eq, Pi.sub_apply, Pi.sub_apply, ve t ht, Complex.real_smul]
     push_cast
     unfold j
-    linear_combination hode t ht - normalizedBesselJ_bessel_operator α lam ht
+    linear_combination hode t ht - deriv_deriv_besselJNormalized_add α lam ht
 
 /-- The kernel is an eigenfunction of the Weinstein operator: for real `α > -1/2`, real `ξ` and
 `x` with `x_d > 0`, `Δ_α Λ_α (·, ξ) (x) = -‖ξ‖² Λ_α (x, ξ)`. Synopsis 16.4; GAPS entry 16.4;
@@ -458,15 +313,15 @@ theorem weinsteinOperator_weinsteinKernel {α : ℝ} (hα : -1 / 2 < α) (ξ : E
 
 /-- For real arguments the Bessel energy decreases from one, bounding the normalized
 function. Synopsis 16.4, GAPS entry 16.4, Upadhyay–Sartaj, Proposition 4.2, p. 34. -/
-theorem norm_normalizedBesselJ_real_le_one {α : ℝ} (hα : -1 / 2 < α) (x : ℝ) :
-    ‖normalizedBesselJ α x‖ ≤ 1 := by
-  let u := fun s : ℝ ↦ normalizedBesselJ α (s * (1 : ℂ))
-  have hu (s : ℝ) := hasDerivAt_normalizedBesselJ_mul_real α 1 s
-  have hd : deriv u = fun s : ℝ ↦ 1 * deriv (normalizedBesselJ α) (s * (1 : ℂ)) :=
+theorem norm_besselJNormalized_real_le_one {α : ℝ} (hα : -1 / 2 < α) (x : ℝ) :
+    ‖besselJNormalized α x‖ ≤ 1 := by
+  let u := fun s : ℝ ↦ besselJNormalized α (s * (1 : ℂ))
+  have hu (s : ℝ) := hasDerivAt_besselJNormalized_mul_real α 1 s
+  have hd : deriv u = fun s : ℝ ↦ 1 * deriv (besselJNormalized α) (s * (1 : ℂ)) :=
     funext fun s ↦ (hu s).deriv
   have hv : Differentiable ℝ (deriv u) := by
     rw [hd]
-    exact fun s ↦ ((hasDerivAt_deriv_normalizedBesselJ_mul_real α 1 s).const_mul 1).differentiableAt
+    exact fun s ↦ ((hasDerivAt_deriv_besselJNormalized_mul_real α 1 s).const_mul 1).differentiableAt
   let e := fun s ↦ ‖u s‖ ^ 2 + ‖deriv u s‖ ^ 2
   have he (s : ℝ) : HasDerivAt e
       (2 * ⟪u s, deriv u s⟫ + 2 * ⟪deriv u s, deriv (deriv u) s⟫) s :=
@@ -481,21 +336,21 @@ theorem norm_normalizedBesselJ_real_le_one {α : ℝ} (hα : -1 / 2 < α) (x : �
     have hode : deriv (deriv u) s = -u s - ((2 * α + 1) / s) • deriv u s := by
       apply eq_sub_of_add_eq
       simpa only [u, Complex.real_smul, ofReal_div, ofReal_add, ofReal_mul, ofReal_ofNat,
-        ofReal_one, one_pow, neg_mul, one_mul] using normalizedBesselJ_bessel_operator α 1 hs'
+        ofReal_one, one_pow, neg_mul, one_mul] using deriv_deriv_besselJNormalized_add α 1 hs'
     rw [(he s).deriv, hode, inner_sub_right, inner_neg_right, real_inner_smul_right,
       real_inner_self_eq_norm_sq, real_inner_comm (deriv u s) (u s)]
     have ha : 0 < 2 * α + 1 := by linarith
     linarith [mul_nonneg (div_pos ha hs').le (sq_nonneg ‖deriv u s‖)]
   have he0 : e 0 = 1 := by
     simp only [e, hd]
-    simp [u, (hasDerivAt_normalizedBesselJ α 0).deriv,
-      normalizedBesselJ_zero_right_of_re (α := α) (by simp; linarith)]
+    simp [u, (hasDerivAt_besselJNormalized α 0).deriv,
+      besselJNormalized_zero_of_re (α := α) (by simp; linarith)]
   have hx := (hanti (mem_Ici.mpr le_rfl) (mem_Ici.mpr (abs_nonneg x)) (abs_nonneg x)).trans_eq he0
   have hsq := (le_add_of_nonneg_right (sq_nonneg ‖deriv u |x|‖)).trans hx
   rcases le_total 0 x with hp | hn
   · simp only [u, abs_of_nonneg hp, mul_one] at hsq
     nlinarith
-  · simp only [u, abs_of_nonpos hn, ofReal_neg, mul_one, normalizedBesselJ_neg] at hsq
+  · simp only [u, abs_of_nonpos hn, ofReal_neg, mul_one, besselJNormalized_neg] at hsq
     nlinarith
 
 omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
@@ -505,7 +360,7 @@ theorem norm_weinsteinKernel_le_one {α : ℝ} (hα : -1 / 2 < α) (x ξ : E × 
     ‖weinsteinKernel α x (ξ.1, (ξ.2 : ℂ))‖ ≤ 1 := by
   rw [weinsteinKernel_def, norm_mul, norm_exp]
   simp only [neg_re, I_mul_re, ofReal_im, neg_zero, Real.exp_zero, one_mul, ← ofReal_mul]
-  exact norm_normalizedBesselJ_real_le_one hα _
+  exact norm_besselJNormalized_real_le_one hα _
 
 omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
 /-- Joint continuity of the real-frequency kernel. Synopsis 16.4, GAPS entry 16.4,
@@ -515,16 +370,17 @@ theorem continuous_weinsteinKernel (α : ℝ) :
       weinsteinKernel α p.1 (p.2.1, (p.2.2 : ℂ))) := by
   simp only [weinsteinKernel_def]
   exact Continuous.mul (by fun_prop)
-    ((differentiable_normalizedBesselJ _).continuous.comp (by fun_prop))
+    ((differentiable_besselJNormalized _).continuous.comp (by fun_prop))
 
-/-- Continuity of the transform: for `α > -1/2` and `φ ∈ L¹_α`, `𝓕_α φ` is continuous on
-`E × [0, ∞)`. Synopsis 16.5; GAPS entry 16.5; Upadhyay–Sartaj, Proposition 4.3, p. 35. -/
-theorem continuousOn_weinsteinTransform {α : ℝ} (hα : -1 / 2 < α) {φ : E × ℝ → ℂ}
+/-- Continuity of the transform: for `α > -1/2` and `φ ∈ L¹_α`, `𝓕_α φ` is continuous on all of
+`E × ℝ` (the source states continuity on `E × [0, ∞)`). Synopsis 16.5; GAPS entry 16.5;
+Upadhyay–Sartaj, Proposition 4.3, p. 35. -/
+theorem continuous_weinsteinTransform {α : ℝ} (hα : -1 / 2 < α) {φ : E × ℝ → ℂ}
     (hφ : Integrable φ (weinsteinMeasure E α)) :
-    ContinuousOn (weinsteinTransform α φ) {ξ | 0 ≤ ξ.2} := by
-  refine Continuous.continuousOn (continuous_of_dominated
+    Continuous (weinsteinTransform α φ) := by
+  refine continuous_of_dominated
     (F := fun ξ x : E × ℝ ↦ weinsteinKernel α x (ξ.1, (ξ.2 : ℂ)) * φ x)
-    (fun ξ ↦ ?_) (fun ξ ↦ ae_of_all _ fun x ↦ ?_) hφ.norm (ae_of_all _ fun x ↦ ?_))
+    (fun ξ ↦ ?_) (fun ξ ↦ ae_of_all _ fun x ↦ ?_) hφ.norm (ae_of_all _ fun x ↦ ?_)
   · exact ((continuous_weinsteinKernel α).comp
       (continuous_id.prodMk continuous_const)).aestronglyMeasurable.mul hφ.aestronglyMeasurable
   · rw [norm_mul]
@@ -583,12 +439,19 @@ theorem weinsteinTransform_inversion {α : ℝ} (hα : -1 / 2 < α) {φ : E × �
         ∂weinsteinMeasure E α := by
   sorry
 
-/-- `𝓕_α` maps `𝒮_*` onto itself, with inverse `𝓕_α⁻¹ φ (ξ) = 𝓕_α φ (-ξ', ξ_d)` on `ξ_d > 0`.
-Synopsis 16.6; GAPS entry 16.6(ii); Upadhyay–Sartaj, Theorem 4.2, p. 37. -/
+/-- `𝓕_α` maps `𝒮_*` into itself. Synopsis 16.6; GAPS entry 16.6(ii); Upadhyay–Sartaj,
+Theorem 4.2, p. 37. -/
 theorem weinsteinTransform_mem_weinsteinSchwartz {α : ℝ} (hα : -1 / 2 < α) {φ : E × ℝ → ℂ}
-    (hφ : φ ∈ weinsteinSchwartz E) :
-    weinsteinTransform α φ ∈ weinsteinSchwartz E ∧ ∀ x : E × ℝ, 0 < x.2 →
-      weinsteinTransform α (fun ξ ↦ weinsteinTransform α φ (-ξ.1, ξ.2)) x = φ x := by
+    (hφ : φ ∈ weinsteinSchwartz E) : weinsteinTransform α φ ∈ weinsteinSchwartz E := by
+  sorry
+
+/-- Inversion on `𝒮_*`: the inverse transform is `𝓕_α⁻¹ φ (ξ) = 𝓕_α φ (-ξ', ξ_d)`, so
+`𝓕_α (ξ ↦ 𝓕_α φ (-ξ', ξ_d)) = φ` on `x_d > 0`. Together with
+`weinsteinTransform_mem_weinsteinSchwartz` this makes `𝓕_α` a bijection of `𝒮_*`. Synopsis 16.6;
+GAPS entry 16.6(ii); Upadhyay–Sartaj, Theorem 4.2, p. 37. -/
+theorem weinsteinTransform_weinsteinTransform_neg_fst {α : ℝ} (hα : -1 / 2 < α)
+    {φ : E × ℝ → ℂ} (hφ : φ ∈ weinsteinSchwartz E) {x : E × ℝ} (hx : 0 < x.2) :
+    weinsteinTransform α (fun ξ ↦ weinsteinTransform α φ (-ξ.1, ξ.2)) x = φ x := by
   sorry
 
 /-- Plancherel on `𝒮_*`: `∫ φ conj ψ dμ_α = ∫ 𝓕_α φ conj (𝓕_α ψ) dμ_α`. Synopsis 16.8; GAPS
@@ -602,7 +465,7 @@ theorem integral_mul_conj_weinsteinTransform {α : ℝ} (hα : -1 / 2 < α) {φ 
 
 /-- The `L²` extension: `𝓕_α` extends from `𝒮_*` to a linear isometry equivalence of `L²_α`.
 Synopsis 16.8; GAPS entry 16.6(iii); Upadhyay–Sartaj, Theorem 4.3, p. 38. -/
-theorem exists_weinsteinTransformₗᵢ {α : ℝ} (hα : -1 / 2 < α) :
+theorem exists_linearIsometryEquiv_eq_weinsteinTransform {α : ℝ} (hα : -1 / 2 < α) :
     ∃ U : Lp ℂ 2 (weinsteinMeasure E α) ≃ₗᵢ[ℂ] Lp ℂ 2 (weinsteinMeasure E α),
       ∀ φ ∈ weinsteinSchwartz E, ∀ hφ : MemLp φ 2 (weinsteinMeasure E α),
         (U (hφ.toLp φ) : E × ℝ → ℂ) =ᵐ[weinsteinMeasure E α] weinsteinTransform α φ := by
@@ -627,25 +490,33 @@ theorem weinsteinTransform_weinsteinOperator {α : ℝ} (hα : -1 / 2 < α) {φ 
       -((‖ξ.1‖ ^ 2 + ξ.2 ^ 2 : ℝ) : ℂ) * weinsteinTransform α φ ξ := by
   sorry
 
-/-- The product formula: for real `α > -1/2`, complex `λ` and `s, t ≥ 0`,
+/-- The product formula: for real `α > -1/2`, complex `λ` and real `s, t`,
 `𝒥_α (s λ) 𝒥_α (t λ) = Γ(α+1) / (√π Γ(α+1/2)) ∫_0^π 𝒥_α (λ √(s² + t² + 2 s t cos ϑ))
-sin^{2α} ϑ dϑ`. Synopsis 16.10; GAPS entry 16.10(ii); Upadhyay–Sartaj, Lemma 4.2, p. 39. -/
-theorem normalizedBesselJ_mul_normalizedBesselJ {α : ℝ} (hα : -1 / 2 < α) (lam : ℂ)
-    {s t : ℝ} (hs : 0 ≤ s) (ht : 0 ≤ t) :
-    normalizedBesselJ α (s * lam) * normalizedBesselJ α (t * lam) =
+sin^{2α} ϑ dϑ`. The source assumes `s, t ≥ 0`; the general case follows from evenness of `𝒥_α`
+and the substitution `ϑ ↦ π - ϑ`. Synopsis 16.10; GAPS entry 16.10(ii); Upadhyay–Sartaj,
+Lemma 4.2, p. 39. -/
+theorem besselJNormalized_mul_besselJNormalized {α : ℝ} (hα : -1 / 2 < α) (lam : ℂ)
+    (s t : ℝ) :
+    besselJNormalized α (s * lam) * besselJNormalized α (t * lam) =
       ((Real.Gamma (α + 1) / (Real.sqrt Real.pi * Real.Gamma (α + 1 / 2)) : ℝ) : ℂ) *
-        ∫ θ in (0 : ℝ)..Real.pi, normalizedBesselJ α
+        ∫ θ in (0 : ℝ)..Real.pi, besselJNormalized α
           (Real.sqrt (s ^ 2 + t ^ 2 + 2 * s * t * Real.cos θ) * lam) *
             ((Real.sin θ ^ (2 * α) : ℝ) : ℂ) := by
   sorry
 
-/-- Positivity and normalization of the translation: for `α > -1/2` and `x` with `x_d > 0`,
-`τ_x 1 = 1` on `y_d > 0`, and `τ_x φ ≥ 0` when `φ ≥ 0`. Synopsis 16.10; GAPS entry 16.10(i);
-Upadhyay–Sartaj, Theorem 4.5, p. 40. -/
-theorem weinsteinTranslation_one {α : ℝ} (hα : -1 / 2 < α) {x y : E × ℝ} (hx : 0 < x.2)
-    (hy : 0 < y.2) :
-    weinsteinTranslation α x (fun _ ↦ 1) y = 1 ∧ ∀ φ : E × ℝ → ℂ, (∀ z, 0 ≤ (φ z).re ∧
-      (φ z).im = 0) → 0 ≤ (weinsteinTranslation α x φ y).re := by
+/-- Normalization of the translation: `τ_x 1 = 1` for `α > -1/2`, since
+`∫_0^π sin^{2α} ϑ dϑ = √π Γ(α+1/2)/Γ(α+1)`. The source restricts to `x_d, y_d > 0`, which is not
+needed. Synopsis 16.10; GAPS entry 16.10(i); Upadhyay–Sartaj, Theorem 4.5, p. 40. -/
+theorem weinsteinTranslation_one {α : ℝ} (hα : -1 / 2 < α) (x y : E × ℝ) :
+    weinsteinTranslation α x (fun _ ↦ 1) y = 1 := by
+  sorry
+
+/-- Positivity of the translation: for `α > -1/2`, `τ_x φ ≥ 0` when `φ` is real and
+nonnegative. The source restricts to `x_d, y_d > 0`, which is not needed. Synopsis 16.10; GAPS
+entry 16.10(i); Upadhyay–Sartaj, Theorem 4.5, p. 40. -/
+theorem re_weinsteinTranslation_nonneg {α : ℝ} (hα : -1 / 2 < α) {φ : E × ℝ → ℂ}
+    (hφ : ∀ z, 0 ≤ (φ z).re ∧ (φ z).im = 0) (x y : E × ℝ) :
+    0 ≤ (weinsteinTranslation α x φ y).re := by
   sorry
 
 /-- Contraction of the translation: for `α > -1/2`, `1 ≤ p ≤ ∞`, `x` with `x_d > 0` and
@@ -663,17 +534,25 @@ theorem eLpNorm_weinsteinTranslation_le {α : ℝ} (hα : -1 / 2 < α) {p : ℝ�
 theorem weinsteinTransform_weinsteinTranslation {α : ℝ} (hα : -1 / 2 < α) {x : E × ℝ}
     (hx : 0 < x.2) {φ : E × ℝ → ℂ} (hφ : Integrable φ (weinsteinMeasure E α)) (ξ : E × ℝ) :
     weinsteinTransform α (weinsteinTranslation α x φ) ξ =
-      exp (I * ⟪x.1, ξ.1⟫) * normalizedBesselJ α (x.2 * ξ.2) * weinsteinTransform α φ ξ := by
+      exp (I * ⟪x.1, ξ.1⟫) * besselJNormalized α (x.2 * ξ.2) * weinsteinTransform α φ ξ := by
   sorry
 
-/-- The convolution theorem: for `α > -1/2` and `φ, ψ ∈ L¹_α`, `φ *_α ψ ∈ L¹_α` and
-`𝓕_α (φ *_α ψ) = 𝓕_α φ · 𝓕_α ψ`. Synopsis 16.11; GAPS entry 16.10(iii); Upadhyay–Sartaj,
+/-- The convolution of two `L¹_α` functions is in `L¹_α`: for `α > -1/2` and
+`φ, ψ ∈ L¹_α`, `φ *_α ψ ∈ L¹_α`. Synopsis 16.11; GAPS entry 16.10(iii); Upadhyay–Sartaj,
 Theorem 4.6, p. 41. -/
-theorem weinsteinTransform_weinsteinConvolution {α : ℝ} (hα : -1 / 2 < α) {φ ψ : E × ℝ → ℂ}
+theorem integrable_weinsteinConvolution {α : ℝ} (hα : -1 / 2 < α) {φ ψ : E × ℝ → ℂ}
     (hφ : Integrable φ (weinsteinMeasure E α)) (hψ : Integrable ψ (weinsteinMeasure E α)) :
-    Integrable (weinsteinConvolution α φ ψ) (weinsteinMeasure E α) ∧
-      ∀ ξ : E × ℝ, weinsteinTransform α (weinsteinConvolution α φ ψ) ξ =
-        weinsteinTransform α φ ξ * weinsteinTransform α ψ ξ := by
+    Integrable (weinsteinConvolution α φ ψ) (weinsteinMeasure E α) := by
+  sorry
+
+/-- The convolution theorem: for `α > -1/2`, `φ, ψ ∈ L¹_α` and real `ξ`,
+`𝓕_α (φ *_α ψ) (ξ) = 𝓕_α φ (ξ) · 𝓕_α ψ (ξ)`. Synopsis 16.11; GAPS entry 16.10(iii);
+Upadhyay–Sartaj, Theorem 4.6, p. 41. -/
+theorem weinsteinTransform_weinsteinConvolution {α : ℝ} (hα : -1 / 2 < α) {φ ψ : E × ℝ → ℂ}
+    (hφ : Integrable φ (weinsteinMeasure E α)) (hψ : Integrable ψ (weinsteinMeasure E α))
+    (ξ : E × ℝ) :
+    weinsteinTransform α (weinsteinConvolution α φ ψ) ξ =
+      weinsteinTransform α φ ξ * weinsteinTransform α ψ ξ := by
   sorry
 
 /-- Young's inequality: for `α > -1/2` and `p, q, r ∈ [1, ∞]` with `1/p + 1/q = 1 + 1/r`,

@@ -12,8 +12,8 @@ public import Mathlib.Analysis.Convolution
 public import Mathlib.RingTheory.MvPolynomial.Homogeneous
 public import Mathlib.Analysis.Distribution.SchwartzSpace.Deriv
 public import Mathlib.Data.Nat.Choose.Multinomial
+public import Mathlib.Analysis.InnerProductSpace.Laplacian
 
-import SFIT.Radon.Explicit
 import SFIT.Fourier.L1
 import DLMFMathlib.Analysis.Fourier.L1Uniqueness
 import Mathlib.Analysis.Fourier.Convolution
@@ -30,8 +30,8 @@ The convolution and uniqueness proofs use lean-DLMF's almost-everywhere uniquene
 
 For `f ∈ L¹(E)` and a unit vector `θ`:
 
-* `integrable_radonTransform`: slicing, `∫ ‖R f (θ, ·)‖ ≤ ‖f‖₁` and `∫ R f (θ, p) dp = ∫ f`
-  (GAPS entry 14.1(i));
+* slicing (GAPS entry 14.1(i)) is in the foundational layer: `integrable_radonTransform`,
+  `integral_norm_radonTransform_le` and `integral_radonTransform`;
 * `radonTransform_neg` (in the foundational layer): `R f (-θ, -p) = R f (θ, p)` (14.1(ii));
 * `radonTransform_comp_add`: translation, `R [f (· + t)] (θ, p) = R f (θ, p + ⟪t, θ⟫)`
   (14.1(iii));
@@ -55,26 +55,13 @@ Lemma 2.3, p. 5; Natterer, §II.1, p. 9, Theorems 1.1, p. 11, and 1.2, p. 13.
 public noncomputable section
 
 open MeasureTheory Set LineDeriv
-open scoped RealInnerProductSpace FourierTransform SchwartzMap LineDeriv
+open scoped RealInnerProductSpace FourierTransform SchwartzMap LineDeriv Laplacian
 
 namespace SFIT.Radon
 
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
   [MeasurableSpace E] [BorelSpace E]
 variable {F : Type*} [NormedAddCommGroup F] [NormedSpace ℂ F]
-
-/-- Slicing: for `f ∈ L¹(E)` and unit `θ`, the slices `y ↦ f (p θ + y)` are integrable for
-almost every `p`, `R f (θ, ·) ∈ L¹(ℝ)` with `∫ ‖R f (θ, p)‖ dp ≤ ∫ ‖f‖`, and
-`∫ R f (θ, p) dp = ∫ f`. Synopsis 14.1; GAPS entry 14.1(i); Rubin, (4.1.3), p. 121; Natterer,
-§II.1, p. 9 and p. 16. -/
-theorem integrable_radonTransform {f : E → F} (hf : Integrable f) {θ : E} (hθ : ‖θ‖ = 1) :
-    (∀ᵐ p : ℝ, Integrable (fun y ↦ f (p • θ + y)) (hyperplaneMeasure θ)) ∧
-      Integrable (radonTransform f θ) ∧
-      ∫ p, ‖radonTransform f θ p‖ ≤ ∫ x, ‖f x‖ ∧
-      ∫ p, radonTransform f θ p = ∫ x, f x :=
-  ⟨(integrable_radonTransform_and_integral_eq hf hθ).1,
-    (integrable_radonTransform_and_integral_eq hf hθ).2.1,
-    integral_norm_radonTransform_le hf hθ, (integrable_radonTransform_and_integral_eq hf hθ).2.2⟩
 
 /-- Translation: for unit `θ` and `t ∈ E`, `R [f (· + t)] (θ, p) = R f (θ, p + ⟪t, θ⟫)`, for every
 `f` and `p`. Synopsis 14.1; GAPS entry 14.1(iii); Rubin, (4.1.6), p. 122. -/
@@ -98,7 +85,7 @@ Synopsis 14.1; GAPS entry 14.1(v); Rubin, (4.1.8), p. 123. -/
 theorem integral_smul_radonTransform {f : E → F} {g : ℝ → ℂ} {θ : E} (hθ : ‖θ‖ = 1)
     (hfg : Integrable fun x ↦ g ⟪x, θ⟫ • f x) :
     ∫ p, g p • radonTransform f θ p = ∫ x, g ⟪x, θ⟫ • f x := by
-  rw [← (integrable_radonTransform_and_integral_eq hfg hθ).2.2]
+  rw [← integral_radonTransform hfg hθ]
   congr 1
   funext p
   simp only [radonTransform_eq_integral_subtype]
@@ -127,15 +114,15 @@ theorem fourier_radonTransform {f : E → F} (hf : Integrable f) {θ : E}
   rw [real_inner_smul_right, mul_comm σ]
 
 /-- Integrable majorant for Schwartz slices of `θ^⊥`. GAPS and Synopsis 14.1. -/
-def sliceDecayConst (f : 𝓢(E, ℂ)) (θ : E) : ℝ :=
+private def sliceDecayConst (f : 𝓢(E, ℂ)) (θ : E) : ℝ :=
   let k := Module.finrank ℝ (ℝ ∙ θ)ᗮ + 1
   2 ^ k * (Finset.Iic (k, 1)).sup (fun m ↦ SchwartzMap.seminorm ℝ m.1 m.2) f
 
 omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
 /-- A Schwartz derivative decays on the slice `q θ + y` by `sliceDecayConst`. GAPS entry 14.1.
 Synopsis 14.1. -/
-lemma slice_decay (f : 𝓢(E, ℂ)) {θ : E} (hθ : ‖θ‖ = 1) (q : ℝ) (y : (ℝ ∙ θ)ᗮ) (n : ℕ)
-    (hn : n ≤ 1) :
+private lemma norm_iteratedFDeriv_smul_add_le (f : 𝓢(E, ℂ)) {θ : E} (hθ : ‖θ‖ = 1) (q : ℝ)
+    (y : (ℝ ∙ θ)ᗮ) (n : ℕ) (hn : n ≤ 1) :
     ‖iteratedFDeriv ℝ n f (q • θ + (y : E))‖ ≤ sliceDecayConst f θ *
       (1 + ‖y‖) ^ (-(Module.finrank ℝ (ℝ ∙ θ)ᗮ + 1 : ℝ)) := by
   let K := (ℝ ∙ θ)ᗮ
@@ -177,7 +164,7 @@ lemma slice_decay (f : 𝓢(E, ℂ)) {θ : E} (hθ : ‖θ‖ = 1) (q : ℝ) (y 
   exact hle
 
 /-- The slice of a Schwartz function is integrable on `θ^⊥`. GAPS and Synopsis 14.1. -/
-lemma integrable_slice (f : 𝓢(E, ℂ)) {θ : E} (hθ : ‖θ‖ = 1) (p : ℝ) :
+private lemma integrable_slice (f : 𝓢(E, ℂ)) {θ : E} (hθ : ‖θ‖ = 1) (p : ℝ) :
     Integrable (fun y : (ℝ ∙ θ)ᗮ ↦ f (p • θ + y)) := by
   set K := (ℝ ∙ θ)ᗮ
   set k : ℕ := Module.finrank ℝ K + 1
@@ -188,10 +175,11 @@ lemma integrable_slice (f : 𝓢(E, ℂ)) {θ : E} (hθ : ‖θ‖ = 1) (p : ℝ
       ((integrable_one_add_norm (E := K) hk).const_mul (sliceDecayConst f θ)) ?_ ?_
   · fun_prop
   · refine Filter.Eventually.of_forall fun y ↦ ?_
-    simpa [norm_iteratedFDeriv_zero, k] using slice_decay f hθ p y 0 (Nat.zero_le _)
+    simpa [norm_iteratedFDeriv_zero, k] using
+      norm_iteratedFDeriv_smul_add_le f hθ p y 0 (Nat.zero_le _)
 
 /-- The slice of a Schwartz derivative is integrable on `θ^⊥`. GAPS and Synopsis 14.1. -/
-lemma integrable_slice_fderiv (f : 𝓢(E, ℂ)) {θ : E} (hθ : ‖θ‖ = 1) (p : ℝ) (v : E) :
+private lemma integrable_slice_fderiv (f : 𝓢(E, ℂ)) {θ : E} (hθ : ‖θ‖ = 1) (p : ℝ) (v : E) :
     Integrable (fun y : (ℝ ∙ θ)ᗮ ↦ fderiv ℝ f (p • θ + y) v) := by
   set K := (ℝ ∙ θ)ᗮ
   set k : ℕ := Module.finrank ℝ K + 1
@@ -205,7 +193,7 @@ lemma integrable_slice_fderiv (f : 𝓢(E, ℂ)) {θ : E} (hθ : ‖θ‖ = 1) (
     exact (((f.smooth ⊤).continuous_fderiv_apply (by simp)).comp
       hpair).aestronglyMeasurable
   · refine Filter.Eventually.of_forall fun y ↦ ?_
-    have hdec := slice_decay f hθ p y 1 le_rfl
+    have hdec := norm_iteratedFDeriv_smul_add_le f hθ p y 1 le_rfl
     rw [norm_iteratedFDeriv_one] at hdec
     calc
       ‖(fderiv ℝ f (p • θ + y)) v‖ ≤ ‖fderiv ℝ f (p • θ + y)‖ * ‖v‖ :=
@@ -219,7 +207,7 @@ lemma integrable_slice_fderiv (f : 𝓢(E, ℂ)) {θ : E} (hθ : ‖θ‖ = 1) (
 omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
 /-- The derivative of a slice in an orthogonal direction is the ambient derivative.
 GAPS and Synopsis 14.1. -/
-lemma fderiv_slice_apply (f : 𝓢(E, ℂ)) {θ : E} (p : ℝ) {w : E} (hw : w ∈ (ℝ ∙ θ)ᗮ)
+private lemma fderiv_slice_apply (f : 𝓢(E, ℂ)) {θ : E} (p : ℝ) {w : E} (hw : w ∈ (ℝ ∙ θ)ᗮ)
     (y : (ℝ ∙ θ)ᗮ) :
     fderiv ℝ (fun z : (ℝ ∙ θ)ᗮ ↦ f (p • θ + z)) y ⟨w, hw⟩ =
       fderiv ℝ f (p • θ + y) w := by
@@ -235,8 +223,8 @@ lemma fderiv_slice_apply (f : 𝓢(E, ℂ)) {θ : E} (p : ℝ) {w : E} (hw : w �
 
 /-- The integral of an orthogonal derivative of a Schwartz slice vanishes. GAPS entry 14.1.
 Synopsis 14.1. -/
-lemma integral_fderiv_orthogonal_eq_zero (f : 𝓢(E, ℂ)) {θ : E} (hθ : ‖θ‖ = 1) (p : ℝ) {w : E}
-    (hw : w ∈ (ℝ ∙ θ)ᗮ) : ∫ y : (ℝ ∙ θ)ᗮ, fderiv ℝ f (p • θ + y) w = 0 := by
+private lemma integral_fderiv_orthogonal_eq_zero (f : 𝓢(E, ℂ)) {θ : E} (hθ : ‖θ‖ = 1) (p : ℝ)
+    {w : E} (hw : w ∈ (ℝ ∙ θ)ᗮ) : ∫ y : (ℝ ∙ θ)ᗮ, fderiv ℝ f (p • θ + y) w = 0 := by
   let K := (ℝ ∙ θ)ᗮ
   let g : K → ℂ := fun y ↦ f (p • θ + y)
   let wK : K := ⟨w, hw⟩
@@ -279,7 +267,7 @@ lemma integral_fderiv_orthogonal_eq_zero (f : 𝓢(E, ℂ)) {θ : E} (hθ : ‖�
   exact hint
 
 /-- Differentiation under the Radon integral in the normal direction. GAPS and Synopsis 14.1. -/
-lemma hasDerivAt_radonTransform (f : 𝓢(E, ℂ)) {θ : E} (hθ : ‖θ‖ = 1) (p : ℝ) :
+private lemma hasDerivAt_radonTransform (f : 𝓢(E, ℂ)) {θ : E} (hθ : ‖θ‖ = 1) (p : ℝ) :
     HasDerivAt (radonTransform f θ) (radonTransform (fun x ↦ fderiv ℝ f x θ) θ p) p := by
   let K := (ℝ ∙ θ)ᗮ
   let F : ℝ → K → ℂ := fun q y ↦ f (q • θ + y)
@@ -299,7 +287,7 @@ lemma hasDerivAt_radonTransform (f : 𝓢(E, ℂ)) {θ : E} (hθ : ‖θ‖ = 1)
     have hcomp := (f.hasFDerivAt (q • θ + (y : E))).comp_hasDerivAt q hpath
     simpa [F, F', Function.comp_def] using hcomp
   have hpoint (q : ℝ) (y : K) : ‖F' q y‖ ≤ bound y := by
-    have hdec := slice_decay f hθ q y 1 le_rfl
+    have hdec := norm_iteratedFDeriv_smul_add_le f hθ q y 1 le_rfl
     rw [norm_iteratedFDeriv_one] at hdec
     have hop : ‖fderiv ℝ f (q • θ + y) θ‖ ≤ ‖fderiv ℝ f (q • θ + y)‖ := by
       simpa [hθ, mul_one] using (fderiv ℝ f (q • θ + y)).le_opNorm θ
@@ -346,24 +334,13 @@ theorem radonTransform_fderiv (f : 𝓢(E, ℂ)) {θ : E} (hθ : ‖θ‖ = 1) (
     integral_fderiv_orthogonal_eq_zero f hθ p hw, add_zero,
     (hasDerivAt_radonTransform f hθ p).deriv, radonTransform_eq_integral_subtype]
 
-/-- Directional derivative of a Schwartz function, as a Schwartz function. GAPS entry 14.1.
-Synopsis 14.1. -/
-def schwartzDirectional (f : 𝓢(E, ℂ)) (v : E) : 𝓢(E, ℂ) :=
-  (SchwartzMap.evalCLM ℝ E ℂ v ∘L SchwartzMap.fderivCLM ℝ E ℂ) f
-
 omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
-/-- Evaluation of `schwartzDirectional`. GAPS and Synopsis 14.1. -/
-lemma schwartzDirectional_apply (f : 𝓢(E, ℂ)) (v x : E) :
-    schwartzDirectional f v x = fderiv ℝ f x v := by
-  simp [schwartzDirectional, SchwartzMap.fderivCLM_apply, SchwartzMap.evalCLM_apply_apply]
-
-omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
-/-- The second directional derivative is the second Fréchet derivative. GAPS and Synopsis 14.1. -/
-lemma fderiv_schwartzDirectional_eq_iteratedFDeriv_two (f : 𝓢(E, ℂ)) (v x : E) :
-    fderiv ℝ (schwartzDirectional f v) x v = iteratedFDeriv ℝ 2 f x ![v, v] := by
-  have hcoe : (schwartzDirectional f v : E → ℂ) = fun y ↦ fderiv ℝ f y v := by
+/-- The second line derivative is the second Fréchet derivative. GAPS 14.1, Synopsis 14.1. -/
+private theorem fderiv_lineDerivOp_eq_iteratedFDeriv_two (f : 𝓢(E, ℂ)) (v x : E) :
+    fderiv ℝ ⇑(∂_{v} f : 𝓢(E, ℂ)) x v = iteratedFDeriv ℝ 2 f x ![v, v] := by
+  have hcoe : ((∂_{v} f : 𝓢(E, ℂ)) : E → ℂ) = fun y ↦ fderiv ℝ f y v := by
     ext y
-    exact schwartzDirectional_apply f v y
+    exact SchwartzMap.lineDerivOp_apply_eq_fderiv v f y
   rw [hcoe, iteratedFDeriv_two_apply]
   have hu : DifferentiableAt ℝ (fun _ : E ↦ v) x := differentiableAt_const v
   have hc : DifferentiableAt ℝ (fun y ↦ fderiv ℝ f y) x :=
@@ -373,61 +350,69 @@ lemma fderiv_schwartzDirectional_eq_iteratedFDeriv_two (f : 𝓢(E, ℂ)) (v x :
   rw [happ, ContinuousLinearMap.flip_apply]
   simp [Matrix.cons_val_zero, Matrix.cons_val_one]
 
-/-- The Laplacian of a Schwartz function: for `f ∈ 𝓢(E, ℂ)`, an orthonormal basis `b` of `E`,
-unit `θ` and every `p`, `R (Δ f) (θ, p) = ∂_p² R f (θ, p)` with
-`Δ f (x) = ∑ᵢ D² f (x) (bᵢ, bᵢ)`. Synopsis 14.1; GAPS entry 14.1(iv); Helgason, Lemma 2.1, p. 3. -/
-theorem radonTransform_laplacian {ι : Type*} [Fintype ι] (b : OrthonormalBasis ι ℝ E)
+/-- The Laplacian in an orthonormal basis `b`: for `f ∈ 𝓢(E, ℂ)`, unit `θ` and every `p`,
+`R (∑ᵢ D² f (bᵢ, bᵢ)) (θ, p) = ∂_p² R f (θ, p)`. GAPS 14.1(iv), Synopsis 14.1. -/
+private theorem radonTransform_sum_iteratedFDeriv_two {ι : Type*} [Fintype ι]
+    (b : OrthonormalBasis ι ℝ E)
     (f : 𝓢(E, ℂ)) {θ : E} (hθ : ‖θ‖ = 1) (p : ℝ) :
     radonTransform (fun x ↦ ∑ i, iteratedFDeriv ℝ 2 f x ![b i, b i]) θ p =
       iteratedDeriv 2 (radonTransform f θ) p := by
   have hfun : (fun x ↦ ∑ i, iteratedFDeriv ℝ 2 f x ![b i, b i]) =
-      fun x ↦ ∑ i, fderiv ℝ (schwartzDirectional f (b i)) x (b i) := by
+      fun x ↦ ∑ i, fderiv ℝ ⇑(∂_{b i} f : 𝓢(E, ℂ)) x (b i) := by
     ext x
     refine Finset.sum_congr rfl fun i _ ↦
-      (fderiv_schwartzDirectional_eq_iteratedFDeriv_two f (b i) x).symm
+      (fderiv_lineDerivOp_eq_iteratedFDeriv_two f (b i) x).symm
   have hint (i : ι) (_ : i ∈ Finset.univ) : Integrable (fun y : (ℝ ∙ θ)ᗮ ↦
-      fderiv ℝ (schwartzDirectional f (b i)) (p • θ + y) (b i)) :=
-    integrable_slice_fderiv (schwartzDirectional f (b i)) hθ p (b i)
+      fderiv ℝ ⇑(∂_{b i} f : 𝓢(E, ℂ)) (p • θ + y) (b i)) :=
+    integrable_slice_fderiv (∂_{b i} f) hθ p (b i)
   rw [hfun, radonTransform_eq_integral_subtype, integral_finsetSum Finset.univ hint]
   have hback (i : ι) :
-      ∫ y : (ℝ ∙ θ)ᗮ, fderiv ℝ (schwartzDirectional f (b i)) (p • θ + y) (b i) =
-        radonTransform (fun x ↦ fderiv ℝ (schwartzDirectional f (b i)) x (b i)) θ p :=
+      ∫ y : (ℝ ∙ θ)ᗮ, fderiv ℝ ⇑(∂_{b i} f : 𝓢(E, ℂ)) (p • θ + y) (b i) =
+        radonTransform (fun x ↦ fderiv ℝ ⇑(∂_{b i} f : 𝓢(E, ℂ)) x (b i)) θ p :=
     (radonTransform_eq_integral_subtype
-      (fun x ↦ fderiv ℝ (schwartzDirectional f (b i)) x (b i)) θ p).symm
+      (fun x ↦ fderiv ℝ ⇑(∂_{b i} f : 𝓢(E, ℂ)) x (b i)) θ p).symm
   rw [Finset.sum_congr rfl fun i _ ↦ hback i]
   have hderiv_eq : deriv (radonTransform f θ) =
       radonTransform (fun x ↦ fderiv ℝ f x θ) θ := by
     ext q
     exact (hasDerivAt_radonTransform f hθ q).deriv
   have hdiff : DifferentiableAt ℝ (deriv (radonTransform f θ)) p := by
-    have hline : (schwartzDirectional f θ : E → ℂ) = fun x ↦ fderiv ℝ f x θ := by
+    have hline : ((∂_{θ} f : 𝓢(E, ℂ)) : E → ℂ) = fun x ↦ fderiv ℝ f x θ := by
       ext x
-      exact schwartzDirectional_apply f θ x
+      exact SchwartzMap.lineDerivOp_apply_eq_fderiv θ f x
     rw [hderiv_eq, ← hline]
-    exact (hasDerivAt_radonTransform (schwartzDirectional f θ) hθ p).differentiableAt
+    exact (hasDerivAt_radonTransform (∂_{θ} f) hθ p).differentiableAt
   have hcoef (i : ι) :
-      ⟪b i, θ⟫ • deriv (radonTransform (schwartzDirectional f (b i)) θ) p =
+      ⟪b i, θ⟫ • deriv (radonTransform ⇑(∂_{b i} f : 𝓢(E, ℂ)) θ) p =
         ⟪b i, θ⟫ ^ 2 • iteratedDeriv 2 (radonTransform f θ) p := by
-    have hEq : radonTransform (schwartzDirectional f (b i)) θ =
+    have hEq : radonTransform ⇑(∂_{b i} f : 𝓢(E, ℂ)) θ =
         fun q ↦ ⟪b i, θ⟫ • deriv (radonTransform f θ) q := by
       ext q
-      have hcoe : (schwartzDirectional f (b i) : E → ℂ) = fun x ↦ fderiv ℝ f x (b i) := by
+      have hcoe : ((∂_{b i} f : 𝓢(E, ℂ)) : E → ℂ) = fun x ↦ fderiv ℝ f x (b i) := by
         ext x
-        exact schwartzDirectional_apply f (b i) x
+        exact SchwartzMap.lineDerivOp_apply_eq_fderiv (b i) f x
       rw [hcoe]
       exact radonTransform_fderiv f hθ (b i) q
     rw [hEq, deriv_fun_const_smul _ hdiff, iteratedDeriv_succ, iteratedDeriv_one, smul_smul,
       ← pow_two]
   have hsum :
-      ∑ i, radonTransform (fun x ↦ fderiv ℝ (schwartzDirectional f (b i)) x (b i)) θ p =
+      ∑ i, radonTransform (fun x ↦ fderiv ℝ ⇑(∂_{b i} f : 𝓢(E, ℂ)) x (b i)) θ p =
         ∑ i, ⟪b i, θ⟫ ^ 2 • iteratedDeriv 2 (radonTransform f θ) p := by
     refine Finset.sum_congr rfl fun i _ ↦ ?_
-    rw [radonTransform_fderiv (schwartzDirectional f (b i)) hθ (b i) p, hcoef]
+    rw [radonTransform_fderiv (∂_{b i} f) hθ (b i) p, hcoef]
   rw [hsum, ← Finset.sum_smul, b.sum_sq_inner_right, hθ, one_pow, one_smul]
+
+/-- The Laplacian of a Schwartz function: for `f ∈ 𝓢(E, ℂ)`, unit `θ` and every `p`,
+`R (Δ f) (θ, p) = ∂_p² R f (θ, p)`, with Mathlib's Laplacian `Δ` of the inner product space `E`.
+GAPS 14.1(iv), Synopsis 14.1; Helgason, Lemma 2.1, p. 3. -/
+theorem radonTransform_laplacian (f : 𝓢(E, ℂ)) {θ : E} (hθ : ‖θ‖ = 1) (p : ℝ) :
+    radonTransform (Δ (f : E → ℂ)) θ p = iteratedDeriv 2 (radonTransform f θ) p := by
+  rw [InnerProductSpace.laplacian_eq_iteratedFDeriv_stdOrthonormalBasis]
+  exact radonTransform_sum_iteratedFDeriv_two (stdOrthonormalBasis ℝ E) f hθ p
 
 /-- Integrability of `x ↦ ⟪x, θ⟫ ^ k f(x)` for unit `θ`, by comparison with `‖x‖ ^ k ‖f x‖`.
 Synopsis 14.1; GAPS entry 14.1(vi). -/
-lemma integrable_inner_pow_mul {f : E → ℂ} {θ : E} (hθ : ‖θ‖ = 1) {k : ℕ}
+private lemma integrable_inner_pow_mul {f : E → ℂ} {θ : E} (hθ : ‖θ‖ = 1) {k : ℕ}
     (hf : Integrable f) (hk : Integrable fun x ↦ ‖x‖ ^ k * ‖f x‖) :
     Integrable fun x ↦ (⟪x, θ⟫ : ℂ) ^ k * f x := by
   refine hk.mono' ?_ ?_
@@ -443,7 +428,7 @@ lemma integrable_inner_pow_mul {f : E → ℂ} {θ : E} (hθ : ‖θ‖ = 1) {k 
 
 /-- Integrability of a degree-`k` monomial in the coordinates `⟪x, b i⟫`, by comparison with
 `‖x‖ ^ k ‖f x‖`. Synopsis 14.1; GAPS entry 14.1(vi). -/
-lemma integrable_coordPow_mul (b : OrthonormalBasis (Fin (Module.finrank ℝ E)) ℝ E)
+private lemma integrable_coordPow_mul (b : OrthonormalBasis (Fin (Module.finrank ℝ E)) ℝ E)
     {f : E → ℂ} (hf : Integrable f) {k : ℕ}
     (hk : Integrable fun x ↦ ‖x‖ ^ k * ‖f x‖)
     {m : Fin (Module.finrank ℝ E) → ℕ} (hm : ∑ i, m i = k) :
@@ -469,7 +454,7 @@ lemma integrable_coordPow_mul (b : OrthonormalBasis (Fin (Module.finrank ℝ E))
 omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
 /-- Multinomial expansion of `⟪x, θ⟫ ^ k` in the coordinates of an orthonormal basis.
 Synopsis 14.1; GAPS entry 14.1(vi). -/
-lemma inner_pow_eq_sum_antidiag (b : OrthonormalBasis (Fin (Module.finrank ℝ E)) ℝ E)
+private lemma inner_pow_eq_sum_antidiag (b : OrthonormalBasis (Fin (Module.finrank ℝ E)) ℝ E)
     (x θ : E) (k : ℕ) :
     (⟪x, θ⟫ : ℂ) ^ k =
       ∑ m ∈ Finset.piAntidiag Finset.univ k,
@@ -495,8 +480,9 @@ lemma inner_pow_eq_sum_antidiag (b : OrthonormalBasis (Fin (Module.finrank ℝ E
 monomial of exponents `m` is the multinomial coefficient times the integral of
 `∏ i, ⟪x, b i⟫ ^ m i` against `f`, or the junk value `0` when that integrand is not integrable.
 Synopsis 14.1; GAPS entry 14.1(vi). -/
-noncomputable def radonMomentPolynomial (b : OrthonormalBasis (Fin (Module.finrank ℝ E)) ℝ E)
-    (f : E → ℂ) (k : ℕ) : MvPolynomial (Fin (Module.finrank ℝ E)) ℂ :=
+private noncomputable def radonMomentPolynomial
+    (b : OrthonormalBasis (Fin (Module.finrank ℝ E)) ℝ E) (f : E → ℂ) (k : ℕ) :
+    MvPolynomial (Fin (Module.finrank ℝ E)) ℂ :=
   ∑ m ∈ Finset.piAntidiag Finset.univ k,
     MvPolynomial.monomial (Finsupp.equivFunOnFinite.symm m)
       ((Nat.multinomial Finset.univ m : ℂ) *
@@ -504,7 +490,7 @@ noncomputable def radonMomentPolynomial (b : OrthonormalBasis (Fin (Module.finra
 
 /-- `radonMomentPolynomial` is homogeneous of degree `k`, including the zero polynomial when no
 multiindex has degree `k`. Synopsis 14.1; GAPS entry 14.1(vi). -/
-lemma radonMomentPolynomial_isHomogeneous
+private lemma radonMomentPolynomial_isHomogeneous
     (b : OrthonormalBasis (Fin (Module.finrank ℝ E)) ℝ E) (f : E → ℂ) (k : ℕ) :
     (radonMomentPolynomial b f k).IsHomogeneous k := by
   rw [radonMomentPolynomial]
@@ -515,7 +501,7 @@ lemma radonMomentPolynomial_isHomogeneous
 
 /-- Integrate the multinomial expansion of `⟪x, θ⟫ ^ k` against an integrable `f`.
 Synopsis 14.1; GAPS entry 14.1(vi). -/
-lemma integral_inner_pow_eq_sum_antidiag
+private lemma integral_inner_pow_eq_sum_antidiag
     (b : OrthonormalBasis (Fin (Module.finrank ℝ E)) ℝ E) {f : E → ℂ} (hf : Integrable f)
     {k : ℕ} (hk : Integrable fun x ↦ ‖x‖ ^ k * ‖f x‖) (θ : E) :
     ∫ x, (⟪x, θ⟫ : ℂ) ^ k * f x =
@@ -545,7 +531,7 @@ lemma integral_inner_pow_eq_sum_antidiag
 
 /-- The moment `∫ p ^ k R f (θ, p) dp` is the moment polynomial evaluated at the coordinates of
 unit `θ`. Synopsis 14.1; GAPS entry 14.1(vi). -/
-lemma integral_pow_mul_radonTransform_eq_eval
+private lemma integral_pow_mul_radonTransform_eq_eval
     (b : OrthonormalBasis (Fin (Module.finrank ℝ E)) ℝ E) {f : E → ℂ} (hf : Integrable f)
     {k : ℕ} (hk : Integrable fun x ↦ ‖x‖ ^ k * ‖f x‖) {θ : E} (hθ : ‖θ‖ = 1) :
     ∫ p : ℝ, (p : ℂ) ^ k * radonTransform f θ p =
@@ -587,7 +573,7 @@ theorem exists_isHomogeneous_integral_radonTransform (b : OrthonormalBasis (Fin
 theorem ae_radonTransform_eq_fourierInv [CompleteSpace F] {f : E → F} (hf : Integrable f)
     {θ : E} (hθ : ‖θ‖ = 1) (hint : Integrable fun σ : ℝ ↦ 𝓕 f (σ • θ)) :
     ∀ᵐ p : ℝ, radonTransform f θ p = 𝓕⁻ (fun σ : ℝ ↦ 𝓕 f (σ • θ)) p := by
-  have hR : Integrable (radonTransform f θ) := (integrable_radonTransform hf hθ).2.1
+  have hR : Integrable (radonTransform f θ) := integrable_radonTransform hf hθ
   have hFt : 𝓕 (radonTransform f θ) = fun σ : ℝ ↦ 𝓕 f (σ • θ) := by
     ext σ
     exact fourier_radonTransform hf hθ σ
@@ -603,10 +589,10 @@ theorem radonTransform_convolution {f g : E → ℂ} (hf : Integrable f) (hg : I
     radonTransform (convolution f g (ContinuousLinearMap.mul ℂ ℂ) volume) θ =ᵐ[volume]
       convolution (radonTransform f θ) (radonTransform g θ) (ContinuousLinearMap.mul ℂ ℂ)
         volume := by
-  have hfθ := (integrable_radonTransform hf hθ).2.1
-  have hgθ := (integrable_radonTransform hg hθ).2.1
+  have hfθ := integrable_radonTransform hf hθ
+  have hgθ := integrable_radonTransform hg hθ
   have hfg := hf.integrable_convolution (ContinuousLinearMap.mul ℂ ℂ) hg
-  have hu := (integrable_radonTransform hfg hθ).2.1
+  have hu := integrable_radonTransform hfg hθ
   have hv := hfθ.integrable_convolution (ContinuousLinearMap.mul ℂ ℂ) hgθ
   apply hu.ae_eq_of_fourier_eq hv
   funext σ

@@ -12,7 +12,7 @@ public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 public import DLMF.Bessel.Basic.Definitions
 import SFIT.Mellin.Relations
-public import SFIT.Mellin.TrigLimits
+import DLMF.Gamma.IntegralRepresentations.PrymAndOscillatory
 import Mathlib.Analysis.Calculus.IteratedDeriv.Lemmas
 import Mathlib.Analysis.Calculus.Deriv.ZPow
 import Mathlib.Analysis.Calculus.MeanValue
@@ -59,9 +59,8 @@ p. 150, 3.14.1.3, p. 204, Appendix I, pp. 560–561; Sneddon, (4-1-7), (4-1-8), 
 * `SFIT.Mellin.hasMellin_besselK_mul`: `K_ν(ax) ↦ 2^{s-2} a^{-s} Γ((s-ν)/2) Γ((s+ν)/2)`
   (proved, from lean-DLMF).
 * `SFIT.Mellin.hasMellin_two_mul_besselK_zero_sqrt`: `2 K_0(2√x) ↦ Γ(s)²` (proved).
-* `SFIT.Mellin.hasMellin_exp_neg_sub_sum`: `e^{-x} - ∑_{k ≤ n} (-x)^k/k! ↦ Γ` (admitted).
-The oscillatory integrals `x^{s-1} e^{ix}`, `cos x` and `sin x` are proved in
-`SFIT.Mellin.TrigLimits`.
+* `SFIT.Mellin.hasMellin_exp_neg_sub_sum`: `e^{-x} - ∑_{k ≤ n} (-x)^k/k! ↦ Γ` (proved, from
+  lean-DLMF).
 * `SFIT.Mellin.hasMellin_log_abs_one_sub`: `log |1-x| ↦ π cot(πs)/s` (admitted).
 * `SFIT.Mellin.tendsto_integral_cpow_mul_besselJ`, `SFIT.Mellin.hasMellin_besselJ_sqrt`: the
   Bessel pairs (admitted).
@@ -74,8 +73,8 @@ open scoped Nat
 
 namespace SFIT.Mellin
 
-/-- The Gaussian pair (GAPS entry 6.12; synopsis 6.12): `𝓜[e^{-πx²}](s) = ½ π^{-s/2} Γ(s/2)`
-for `Re s > 0`, with absolute convergence. PK, (3.3.27), p. 94. -/
+/-- The Gaussian pair: `𝓜[e^{-πx²}](s) = ½ π^{-s/2} Γ(s/2)` for `Re s > 0`, with absolute
+convergence. GAPS 6.12, Synopsis 6.12; PK, (3.3.27), p. 94. -/
 theorem hasMellin_exp_neg_pi_mul_sq {s : ℂ} (hs : 0 < s.re) :
     HasMellin (fun x : ℝ => (Real.exp (-(Real.pi * x ^ 2)) : ℂ)) s
       (1 / 2 * (Real.pi : ℂ) ^ (-(s / 2)) * Gamma (s / 2)) := by
@@ -101,9 +100,9 @@ theorem hasMellin_exp_neg_pi_mul_sq {s : ℂ} (hs : 0 < s.re) :
     push_cast
     ring
 
-/-- The logarithmic pair (GAPS entry 6.12; synopsis 6.12): for `n ∈ ℕ` and `Re s > 0`,
-`𝓜[1_{(0,1]} (log x)^n](s) = (-1)^n n! / s^{n+1}`, with absolute convergence. PK, (3.3.8),
-p. 91. From the logarithm rule `iteratedDeriv_mellin` and `hasMellin_one_Ioc`. -/
+/-- The logarithmic pair: for `n ∈ ℕ` and `Re s > 0`, `𝓜[1_{(0,1]} (log x)^n](s) = (-1)^n n! /
+s^{n+1}`, with absolute convergence. PK, (3.3.8), p. 91. From the logarithm rule
+`iteratedDeriv_mellin` and `hasMellin_one_Ioc`. GAPS 6.12, Synopsis 6.12. -/
 theorem hasMellin_indicator_log_pow (n : ℕ) {s : ℂ} (hs : 0 < s.re) :
     HasMellin ((Ioc 0 1).indicator fun x : ℝ => (Real.log x : ℂ) ^ n) s
       ((-1) ^ n * n ! / s ^ (n + 1)) := by
@@ -115,7 +114,8 @@ theorem hasMellin_indicator_log_pow (n : ℕ) {s : ℂ} (hs : 0 < s.re) :
       (Ioc 0 1).indicator fun x : ℝ => (Real.log x : ℂ) ^ n := by
     ext x
     by_cases hx : x ∈ Ioc 0 1 <;> simp [g, hx]
-  obtain ⟨hconv, hderiv⟩ := iteratedDeriv_mellin hg n hs'
+  have hconv := mellinConvergent_log_pow_smul hg n hs'
+  have hderiv := iteratedDeriv_mellin hg n hs'
   rw [hfun] at hconv hderiv
   refine ⟨hconv, ?_⟩
   rw [← hderiv]
@@ -127,9 +127,9 @@ theorem hasMellin_indicator_log_pow (n : ℕ) {s : ℂ} (hs : 0 < s.re) :
   rw [show (-1 - n : ℤ) = -((n + 1 : ℕ) : ℤ) by push_cast; ring, zpow_neg, zpow_natCast,
     div_eq_mul_inv]
 
-/-- The Macdonald pair (GAPS entry 6.12; synopsis 6.13): for `a > 0` and `|Re ν| < Re s`,
-`𝓜[K_ν(ax)](s) = 2^{s-2} a^{-s} Γ((s-ν)/2) Γ((s+ν)/2)`, with absolute convergence. BMS,
-3.14.1.3, p. 204. From lean-DLMF's `DLMF.Bessel.besselK_mellin` (DLMF 10.43.19). -/
+/-- The Macdonald pair: for `a > 0` and `|Re ν| < Re s`, `𝓜[K_ν(ax)](s) = 2^{s-2} a^{-s} Γ((s-ν)/2)
+Γ((s+ν)/2)`, with absolute convergence. BMS, 3.14.1.3, p. 204. From lean-DLMF's
+`DLMF.Bessel.besselK_mellin` (DLMF 10.43.19). GAPS 6.12, Synopsis 6.13. -/
 theorem hasMellin_besselK_mul {ν s : ℂ} {a : ℝ} (ha : 0 < a) (hs : |ν.re| < s.re) :
     HasMellin (fun x : ℝ => DLMF.Bessel.besselK ν ((a * x : ℝ) : ℂ)) s
       (2 ^ (s - 2) * (a : ℂ) ^ (-s) * Gamma ((s - ν) / 2) * Gamma ((s + ν) / 2)) := by
@@ -143,8 +143,8 @@ theorem hasMellin_besselK_mul {ν s : ℂ} {a : ℝ} (ha : 0 < a) (hs : |ν.re| 
   rw [hm]
   ring
 
-/-- The pair `2 K_0(2√x) ↦ Γ(s)²` for `Re s > 0` (GAPS entry 6.12; synopsis 6.13), with absolute
-convergence. BMS, Appendix I, p. 560; PK, (3.3.35), p. 97. -/
+/-- The pair `2 K_0(2√x) ↦ Γ(s)²` for `Re s > 0`, with absolute convergence. GAPS 6.12,
+Synopsis 6.13; BMS, Appendix I, p. 560; PK, (3.3.35), p. 97. -/
 theorem hasMellin_two_mul_besselK_zero_sqrt {s : ℂ} (hs : 0 < s.re) :
     HasMellin (fun x : ℝ => 2 * DLMF.Bessel.besselK 0 ((2 * Real.sqrt x : ℝ) : ℂ)) s
       (Gamma s ^ 2) := by
@@ -178,29 +178,42 @@ theorem hasMellin_two_mul_besselK_zero_sqrt {s : ℂ} (hs : 0 < s.re) :
     push_cast
     linear_combination (-(2 : ℂ) * 2 * Gamma s ^ 2) * h2
 
-/-- The truncated exponential pair (GAPS entry 6.12, also 6.6 (vi); synopsis 6.7, 6.12): for
-`n ∈ ℕ` and `-(n+1) < Re s < -n`, the Mellin transform of `e^{-x} - ∑_{k ≤ n} (-x)^k/k!`
-converges absolutely and equals `Γ(s)` (Cauchy–Saalschütz). BMS, 2.2.1.2, p. 20. The value is
-lean-DLMF's `DLMF.Gamma.Gamma_truncated_exp`. -/
+/-- The truncated exponential pair: for `n ∈ ℕ` and `-(n+1) < Re s < -n`, the Mellin transform
+of `e^{-x} - ∑_{k ≤ n} (-x)^k/k!` converges absolutely and equals `Γ(s)` (Cauchy–Saalschütz). The
+value is lean-DLMF's `DLMF.Gamma.Gamma_truncated_exp`; convergence follows because `Γ(s) ≠ 0`.
+GAPS 6.12, also 6.6 (vi); Synopsis 6.7, 6.12; BMS, 2.2.1.2, p. 20. -/
 theorem hasMellin_exp_neg_sub_sum {n : ℕ} {s : ℂ} (hs₀ : -(n + 1 : ℝ) < s.re)
     (hs₁ : s.re < -n) :
     HasMellin (fun x : ℝ => cexp (-x) - ∑ k ∈ Finset.range (n + 1), (-x : ℂ) ^ k / k !)
       s (Gamma s) := by
-  -- BLOCKED: `DLMF.Gamma.Gamma_truncated_exp` is not imported, and a new DLMF import is forbidden.
-  sorry
+  have hval : mellin (fun x : ℝ => cexp (-x) - ∑ k ∈ Finset.range (n + 1), (-x : ℂ) ^ k / k !)
+      s = Gamma s := by
+    rw [DLMF.Gamma.Gamma_truncated_exp (by exact_mod_cast hs₀) (by exact_mod_cast hs₁), mellin]
+    refine setIntegral_congr_fun measurableSet_Ioi fun t _ => ?_
+    simp only [smul_eq_mul, neg_pow (t : ℂ), mul_comm ((-1 : ℂ) ^ _)]
+  refine ⟨?_, hval⟩
+  by_contra h
+  have hne : Gamma s ≠ 0 := Complex.Gamma_ne_zero fun m hm => by
+    have hre := congrArg Complex.re hm
+    simp only [neg_re, natCast_re] at hre
+    have h1 : (m : ℝ) < n + 1 := by linarith
+    have h2 : (n : ℝ) < m := by linarith
+    have h1' : m < n + 1 := by exact_mod_cast h1
+    have h2' : n < m := by exact_mod_cast h2
+    omega
+  exact hne (hval ▸ (by simpa [mellin] using integral_undef h))
 
-/-- The pair `log |1 - x| ↦ π cot(πs)/s` (GAPS entry 6.12; synopsis 6.12): for `-1 < Re s < 0`
-the Mellin transform converges absolutely and equals `π cos(πs) / (s sin(πs))`. PK, p. 92. -/
+/-- The pair `log |1 - x| ↦ π cot(πs)/s`: for `-1 < Re s < 0` the Mellin transform converges
+absolutely and equals `π cos(πs) / (s sin(πs))`. GAPS 6.12, Synopsis 6.12; PK, p. 92. -/
 theorem hasMellin_log_abs_one_sub {s : ℂ} (hs₀ : -1 < s.re) (hs₁ : s.re < 0) :
     HasMellin (fun x : ℝ => (Real.log |1 - x| : ℂ)) s
       (Real.pi * Complex.cos (Real.pi * s) / (s * Complex.sin (Real.pi * s))) := by
   -- BLOCKED: no Mathlib Mellin transform of `log |1 - x|`.
   sorry
 
-/-- Weber's pair (GAPS entry 6.12; synopsis 6.13): for `a > 0` and `-Re ν < Re s < 3/2`,
-`∫₀^R x^{s-1} J_ν(ax) dx → 2^{s-1} a^{-s} Γ((ν+s)/2) / Γ((ν-s)/2 + 1)` as `R → ∞` (absolutely
-convergent for `Re s < 1/2`; the value is `0` at the zeros of `1/Γ((ν-s)/2+1)`). BMS,
-3.10.1.2, p. 150; PK, p. 84. -/
+/-- Weber's pair: for `a > 0` and `-Re ν < Re s < 3/2`, `∫₀^R x^{s-1} J_ν(ax) dx → 2^{s-1} a^{-s}
+Γ((ν+s)/2) / Γ((ν-s)/2 + 1)` as `R → ∞` (absolutely convergent for `Re s < 1/2`; the value is `0` at
+the zeros of `1/Γ((ν-s)/2+1)`). GAPS 6.12, Synopsis 6.13; BMS, 3.10.1.2, p. 150; PK, p. 84. -/
 theorem tendsto_integral_cpow_mul_besselJ {ν s : ℂ} {a : ℝ} (ha : 0 < a) (hs₀ : -ν.re < s.re)
     (hs₁ : s.re < 3 / 2) :
     Tendsto (fun R : ℝ => ∫ x in (0 : ℝ)..R, (x : ℂ) ^ (s - 1) * besselJ ν (a * x)) atTop
@@ -208,9 +221,8 @@ theorem tendsto_integral_cpow_mul_besselJ {ν s : ℂ} {a : ℝ} (ha : 0 < a) (h
   -- BLOCKED: Weber's discontinuous integral for `J_ν`. Not in Mathlib.
   sorry
 
-/-- The pair `x^{-ν/2} J_ν(2√x) ↦ Γ(s) / Γ(1+ν-s)` (GAPS entry 6.12; synopsis 6.13): for
-`0 < Re s < Re ν / 2 + 1/4` the Mellin transform converges absolutely. PK, p. 84; BMS,
-Appendix I, p. 561. -/
+/-- The pair `x^{-ν/2} J_ν(2√x) ↦ Γ(s) / Γ(1+ν-s)`: for `0 < Re s < Re ν / 2 + 1/4` the Mellin
+transform converges absolutely. GAPS 6.12, Synopsis 6.13; PK, p. 84; BMS, Appendix I, p. 561. -/
 theorem hasMellin_besselJ_sqrt {ν s : ℂ} (hs₀ : 0 < s.re) (hs₁ : s.re < ν.re / 2 + 1 / 4) :
     HasMellin (fun x : ℝ => (x : ℂ) ^ (-ν / 2) * besselJ ν (2 * Real.sqrt x)) s
       (Gamma s / Gamma (1 + ν - s)) := by

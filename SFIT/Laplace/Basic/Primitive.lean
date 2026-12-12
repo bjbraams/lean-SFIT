@@ -25,11 +25,15 @@ Theory and Application of the Laplace Transformation*, Theorem 3.4, p. 16; ABHN,
 * `SFIT.Laplace.intervalIntegral_cexp_smul_eq`: integration by parts against a primitive on a
   compact interval, `∫₀^T e^{-zt} g = e^{-zT} ∫₀^T g + z ∫₀^T e^{-zt} (∫₀^t g) dt`, proved by
   Fubini on the triangle `0 < τ ≤ t ≤ T`.
-* `SFIT.Laplace.HasLaplace.exists_bound_primitive`,
-  `SFIT.Laplace.HasLaplace.continuousOn_primitive`: the primitive is bounded and continuous.
+* `SFIT.Laplace.continuousOn_primitive`, `SFIT.Laplace.continuousOn_primitive_cexp_smul`,
+  `SFIT.Laplace.HasLaplace.exists_bound_primitive`: the primitive is continuous, and bounded
+  when the Laplace integral converges.
 * `SFIT.Laplace.LaplaceConvergent.laplaceIntegrable_primitive`,
-  `SFIT.Laplace.LaplaceConvergent.hasLaplace_of_re_lt`: the representation.
+  `SFIT.Laplace.LaplaceConvergent.hasLaplace_of_re_lt`,
+  `SFIT.Laplace.LaplaceConvergent.laplace_eq_smul_integral_primitive`: the representation.
 * `SFIT.Laplace.LaplaceConvergent.of_re_lt`: convergence persists to the right half-plane.
+* `SFIT.Laplace.hasLaplace_one`, `SFIT.Laplace.hasLaplace_const`: the transform of a constant,
+  `𝓛 [A] (s) = s⁻¹ • A` for `re s > 0`.
 -/
 
 public noncomputable section
@@ -42,7 +46,7 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
 
 section IntegrationByParts
 
-/-- `z ∫_τ^T e^{-zt} dt = e^{-zτ} - e^{-zT}`, including `z = 0`. GAPS and Synopsis 4.1. -/
+/-- `z ∫_τ^T e^{-zt} dt = e^{-zτ} - e^{-zT}`, including `z = 0`. GAPS 4.1, Synopsis 4.1. -/
 theorem mul_intervalIntegral_cexp_neg_mul (z : ℂ) (τ T : ℝ) :
     z * ∫ t in τ..T, cexp (-(z * t)) = cexp (-(z * τ)) - cexp (-(z * T)) := by
   rcases eq_or_ne z 0 with rfl | hz
@@ -54,7 +58,7 @@ theorem mul_intervalIntegral_cexp_neg_mul (z : ℂ) (τ T : ℝ) :
   ring
 
 /-- For `0 ≤ t ≤ T`, the primitive `∫₀^t g` as an integral over `(0, T]` of an indicator.
-GAPS and Synopsis 4.1. -/
+GAPS 4.1, Synopsis 4.1. -/
 theorem intervalIntegral_eq_setIntegral_indicator {g : ℝ → E} {t T : ℝ} (ht : 0 ≤ t)
     (htT : t ≤ T) :
     ∫ τ in (0 : ℝ)..t, g τ = ∫ τ in Ioc 0 T, (Iic t).indicator g τ := by
@@ -69,7 +73,7 @@ theorem intervalIntegral_eq_setIntegral_indicator {g : ℝ → E} {t T : ℝ} (h
   rw [intervalIntegral.integral_of_le ht, setIntegral_indicator measurableSet_Iic, hs]
 
 /-- The triangle integrand `(t, τ) ↦ 1_{τ ≤ t} e^{-zt} g(τ)` is integrable on `(0, T]²`.
-GAPS and Synopsis 4.1. -/
+GAPS 4.1, Synopsis 4.1. -/
 theorem integrable_triangle_cexp_smul {g : ℝ → E} {T : ℝ} (hT : 0 ≤ T)
     (hg : IntervalIntegrable g volume 0 T) (z : ℂ) :
     Integrable ({p : ℝ × ℝ | p.2 ≤ p.1}.indicator fun p ↦ cexp (-(z * p.1)) • g p.2)
@@ -80,9 +84,35 @@ theorem integrable_triangle_cexp_smul {g : ℝ → E} {T : ℝ} (hT : 0 ≤ T)
     (intervalIntegrable_iff_integrableOn_Ioc_of_le hT).1 hg
   exact (hk.smul_prod hg').indicator (measurableSet_le measurable_snd measurable_fst)
 
+/-- For `τ ∈ (0, T]`, the inner `t`-integral over `(0, T]` of the triangle integrand
+`(t, τ) ↦ 1_{τ ≤ t} e^{-zt} g(τ)` is `(∫_τ^T e^{-zt} dt) • g(τ)`. GAPS 4.1, Synopsis 4.1. -/
+theorem setIntegral_triangle_cexp_smul [CompleteSpace E] (g : ℝ → E) (z : ℂ) {τ T : ℝ}
+    (hτ : τ ∈ Ioc 0 T) :
+    ∫ t in Ioc 0 T,
+        {p : ℝ × ℝ | p.2 ≤ p.1}.indicator (fun p ↦ cexp (-(z * p.1)) • g p.2) (t, τ) =
+      (∫ t in τ..T, cexp (-(z * t))) • g τ := by
+  have : (fun t ↦ {p : ℝ × ℝ | p.2 ≤ p.1}.indicator (fun p ↦ cexp (-(z * p.1)) • g p.2)
+      (t, τ)) = (Ici τ).indicator fun t ↦ cexp (-(z * t)) • g τ := by
+    funext t
+    by_cases h : τ ≤ t <;> simp [indicator, h]
+  rw [this, setIntegral_indicator measurableSet_Ici, integral_smul_const,
+    intervalIntegral.integral_of_le hτ.2]
+  congr 1
+  refine setIntegral_congr_set ?_
+  have hs : Ioc 0 T ∩ Ici τ = Icc τ T := by
+    ext t
+    simp only [mem_inter_iff, mem_Ioc, mem_Ici, mem_Icc]
+    constructor
+    · rintro ⟨⟨-, h1⟩, h2⟩
+      exact ⟨h2, h1⟩
+    · rintro ⟨h1, h2⟩
+      exact ⟨⟨hτ.1.trans_le h1, h2⟩, h1⟩
+  rw [hs]
+  exact Ioc_ae_eq_Icc.symm
+
 /-- **Integration by parts against a primitive.** For `g` integrable on `[0, T]` and any complex
 `z`, `∫₀^T e^{-zt} g(t) dt = e^{-zT} ∫₀^T g + z ∫₀^T e^{-zt} (∫₀^t g(τ) dτ) dt`. The proof is
-Fubini on the triangle `0 < τ ≤ t ≤ T`, so `g` need not be continuous. GAPS and Synopsis 4.1. -/
+Fubini on the triangle `0 < τ ≤ t ≤ T`, so `g` need not be continuous. GAPS 4.1, Synopsis 4.1. -/
 theorem intervalIntegral_cexp_smul_eq [CompleteSpace E] {g : ℝ → E} {T : ℝ} (hT : 0 ≤ T)
     (hg : IntervalIntegrable g volume 0 T) (z : ℂ) :
     ∫ t in (0 : ℝ)..T, cexp (-(z * t)) • g t =
@@ -100,25 +130,7 @@ theorem intervalIntegral_cexp_smul_eq [CompleteSpace E] {g : ℝ → E} {T : ℝ
     by_cases hτ : τ ≤ t <;> simp [G, indicator, hτ]
   -- inner integrals in `t`
   have h₂ : ∀ τ ∈ Ioc 0 T, ∫ t in Ioc 0 T, G (t, τ) =
-      (∫ t in τ..T, cexp (-(z * t))) • g τ := by
-    intro τ hτ
-    have : (fun t ↦ G (t, τ)) = (Ici τ).indicator fun t ↦ cexp (-(z * t)) • g τ := by
-      funext t
-      by_cases h : τ ≤ t <;> simp [G, indicator, h]
-    rw [this, setIntegral_indicator measurableSet_Ici, integral_smul_const,
-      intervalIntegral.integral_of_le hτ.2]
-    congr 1
-    refine setIntegral_congr_set ?_
-    have hs : Ioc 0 T ∩ Ici τ = Icc τ T := by
-      ext t
-      simp only [mem_inter_iff, mem_Ioc, mem_Ici, mem_Icc]
-      constructor
-      · rintro ⟨⟨-, h1⟩, h2⟩
-        exact ⟨h2, h1⟩
-      · rintro ⟨h1, h2⟩
-        exact ⟨⟨hτ.1.trans_le h1, h2⟩, h1⟩
-    rw [hs]
-    exact Ioc_ae_eq_Icc.symm
+      (∫ t in τ..T, cexp (-(z * t))) • g τ := fun τ hτ ↦ setIntegral_triangle_cexp_smul g z hτ
   have hswap := integral_integral_swap (f := fun t τ ↦ G (t, τ)) hG
   have hsub : IntegrableOn (fun τ : ℝ ↦ cexp (-(z * τ)) • g τ) (Ioc 0 T) :=
     (intervalIntegrable_iff_integrableOn_Ioc_of_le hT).1
@@ -142,37 +154,51 @@ section Primitive
 
 variable {f : ℝ → E} {s₀ s : ℂ} {F : E}
 
-/-- The primitive `t ↦ ∫₀^t e^{-s₀τ} f(τ) dτ` of a function locally integrable on `[0, ∞)` is
-continuous on `[0, ∞)`. GAPS and Synopsis 4.1. -/
-theorem continuousOn_primitive_cexp_smul (hf : LocallyIntegrableOn f (Ici 0)) (s₀ : ℂ) :
-    ContinuousOn (fun t ↦ ∫ τ in (0 : ℝ)..t, cexp (-(s₀ * τ)) • f τ) (Ici 0) := by
+/-- The primitive `t ↦ ∫₀^t f` of a function locally integrable on `[0, ∞)` is continuous on
+`[0, ∞)`. GAPS 4.1, Synopsis 4.1. -/
+theorem continuousOn_primitive (hf : LocallyIntegrableOn f (Ici 0)) :
+    ContinuousOn (fun t ↦ ∫ τ in (0 : ℝ)..t, f τ) (Ici 0) := by
   intro x hx
   have hx0 : (0 : ℝ) ≤ x := hx
   have hx' : (0 : ℝ) ≤ x + 1 := by linarith
-  have hc : ContinuousOn (fun t ↦ ∫ τ in (0 : ℝ)..t, cexp (-(s₀ * τ)) • f τ) (Icc 0 (x + 1)) := by
+  have hc : ContinuousOn (fun t ↦ ∫ τ in (0 : ℝ)..t, f τ) (Icc 0 (x + 1)) := by
     have := intervalIntegral.continuousOn_primitive_interval'
-      (intervalIntegrable_cexp_smul hf s₀ hx') (left_mem_uIcc)
+      (intervalIntegrable_of_locallyIntegrableOn hf hx') left_mem_uIcc
     rwa [uIcc_of_le hx'] at this
   refine (hc x ⟨hx0, by linarith⟩).mono_of_mem_nhdsWithin ?_
   rw [← Ici_inter_Iic]
   exact inter_mem_nhdsWithin _ (Iic_mem_nhds (by linarith))
 
-/-- The primitive `t ↦ ∫₀^t e^{-s₀τ} f(τ) dτ` of a convergent Laplace integral is bounded on
-`[0, ∞)`. GAPS and Synopsis 4.1. -/
-theorem HasLaplace.exists_bound_primitive (hf : HasLaplace f s₀ F) :
-    ∃ C, ∀ t, 0 ≤ t → ‖∫ τ in (0 : ℝ)..t, cexp (-(s₀ * τ)) • f τ‖ ≤ C := by
+/-- The primitive `t ↦ ∫₀^t e^{-s₀τ} f(τ) dτ` of a function locally integrable on `[0, ∞)` is
+continuous on `[0, ∞)`. GAPS 4.1, Synopsis 4.1. -/
+theorem continuousOn_primitive_cexp_smul (hf : LocallyIntegrableOn f (Ici 0)) (s₀ : ℂ) :
+    ContinuousOn (fun t ↦ ∫ τ in (0 : ℝ)..t, cexp (-(s₀ * τ)) • f τ) (Ici 0) :=
+  continuousOn_primitive (hf.continuousOn_smul isClosed_Ici.isLocallyClosed
+    (continuous_cexp_neg_mul s₀).continuousOn)
+
+omit [NormedSpace ℂ E] in
+/-- A function continuous on `[0, ∞)` with a limit at `∞` is bounded on `[0, ∞)`. GAPS 4.1,
+Synopsis 4.1. -/
+theorem exists_norm_le_of_continuousOn_Ici_of_tendsto {Φ : ℝ → E} (hΦ : ContinuousOn Φ (Ici 0))
+    {A : E} (hA : Tendsto Φ atTop (𝓝 A)) : ∃ M, ∀ t, 0 ≤ t → ‖Φ t‖ ≤ M := by
   obtain ⟨T₀, hT₀⟩ := eventually_atTop.1
-    (hf.tendsto.norm.eventually (eventually_le_nhds (lt_add_one ‖F‖)))
-  have hc : ContinuousOn (fun t ↦ ∫ τ in (0 : ℝ)..t, cexp (-(s₀ * τ)) • f τ) (Icc 0 T₀) :=
-    (continuousOn_primitive_cexp_smul hf.1 s₀).mono fun x hx ↦ hx.1
-  obtain ⟨C, hC⟩ := isCompact_Icc.exists_bound_of_continuousOn hc
-  refine ⟨max C (‖F‖ + 1), fun t ht ↦ ?_⟩
+    (hA.norm.eventually (eventually_le_nhds (lt_add_one ‖A‖)))
+  obtain ⟨C, hC⟩ := isCompact_Icc.exists_bound_of_continuousOn
+    (hΦ.mono fun x (hx : x ∈ Icc 0 T₀) ↦ hx.1)
+  refine ⟨max C (‖A‖ + 1), fun t ht ↦ ?_⟩
   rcases le_total t T₀ with h | h
   · exact (hC t ⟨ht, h⟩).trans (le_max_left _ _)
   · exact (hT₀ t h).trans (le_max_right _ _)
 
-/-- The truncated kernel `e^{-zT}` tends to `0` as `T → ∞` when `re z > 0`.
-GAPS and Synopsis 4.1. -/
+/-- The primitive `t ↦ ∫₀^t e^{-s₀τ} f(τ) dτ` of a convergent Laplace integral is bounded on
+`[0, ∞)`. GAPS 4.1, Synopsis 4.1. -/
+theorem HasLaplace.exists_bound_primitive (hf : HasLaplace f s₀ F) :
+    ∃ C, ∀ t, 0 ≤ t → ‖∫ τ in (0 : ℝ)..t, cexp (-(s₀ * τ)) • f τ‖ ≤ C :=
+  exists_norm_le_of_continuousOn_Ici_of_tendsto (continuousOn_primitive_cexp_smul hf.1 s₀)
+    hf.tendsto
+
+/-- The truncated kernel `e^{-zT}` tends to `0` as `T → ∞` when `re z > 0`. GAPS 4.1,
+Synopsis 4.1. -/
 theorem tendsto_cexp_neg_mul_atTop {z : ℂ} (hz : 0 < z.re) :
     Tendsto (fun T : ℝ ↦ cexp (-(z * T))) atTop (𝓝 0) := by
   rw [tendsto_zero_iff_norm_tendsto_zero]
@@ -180,10 +206,27 @@ theorem tendsto_cexp_neg_mul_atTop {z : ℂ} (hz : 0 < z.re) :
   exact Real.tendsto_exp_atBot.comp
     (tendsto_neg_atTop_atBot.comp (tendsto_id.const_mul_atTop hz))
 
-/-- **Primitive representation, absolute convergence** (Doetsch, Theorem 3.4, p. 16): if the
-Laplace integral of `f` converges at `s₀` and `re s₀ < re s`, the primitive
-`φ(t) = ∫₀^t e^{-s₀τ} f(τ) dτ` has an absolutely convergent Laplace integral at `s - s₀`.
-Synopsis 4.1(i). GAPS 4.1. -/
+/-- **Constants**: `𝓛 [1] (s) = 1 / s` for `re s > 0`. GAPS 5.11, Synopsis 5.11. -/
+theorem hasLaplace_one {s : ℂ} (hs : 0 < s.re) : HasLaplace (fun _ : ℝ ↦ (1 : ℂ)) s s⁻¹ := by
+  have hs0 : s ≠ 0 := fun h ↦ by simp [h] at hs
+  refine ⟨continuousOn_const.locallyIntegrableOn measurableSet_Ici, ?_⟩
+  have hlim := ((tendsto_cexp_neg_mul_atTop hs).const_sub 1).const_mul s⁻¹
+  rw [sub_zero, mul_one] at hlim
+  refine hlim.congr fun T ↦ ?_
+  have h := mul_intervalIntegral_cexp_neg_mul s 0 T
+  rw [ofReal_zero, mul_zero, neg_zero, Complex.exp_zero] at h
+  simp only [smul_eq_mul, mul_one]
+  rw [← h, inv_mul_cancel_left₀ hs0]
+
+/-- **Constants**: `𝓛 [A] (s) = s⁻¹ • A` for a vector `A` and `re s > 0`. GAPS 5.11,
+Synopsis 5.11. -/
+theorem hasLaplace_const [CompleteSpace E] (A : E) {s : ℂ} (hs : 0 < s.re) :
+    HasLaplace (fun _ : ℝ ↦ A) s (s⁻¹ • A) := by
+  simpa using (hasLaplace_one hs).smul_const A
+
+/-- **Primitive representation, absolute convergence**: if the Laplace integral of `f` converges
+at `s₀` and `re s₀ < re s`, the primitive `φ(t) = ∫₀^t e^{-s₀τ} f(τ) dτ` has an absolutely
+convergent Laplace integral at `s - s₀`. GAPS 4.1, Synopsis 4.1(i); Doetsch, Theorem 3.4, p. 16. -/
 theorem LaplaceConvergent.laplaceIntegrable_primitive (hf : LaplaceConvergent f s₀)
     (hs : s₀.re < s.re) :
     LaplaceIntegrable (fun t ↦ ∫ τ in (0 : ℝ)..t, cexp (-(s₀ * τ)) • f τ) (s - s₀) := by
@@ -200,10 +243,10 @@ theorem LaplaceConvergent.laplaceIntegrable_primitive (hf : LaplaceConvergent f 
     rw [norm_mul, Real.norm_of_nonneg (Real.exp_pos _).le, norm_norm, mul_comm C, neg_mul]
     exact mul_le_mul_of_nonneg_left (hC t (le_of_lt ht)) (Real.exp_pos _).le
 
-/-- **Primitive representation** (Doetsch, Theorem 3.4, p. 16; ABHN, Proposition 1.4.1,
-p. 28): if the Laplace integral of `f` converges at `s₀` and `re s₀ < re s`, it converges at `s`
-and `𝓛 f (s) = (s - s₀) ∫₀^∞ e^{-(s - s₀)t} φ(t) dt` with `φ(t) = ∫₀^t e^{-s₀τ} f(τ) dτ`.
-Synopsis 4.1(i). GAPS 4.1. -/
+/-- **Primitive representation**: if the Laplace integral of `f` converges at `s₀` and
+`re s₀ < re s`, it converges at `s` and `𝓛 f (s) = (s - s₀) ∫₀^∞ e^{-(s - s₀)t} φ(t) dt` with
+`φ(t) = ∫₀^t e^{-s₀τ} f(τ) dτ`. GAPS 4.1, Synopsis 4.1(i); Doetsch, Theorem 3.4, p. 16; ABHN,
+Proposition 1.4.1, p. 28. -/
 theorem LaplaceConvergent.hasLaplace_of_re_lt [CompleteSpace E] (hf : LaplaceConvergent f s₀)
     (hs : s₀.re < s.re) :
     HasLaplace f s ((s - s₀) •
@@ -222,9 +265,19 @@ theorem LaplaceConvergent.hasLaplace_of_re_lt [CompleteSpace E] (hf : LaplaceCon
   simp only [smul_smul, ← Complex.exp_add]
   ring_nf
 
-/-- **Convergence persists to the right** (Doetsch, Theorem 3.4, p. 16): if the Laplace integral
-of `f` converges at `s₀`, it converges at every `s` with `re s₀ < re s`. Synopsis 4.1(i).
-GAPS 4.1. -/
+/-- The primitive representation as an equation: `𝓛 f (s) = (s - s₀) ∫₀^∞ e^{-(s - s₀) t} Φ(t) dt`
+for `re s > re s₀`, with `Φ(t) = ∫₀^t e^{-s₀τ} f(τ) dτ`, the last integral a Bochner integral.
+GAPS 4.1, Synopsis 4.1(i); Doetsch, Theorem 3.4, p. 16. -/
+theorem LaplaceConvergent.laplace_eq_smul_integral_primitive [CompleteSpace E]
+    (hf : LaplaceConvergent f s₀) (hs : s₀.re < s.re) :
+    laplace f s = (s - s₀) • ∫ t : ℝ in Ioi 0, cexp (-((s - s₀) * t)) •
+      (∫ τ in (0 : ℝ)..t, cexp (-(s₀ * τ)) • f τ) := by
+  rw [(hf.hasLaplace_of_re_lt hs).laplace_eq,
+    (hf.laplaceIntegrable_primitive hs).laplace_eq_integral]
+
+/-- **Convergence persists to the right**: if the Laplace integral of `f` converges at `s₀`, it
+converges at every `s` with `re s₀ < re s`. GAPS 4.1, Synopsis 4.1(i); Doetsch, Theorem 3.4,
+p. 16. -/
 theorem LaplaceConvergent.of_re_lt [CompleteSpace E] (hf : LaplaceConvergent f s₀)
     (hs : s₀.re < s.re) :
     LaplaceConvergent f s :=

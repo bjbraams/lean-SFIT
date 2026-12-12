@@ -28,19 +28,19 @@ open Filter Set Topology
 
 namespace SFIT.Laplace
 
-/-- The filter `s → 0`, `s ≠ 0`, within the closed sector `δ |s| ≤ re s`; for `0 < δ ≤ 1` this
-is the sector `|arg s| ≤ arccos δ`. Companion of lean-DLMF's `Asymptotics.sectorAtTop δ`.
-Synopsis 5.4. GAPS 5.4. -/
+/-- The filter `s → 0`, `s ≠ 0`, within the closed sector `δ |s| ≤ re s`; for `0 < δ ≤ 1` this is
+the sector `|arg s| ≤ arccos δ`. Companion of lean-DLMF's `Asymptotics.sectorAtTop δ`. GAPS 5.4,
+Synopsis 5.4. -/
 @[expose] def sectorNhdsZero (δ : ℝ) : Filter ℂ :=
   𝓝[{z : ℂ | δ * ‖z‖ ≤ z.re} \ {0}] 0
 
-/-- The defining formula of `sectorNhdsZero`. GAPS and Synopsis 5.4. -/
+/-- The defining formula of `sectorNhdsZero`. GAPS 5.4, Synopsis 5.4. -/
 theorem sectorNhdsZero_def (δ : ℝ) :
     sectorNhdsZero δ = 𝓝[{z : ℂ | δ * ‖z‖ ≤ z.re} \ {0}] 0 :=
   rfl
 
-/-- The positive real axis approaches `0` inside every sector with `δ ≤ 1`.
-GAPS and Synopsis 5.4. -/
+/-- The positive real axis approaches `0` inside every sector with `δ ≤ 1`. GAPS 5.4,
+Synopsis 5.4. -/
 theorem tendsto_ofReal_nhdsGT_sectorNhdsZero {δ : ℝ} (hδ : δ ≤ 1) :
     Tendsto (fun x : ℝ ↦ (x : ℂ)) (𝓝[>] 0) (sectorNhdsZero δ) := by
   refine tendsto_nhdsWithin_iff.2 ⟨?_, ?_⟩

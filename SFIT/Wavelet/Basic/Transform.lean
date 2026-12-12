@@ -9,6 +9,8 @@ public import Mathlib.Analysis.Fourier.LpSpace
 public import Mathlib.Analysis.SpecialFunctions.Exp
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
 
+import TauCeti.Analysis.Fourier.LpSpace
+
 /-!
 # Wavelet family, continuous wavelet transform and admissibility constant
 
@@ -45,12 +47,12 @@ Synopsis 15.2; Debnath–Bhatta, Definition 19.2.2, p. 597. GAPS 15.2. -/
 def waveletDilate (ψ : ℝ → ℂ) (a b t : ℝ) : ℂ :=
   ((|a| ^ (-(1 / 2 : ℝ)) : ℝ) : ℂ) * ψ ((t - b) / a)
 
-/-- The defining formula of `waveletDilate`. GAPS and Synopsis 15.2. -/
+/-- The defining formula of `waveletDilate`. GAPS 15.2, Synopsis 15.2. -/
 theorem waveletDilate_def (ψ : ℝ → ℂ) (a b t : ℝ) :
     waveletDilate ψ a b t = ((|a| ^ (-(1 / 2 : ℝ)) : ℝ) : ℂ) * ψ ((t - b) / a) := rfl
 
 /-- The continuous wavelet transform `W_ψ f (a, b) = ∫ conj (ψ_{a,b} (t)) f (t) dt`, a Bochner
-integral (junk value `0` when the integrand is not integrable). Synopsis 15.3, GAPS entry 15.2.
+integral (junk value `0` when the integrand is not integrable). GAPS 15.2, Synopsis 15.3.
 Debnath–Bhatta, (19.2.4), p. 597. -/
 @[expose]
 def waveletTransform (ψ f : ℝ → ℂ) (a b : ℝ) : ℂ :=
@@ -67,7 +69,7 @@ Synopsis 15.1; Debnath–Bhatta, (19.2.8), p. 598. GAPS 15.1. -/
 def waveletAdmissibility (ψ : Lp ℂ 2 (volume : Measure ℝ)) : ℝ≥0∞ :=
   ∫⁻ ξ, ‖((𝓕 ψ : Lp ℂ 2 (volume : Measure ℝ)) : ℝ → ℂ) ξ‖ₑ ^ 2 / ‖ξ‖ₑ
 
-/-- The defining formula of `waveletAdmissibility`. GAPS and Synopsis 15.1. -/
+/-- The defining formula of `waveletAdmissibility`. GAPS 15.1, Synopsis 15.1. -/
 theorem waveletAdmissibility_def (ψ : Lp ℂ 2 (volume : Measure ℝ)) :
     waveletAdmissibility ψ =
       ∫⁻ ξ, ‖((𝓕 ψ : Lp ℂ 2 (volume : Measure ℝ)) : ℝ → ℂ) ξ‖ₑ ^ 2 / ‖ξ‖ₑ := rfl
@@ -77,9 +79,20 @@ theorem waveletAdmissibility_def (ψ : Lp ℂ 2 (volume : Measure ℝ)) :
 def IsWavelet (ψ : Lp ℂ 2 (volume : Measure ℝ)) : Prop :=
   waveletAdmissibility ψ < ⊤
 
-/-- The defining property of `IsWavelet`. GAPS and Synopsis 15.1. -/
+/-- The defining property of `IsWavelet`. GAPS 15.1, Synopsis 15.1. -/
 theorem isWavelet_iff (ψ : Lp ℂ 2 (volume : Measure ℝ)) :
     IsWavelet ψ ↔ waveletAdmissibility ψ < ⊤ := Iff.rfl
+
+/-- For `ψ ∈ L¹ ∩ L²`, the admissibility constant is computed from the `L¹` Fourier transform:
+`C_ψ = ∫⁻ |𝓕 ψ (ξ)|² / |ξ| dξ`. Uses TauCeti's `Integrable.coeFn_fourier_toLp`. GAPS 15.1,
+Synopsis 15.1; Debnath–Bhatta, (19.2.8), p. 598. -/
+theorem waveletAdmissibility_toLp_eq_lintegral {ψ : ℝ → ℂ} (h1 : Integrable ψ)
+    (h2 : MemLp ψ 2) :
+    waveletAdmissibility (h2.toLp ψ) = ∫⁻ ξ, ‖𝓕 ψ ξ‖ₑ ^ 2 / ‖ξ‖ₑ := by
+  rw [waveletAdmissibility_def]
+  refine lintegral_congr_ae ?_
+  filter_upwards [h1.coeFn_fourier_toLp h2] with ξ hξ
+  rw [hξ]
 
 /-- The Haar wavelet `1_{[0,1/2)} - 1_{[1/2,1)}`. Synopsis 15.7; Debnath–Bhatta, Example
 19.2.1, p. 594. GAPS 15.7. -/
@@ -87,12 +100,12 @@ theorem isWavelet_iff (ψ : Lp ℂ 2 (volume : Measure ℝ)) :
 def haarWavelet (t : ℝ) : ℂ :=
   (Set.Ico (0 : ℝ) (1 / 2)).indicator 1 t - (Set.Ico (1 / 2 : ℝ) 1).indicator 1 t
 
-/-- The defining formula of `haarWavelet`. GAPS and Synopsis 15.7. -/
+/-- The defining formula of `haarWavelet`. GAPS 15.7, Synopsis 15.7. -/
 theorem haarWavelet_def (t : ℝ) :
     haarWavelet t =
       (Set.Ico (0 : ℝ) (1 / 2)).indicator 1 t - (Set.Ico (1 / 2 : ℝ) 1).indicator 1 t := rfl
 
-/-- The Mexican hat wavelet `(1 - t²) e^{-t²/2}`. Synopsis 15.8, GAPS entry 15.7(ii).
+/-- The Mexican hat wavelet `(1 - t²) e^{-t²/2}`. GAPS 15.7(ii), Synopsis 15.8.
 Debnath–Bhatta, §19.5, Exercise 2(b), p. 612. -/
 @[expose]
 def mexicanHat (t : ℝ) : ℂ :=
@@ -102,7 +115,7 @@ def mexicanHat (t : ℝ) : ℂ :=
 theorem mexicanHat_def (t : ℝ) : mexicanHat t = ((1 - t ^ 2) * Real.exp (-(t ^ 2) / 2) : ℝ) :=
   rfl
 
-/-- The Morlet function `e^{i ω₀ t - t²/2}` (not admissible). Synopsis 15.9, GAPS entry 15.7(iii).
+/-- The Morlet function `e^{i ω₀ t - t²/2}` (not admissible). GAPS 15.7(iii), Synopsis 15.9.
 Debnath–Bhatta, §19.5, Exercise 2(c), p. 613. -/
 @[expose]
 def morlet (ω₀ t : ℝ) : ℂ :=
@@ -122,18 +135,23 @@ theorem morletCorrected_def (ω₀ t : ℝ) :
     morletCorrected ω₀ t = (exp (I * ω₀ * t) - exp (-(ω₀ : ℂ) ^ 2 / 2)) * exp (-(t : ℂ) ^ 2 / 2) :=
   rfl
 
-/-- The wavelet family at `(a, b) = (1, 0)` is `ψ` itself. GAPS and Synopsis 15.2. -/
+/-- The wavelet family at `(a, b) = (1, 0)` is `ψ` itself. GAPS 15.2, Synopsis 15.2. -/
 @[simp]
 theorem waveletDilate_one_zero (ψ : ℝ → ℂ) : waveletDilate ψ 1 0 = ψ := by
   funext t
   simp [waveletDilate_def]
 
-/-- At `a = 0` the wavelet family is the junk value `0`. GAPS and Synopsis 15.2. -/
+/-- At `a = 0` the wavelet family is the junk value `0`. GAPS 15.2, Synopsis 15.2. -/
 @[simp]
 theorem waveletDilate_zero_left (ψ : ℝ → ℂ) (b t : ℝ) : waveletDilate ψ 0 b t = 0 := by
   simp [waveletDilate_def]
 
-/-- The pointwise modulus of the wavelet family. GAPS and Synopsis 15.2. -/
+/-- At `a = 0` the wavelet transform is the junk value `0`. GAPS 15.2, Synopsis 15.3. -/
+@[simp]
+theorem waveletTransform_zero_left (ψ f : ℝ → ℂ) (b : ℝ) : waveletTransform ψ f 0 b = 0 := by
+  simp [waveletTransform_def, waveletDilate_zero_left]
+
+/-- The pointwise modulus of the wavelet family. GAPS 15.2, Synopsis 15.2. -/
 theorem norm_waveletDilate (ψ : ℝ → ℂ) (a b t : ℝ) :
     ‖waveletDilate ψ a b t‖ = |a| ^ (-(1 / 2 : ℝ)) * ‖ψ ((t - b) / a)‖ := by
   rw [waveletDilate_def, norm_mul, Complex.norm_real, Real.norm_eq_abs,

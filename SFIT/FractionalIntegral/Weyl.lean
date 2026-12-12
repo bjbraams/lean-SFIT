@@ -6,6 +6,7 @@ Authors: Bastiaan J Braams
 module
 
 public import SFIT.FractionalIntegral.Basic
+public import SFIT.FractionalIntegral.Semigroup
 public import SFIT.FractionalIntegral.WeylConvergence
 
 import TauCeti.Analysis.SpecialFunctions.Gamma.IntegralComplexRate
@@ -21,19 +22,16 @@ import Mathlib.MeasureTheory.Measure.Haar.OfBasis
 /-!
 # The Weyl fractional integral
 
-For `f` on `(0, ∞)` and `0 < re α`, `I^α_- f (x) = Γ(α)⁻¹ ∫_0^∞ t^{α-1} f (x + t) dt`.
+For `f` on `(0, ∞)` and `0 < re α`, `I^α_- f (x) = Γ(α)⁻¹ ∫_0^∞ t^{α-1} f (x + t) dt`. The
+convergence criteria of GAPS entry 13.4(i) are in `SFIT.FractionalIntegral.WeylConvergence`.
 
 ## Main results
 
-* `ae_integrableOn_weylIntegrand`: absolute convergence for a.e. `x > a` when the weighted
-  integral converges (GAPS entry 13.4(i)).
-* `lintegral_weylIntegrand_eq_top`: divergence on `(a, ∞)` when the weighted integral diverges
-  (GAPS entry 13.4(i)).
 * `weylIntegral_weylIntegral`: the semigroup law under absolute convergence (13.4(ii)).
 * `weylIntegral_eq_riemannLiouvilleIntegral_inv`: the inversion `y ↦ 1/y` relating `I^α_-` and
   `I^α_{0+}` (13.4(iii)).
-* `integral_mul_riemannLiouvilleIntegral_eq`: the duality `∫ f I^α_+ φ = ∫ φ I^α_- f`
-  (13.4(iv)).
+* `integral_mul_riemannLiouvilleIntegral_eq_integral_mul_weylIntegral`: the duality
+  `∫ f I^α_+ φ = ∫ φ I^α_- f` (13.4(iv)), for every complex order.
 * `weylIntegral_exp`, `weylIntegral_cpow_neg`: the exponential and power examples (13.4(v)),
   proved from TauCeti's complex Gamma and Beta integrals
   `Complex.integral_cpow_mul_exp_neg_mul_Ioi_of_re_pos` and `Complex.integral_cpow_mul_add_cpow`.
@@ -108,22 +106,8 @@ omit [CompleteSpace E] in
 private theorem integral_weyl_shift (α : ℂ) (x : ℝ) (f : ℝ → E) :
     ∫ t in Ioi 0, ((t : ℝ) : ℂ) ^ (α - 1) • f (x + t) =
       ∫ y in Ioi x, ((y - x : ℝ) : ℂ) ^ (α - 1) • f y := by
-  have himg : (fun t : ℝ ↦ x + t) '' Ioi 0 = Ioi x := by
-    ext y
-    constructor
-    · rintro ⟨t, ht, rfl⟩
-      rw [mem_Ioi] at ht ⊢
-      linarith
-    · intro hy
-      rw [mem_Ioi] at hy
-      exact ⟨y - x, by rw [mem_Ioi]; linarith, add_sub_cancel x y⟩
-  have hinj : InjOn (fun t : ℝ ↦ x + t) (Ioi 0) := fun _ _ _ _ h => add_left_cancel h
-  rw [← himg]
-  simpa [abs_one, one_smul, add_sub_cancel_left] using
-    (integral_image_eq_integral_abs_deriv_smul (f := fun t : ℝ ↦ x + t)
-      (f' := fun _ ↦ (1 : ℝ)) measurableSet_Ioi
-      (fun t _ ↦ ((hasDerivAt_id t).const_add x).hasDerivWithinAt (s := Ioi 0)) hinj
-      (fun y ↦ ((y - x : ℝ) : ℂ) ^ (α - 1) • f y)).symm
+  rw [← setIntegral_Ioi_comp_add x]
+  simp only [add_sub_cancel_left]
 
 /-- The shear `(t, s) ↦ (s, t + s)` on the plane. It sends the open quadrant onto the triangle
 `0 < s < u`. GAPS entry 13.4; synopsis 13.4. -/
@@ -283,73 +267,84 @@ private theorem integral_weylTriangleKernel_beta {α β : ℂ} (hα : 0 < α.re)
     filter_upwards [ae_restrict_mem measurableSet_Ioi] with u hu using hpt u hu
   rw [integral_congr_ae hcongr, integral_smul]
 
+/-- The shear `(s, u) ↦ (u, s + u)` is measure preserving on `ℝ²`. GAPS 13.4, Synopsis 13.4. -/
+private theorem measurePreserving_weylShear :
+    MeasurePreserving (⇑weylShear) (volume.prod volume) (volume.prod volume) :=
+  (measurePreserving_prod_add_swap_right (volume : Measure ℝ) volume).congr
+    weylShear.measurable (ae_of_all _ fun p ↦ by simp [weylShear_apply])
+
+/-- The restriction of `volume.restrict (Ioi 0)` squared to the open quadrant. GAPS 13.4,
+Synopsis 13.4. -/
+private theorem restrict_Ioi_prod_restrict_Ioi :
+    (volume.restrict (Ioi (0 : ℝ))).prod (volume.restrict (Ioi (0 : ℝ))) =
+      (volume.prod volume).restrict (Ioi 0 ×ˢ Ioi 0) := by
+  rw [Measure.prod_restrict]
+
 omit [CompleteSpace E] in
-/-- Shearing identifies the quadrant integrand `t^{α-1} s^{β-1} • f(x + t + s)` with the triangle
-kernel, and preserves the integral. GAPS entry 13.4; synopsis 13.4. -/
-private theorem integral_weylQuadrant_eq_triangle {α β : ℂ} {x : ℝ} {f : ℝ → E}
+/-- On the open quadrant, the triangle integrand composed with the shear is the quadrant
+integrand `t^{α-1} s^{β-1} • f(x + t + s)`. GAPS 13.4, Synopsis 13.4. -/
+private theorem weylTriangle_comp_weylShear_eqOn (α β : ℂ) (x : ℝ) (f : ℝ → E) :
+    EqOn ((fun p : ℝ × ℝ ↦ weylTriangleKernel α β p • f (x + p.2)) ∘ ⇑weylShear)
+      (fun p : ℝ × ℝ ↦
+        (((p.1 : ℝ) : ℂ) ^ (α - 1) * ((p.2 : ℝ) : ℂ) ^ (β - 1)) • f (x + p.1 + p.2))
+      (Ioi 0 ×ˢ Ioi 0) := by
+  intro p hp
+  rw [mem_prod, mem_Ioi, mem_Ioi] at hp
+  have hc : 0 < (weylShear p).1 ∧ (weylShear p).1 < (weylShear p).2 := by
+    rw [weylShear_apply]
+    exact ⟨hp.2, lt_add_of_pos_left _ hp.1⟩
+  simp only [Function.comp_apply, weylTriangleKernel]
+  rw [ite_eq_left hc]
+  simp [weylShear_apply, add_sub_cancel_right, add_assoc]
+
+omit [CompleteSpace E] in
+/-- Shearing carries integrability of the triangle integrand to the quadrant integrand
+`t^{α-1} s^{β-1} • f(x + t + s)`. GAPS 13.4, Synopsis 13.4. -/
+private theorem integrable_weylQuadrant {α β : ℂ} {x : ℝ} {f : ℝ → E}
     (hH : Integrable (fun p : ℝ × ℝ ↦ weylTriangleKernel α β p • f (x + p.2))
       ((volume.restrict (Ioi 0)).prod (volume.restrict (Ioi 0)))) :
     Integrable (fun p : ℝ × ℝ ↦
         (((p.1 : ℝ) : ℂ) ^ (α - 1) * ((p.2 : ℝ) : ℂ) ^ (β - 1)) • f (x + p.1 + p.2))
-      ((volume.restrict (Ioi 0)).prod (volume.restrict (Ioi 0))) ∧
+      ((volume.restrict (Ioi 0)).prod (volume.restrict (Ioi 0))) := by
+  rw [restrict_Ioi_prod_restrict_Ioi] at hH ⊢
+  have hHquad : IntegrableOn (fun p : ℝ × ℝ ↦ weylTriangleKernel α β p • f (x + p.2))
+      (Ioi 0 ×ˢ Ioi 0) (volume.prod volume) := hH
+  have htri : IntegrableOn (fun p : ℝ × ℝ ↦ weylTriangleKernel α β p • f (x + p.2))
+      (weylShear '' (Ioi 0 ×ˢ Ioi 0)) (volume.prod volume) := by
+    rw [weylShear_image_Ioi]
+    exact hHquad.mono_set fun p hp ↦ ⟨hp.1, hp.1.trans hp.2⟩
+  exact ((measurePreserving_weylShear.integrableOn_image
+    weylShear.measurableEmbedding).mp htri).congr_fun (weylTriangle_comp_weylShear_eqOn α β x f)
+      (measurableSet_Ioi.prod measurableSet_Ioi)
+
+omit [CompleteSpace E] in
+/-- Shearing identifies the integral of the triangle integrand with that of the quadrant
+integrand `t^{α-1} s^{β-1} • f(x + t + s)`. GAPS 13.4, Synopsis 13.4. -/
+private theorem integral_weylTriangle_eq_integral_weylQuadrant (α β : ℂ) (x : ℝ) (f : ℝ → E) :
     ∫ p, weylTriangleKernel α β p • f (x + p.2)
         ∂((volume.restrict (Ioi 0)).prod (volume.restrict (Ioi 0))) =
       ∫ p, (((p.1 : ℝ) : ℂ) ^ (α - 1) * ((p.2 : ℝ) : ℂ) ^ (β - 1)) • f (x + p.1 + p.2)
         ∂((volume.restrict (Ioi 0)).prod (volume.restrict (Ioi 0))) := by
-  set μ := volume.restrict (Ioi (0 : ℝ)) with hμdef
   set H : ℝ × ℝ → E := fun p ↦ weylTriangleKernel α β p • f (x + p.2)
-  set G : ℝ × ℝ → E := fun p ↦
-    (((p.1 : ℝ) : ℂ) ^ (α - 1) * ((p.2 : ℝ) : ℂ) ^ (β - 1)) • f (x + p.1 + p.2)
-  set quad : Set (ℝ × ℝ) := Ioi 0 ×ˢ Ioi 0 with hquad
-  set tri : Set (ℝ × ℝ) := {p | 0 < p.1 ∧ p.1 < p.2}
-  have hμ : μ.prod μ = (volume.prod volume).restrict quad := by
-    rw [hμdef, hquad, Measure.prod_restrict]
-  have hHquad : IntegrableOn H quad (volume.prod volume) := by
-    rw [IntegrableOn, ← hμ]; exact hH
-  have hsub : tri ⊆ quad := fun p hp ↦ ⟨hp.1, hp.1.trans hp.2⟩
-  have htri : IntegrableOn H tri (volume.prod volume) := hHquad.mono_set hsub
-  have hmp : MeasurePreserving (⇑weylShear) (volume.prod volume) (volume.prod volume) :=
-    (measurePreserving_prod_add_swap_right (volume : Measure ℝ) volume).congr
-      weylShear.measurable (ae_of_all _ fun p ↦ by simp [weylShear_apply])
-  have hOn : IntegrableOn (H ∘ ⇑weylShear) quad (volume.prod volume) :=
-    (hmp.integrableOn_image weylShear.measurableEmbedding (s := quad)).mp
-      (by rwa [weylShear_image_Ioi])
-  have heq : EqOn (H ∘ ⇑weylShear) G quad := by
+  have hset : MeasurableSet (Ioi (0 : ℝ) ×ˢ Ioi (0 : ℝ)) :=
+    measurableSet_Ioi.prod measurableSet_Ioi
+  have hzero : ∀ p ∈ (Ioi 0 ×ˢ Ioi 0) \ {p : ℝ × ℝ | 0 < p.1 ∧ p.1 < p.2}, H p = 0 := by
     intro p hp
-    rw [mem_prod, mem_Ioi, mem_Ioi] at hp
-    have hlt : p.2 < p.1 + p.2 := lt_add_of_pos_left _ hp.1
-    have hc : 0 < (weylShear p).1 ∧ (weylShear p).1 < (weylShear p).2 := by
-      rw [weylShear_apply]; exact ⟨hp.2, hlt⟩
-    simp only [Function.comp_apply, H, G, weylTriangleKernel]
-    rw [ite_eq_left hc]
-    simp [weylShear_apply, add_sub_cancel_right, add_assoc]
-  refine ⟨?_, ?_⟩
-  · have hGquad : IntegrableOn G quad (volume.prod volume) :=
-      hOn.congr_fun heq (measurableSet_Ioi.prod measurableSet_Ioi)
-    rwa [IntegrableOn, ← hμ] at hGquad
-  · have hzero : ∀ p ∈ quad \ tri, H p = 0 := by
-      intro p hp
-      have hnot : ¬ (0 < p.1 ∧ p.1 < p.2) := hp.2
-      simp [H, weylTriangleKernel, ite_eq_right hnot, zero_smul]
-    have hint := hmp.setIntegral_image_emb weylShear.measurableEmbedding H quad
-    rw [weylShear_image_Ioi] at hint
-    have hset : MeasurableSet quad := by rw [hquad]; exact measurableSet_Ioi.prod measurableSet_Ioi
-    have hHtri :
-        ∫ p in quad, H p ∂(volume.prod volume) = ∫ p in tri, H p ∂(volume.prod volume) :=
-      setIntegral_eq_of_subset_of_forall_sdiff_eq_zero hset hsub hzero
-    have hHG : ∫ p in quad, (H ∘ ⇑weylShear) p ∂(volume.prod volume) =
-        ∫ p in quad, G p ∂(volume.prod volume) := setIntegral_congr_fun hset heq
-    calc ∫ p, H p ∂(μ.prod μ) = ∫ p in quad, H p ∂(volume.prod volume) := by rw [← hμ]
-      _ = ∫ p in tri, H p ∂(volume.prod volume) := hHtri
-      _ = ∫ p in quad, (H ∘ ⇑weylShear) p ∂(volume.prod volume) := hint
-      _ = ∫ p in quad, G p ∂(volume.prod volume) := hHG
-      _ = ∫ p, G p ∂(μ.prod μ) := by rw [← hμ]
+    have hnot : ¬ (0 < p.1 ∧ p.1 < p.2) := hp.2
+    simp [H, weylTriangleKernel, ite_eq_right hnot, zero_smul]
+  have hint := measurePreserving_weylShear.setIntegral_image_emb weylShear.measurableEmbedding H
+    (Ioi 0 ×ˢ Ioi 0)
+  rw [weylShear_image_Ioi] at hint
+  have hsub : {p : ℝ × ℝ | 0 < p.1 ∧ p.1 < p.2} ⊆ Ioi 0 ×ˢ Ioi 0 :=
+    fun p hp ↦ ⟨hp.1, hp.1.trans hp.2⟩
+  rw [restrict_Ioi_prod_restrict_Ioi,
+    setIntegral_eq_of_subset_of_forall_sdiff_eq_zero hset hsub hzero, hint]
+  exact setIntegral_congr_fun hset (weylTriangle_comp_weylShear_eqOn α β x f)
 
 omit [CompleteSpace E] in
 /-- For each `t > 0`, the inner integral in `s` is `Γ(β)` times the order-`β` Weyl integrand.
 GAPS entry 13.4; synopsis 13.4. -/
-private theorem integral_weylProduct_inner {α β : ℂ} (hβ : 0 < β.re) {t x : ℝ} (_ht : 0 < t)
-    (f : ℝ → E) :
+private theorem integral_weylProduct_inner {α β : ℂ} (hβ : 0 < β.re) (t x : ℝ) (f : ℝ → E) :
     ∫ s in Ioi 0, (((t : ℝ) : ℂ) ^ (α - 1) * ((s : ℝ) : ℂ) ^ (β - 1)) • f (x + t + s) =
       (Complex.Gamma β) • (((t : ℝ) : ℂ) ^ (α - 1) • weylIntegral β f (x + t)) := by
   rw [weylIntegral_def]
@@ -381,7 +376,8 @@ theorem weylIntegral_weylIntegral {α β : ℂ} (hα : 0 < α.re) (hβ : 0 < β.
   set G : ℝ × ℝ → E := fun p ↦
     (((p.1 : ℝ) : ℂ) ^ (α - 1) * ((p.2 : ℝ) : ℂ) ^ (β - 1)) • f (x + p.1 + p.2)
   have hH := integrable_weylTriangleKernel_smul hα hβ hm hf
-  obtain ⟨hG, hInt⟩ := integral_weylQuadrant_eq_triangle (f := f) hH
+  have hG := integrable_weylQuadrant (f := f) hH
+  have hInt := integral_weylTriangle_eq_integral_weylQuadrant α β x f
   have hBeta := integral_weylTriangleKernel_beta hα hβ f hH
   have hOuter : ∫ p, G p ∂(μ.prod μ) =
       (Complex.Gamma β) •
@@ -390,9 +386,9 @@ theorem weylIntegral_weylIntegral {α β : ℂ} (hα : 0 < α.re) (hβ : 0 < β.
     have hpt : (fun t ↦ ∫ s, G (t, s) ∂μ) =ᵐ[μ] fun t ↦
         (Complex.Gamma β) • (((t : ℝ) : ℂ) ^ (α - 1) • weylIntegral β f (x + t)) := by
       filter_upwards [ae_restrict_mem measurableSet_Ioi] with t ht
-      simpa [G] using integral_weylProduct_inner hβ ht f
+      simpa [G] using integral_weylProduct_inner (α := α) hβ t x f
     rw [integral_congr_ae hpt, integral_smul]
-  have hαβ : 0 < (α + β).re := by simp; linarith
+  have hαβ : 0 < (α + β).re := by rw [Complex.add_re]; linarith
   rw [weylIntegral_def, weylIntegral_def]
   have hback : ∫ t in Ioi 0, ((t : ℝ) : ℂ) ^ (α - 1) • weylIntegral β f (x + t) =
       (Complex.Gamma β)⁻¹ • ∫ p, G p ∂(μ.prod μ) := by
@@ -543,17 +539,17 @@ private theorem integral_dualityKernel_snd_of_not_pos {α : ℂ} {f φ : ℝ →
   · exact absurd h.1 hy'
   · simp [dualityKernel, h]
 
-/-- Duality of the left and right integrals on the half-line: if the triangle integrand
-`‖f(x)‖ (x - y)^{re α - 1} ‖φ(y)‖` is integrable on `{0 < y < x}`, then
-`∫_0^∞ f(x) I^α_{0+} φ(x) dx = ∫_0^∞ φ(x) I^α_- f(x) dx`. Synopsis 13.4; GAPS entry 13.4(iv);
-Rubin, (2.2.10), p. 42. -/
-theorem integral_mul_riemannLiouvilleIntegral_eq {α : ℂ} (hα : 0 < α.re) {f φ : ℝ → ℂ}
+/-- Duality of the left and right integrals on the half-line: for every complex `α`, if the
+triangle integrand `‖f(x)‖ (x - y)^{re α - 1} ‖φ(y)‖` is integrable on `{0 < y < x}`, then
+`∫_0^∞ f(x) I^α_{0+} φ(x) dx = ∫_0^∞ φ(x) I^α_- f(x) dx`. GAPS 13.4(iv), Synopsis 13.4; Rubin,
+(2.2.10), p. 42. -/
+theorem integral_mul_riemannLiouvilleIntegral_eq_integral_mul_weylIntegral {α : ℂ}
+    {f φ : ℝ → ℂ}
     (hfm : AEStronglyMeasurable f) (hφm : AEStronglyMeasurable φ)
     (h : IntegrableOn (fun p : ℝ × ℝ ↦ ‖f p.1‖ * (p.1 - p.2) ^ (α.re - 1) * ‖φ p.2‖)
       {p | 0 < p.2 ∧ p.2 < p.1}) :
     ∫ x in Ioi 0, f x * riemannLiouvilleIntegral α 0 φ x =
       ∫ x in Ioi 0, φ x * weylIntegral α f x := by
-  have _hα : 0 < α.re := hα
   have hG := integrable_dualityKernel hfm hφm h
   have hL : ∫ x in Ioi 0, f x * riemannLiouvilleIntegral α 0 φ x =
       (Complex.Gamma α)⁻¹ * ∫ x, ∫ y, dualityKernel α f φ (x, y) := by
@@ -607,7 +603,7 @@ theorem weylIntegral_cpow_neg {α μ : ℂ} (hα : 0 < α.re) (hαμ : α.re < �
     (hx : 0 < x) :
     weylIntegral α (fun y ↦ ((y : ℝ) : ℂ) ^ (-μ)) x =
       Complex.Gamma (μ - α) / Complex.Gamma μ * ((x : ℝ) : ℂ) ^ (α - μ) := by
-  have hb : 0 < (μ - α).re := by simp; linarith
+  have hb : 0 < (μ - α).re := by rw [Complex.sub_re]; linarith
   have h := Complex.integral_cpow_mul_add_cpow hα hb hx
   rw [show α + (μ - α) = μ by ring, show -(μ - α) = α - μ by ring] at h
   rw [weylIntegral_def, smul_eq_mul]

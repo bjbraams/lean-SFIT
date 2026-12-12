@@ -42,18 +42,18 @@ namespace SFIT.Laplace
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] [CompleteSpace E]
 
-/-- **Strip of convergence** (Doetsch, Chapter 24, p. 155): if the two-sided Laplace integral
-converges at `s₁` and `s₂`, it converges at every `s` with `re s₁ < re s < re s₂`. Synopsis
-4.11(i). GAPS 4.11. -/
+/-- **Strip of convergence**: if the two-sided Laplace integral converges at `s₁` and `s₂`, it
+converges at every `s` with `re s₁ < re s < re s₂`. GAPS 4.11, Synopsis 4.11(i); Doetsch, Chapter
+24, p. 155. -/
 theorem TwoSidedLaplaceConvergent.of_re_mem_Ioo {f : ℝ → E} {s₁ s₂ s : ℂ}
     (h₁ : TwoSidedLaplaceConvergent f s₁) (h₂ : TwoSidedLaplaceConvergent f s₂)
     (hs : s.re ∈ Ioo s₁.re s₂.re) : TwoSidedLaplaceConvergent f s :=
   ⟨h₁.1.of_re_lt hs.1, h₂.2.of_re_lt (by simpa using hs.2)⟩
 
 omit [CompleteSpace E] in
-/-- **Fourier form of the two-sided transform** (Doetsch, formula (24.13), p. 156): if
-`e^{-xt} f(t)` is integrable on `ℝ`, then `𝓛_II f (x + 2πiξ) = 𝓕 [e^{-xt} f(t)] (ξ)`, Mathlib's
-Fourier transform. Synopsis 4.11(ii). GAPS 4.11. -/
+/-- **Fourier form of the two-sided transform**: if `e^{-xt} f(t)` is integrable on `ℝ`, then
+`𝓛_II f (x + 2πiξ) = 𝓕 [e^{-xt} f(t)] (ξ)`, Mathlib's Fourier transform. GAPS 4.11,
+Synopsis 4.11(ii); Doetsch, formula (24.13), p. 156. -/
 theorem twoSidedLaplace_eq_fourier {f : ℝ → E} {x : ℝ}
     (hf : Integrable (fun t ↦ Real.exp (-(x * t)) • f t)) (ξ : ℝ) :
     twoSidedLaplace f (x + 2 * π * ξ * I) = 𝓕 (fun t ↦ Real.exp (-(x * t)) • f t) ξ := by
@@ -86,21 +86,10 @@ theorem twoSidedLaplace_eq_fourier {f : ℝ → E} {x : ℝ}
     intervalIntegral.integral_Iic_add_Ioi hg.integrableOn hg.integrableOn,
     Real.fourier_real_eq_integral_exp_smul]
 
-omit [NormedAddCommGroup E] [NormedSpace ℂ E] [CompleteSpace E] in
-/-- A function integrable on `(0, ∞)` and zero on `(-∞, 0)` is integrable on `ℝ`.
-GAPS.md entry 4.16. Synopsis 4.16. -/
-theorem integrable_of_integrableOn_Ioi_of_zero_Iio
-    {F : Type*} [NormedAddCommGroup F] {φ : ℝ → F}
-    (hpos : IntegrableOn φ (Ioi 0)) (hneg : ∀ t, t < 0 → φ t = 0) : Integrable φ := by
-  have hIci : IntegrableOn φ (Ici 0) := by rwa [integrableOn_Ici_iff_integrableOn_Ioi]
-  have hIio : IntegrableOn φ (Iio 0) :=
-    integrableOn_zero.congr_fun (fun t ht ↦ (hneg t (mem_Iio.mp ht)).symm) measurableSet_Iio
-  rw [← integrableOn_univ, ← Iio_union_Ici]
-  exact hIio.union hIci
-
-/-- **Parseval's identity for the two-sided transform** (Doetsch, Theorem 31.7, pp. 210–211): if
-`e^{-xt} f(t)` is integrable and `e^{-2xt} |f(t)|²` is integrable on `ℝ`, then
-`∫ e^{-2xt} |f(t)|² dt = ∫ |𝓛_II f (x + 2πiξ)|² dξ`. Synopsis 4.16. GAPS 4.11. -/
+/-- **Parseval's identity for the two-sided transform**: if `e^{-xt} f(t)` is integrable and
+`e^{-2xt} |f(t)|²` is integrable on `ℝ`, then
+`∫ e^{-2xt} |f(t)|² dt = ∫ |𝓛_II f (x + 2πiξ)|² dξ`. GAPS 4.11, Synopsis 4.16; Doetsch,
+Theorem 31.7, pp. 210–211. -/
 theorem integral_norm_sq_twoSidedLaplace {f : ℝ → ℂ} {x : ℝ}
     (h₁ : Integrable (fun t ↦ Real.exp (-(x * t)) • f t))
     (h₂ : Integrable (fun t ↦ Real.exp (-(2 * x * t)) * ‖f t‖ ^ 2)) :
@@ -139,8 +128,8 @@ theorem integral_norm_sq_twoSidedLaplace {f : ℝ → ℂ} {x : ℝ}
   rw [hL, hsq, hR]
 
 /-- If `e^{-2x₂t} |f(t)|²` is integrable on `(0, ∞)`, the one-sided Laplace integral converges
-absolutely for `re s > x₂` (Cauchy–Schwarz; Doetsch, Theorem 31.8, p. 212). Synopsis 4.16.
-GAPS 4.11. -/
+absolutely for `re s > x₂` (Cauchy–Schwarz; Doetsch, Theorem 31.8, p. 212). GAPS 4.11,
+Synopsis 4.16. -/
 theorem laplaceIntegrable_of_integrableOn_sq {f : ℝ → ℂ} {x₂ : ℝ}
     (hm : AEStronglyMeasurable f (volume.restrict (Ioi 0)))
     (h : IntegrableOn (fun t ↦ Real.exp (-(2 * x₂ * t)) * ‖f t‖ ^ 2) (Ioi 0)) {s : ℂ}
@@ -184,8 +173,8 @@ theorem laplaceIntegrable_of_integrableOn_sq {f : ℝ → ℂ} {x₂ : ℝ}
   rw [← neg_add, ← add_mul, hsum]
 
 omit [NormedAddCommGroup E] [NormedSpace ℂ E] [CompleteSpace E] in
-/-- A larger exponential weight stays integrable on `(0, ∞)` when `x₂ < x`.
-GAPS.md entry 4.16. Synopsis 4.16. -/
+/-- A larger exponential weight stays integrable on `(0, ∞)` when `x₂ < x`. GAPS 4.16,
+Synopsis 4.16. -/
 theorem integrableOn_exp_weight_sq_of_lt {f : ℝ → ℂ} {x₂ x : ℝ}
     (hm : AEStronglyMeasurable f (volume.restrict (Ioi 0)))
     (h : IntegrableOn (fun t ↦ Real.exp (-(2 * x₂ * t)) * ‖f t‖ ^ 2) (Ioi 0)) (hx : x₂ < x) :
@@ -209,9 +198,9 @@ theorem integrableOn_exp_weight_sq_of_lt {f : ℝ → ℂ} {x₂ x : ℝ}
     exact mul_le_mul_of_nonneg_right hexp (sq_nonneg _)
   exact hw
 
-/-- **Parseval's identity for the one-sided transform** (Doetsch, Theorem 31.8, p. 212): if
-`e^{-2x₂t} |f(t)|²` is integrable on `(0, ∞)` and `x > x₂`, then
-`∫₀^∞ e^{-2xt} |f(t)|² dt = ∫ |𝓛 f (x + 2πiξ)|² dξ`. Synopsis 4.16. GAPS 4.11. -/
+/-- **Parseval's identity for the one-sided transform**: if `e^{-2x₂t} |f(t)|²` is integrable on
+`(0, ∞)` and `x > x₂`, then `∫₀^∞ e^{-2xt} |f(t)|² dt = ∫ |𝓛 f (x + 2πiξ)|² dξ`. GAPS 4.11,
+Synopsis 4.16; Doetsch, Theorem 31.8, p. 212. -/
 theorem integral_norm_sq_laplace {f : ℝ → ℂ} {x₂ x : ℝ}
     (hm : AEStronglyMeasurable f (volume.restrict (Ioi 0)))
     (h : IntegrableOn (fun t ↦ Real.exp (-(2 * x₂ * t)) * ‖f t‖ ^ 2) (Ioi 0)) (hx : x₂ < x) :
@@ -227,11 +216,11 @@ theorem integral_norm_sq_laplace {f : ℝ → ℂ} {x₂ x : ℝ}
     dsimp
     rw [hkernel]
   have h₁ : Integrable (fun t ↦ Real.exp (-(x * t)) • f₀ t) := by
-    refine integrable_of_integrableOn_Ioi_of_zero_Iio
-      (hIoi.congr_fun (fun t ht ↦ ?_) measurableSet_Ioi) ?_
+    refine ((integrableOn_Ici_iff_integrableOn_Ioi).2
+      (hIoi.congr_fun (fun t ht ↦ ?_) measurableSet_Ioi)).integrable_of_forall_notMem_eq_zero ?_
     · simp [f₀, (mem_Ioi.mp ht).le]
     · intro t ht
-      simp [f₀, not_le_of_gt ht]
+      simp [f₀, not_le_of_gt (notMem_Ici.1 ht)]
   let w : ℝ → ℝ := fun t ↦ Real.exp (-(2 * x * t)) * ‖f t‖ ^ 2
   have hw : IntegrableOn w (Ioi 0) := integrableOn_exp_weight_sq_of_lt hm h hx
   have h₂ : Integrable (fun t ↦ Real.exp (-(2 * x * t)) * ‖f₀ t‖ ^ 2) := by
@@ -243,7 +232,8 @@ theorem integral_norm_sq_laplace {f : ℝ → ℂ} {x₂ x : ℝ}
     have hneg : ∀ t, t < 0 → φ t = 0 := by
       intro t ht
       simp [φ, f₀, indicator_of_notMem (notMem_Ici.mpr ht)]
-    exact integrable_of_integrableOn_Ioi_of_zero_Iio hpos hneg
+    exact ((integrableOn_Ici_iff_integrableOn_Ioi).2 hpos).integrable_of_forall_notMem_eq_zero
+      fun t ht ↦ hneg t (notMem_Ici.1 ht)
   have hP := integral_norm_sq_twoSidedLaplace h₁ h₂
   have hfun : (fun t ↦ Real.exp (-(2 * x * t)) * ‖f₀ t‖ ^ 2) =
       (Ici 0).indicator w := by

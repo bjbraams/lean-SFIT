@@ -12,8 +12,8 @@ import DLMF.Bessel.KMellin
 /-!
 # Mellin transform structure of the Kontorovich–Lebedev transform
 
-GAPS entry 11.8; synopsis 11.8. Sources: Yakubovich, (2.8)–(2.10), pp. 41–42 (Mellin transform
-of `K_{iτ}`, the Mellin–Parseval form of `𝓚`); DLMF 10.43.19.
+GAPS entry 11.8; synopsis 11.8. Sources: DLMF 10.43.19 (Mellin transform of `K_{iτ}`);
+Yakubovich (2.125) and Theorem 2.7 with (2.127), p. 63 (the Mellin–Parseval form of `𝓚`).
 
 The Mellin transform `∫₀^∞ K_{iτ}(x) x^{s-1} dx = 2^{s-2} Γ((s+iτ)/2) Γ((s-iτ)/2)`, `Re s > 0`, is
 lean-DLMF's `DLMF.Bessel.mellin_besselK` at the order `iτ`, transported through the realness of
@@ -32,9 +32,9 @@ open scoped Real
 
 namespace SFIT.IndexTransforms
 
-/-- **Mellin transform of the index kernel** (GAPS 11.8; synopsis 11.8; Yakubovich (2.8),
-p. 41; DLMF 10.43.19): for real `τ` and `Re s > 0`, the Mellin integral of `K_{iτ}` converges
-absolutely and `∫₀^∞ K_{iτ}(x) x^{s-1} dx = 2^{s-2} Γ((s+iτ)/2) Γ((s-iτ)/2)`. -/
+/-- **Mellin transform of the index kernel**: for real `τ` and `Re s > 0`, the Mellin integral of
+`K_{iτ}` converges absolutely and `∫₀^∞ K_{iτ}(x) x^{s-1} dx = 2^{s-2} Γ((s+iτ)/2) Γ((s-iτ)/2)`.
+GAPS 11.8, Synopsis 11.8; DLMF 10.43.19. -/
 theorem mellin_besselKIndex (τ : ℝ) {s : ℂ} (hs : 0 < s.re) :
     MellinConvergent (fun x => (besselKIndex τ x : ℂ)) s ∧
       mellin (fun x => (besselKIndex τ x : ℂ)) s =
@@ -53,14 +53,14 @@ theorem mellin_besselKIndex (τ : ℝ) {s : ℂ} (hs : 0 < s.re) :
       DLMF.Bessel.mellin_besselK hre]
     rw [mul_assoc, mul_assoc, mul_comm (Gamma ((s - _) / 2))]
 
-/-- **Mellin–Parseval form of the Kontorovich–Lebedev transform** (GAPS 11.8; synopsis 11.8;
-Yakubovich (2.10), p. 42): for `ν < 1` and `f ∈ L_{ν,1}` (`MellinConvergent f ν`),
+/-- **Mellin–Parseval form of the Kontorovich–Lebedev transform**: for `ν < 1` and `f ∈ L_{ν,1}`
+(`MellinConvergent f ν`),
 `𝓚f(τ) = (2πi)⁻¹ ∫_{ν-i∞}^{ν+i∞} 2^{-1-s} Γ((1-s+iτ)/2) Γ((1-s-iτ)/2) 𝓜f(s) ds`, written as an
 integral over `s = ν + it`, `t ∈ ℝ`. The integral converges absolutely because the Gamma product
-decays exponentially and `𝓜f` is bounded on the line; `hMf` is the convenience hypothesis of the
-GAPS shape. -/
+decays exponentially and `𝓜f` is bounded on the line, so no integrability of `𝓜f` on the line is
+assumed. GAPS 11.8, Synopsis 11.8; Yakubovich (2.125) and Theorem 2.7 with (2.127), p. 63. -/
 theorem kontorovichLebedev_eq_mellinInv {ν : ℝ} (hν : ν < 1) {f : ℝ → ℂ}
-    (hf : MellinConvergent f ν) (hMf : VerticalIntegrable (mellin f) ν) (τ : ℝ) :
+    (hf : MellinConvergent f ν) (τ : ℝ) :
     kontorovichLebedev f τ = 1 / (2 * π) * ∫ t : ℝ,
       2 ^ (-1 - (ν + t * I)) * Gamma ((1 - (ν + t * I) + τ * I) / 2) *
         Gamma ((1 - (ν + t * I) - τ * I) / 2) * mellin f (ν + t * I) := by

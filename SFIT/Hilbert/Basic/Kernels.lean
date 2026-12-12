@@ -43,25 +43,25 @@ Synopsis 8.7; Grafakos, (5.1.17), p. 317. GAPS 8.7. -/
 noncomputable def conjugatePoissonKernel (y x : ℝ) : ℝ :=
   π⁻¹ * (x / (x ^ 2 + y ^ 2))
 
-/-- The defining formula of `conjugatePoissonKernel`. GAPS and Synopsis 8.7. -/
+/-- The defining formula of `conjugatePoissonKernel`. GAPS 8.7, Synopsis 8.7. -/
 theorem conjugatePoissonKernel_def (y x : ℝ) :
     conjugatePoissonKernel y x = π⁻¹ * (x / (x ^ 2 + y ^ 2)) :=
   rfl
 
-/-- The conjugate Poisson kernel is odd in `x`. GAPS and Synopsis 8.7. -/
+/-- The conjugate Poisson kernel is odd in `x`. GAPS 8.7, Synopsis 8.7. -/
 @[simp]
 theorem conjugatePoissonKernel_neg_right (y x : ℝ) :
     conjugatePoissonKernel y (-x) = -conjugatePoissonKernel y x := by
   simp only [conjugatePoissonKernel, neg_sq, neg_div, mul_neg]
 
-/-- The conjugate Poisson kernel is even in `y`. GAPS and Synopsis 8.7. -/
+/-- The conjugate Poisson kernel is even in `y`. GAPS 8.7, Synopsis 8.7. -/
 @[simp]
 theorem conjugatePoissonKernel_neg_left (y x : ℝ) :
     conjugatePoissonKernel (-y) x = conjugatePoissonKernel y x := by
   simp only [conjugatePoissonKernel, neg_sq]
 
 /-- At `y = 0` the conjugate Poisson kernel is the Hilbert kernel `1/(πx)`.
-GAPS and Synopsis 8.7. -/
+GAPS 8.7, Synopsis 8.7. -/
 @[simp]
 theorem conjugatePoissonKernel_zero_left (x : ℝ) :
     conjugatePoissonKernel 0 x = π⁻¹ * x⁻¹ := by
@@ -71,20 +71,20 @@ theorem conjugatePoissonKernel_zero_left (x : ℝ) :
   · congr 1
     rw [sq, zero_pow two_ne_zero, add_zero, div_mul_cancel_right₀ hx]
 
-/-- The conjugate Poisson kernel vanishes at `x = 0`. GAPS and Synopsis 8.7. -/
+/-- The conjugate Poisson kernel vanishes at `x = 0`. GAPS 8.7, Synopsis 8.7. -/
 @[simp]
 theorem conjugatePoissonKernel_zero_right (y : ℝ) : conjugatePoissonKernel y 0 = 0 := by
   simp [conjugatePoissonKernel]
 
 /-- The relation `y Q_y(x) = x P_y(x)` between the conjugate Poisson kernel and the Poisson
-kernel `P_y = cauchyPDFReal 0 y`. GAPS and Synopsis 8.7. -/
+kernel `P_y = cauchyPDFReal 0 y`. GAPS 8.7, Synopsis 8.7. -/
 theorem mul_conjugatePoissonKernel (y : ℝ≥0) (x : ℝ) :
     (y : ℝ) * conjugatePoissonKernel y x = x * ProbabilityTheory.cauchyPDFReal 0 y x := by
   rw [conjugatePoissonKernel, ProbabilityTheory.cauchyPDFReal_def, sub_zero, div_eq_mul_inv]
   ring
 
 /-- Bridge to lean-DLMF: `Real.conjugatePoissonKernelLine x y t = Q_y(t - x)`.
-GAPS and Synopsis 8.4. -/
+GAPS 8.7, Synopsis 8.7. -/
 theorem conjugatePoissonKernel_sub_eq_conjugatePoissonKernelLine (x y t : ℝ) :
     conjugatePoissonKernel y (t - x) = Real.conjugatePoissonKernelLine x y t :=
   rfl

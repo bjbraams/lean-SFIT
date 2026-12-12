@@ -10,7 +10,7 @@ public import Mathlib.Analysis.Fourier.LpSpace
 /-!
 # The Hardy space `H²` of the upper half-plane, on the Fourier side
 
-`SFIT.Hilbert.upperHardyTwo` is the closed subspace of `L²(ℝ)` of the functions whose
+`SFIT.Hilbert.upperHardyTwo` is the subspace of `L²(ℝ)` of the functions whose
 (`L²`, Mathlib-normalized) Fourier transform vanishes almost everywhere on `(-∞, 0)`. By
 Titchmarsh's theorem (synopsis 8.8) these are the boundary values of the holomorphic functions
 `G` on the upper half-plane with `sup_{y > 0} ∫ |G(x + iy)|² dx < ∞`; the definition itself uses
@@ -49,7 +49,7 @@ noncomputable def upperHardyTwo : Submodule ℂ (Lp ℂ 2 (volume : Measure ℝ)
     rw [h₂, Pi.smul_apply, h₁ hξ, smul_zero]
 
 /-- Membership in `upperHardyTwo`: the `L²` Fourier transform vanishes a.e. on `(-∞, 0)`.
-GAPS and Synopsis 8.8. -/
+GAPS 8.8, Synopsis 8.8. -/
 theorem mem_upperHardyTwo {F : Lp ℂ 2 (volume : Measure ℝ)} :
     F ∈ upperHardyTwo ↔ ∀ᵐ ξ, ξ < 0 → Lp.fourierTransformₗᵢ ℝ ℂ F ξ = 0 :=
   Iff.rfl

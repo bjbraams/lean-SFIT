@@ -7,14 +7,24 @@ module
 
 public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
 public import SFIT.Radon.Basic.RadonTransform
-import SFIT.Radon.Explicit
 
 /-!
 # The Radon transform of radial data
 
-GAPS and Synopsis 13.11. Polar integration on the orthogonal hyperplane identifies
-`radonTransform_radial` with a quadratic Weyl integral in dimensions at least two.
-In dimension two this is the Abel transform. Rubin, Lemma 4.17, p. 135.
+Polar integration on the orthogonal hyperplane reduces the Radon transform of a radial function
+to a one-dimensional integral over `(|p|, ∞)`.
+
+## Main results
+
+* `radonTransform_radial`: for `dim E ≥ 2`,
+  `R f (θ, p) = |S^{n-2}| ∫_{|p|}^∞ (r² - p²)^{(n-3)/2} r f₀ (r) dr`.
+
+In the source this right side is the quadratic Weyl integral `π^{(n-1)/2} I^{(n-1)/2}_{-,2} f₀`,
+and the Abel transform for `n = 2`; the identification with
+`SFIT.FractionalIntegral.weylIntegralSq` and `SFIT.FractionalIntegral.abelTransform` is not
+formalized here.
+
+GAPS 13.11, Synopsis 13.11; Rubin, Lemma 4.17, p. 135.
 -/
 
 public noncomputable section
@@ -27,16 +37,8 @@ namespace SFIT.Radon
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
   [MeasurableSpace E] [BorelSpace E]
 
-omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
-/-- For unit `θ` and `y` orthogonal to `θ`, `‖p θ + y‖ = √(p² + ‖y‖²)`. GAPS and Synopsis 13.11. -/
-theorem norm_smul_add_eq_sqrt_of_mem_orthogonal {θ : E} (hθ : ‖θ‖ = 1) (p : ℝ) {y : E}
-    (hy : y ∈ (ℝ ∙ θ)ᗮ) :
-    ‖p • θ + y‖ = Real.sqrt (p ^ 2 + ‖y‖ ^ 2) := by
-  rw [← Real.sqrt_sq (norm_nonneg (p • θ + y)),
-    norm_smul_add_sq_of_mem_orthogonal hθ p hy]
-
 /-- The map `t ↦ √(p² + t²)` sends `(0, ∞)` onto `(|p|, ∞)`. GAPS and Synopsis 13.11. -/
-lemma sqrt_add_sq_image_Ioi (p : ℝ) :
+private lemma sqrt_add_sq_image_Ioi (p : ℝ) :
     (fun t : ℝ => Real.sqrt (p ^ 2 + t ^ 2)) '' Ioi 0 = Ioi |p| := by
   ext r
   constructor
@@ -61,7 +63,7 @@ lemma sqrt_add_sq_image_Ioi (p : ℝ) :
 
 /-- In positive dimension, `d` times the unit-ball volume is the sphere area
 `2 π^{d/2} / Γ(d/2)`. GAPS and Synopsis 13.11. -/
-lemma finrank_mul_volume_unitBall_eq_sphereArea {V : Type*} [NormedAddCommGroup V]
+private lemma finrank_mul_volume_unitBall_eq_sphereArea {V : Type*} [NormedAddCommGroup V]
     [InnerProductSpace ℝ V] [FiniteDimensional ℝ V] [MeasurableSpace V] [BorelSpace V]
     [Nontrivial V] :
     (Module.finrank ℝ V : ℝ) * (volume : Measure V).real (Metric.ball (0 : V) 1) =
@@ -70,13 +72,13 @@ lemma finrank_mul_volume_unitBall_eq_sphereArea {V : Type*} [NormedAddCommGroup 
   have hhalf : (0 : ℝ) < (Module.finrank ℝ V : ℝ) / 2 := by
     have hd : 0 < Module.finrank ℝ V := Module.finrank_pos
     positivity
-  rw [real_volume_unitBall (V := V), Real.Gamma_add_one hhalf.ne', Real.sqrt_eq_rpow,
+  rw [volume_real_unitBall (V := V), Real.Gamma_add_one hhalf.ne', Real.sqrt_eq_rpow,
     ← Real.rpow_mul_natCast Real.pi_nonneg]
   field_simp
   exact div_self (by exact_mod_cast (Module.finrank_pos (R := ℝ) (M := V)).ne')
 
 /-- Derivative of `t ↦ √(p² + t²)` at `ρ > 0`. GAPS and Synopsis 13.11. -/
-lemma hasDerivAt_sqrt_sq_add {p ρ : ℝ} (hρ : 0 < ρ) :
+private lemma hasDerivAt_sqrt_sq_add {p ρ : ℝ} (hρ : 0 < ρ) :
     HasDerivAt (fun t : ℝ => Real.sqrt (p ^ 2 + t ^ 2))
       (ρ / Real.sqrt (p ^ 2 + ρ ^ 2)) ρ := by
   have hne : p ^ 2 + ρ ^ 2 ≠ 0 := by positivity
@@ -87,7 +89,7 @@ lemma hasDerivAt_sqrt_sq_add {p ρ : ℝ} (hρ : 0 < ρ) :
 
 /-- The chain-rule factor of `ρ ↦ √(p² + ρ²)` times the slice weight equals `ρ ^ (n - 2)`.
 GAPS and Synopsis 13.11. -/
-lemma sqrt_sq_add_deriv_mul_sliceWeight {p ρ : ℝ} (hρ : 0 < ρ) {n : ℕ} (hn : 2 ≤ n) :
+private lemma sqrt_sq_add_deriv_mul_sliceWeight {p ρ : ℝ} (hρ : 0 < ρ) {n : ℕ} (hn : 2 ≤ n) :
     |ρ / Real.sqrt (p ^ 2 + ρ ^ 2)| *
         ((Real.sqrt (p ^ 2 + ρ ^ 2) ^ 2 - p ^ 2) ^ (((n : ℝ) - 3) / 2) *
           Real.sqrt (p ^ 2 + ρ ^ 2)) =
@@ -129,7 +131,7 @@ lemma sqrt_sq_add_deriv_mul_sliceWeight {p ρ : ℝ} (hρ : 0 < ρ) {n : ℕ} (h
 
 /-- The substitution `r = √(p² + ρ²)` turns the radial monomial on `(0, ∞)` into the slice
 weight on `(|p|, ∞)`. GAPS and Synopsis 13.11. -/
-lemma integral_pow_smul_comp_sqrt_add_sq {p : ℝ} {n : ℕ} (hn : 2 ≤ n) {F : Type*}
+private lemma integral_pow_smul_comp_sqrt_add_sq {p : ℝ} {n : ℕ} (hn : 2 ≤ n) {F : Type*}
     [NormedAddCommGroup F] [NormedSpace ℝ F] (g : ℝ → F) :
     ∫ ρ in Ioi (0 : ℝ), ρ ^ (n - 2) • g (Real.sqrt (p ^ 2 + ρ ^ 2)) =
       ∫ r in Ioi |p|,
@@ -156,9 +158,10 @@ lemma integral_pow_smul_comp_sqrt_add_sq {p : ℝ} {n : ℕ} (hn : 2 ≤ n) {F :
 /-- For `n ≥ 2`, any radial profile `f₀`, unit `θ` and every offset `p`, the totalized
 integrals agree, including when both are zero through nonintegrability. Explicitly,
 `R f (θ, p) = |S^{n-2}| ∫_{|p|}^∞ (r² - p²)^{(n-3)/2} r f₀ (r) dr`, with
-`|S^{n-2}| = 2 π^{(n-1)/2} / Γ((n-1)/2)`; this is `π^{(n-1)/2} I^{(n-1)/2}_{-,2} f₀ (|p|)`, and the
-Abel transform for `n = 2`. Synopsis 13.11; GAPS entry 13.11; Rubin, Lemma 4.17, p. 135; Deans
-in Poularikas, §8.11, (8.126), p. 8-27. -/
+`|S^{n-2}| = 2 π^{(n-1)/2} / Γ((n-1)/2)`. In the source the right side is written as the
+quadratic Weyl integral `π^{(n-1)/2} I^{(n-1)/2}_{-,2} f₀ (|p|)`, and as the Abel transform for
+`n = 2`; that identification is not formalized here. GAPS 13.11, Synopsis 13.11; Rubin,
+Lemma 4.17, p. 135; Deans in Poularikas, §8.11, (8.126), p. 8-27. -/
 theorem radonTransform_radial {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
     (hn : 2 ≤ Module.finrank ℝ E) {f₀ : ℝ → F}
     {θ : E} (hθ : ‖θ‖ = 1) (p : ℝ) :

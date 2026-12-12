@@ -40,10 +40,11 @@ open Real
 namespace SFIT.Stieltjes
 
 open SFIT.Hilbert (HasHilbertTransformAt hilbertTruncated hasHilbertTransformAt_iff)
+open DLMF.Legendre (legendrePolynomial)
 
 /-! ### Synopsis 9.12 -/
 
-/-- GAPS and Synopsis 9.12: `y ↦ (1 + y) ^ r` is interval integrable on `(-1, 1)` for `r > -1`. -/
+/-- GAPS 9.12, Synopsis 9.12: `y ↦ (1 + y) ^ r` is interval integrable on `(-1, 1)` for `r > -1`. -/
 private theorem intervalIntegrable_one_add_rpow {r : ℝ} (hr : -1 < r) :
     IntervalIntegrable (fun y => (1 + y) ^ r) volume (-1) 1 := by
   have h := (intervalIntegrable_rpow' (a := (0 : ℝ)) (b := (2 : ℝ)) hr).comp_add_right (1 : ℝ)
@@ -55,7 +56,7 @@ private theorem intervalIntegrable_one_add_rpow {r : ℝ} (hr : -1 < r) :
     rw [add_comm]
   rwa [hfun] at h
 
-/-- GAPS and Synopsis 9.12: `y ↦ (1 - y) ^ r` is interval integrable on `(-1, 1)` for `r > -1`. -/
+/-- GAPS 9.12, Synopsis 9.12: `y ↦ (1 - y) ^ r` is interval integrable on `(-1, 1)` for `r > -1`. -/
 private theorem intervalIntegrable_one_sub_rpow {r : ℝ} (hr : -1 < r) :
     IntervalIntegrable (fun y => (1 - y) ^ r) volume (-1) 1 := by
   have h := (intervalIntegrable_rpow' (a := (0 : ℝ)) (b := (2 : ℝ)) hr).comp_sub_left (1 : ℝ)
@@ -91,7 +92,7 @@ private theorem intervalIntegrable_one_sub_abs_rpow {r : ℝ} (hr : -1 < r) :
     (by norm_num) (by norm_num)]
   exact hL.union hR
 
-/-- GAPS and Synopsis 9.12: the inverse-square-root power is bounded by `(1 - |y|)^{-q/2}`. -/
+/-- GAPS 9.12, Synopsis 9.12: the inverse-square-root power is bounded by `(1 - |y|)^{-q/2}`. -/
 private theorem inv_sqrt_norm_rpow_le {q y : ℝ} (hy : y ∈ Ioo (-1 : ℝ) 1) (hq : 0 ≤ q) :
     ‖‖(√(1 - y ^ 2))⁻¹‖ ^ q‖ ≤ (1 - |y|) ^ (-q / 2) := by
   rw [Real.norm_eq_abs, abs_of_nonneg (Real.rpow_nonneg (norm_nonneg _) q),
@@ -151,7 +152,7 @@ private theorem memLp_inv_sqrt_one_sub_sq {p : ℝ≥0∞} (hp : p < 2) :
 /-- Synopsis 9.12: `𝒯` is not injective on `L^p(-1, 1)` for `1 ≤ p < 2`: there is a nonzero
 `f ∈ L^p(-1, 1)` (namely `(1 - y²)^{-1/2}`) with `𝒯f = 0` on `(-1, 1)`. GAPS entry 9.12; King,
 *Hilbert Transforms*, Vol. 1, §11.2, p. 523. -/
-theorem not_injective_finiteHilbertTransform {p : ℝ≥0∞} (hp : p < 2) :
+theorem exists_ne_zero_hasHilbertTransformAt_indicator_eq_zero {p : ℝ≥0∞} (hp : p < 2) :
     ∃ f : ℝ → ℝ, MemLp f p (volume.restrict (Ioo (-1) 1)) ∧
       ¬ (f =ᵐ[volume.restrict (Ioo (-1) 1)] 0) ∧
       ∀ x ∈ Ioo (-1 : ℝ) 1, HasHilbertTransformAt ((Ioo (-1 : ℝ) 1).indicator f) 0 x := by
@@ -261,7 +262,7 @@ private theorem hasHilbertTransformAt_id_div_sqrt {x : ℝ} (hx : x ∈ Ioo (-1 
   have hint : IntegrableOn (fun y => (√(1 - y ^ 2))⁻¹) (Ioo (-1) 1) :=
     (intervalIntegrable_iff_integrableOn_Ioo_of_le (by norm_num : (-1 : ℝ) ≤ 1)).1
       intervalIntegrable_inv_sqrt_one_sub_sq
-  have h := HasHilbertTransformAt.indicator_mul_id hint
+  have h := hasHilbertTransformAt_indicator_mul_id hint
     (hasHilbertTransformAt_indicator_inv_sqrt_one_sub_sq hx)
   have hval : x * 0 - π⁻¹ * ∫ y in (-1 : ℝ)..1, (√(1 - y ^ 2))⁻¹ = -1 := by
     rw [integral_inv_sqrt_one_sub_sq, mul_zero, zero_sub, inv_mul_cancel₀ Real.pi_ne_zero]
@@ -307,7 +308,7 @@ private theorem hasHilbertTransformAt_chebyshevT_div_sqrt_succ {n : ℕ} {x : �
     (Chebyshev.T ℝ n).continuous.continuousOn.mono (subset_univ _)
   have hyc : ContinuousOn (fun y => y * (Chebyshev.T ℝ (n + 1)).eval y) [[(-1 : ℝ), 1]] :=
     (continuous_id.mul (Chebyshev.T ℝ (n + 1)).continuous).continuousOn.mono (subset_univ _)
-  have hmul := HasHilbertTransformAt.indicator_mul_id
+  have hmul := hasHilbertTransformAt_indicator_mul_id
     ((intervalIntegrable_iff_integrableOn_Ioo_of_le (by norm_num : (-1 : ℝ) ≤ 1)).1
       (intervalIntegrable_div_sqrt_of_continuousOn hc1)) h1
   have hint1 : ∫ y in (-1 : ℝ)..1, f1 y = 0 := by
@@ -433,22 +434,30 @@ theorem hasHilbertTransformAt_sqrt_mul_chebyshevU {n : ℕ} (hn : 1 ≤ n) {x : 
 Vol. 1, (11.16)–(11.17), pp. 523–524. -/
 theorem hasHilbertTransformAt_mul_legendreP (n : ℕ) {p : ℝ[X]} (hp : p.natDegree ≤ n) {x : ℝ}
     (hx : x ∈ Ioo (-1 : ℝ) 1) :
-    HasHilbertTransformAt ((Ioo (-1 : ℝ) 1).indicator fun t => (p * legendreP n).eval t)
-      (2 / π * p.eval x * (1 / 2 * (legendreP n).eval x * Real.log ((1 + x) / (1 - x)) -
-        ∑ j ∈ Finset.Icc 1 n, (legendreP (j - 1)).eval x * (legendreP (n - j)).eval x / j)) x := by
+    HasHilbertTransformAt ((Ioo (-1 : ℝ) 1).indicator fun t => (p * legendrePolynomial n).eval t)
+      (2 / π * p.eval x * (1 / 2 * (legendrePolynomial n).eval x * Real.log ((1 + x) / (1 - x)) -
+        ∑ j ∈ Finset.Icc 1 n,
+          (legendrePolynomial (j - 1)).eval x * (legendrePolynomial (n - j)).eval x / j)) x := by
   sorry
 
 /-! ### Synopsis 9.15 -/
 
+/-- Synopsis 9.15 (Tricomi, integrability): for `g ∈ L^q(-1, 1)`, `q > 4/3`, every `C` and
+every `1 < p < 4/3`, the function `f = C/√(1 - x²) - 𝒯[√(1 - s²) g]/√(1 - x²)` lies in
+`L^p(-1, 1)`. GAPS 9.15, Synopsis 9.15; King, *Hilbert Transforms*, Vol. 1, §11.4,
+(11.53)–(11.58), pp. 530–531. -/
+theorem memLp_airfoilSolution {q : ℝ≥0∞} (hq : 4 / 3 < q) {g : ℝ → ℝ}
+    (hg : MemLp g q (volume.restrict (Ioo (-1) 1))) (C : ℝ) {p : ℝ≥0∞} (hp : 1 < p)
+    (hp' : p < 4 / 3) : MemLp (airfoilSolution C g) p (volume.restrict (Ioo (-1) 1)) := by
+  sorry
+
 /-- Synopsis 9.15 (Tricomi, existence): for `g ∈ L^q(-1, 1)`, `q > 4/3`, and every `C`, the
-function `f = C/√(1 - x²) - 𝒯[√(1 - s²) g]/√(1 - x²)` lies in `L^p(-1, 1)` for every
-`1 < p < 4/3` and solves the airfoil equation `𝒯f = g` a.e. on `(-1, 1)`. GAPS entry 9.15;
-King, *Hilbert Transforms*, Vol. 1, §11.4, (11.53)–(11.58), pp. 530–531. -/
+function `f = C/√(1 - x²) - 𝒯[√(1 - s²) g]/√(1 - x²)` solves the airfoil equation `𝒯f = g`
+a.e. on `(-1, 1)`. GAPS 9.15, Synopsis 9.15; King, *Hilbert Transforms*, Vol. 1, §11.4,
+(11.53)–(11.58), pp. 530–531. -/
 theorem finiteHilbertTransform_airfoilSolution {q : ℝ≥0∞} (hq : 4 / 3 < q) {g : ℝ → ℝ}
     (hg : MemLp g q (volume.restrict (Ioo (-1) 1))) (C : ℝ) :
-    (∀ p : ℝ≥0∞, 1 < p → p < 4 / 3 →
-        MemLp (airfoilSolution C g) p (volume.restrict (Ioo (-1) 1))) ∧
-      finiteHilbertTransform (airfoilSolution C g) =ᵐ[volume.restrict (Ioo (-1) 1)] g := by
+    finiteHilbertTransform (airfoilSolution C g) =ᵐ[volume.restrict (Ioo (-1) 1)] g := by
   sorry
 
 /-- Synopsis 9.15 (Tricomi, uniqueness up to the null solution): if `f ∈ L^p(-1, 1)`, `p > 1`,
@@ -472,15 +481,23 @@ theorem kutta_eq_airfoilSolution {q : ℝ≥0∞} (hq : 4 / 3 < q) {g : ℝ → 
       (Ioo (-1) 1)] airfoilSolution (π⁻¹ * ∫ y in (-1)..1, √((1 - y) / (1 + y)) * g y) g := by
   sorry
 
-/-- Synopsis 9.15: if `f ∈ L^p(-1, 1)` with `p ≥ 2` and `𝒯f = g` a.e., then
-`∫_{-1}^1 g (1 - y²)^{-1/2} = 0` and `f = -√(1 - x²) 𝒯[g (1 - y²)^{-1/2}]` a.e. on `(-1, 1)`.
-GAPS entry 9.15; King, *Hilbert Transforms*, Vol. 1, (11.63), p. 531. -/
-theorem integral_div_sqrt_eq_zero_and_eq_of_two_le {p : ℝ≥0∞} (hp : 2 ≤ p) {f g : ℝ → ℝ}
+/-- Synopsis 9.15 (solvability condition): if `f ∈ L^p(-1, 1)` with `p ≥ 2` and `𝒯f = g` a.e.
+on `(-1, 1)`, then `∫_{-1}^1 g (1 - y²)^{-1/2} = 0`. GAPS 9.15, Synopsis 9.15; King,
+*Hilbert Transforms*, Vol. 1, (11.63), p. 531. -/
+theorem integral_div_sqrt_one_sub_sq_eq_zero_of_two_le {p : ℝ≥0∞} (hp : 2 ≤ p) {f g : ℝ → ℝ}
     (hf : MemLp f p (volume.restrict (Ioo (-1) 1)))
     (hfg : finiteHilbertTransform f =ᵐ[volume.restrict (Ioo (-1) 1)] g) :
-    ∫ y in (-1 : ℝ)..1, g y / √(1 - y ^ 2) = 0 ∧
-      f =ᵐ[volume.restrict (Ioo (-1) 1)] fun x =>
-        -√(1 - x ^ 2) * finiteHilbertTransform (fun y => g y / √(1 - y ^ 2)) x := by
+    ∫ y in (-1 : ℝ)..1, g y / √(1 - y ^ 2) = 0 := by
+  sorry
+
+/-- Synopsis 9.15 (inversion for `p ≥ 2`): if `f ∈ L^p(-1, 1)` with `p ≥ 2` and `𝒯f = g` a.e.,
+then `f = -√(1 - x²) 𝒯[g (1 - y²)^{-1/2}]` a.e. on `(-1, 1)`. GAPS 9.15, Synopsis 9.15; King,
+*Hilbert Transforms*, Vol. 1, (11.63), p. 531. -/
+theorem ae_eq_neg_sqrt_mul_finiteHilbertTransform_of_two_le {p : ℝ≥0∞} (hp : 2 ≤ p)
+    {f g : ℝ → ℝ} (hf : MemLp f p (volume.restrict (Ioo (-1) 1)))
+    (hfg : finiteHilbertTransform f =ᵐ[volume.restrict (Ioo (-1) 1)] g) :
+    f =ᵐ[volume.restrict (Ioo (-1) 1)] fun x =>
+      -√(1 - x ^ 2) * finiteHilbertTransform (fun y => g y / √(1 - y ^ 2)) x := by
   sorry
 
 /-- Synopsis 9.15: `𝒯` is injective on `L^p(-1, 1)` for `p ≥ 2`. GAPS entry 9.15; King,

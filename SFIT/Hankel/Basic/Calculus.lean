@@ -33,9 +33,9 @@ namespace SFIT.Hankel
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [CompleteSpace E]
 
-/-- **Fundamental theorem of calculus on `(a, ∞)`** with one-sided limits: if `F` has
-derivative `F'` on `(a, ∞)`, `F'` is integrable there, and `F → m_a` at `a⁺` and `F → m_b` at
-`+∞`, then `∫_{(a,∞)} F' = m_b - m_a`. GAPS and Synopsis 10.5. -/
+/-- **Fundamental theorem of calculus on `(a, ∞)`** with one-sided limits: if `F` has derivative
+`F'` on `(a, ∞)`, `F'` is integrable there, and `F → m_a` at `a⁺` and `F → m_b` at `+∞`, then
+`∫_{(a,∞)} F' = m_b - m_a`. GAPS 10.5, Synopsis 10.5. -/
 theorem integral_Ioi_of_hasDerivAt_of_tendsto_nhdsGT {F F' : ℝ → E} {a : ℝ} {ma mb : E}
     (hderiv : ∀ x ∈ Ioi a, HasDerivAt F (F' x) x) (hint : IntegrableOn F' (Ioi a))
     (ha : Tendsto F (𝓝[>] a) (𝓝 ma)) (hb : Tendsto F atTop (𝓝 mb)) :

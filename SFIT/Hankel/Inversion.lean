@@ -35,10 +35,10 @@ open scoped Real Topology
 
 namespace SFIT.Hankel
 
-/-- **Hankel inversion theorem** (GAPS 10.2; synopsis 10.2; Watson §14.4; Sneddon Theorem 5.3.1):
-let `ν ≥ -1/2`, `r^{1/2} f ∈ L¹(0, ∞)`, `r₀ > 0`, and let `f` have bounded variation on a
-neighbourhood of `r₀`, with one-sided limits `f(r₀±)`. Then
-`lim_{K→∞} ∫₀^K 𝓗_ν f(k) J_ν(kr₀) k dk = ½[f(r₀+) + f(r₀-)]`. -/
+/-- **Hankel inversion theorem**: let `ν ≥ -1/2`, `r^{1/2} f ∈ L¹(0, ∞)`, `r₀ > 0`, and let `f` have
+bounded variation on a neighbourhood of `r₀`, with one-sided limits `f(r₀±)`. Then
+`lim_{K→∞} ∫₀^K 𝓗_ν f(k) J_ν(kr₀) k dk = ½[f(r₀+) + f(r₀-)]`. GAPS 10.2, Synopsis 10.2; Watson
+§14.4; Sneddon Theorem 5.3.1. -/
 theorem tendsto_integral_hankelTransform_mul_besselJ {ν : ℝ} (hν : -1 / 2 ≤ ν)
     {f : ℝ → ℂ} (hf : IntegrableOn (fun r => Real.sqrt r * f r) (Ioi 0)) {r₀ : ℝ}
     (hr₀ : 0 < r₀) (hbv : ∃ δ > 0, BoundedVariationOn f (Icc (r₀ - δ) (r₀ + δ)))
@@ -47,9 +47,9 @@ theorem tendsto_integral_hankelTransform_mul_besselJ {ν : ℝ} (hν : -1 / 2 �
       atTop (𝓝 ((fm + fp) / 2)) := by
   sorry
 
-/-- **Parseval relation** (GAPS 10.3(i); synopsis 10.3; Sneddon (5-4-1)): for `ν ≥ -1/2`,
-`r^{1/2} f ∈ L¹` and `k^{1/2} G ∈ L¹`,
-`∫₀^∞ f(r) 𝓗_ν G(r) r dr = ∫₀^∞ 𝓗_ν f(k) G(k) k dk`. -/
+/-- **Parseval relation**: for `ν ≥ -1/2`, `r^{1/2} f ∈ L¹` and `k^{1/2} G ∈ L¹`,
+`∫₀^∞ f(r) 𝓗_ν G(r) r dr = ∫₀^∞ 𝓗_ν f(k) G(k) k dk`. GAPS 10.3(i), Synopsis 10.3; Sneddon (5-4-1).
+-/
 theorem integral_mul_hankelTransform_comm {ν : ℝ} (hν : -1 / 2 ≤ ν) {f G : ℝ → ℂ}
     (hf : IntegrableOn (fun r => Real.sqrt r * f r) (Ioi 0))
     (hG : IntegrableOn (fun k => Real.sqrt k * G k) (Ioi 0)) :
@@ -57,11 +57,11 @@ theorem integral_mul_hankelTransform_comm {ν : ℝ} (hν : -1 / 2 ≤ ν) {f G 
       ∫ k in Ioi (0 : ℝ), hankelTransform ν f k * G k * k := by
   sorry
 
-/-- **Plancherel theorem for the Hankel transform** (GAPS 10.3(ii)–(iii), 10.4; synopsis 10.3,
-10.4; Titchmarsh, *Fourier integrals*, Theorem 129): for `ν ≥ -1/2` there is a linear isometric
-equivalence `T` of `L²((0,∞), r dr)` onto itself with `T ∘ T = id`, which agrees almost
-everywhere with `𝓗_ν f` whenever `r^{1/2} f ∈ L¹(0, ∞)`. In particular
-`∫ f conj g r dr = ∫ 𝓗_ν f conj 𝓗_ν g k dk` on `L²((0,∞), r dr)`. -/
+/-- **Plancherel theorem for the Hankel transform**: for `ν ≥ -1/2` there is a linear isometric
+equivalence `T` of `L²((0,∞), r dr)` onto itself with `T ∘ T = id`, which agrees almost everywhere
+with `𝓗_ν f` whenever `r^{1/2} f ∈ L¹(0, ∞)`. In particular
+`∫ f conj g r dr = ∫ 𝓗_ν f conj 𝓗_ν g k dk` on `L²((0,∞), r dr)`. GAPS 10.3(ii)–(iii), 10.4,
+Synopsis 10.3, 10.4; Titchmarsh, *Fourier integrals*, Theorem 129. -/
 theorem exists_hankelTransform_linearIsometryEquiv {ν : ℝ} (hν : -1 / 2 ≤ ν) :
     ∃ T : Lp ℂ 2 radialMeasure ≃ₗᵢ[ℂ] Lp ℂ 2 radialMeasure,
       (∀ f, T (T f) = f) ∧

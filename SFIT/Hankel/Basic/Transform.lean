@@ -66,8 +66,8 @@ theorem hankelTransform_def (ν : ℂ) (f : ℝ → E) (k : ℝ) :
     hankelTransform ν f k = ∫ r in Ioi (0 : ℝ), ((r : ℂ) * besselJ ν (k * r)) • f r :=
   rfl
 
-/-- For scalar functions the Hankel transform is `∫₀^∞ f(r) J_ν(kr) r dr`.
-GAPS and Synopsis 10.1. -/
+/-- For scalar functions the Hankel transform is `∫₀^∞ f(r) J_ν(kr) r dr`. GAPS 10.1, Synopsis 10.1.
+-/
 theorem hankelTransform_complex (ν : ℂ) (f : ℝ → ℂ) (k : ℝ) :
     hankelTransform ν f k = ∫ r in Ioi (0 : ℝ), f r * besselJ ν (k * r) * r := by
   rw [hankelTransform_def]
@@ -96,8 +96,8 @@ theorem hankelTransform_neg (ν : ℂ) (f : ℝ → E) (k : ℝ) :
     hankelTransform ν (-f) k = -hankelTransform ν f k := by
   simp only [hankelTransform_def, Pi.neg_apply, smul_neg, integral_neg]
 
-/-- Additivity of the Hankel transform for integrands that are integrable on `(0, ∞)`.
-GAPS and Synopsis 10.1. -/
+/-- Additivity of the Hankel transform for integrands that are integrable on `(0, ∞)`. GAPS 10.1,
+Synopsis 10.1. -/
 theorem hankelTransform_add (ν : ℂ) {f g : ℝ → E} {k : ℝ}
     (hf : IntegrableOn (fun r : ℝ => ((r : ℂ) * besselJ ν (k * r)) • f r) (Ioi 0))
     (hg : IntegrableOn (fun r : ℝ => ((r : ℂ) * besselJ ν (k * r)) • g r) (Ioi 0)) :
@@ -105,8 +105,8 @@ theorem hankelTransform_add (ν : ℂ) {f g : ℝ → E} {k : ℝ}
   simp only [hankelTransform_def, Pi.add_apply, smul_add]
   exact integral_add hf hg
 
-/-- Subtractivity of the Hankel transform for integrands that are integrable on `(0, ∞)`.
-GAPS and Synopsis 10.1. -/
+/-- Subtractivity of the Hankel transform for integrands that are integrable on `(0, ∞)`. GAPS 10.1,
+Synopsis 10.1. -/
 theorem hankelTransform_sub (ν : ℂ) {f g : ℝ → E} {k : ℝ}
     (hf : IntegrableOn (fun r : ℝ => ((r : ℂ) * besselJ ν (k * r)) • f r) (Ioi 0))
     (hg : IntegrableOn (fun r : ℝ => ((r : ℂ) * besselJ ν (k * r)) • g r) (Ioi 0)) :
@@ -114,21 +114,21 @@ theorem hankelTransform_sub (ν : ℂ) {f g : ℝ → E} {k : ℝ}
   simp only [hankelTransform_def, Pi.sub_apply, smul_sub]
   exact integral_sub hf hg
 
-/-- The Hankel transform only depends on the values of `f` on `(0, ∞)`. GAPS and Synopsis 10.1. -/
+/-- The Hankel transform only depends on the values of `f` on `(0, ∞)`. GAPS 10.1, Synopsis 10.1. -/
 theorem hankelTransform_congr (ν : ℂ) {f g : ℝ → E} (h : EqOn f g (Ioi 0)) (k : ℝ) :
     hankelTransform ν f k = hankelTransform ν g k :=
   setIntegral_congr_fun measurableSet_Ioi fun r hr => by rw [h hr]
 
-/-- **Mellin form of the Hankel transform** (GAPS 10.8(c); synopsis 10.13;
-Sneddon (5-5-13), p. 315): `𝓗_ν f(k) = 𝓜[r ↦ J_ν(kr) • f r](2)`. -/
+/-- **Mellin form of the Hankel transform**: `𝓗_ν f(k) = 𝓜[r ↦ J_ν(kr) • f r](2)`. GAPS 10.8(c),
+Synopsis 10.13; Sneddon (5-5-13), p. 315. -/
 theorem hankelTransform_eq_mellin (ν : ℂ) (f : ℝ → E) (k : ℝ) :
     hankelTransform ν f k = mellin (fun r => besselJ ν (k * r) • f r) 2 := by
   rw [hankelTransform_def, mellin]
   refine setIntegral_congr_fun measurableSet_Ioi fun r _ => ?_
   rw [smul_smul, show (2 : ℂ) - 1 = 1 by norm_num, cpow_one]
 
-/-- **Scaling rule** (GAPS 10.5(i); synopsis 10.5; Sneddon (5-2-1), p. 299): for `a > 0`,
-`𝓗_ν[f(a·)](k) = a⁻² 𝓗_ν f(k/a)`. No integrability is needed: both sides are junk together. -/
+/-- **Scaling rule**: for `a > 0`, `𝓗_ν[f(a·)](k) = a⁻² 𝓗_ν f(k/a)`. No integrability is needed:
+both sides are junk together. GAPS 10.5(i), Synopsis 10.5; Sneddon (5-2-1), p. 299. -/
 theorem hankelTransform_comp_mul_left (ν : ℂ) (f : ℝ → E) {a : ℝ} (ha : 0 < a) (k : ℝ) :
     hankelTransform ν (fun r => f (a * r)) k = (a ^ 2)⁻¹ • hankelTransform ν f (k / a) := by
   set g : ℝ → E := fun x => (((x / a : ℝ) : ℂ) * besselJ ν (k * (x / a : ℝ))) • f x
@@ -159,8 +159,8 @@ theorem finiteHankelTransform_def (ν : ℂ) (a : ℝ) (f : ℝ → E) (k : ℝ)
     finiteHankelTransform ν a f k = ∫ r in (0 : ℝ)..a, ((r : ℂ) * besselJ ν (k * r)) • f r :=
   rfl
 
-/-- For `a ≥ 0` the finite Hankel transform is the Hankel transform of the truncation of `f`
-to `(0, a]`. GAPS and Synopsis 10.15. -/
+/-- For `a ≥ 0` the finite Hankel transform is the Hankel transform of the truncation of `f` to
+`(0, a]`. GAPS 10.15, Synopsis 10.15. -/
 theorem finiteHankelTransform_eq_hankelTransform_indicator (ν : ℂ) {a : ℝ} (ha : 0 ≤ a)
     (f : ℝ → E) (k : ℝ) :
     finiteHankelTransform ν a f k = hankelTransform ν ((Ioc 0 a).indicator f) k := by
@@ -186,8 +186,8 @@ theorem radialMeasure_def :
     radialMeasure = (volume.restrict (Ioi 0)).withDensity fun r => ENNReal.ofReal r :=
   rfl
 
-/-- Integrals for the measure `r dr` are weighted Lebesgue integrals over `(0, ∞)`.
-GAPS and Synopsis 10.3. -/
+/-- Integrals for the measure `r dr` are weighted Lebesgue integrals over `(0, ∞)`. GAPS 10.3,
+Synopsis 10.3. -/
 theorem integral_radialMeasure (g : ℝ → E) :
     ∫ r, g r ∂radialMeasure = ∫ r in Ioi (0 : ℝ), r • g r := by
   rw [radialMeasure_def, integral_withDensity_eq_integral_toReal_smul (by fun_prop)

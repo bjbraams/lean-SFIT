@@ -8,6 +8,7 @@ module -- shake: keep-all
 public import SFIT.Laplace.Basic
 public import SFIT.Laplace.HalfPlane
 public import SFIT.Laplace.Analyticity
+public import SFIT.Laplace.ExpSinExp
 public import SFIT.Laplace.Growth
 public import SFIT.Laplace.Uniqueness
 public import SFIT.Laplace.Substitution
@@ -30,7 +31,8 @@ public import SFIT.Laplace.HeatConvolution
 
 Area umbrella: imports the foundational layer `SFIT.Laplace.Basic` and the theorem-layer files:
 the half-plane of convergence and the growth of the primitive (`HalfPlane`, synopsis 4.1–4.3),
-analyticity and Landau's theorem (`Analyticity`, 4.4–4.5), behaviour at infinity (`Growth`, 4.6),
+analyticity and Landau's theorem (`Analyticity`, 4.4–4.5), the example `e^t sin e^t`
+(`ExpSinExp`, 4.5), behaviour at infinity (`Growth`, 4.6),
 uniqueness and bounded support (`Uniqueness`, 4.7, 4.14), linear substitutions (`Substitution`,
 4.8), integration and differentiation (`Operational`, 4.9), convolution (`Convolution`, 4.10),
 the two-sided transform and Parseval (`TwoSidedFourier`, 4.11, 4.16), inversion (`Inversion`,

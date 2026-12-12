@@ -22,6 +22,16 @@ compact vanishes almost everywhere in positive dimension, using lean-DLMF's
 The interval, half-line and strip theorems relate support and exponential decay
 to holomorphic extension of L² functions. Synopsis 2.7–2.10, GAPS.md entries 2.7–2.9.
 Grafakos, Theorem 2.3.21, p. 129. Zayed, Theorems 12.17–12.19, pp. 242–243.
+
+## Main results
+
+* `SFIT.Fourier.differentiable_fourierLaplace`,
+  `SFIT.Fourier.exists_differentiable_fourier_of_hasCompactSupport` (Synopsis 2.7(a)).
+* `SFIT.Fourier.ae_eq_zero_of_hasCompactSupport_fourier` (Synopsis 2.7(b)).
+* `SFIT.Fourier.differentiable_and_hasExponentialTypeLE_and_memLp_iff`,
+  `SFIT.Fourier.fourier_ae_eq_zero_of_hasExponentialTypeLE` (Synopsis 2.8, admitted).
+* `SFIT.Fourier.fourier_ae_eq_zero_Iio_iff`, `SFIT.Fourier.memLp_exp_mul_fourier_iff`
+  (Synopsis 2.9–2.10, admitted).
 -/
 
 public noncomputable section
@@ -83,29 +93,18 @@ theorem norm_exp_fourierPhase_mul_le {f : EuclideanSpace ℝ ι → ℂ} {R : �
     positivity
   · have hxR : ‖x‖ ≤ R := norm_le_of_tsupport_subset_closedBall hsupp hx
     have hre : (fourierPhaseCLM x ζ).re ≤ 2 * π * Fintype.card ι * ‖ζ‖ * R :=
-      (re_fourierPhase_le x ζ).trans
+      (re_fourierPhaseCLM_apply_le x ζ).trans
         (mul_le_mul_of_nonneg_left hxR (by positivity))
     exact mul_le_mul_of_nonneg_right (Real.exp_le_exp.mpr hre) (norm_nonneg _)
 
 /-- The Fourier–Laplace integrand of a compactly supported integrable function is integrable.
 GAPS.md entry 2.7, Synopsis 2.7. -/
-theorem integrable_fourierIntegrand {f : EuclideanSpace ℝ ι → ℂ} {R : ℝ}
+theorem integrable_cexp_fourierPhaseCLM_mul {f : EuclideanSpace ℝ ι → ℂ} {R : ℝ}
     (hsupp : tsupport f ⊆ closedBall 0 R) (hf : Integrable f) (ζ : ι → ℂ) :
     Integrable (fun x => Complex.exp (fourierPhaseCLM x ζ) * f x) volume := by
   refine (hf.norm.const_mul (Real.exp (2 * π * Fintype.card ι * ‖ζ‖ * R))).mono'
-    (aestronglyMeasurable_fourierIntegrand hf.aestronglyMeasurable ζ)
+    (aestronglyMeasurable_cexp_fourierPhaseCLM_mul hf.aestronglyMeasurable ζ)
     (ae_of_all volume fun x => norm_exp_fourierPhase_mul_le hsupp ζ x)
-
-/-- A point of the unit ball about `ζ₀` has norm at most `‖ζ₀‖ + 1`.
-GAPS.md entry 2.7, Synopsis 2.7. -/
-theorem norm_le_add_one_of_mem_ball (ζ₀ ζ : ι → ℂ) (hζ : ζ ∈ ball ζ₀ 1) :
-    ‖ζ‖ ≤ ‖ζ₀‖ + 1 := by
-  have hlt : ‖ζ - ζ₀‖ < 1 := by
-    rw [mem_ball, dist_eq_norm] at hζ
-    exact hζ
-  have hsum : ‖ζ‖ ≤ ‖ζ₀‖ + ‖ζ - ζ₀‖ := by
-    simpa [add_sub_cancel] using norm_add_le ζ₀ (ζ - ζ₀)
-  linarith
 
 /-- The derivative of the integrand is dominated on a unit ball in the complex domain.
 GAPS.md entry 2.7, Synopsis 2.7. -/
@@ -135,7 +134,7 @@ theorem norm_fourierLaplace_fderiv_le {f : EuclideanSpace ℝ ι → ℂ} {R : �
           refine mul_le_mul_of_nonneg_left ?_ (norm_nonneg _)
           refine mul_le_mul (Real.exp_le_exp.mpr ?_) ?_ (norm_nonneg _)
             (Real.exp_nonneg _)
-          · simpa [c, mul_assoc] using re_fourierPhase_le x ζ
+          · simpa [c, mul_assoc] using re_fourierPhaseCLM_apply_le x ζ
           · simpa [c] using norm_fourierPhaseCLM_le x
       _ ≤ ‖f x‖ * (Real.exp (c * (‖ζ₀‖ + 1) * R) * (c * R)) := by
           refine mul_le_mul_of_nonneg_left ?_ (norm_nonneg _)
@@ -149,15 +148,6 @@ theorem norm_fourierLaplace_fderiv_le {f : EuclideanSpace ℝ ι → ℂ} {R : �
             (2 * π * Fintype.card ι * R) * ‖f x‖ := by
           have hcdef : c = 2 * π * Fintype.card ι := rfl
           rw [hcdef, mul_comm ‖f x‖]
-
-/-- The dominating function of the derivative is integrable.
-GAPS.md entry 2.7, Synopsis 2.7. -/
-theorem integrable_fourierLaplace_bound {f : EuclideanSpace ℝ ι → ℂ} (hf : Integrable f)
-    (ζ₀ : ι → ℂ) (R : ℝ) :
-    Integrable (fun x : EuclideanSpace ℝ ι =>
-      Real.exp (2 * π * Fintype.card ι * (‖ζ₀‖ + 1) * R) *
-        (2 * π * Fintype.card ι * R) * ‖f x‖) volume :=
-  hf.norm.const_mul _
 
 /-- Differentiation under the integral sign for the Fourier–Laplace transform.
 GAPS.md entry 2.7, Synopsis 2.7. -/
@@ -175,12 +165,12 @@ theorem hasFDerivAt_fourierLaplace {f : EuclideanSpace ℝ ι → ℂ} (hf : Int
     (F' := fun ζ x => f x • (Complex.exp (fourierPhaseCLM x ζ) • fourierPhaseCLM x))
     (bound := bound) (ball_mem_nhds ζ₀ zero_lt_one)
     (Eventually.of_forall fun ζ =>
-      aestronglyMeasurable_fourierIntegrand hf.aestronglyMeasurable ζ)
-    (integrable_fourierIntegrand hsupp hf ζ₀)
+      aestronglyMeasurable_cexp_fourierPhaseCLM_mul hf.aestronglyMeasurable ζ)
+    (integrable_cexp_fourierPhaseCLM_mul hsupp hf ζ₀)
     (aestronglyMeasurable_fourierLaplace_fderiv hf.aestronglyMeasurable ζ₀)
     (ae_of_all volume fun x ζ hζ => norm_fourierLaplace_fderiv_le hsupp
-      (norm_le_add_one_of_mem_ball ζ₀ ζ hζ) x)
-    (integrable_fourierLaplace_bound hf ζ₀ R)
+      (norm_lt_of_mem_ball hζ).le x)
+    (hf.norm.const_mul _)
     (ae_of_all volume fun x ζ _ =>
       (fourierPhaseCLM x).hasFDerivAt.cexp.mul_const (f x))
 
@@ -289,7 +279,8 @@ theorem ae_eq_zero_of_hasCompactSupport_fourier {V E : Type*} [NormedAddCommGrou
 function `F` of exponential type at most `2πR` whose restriction to `ℝ` is square integrable is
 exactly a function `F(z) = ∫_{-R}^{R} φ(ξ) e^{2πizξ} dξ` with `φ ∈ L²(-R, R)`. Zayed, *Handbook
 of Function and Generalized Function Transformations*, Theorem 12.19, p. 243. -/
-theorem paleyWiener {R : ℝ} (hR : 0 < R) {F : ℂ → ℂ} :
+theorem differentiable_and_hasExponentialTypeLE_and_memLp_iff {R : ℝ} (hR : 0 < R)
+    {F : ℂ → ℂ} :
     (Differentiable ℂ F ∧ HasExponentialTypeLE F (2 * π * R) ∧
         MemLp (fun x : ℝ => F x) 2) ↔
       ∃ φ : ℝ → ℂ, MemLp φ 2 (volume.restrict (Icc (-R) R)) ∧
@@ -297,9 +288,10 @@ theorem paleyWiener {R : ℝ} (hR : 0 < R) {F : ℂ → ℂ} :
   sorry
 
 /-- **Support of the transform in the Paley–Wiener theorem** (Synopsis 2.8; `GAPS.md`
-entry 2.8): under the hypotheses of `SFIT.Fourier.paleyWiener`, the `L²` transform of `F|ℝ`
+entry 2.8): under the hypotheses of
+`SFIT.Fourier.differentiable_and_hasExponentialTypeLE_and_memLp_iff`, the `L²` transform of `F|ℝ`
 vanishes almost everywhere outside `[-R, R]`. Zayed, Theorem 12.19, p. 243. -/
-theorem paleyWiener_fourier {R : ℝ} (hR : 0 < R) {F : ℂ → ℂ}
+theorem fourier_ae_eq_zero_of_hasExponentialTypeLE {R : ℝ} (hR : 0 < R) {F : ℂ → ℂ}
     (hF : Differentiable ℂ F) (hτ : HasExponentialTypeLE F (2 * π * R))
     (h2 : MemLp (fun x : ℝ => F x) 2) :
     ∀ᵐ ξ ∂volume, R < |ξ| → ((𝓕 (h2.toLp _) : Lp ℂ 2 (volume : Measure ℝ)) : ℝ → ℂ) ξ = 0 := by

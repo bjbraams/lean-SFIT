@@ -35,11 +35,11 @@ namespace SFIT.IndexTransforms
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E] [CompleteSpace E]
 
-/-- **Transform of the modified Bessel operator** (GAPS 11.11; synopsis 11.11; Davies §15.5,
-p. 258): let `f` be twice differentiable on `(0, ∞)` with derivatives `f'`, `f''`, let
-`x ↦ K_{iτ}(x) x⁻¹ f(x)` and `x ↦ K_{iτ}(x) (x f''(x) + f'(x) - x f(x))` be integrable on
-`(0, ∞)`, and let `x [K_{iτ}(x) f'(x) - K_{iτ}'(x) f(x)] → 0` as `x → 0⁺` and as `x → ∞`.
-Then `𝓚[x f'' + f' - x f](τ) = -τ² 𝓚[x⁻¹ f](τ)`. -/
+/-- **Transform of the modified Bessel operator**: let `f` be twice differentiable on `(0, ∞)` with
+derivatives `f'`, `f''`, let `x ↦ K_{iτ}(x) x⁻¹ f(x)` and
+`x ↦ K_{iτ}(x) (x f''(x) + f'(x) - x f(x))` be integrable on `(0, ∞)`, and let
+`x [K_{iτ}(x) f'(x) - K_{iτ}'(x) f(x)] → 0` as `x → 0⁺` and as `x → ∞`. Then
+`𝓚[x f'' + f' - x f](τ) = -τ² 𝓚[x⁻¹ f](τ)`. GAPS 11.11, Synopsis 11.11; Davies §15.5, p. 258. -/
 theorem kontorovichLebedev_modifiedBesselOperator {f f' f'' : ℝ → E} {τ : ℝ}
     (hf : ∀ x ∈ Ioi (0 : ℝ), HasDerivAt f (f' x) x)
     (hf' : ∀ x ∈ Ioi (0 : ℝ), HasDerivAt f' (f'' x) x)

@@ -17,7 +17,7 @@ import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 /-!
 # Hilbert transforms of intervals and simple poles
 
-GAPS and Synopsis 8.15. Integrating the truncated kernel on an interval gives the
+GAPS 8.15, Synopsis 8.15. Integrating the truncated kernel on an interval gives the
 logarithmic pair. For a pole off the real axis, the limits of the principal logarithm
 at both ends give the multiplier `-i sgn(α)` on `(t + iα)⁻¹`.
 King, *Hilbert Transforms*, Vol. 1, (5.88)–(5.90), p. 267.
@@ -32,7 +32,7 @@ namespace SFIT.Hilbert
 
 /-! ### Elementary pairs (synopsis 8.15) -/
 
-/-- `∫_u^v (x - y)⁻¹ dy = log(|x - u|/|x - v|)` for `x ∉ [u, v]`. GAPS and Synopsis 8.15. -/
+/-- `∫_u^v (x - y)⁻¹ dy = log(|x - u|/|x - v|)` for `x ∉ [u, v]`. GAPS 8.15, Synopsis 8.15. -/
 theorem integral_Ioc_inv_sub {u v x : ℝ} (huv : u ≤ v) (hx : x ∉ Icc u v) :
     ∫ y in Ioc u v, (x - y)⁻¹ = Real.log (|x - u| / |x - v|) := by
   have h0 : (0 : ℝ) ∉ [[x - v, x - u]] := by
@@ -43,7 +43,7 @@ theorem integral_Ioc_inv_sub {u v x : ℝ} (huv : u ≤ v) (hx : x ∉ Icc u v) 
     intervalIntegral.integral_comp_sub_left (fun t => t⁻¹) x, integral_inv h0, ← Real.log_abs,
     abs_div]
 
-/-- `y ↦ (x - y)⁻¹` is integrable on `[u, v]` for `x ∉ [u, v]`. GAPS and Synopsis 8.15. -/
+/-- `y ↦ (x - y)⁻¹` is integrable on `[u, v]` for `x ∉ [u, v]`. GAPS 8.15, Synopsis 8.15. -/
 theorem integrableOn_inv_sub_Icc {u v x : ℝ} (hx : x ∉ Icc u v) :
     IntegrableOn (fun y => (x - y)⁻¹) (Icc u v) := by
   refine ContinuousOn.integrableOn_Icc
@@ -52,7 +52,7 @@ theorem integrableOn_inv_sub_Icc {u v x : ℝ} (hx : x ∉ Icc u v) :
   rwa [h']
 
 /-- The truncated integral of `y ↦ (x - y)⁻¹` over `[a, b]` for `x ∉ [a, b]` and `ε` below the
-distance from `x` to `[a, b]`. GAPS and Synopsis 8.15. -/
+distance from `x` to `[a, b]`. GAPS 8.15, Synopsis 8.15. -/
 theorem integral_inter_Icc_inv_sub_of_notMem {a b x ε : ℝ} (hab : a ≤ b) (hx : x ∉ Icc a b)
     (hεa : ε < |x - a|) (hεb : ε < |x - b|) :
     ∫ y in {y : ℝ | ε < |x - y|} ∩ Icc a b, (x - y)⁻¹ = Real.log (|x - a| / |x - b|) := by
@@ -70,7 +70,7 @@ theorem integral_inter_Icc_inv_sub_of_notMem {a b x ε : ℝ} (hab : a ≤ b) (h
   rw [hset, integral_Icc_eq_integral_Ioc, integral_Ioc_inv_sub hab hx]
 
 /-- The truncated integral of `y ↦ (x - y)⁻¹` over `[a, b]` for `a < x < b` and `ε` below the
-distance from `x` to the endpoints: the singular parts cancel. GAPS and Synopsis 8.15. -/
+distance from `x` to the endpoints: the singular parts cancel. GAPS 8.15, Synopsis 8.15. -/
 theorem integral_inter_Icc_inv_sub_of_mem {a b x ε : ℝ} (hxa : a < x) (hxb : x < b)
     (hε : 0 < ε) (hεa : ε < |x - a|) (hεb : ε < |x - b|) :
     ∫ y in {y : ℝ | ε < |x - y|} ∩ Icc a b, (x - y)⁻¹ = Real.log (|x - a| / |x - b|) := by
@@ -128,75 +128,9 @@ theorem hasHilbertTransformAt_indicator_Icc {a b x : ℝ} (hab : a < b) (ha : x 
   · exact (integral_inter_Icc_inv_sub_of_notMem hab.le hx hεa hεb).symm
 
 
-/-- GAPS and Synopsis 8.15: `{u | ε < |u|}` is measurable. -/
+/-- GAPS 8.15, Synopsis 8.15: `{u | ε < |u|}` is measurable. -/
 theorem measurableSet_abs_gt (ε : ℝ) : MeasurableSet {u : ℝ | ε < |u|} := by
   simpa [zero_sub, abs_neg] using measurableSet_lt_abs_sub ε 0
-
-/-- GAPS and Synopsis 8.15: the bounded symmetric truncation is measurable. -/
-theorem measurableSet_abs_trunc (ε R : ℝ) :
-    MeasurableSet {u : ℝ | ε < |u| ∧ |u| ≤ R} := by
-  have hset : {u : ℝ | ε < |u| ∧ |u| ≤ R} =
-      {u : ℝ | ε < |u|} ∩ Icc (-R) R := by
-    ext u
-    simp only [mem_inter_iff, mem_ofPred_eq, mem_Icc, abs_le]
-  rw [hset]
-  exact (measurableSet_abs_gt ε).inter measurableSet_Icc
-
-/-- GAPS and Synopsis 8.15: an odd scalar multiple of `u ↦ u⁻¹` integrates to `0` on a bounded set
-symmetric about `0`. -/
-theorem integral_abs_trunc_inv_smul_eq_zero {E : Type*} [NormedAddCommGroup E]
-    [NormedSpace ℝ E] (c : E) (ε R : ℝ) :
-    ∫ u in {u : ℝ | ε < |u| ∧ |u| ≤ R}, u⁻¹ • c = 0 := by
-  let S : Set ℝ := {u | ε < |u| ∧ |u| ≤ R}
-  have hS : MeasurableSet S := measurableSet_abs_trunc ε R
-  let g : ℝ → E := S.indicator fun u => u⁻¹ • c
-  have hsym : ∀ u, u ∈ S ↔ -u ∈ S := by
-    intro u
-    simp only [S, mem_ofPred_eq, abs_neg]
-  have hodd : ∀ u, g (-u) = -g u := by
-    intro u
-    by_cases hu : u ∈ S
-    · have hnu : -u ∈ S := (hsym u).1 hu
-      dsimp only [g]
-      rw [indicator_of_mem hnu, indicator_of_mem hu, inv_neg, neg_smul]
-    · have hnu : -u ∉ S := fun h => hu ((hsym u).2 h)
-      dsimp only [g]
-      rw [indicator_of_notMem hnu, indicator_of_notMem hu, neg_zero]
-  have heq : ∫ u, g u = -∫ u, g u := by
-    calc
-      ∫ u, g u = ∫ u, g (-u) := (integral_neg_eq_self g volume).symm
-      _ = ∫ u, -g u := integral_congr_ae (Eventually.of_forall hodd)
-      _ = -∫ u, g u := integral_neg g
-  have htwo : (2 : ℝ) • ∫ u, g u = 0 := by
-    rw [two_smul]
-    nth_rewrite 1 [heq]
-    exact neg_add_cancel _
-  rw [← integral_indicator hS,
-    ← inv_smul_smul₀ (by norm_num : (2 : ℝ) ≠ 0) (∫ u, g u), htwo, smul_zero]
-
-/-- GAPS and Synopsis 8.15: every doubly truncated Hilbert integral of a constant vanishes. -/
-theorem hilbertTruncatedSymm_const {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
-    (c : E) (ε R x : ℝ) : hilbertTruncatedSymm (fun _ : ℝ => c) ε R x = 0 := by
-  rw [hilbertTruncatedSymm_def]
-  let S : Set ℝ := {u | ε < |u| ∧ |u| ≤ R}
-  have hS : MeasurableSet S := measurableSet_abs_trunc ε R
-  have hset : {y : ℝ | ε < |x - y| ∧ |x - y| ≤ R} = {y | x - y ∈ S} := by
-    ext y
-    simp only [S, mem_ofPred_eq]
-  have hs : MeasurableSet {y : ℝ | x - y ∈ S} :=
-    hS.preimage (continuous_const.sub continuous_id).measurable
-  have hpt : ∀ y, {y : ℝ | x - y ∈ S}.indicator (fun y => (x - y)⁻¹ • c) y =
-      S.indicator (fun u => u⁻¹ • c) (x - y) := by
-    intro y
-    by_cases hy : x - y ∈ S
-    · have hy' : y ∈ {y : ℝ | x - y ∈ S} := by simpa [mem_ofPred_eq] using hy
-      rw [indicator_of_mem hy', indicator_of_mem hy]
-    · have hy' : y ∉ {y : ℝ | x - y ∈ S} := by simpa [mem_ofPred_eq] using hy
-      rw [indicator_of_notMem hy', indicator_of_notMem hy]
-  rw [hset, ← integral_indicator hs]
-  simp_rw [hpt]
-  rw [integral_sub_left_eq_self (S.indicator fun u => u⁻¹ • c) volume x,
-    integral_indicator hS, integral_abs_trunc_inv_smul_eq_zero, smul_zero]
 
 /-- Synopsis 8.15: `H1 = 0` as a double limit of doubly truncated integrals (the doubly truncated
 integrals of a constant vanish by symmetry). GAPS entry 8.15; King, *Hilbert Transforms*,
@@ -210,7 +144,7 @@ theorem hasHilbertTransformAtSymm_one (x : ℝ) :
   rw [HasHilbertTransformAtSymm, h0]
   exact tendsto_const_nhds
 
-/-- GAPS and Synopsis 8.15: derivative of `log(z - t)` for `t` real and `z` off the real axis. -/
+/-- GAPS 8.15, Synopsis 8.15: derivative of `log(z - t)` for `t` real and `z` off the real axis. -/
 theorem hasDerivAt_log_sub {z : ℂ} (hz : z.im ≠ 0) (u : ℝ) :
     HasDerivAt (fun t : ℝ => log (z - ↑t)) (-(z - ↑u)⁻¹) u := by
   have him : (z - ↑u).im ≠ 0 := by simpa [sub_im, ofReal_im] using hz
@@ -243,7 +177,7 @@ theorem integral_inv_sub_eq_log_sub {z : ℂ} (hz : z.im ≠ 0) (a b : ℝ) :
     rw [intervalIntegral.integral_neg, neg_neg]
   rw [hsign, hftc, neg_sub]
 
-/-- GAPS and Synopsis 8.15: `{ε < |u| ≤ R}` is the union of `(ε, R]` and `[-R, -ε)`. -/
+/-- GAPS 8.15, Synopsis 8.15: `{ε < |u| ≤ R}` is the union of `(ε, R]` and `[-R, -ε)`. -/
 theorem abs_trunc_eq_union {ε R : ℝ} (hε : 0 < ε) :
     {u : ℝ | ε < |u| ∧ |u| ≤ R} = Ioc ε R ∪ Ico (-R) (-ε) := by
   ext u
@@ -262,7 +196,7 @@ theorem abs_trunc_eq_union {ε R : ℝ} (hε : 0 < ε) :
       rw [abs_of_neg hneg]
       exact ⟨by linarith, by linarith⟩
 
-/-- GAPS and Synopsis 8.15: `(z - u)⁻¹` is integrable on a bounded symmetric truncation. -/
+/-- GAPS 8.15, Synopsis 8.15: `(z - u)⁻¹` is integrable on a bounded symmetric truncation. -/
 theorem integrableOn_inv_sub_abs_trunc {z : ℂ} (hz : z.im ≠ 0) (ε R : ℝ) :
     IntegrableOn (fun u : ℝ => (z - ↑u)⁻¹) {u | ε < |u| ∧ |u| ≤ R} := by
   have hcont : Continuous (fun u : ℝ => (z - ↑u)⁻¹) := by
@@ -277,7 +211,7 @@ theorem integrableOn_inv_sub_abs_trunc {z : ℂ} (hz : z.im ≠ 0) (ε R : ℝ) 
   rw [mem_Icc, abs_of_nonneg hR0]
   exact abs_le.mp h.2
 
-/-- GAPS and Synopsis 8.15: integral of `(z - u)⁻¹` over `{ε < |u| ≤ R}`. -/
+/-- GAPS 8.15, Synopsis 8.15: integral of `(z - u)⁻¹` over `{ε < |u| ≤ R}`. -/
 theorem integral_abs_trunc_inv_sub {z : ℂ} (hz : z.im ≠ 0) {ε R : ℝ}
     (hε : 0 < ε) (hR : ε ≤ R) :
     ∫ u in {u : ℝ | ε < |u| ∧ |u| ≤ R}, (z - ↑u)⁻¹ =
@@ -300,13 +234,13 @@ theorem integral_abs_trunc_inv_sub {z : ℂ} (hz : z.im ≠ 0) {ε R : ℝ}
   simp only [ofReal_neg, sub_neg_eq_add]
   ring
 
-/-- GAPS and Synopsis 8.15: partial fractions `u⁻¹ (z - u)⁻¹ = z⁻¹ (u⁻¹ + (z - u)⁻¹)`. -/
-theorem inv_mul_inv_sub_eq {z u : ℂ} (hz : z ≠ 0) (hu : u ≠ 0) (hzu : z - u ≠ 0) :
+/-- GAPS 8.15, Synopsis 8.15: partial fractions `u⁻¹ (z - u)⁻¹ = z⁻¹ (u⁻¹ + (z - u)⁻¹)`. -/
+private theorem inv_mul_inv_sub_eq {z u : ℂ} (hz : z ≠ 0) (hu : u ≠ 0) (hzu : z - u ≠ 0) :
     u⁻¹ * (z - u)⁻¹ = z⁻¹ * (u⁻¹ + (z - u)⁻¹) := by
   field_simp
   ring
 
-/-- GAPS and Synopsis 8.15: `u ↦ u⁻¹` is integrable on `{ε < |u| ≤ R}` for `ε > 0`. -/
+/-- GAPS 8.15, Synopsis 8.15: `u ↦ u⁻¹` is integrable on `{ε < |u| ≤ R}` for `ε > 0`. -/
 theorem integrableOn_coe_inv_abs_trunc {ε R : ℝ} (hε : 0 < ε) :
     IntegrableOn (fun u : ℝ => (u : ℂ)⁻¹) {u | ε < |u| ∧ |u| ≤ R} := by
   have hK : IsCompact (Icc (-|R|) |R| ∩ {u : ℝ | ε ≤ |u|}) :=
@@ -327,7 +261,7 @@ theorem integrableOn_coe_inv_abs_trunc {ε R : ℝ} (hε : 0 < ε) :
   rw [mem_Icc, abs_of_nonneg hR0]
   exact abs_le.mp h.2
 
-/-- GAPS and Synopsis 8.15: the partial-fraction integral over `{ε < |u| ≤ R}`. -/
+/-- GAPS 8.15, Synopsis 8.15: the partial-fraction integral over `{ε < |u| ≤ R}`. -/
 theorem setIntegral_abs_trunc_inv_mul_inv_sub {z : ℂ} (hz : z.im ≠ 0) {ε R : ℝ}
     (hε : 0 < ε) (hR : ε ≤ R) :
     ∫ u in {u : ℝ | ε < |u| ∧ |u| ≤ R}, (↑u)⁻¹ * (z - ↑u)⁻¹ =
@@ -362,7 +296,7 @@ theorem setIntegral_abs_trunc_inv_mul_inv_sub {z : ℂ} (hz : z.im ≠ 0) {ε R 
       refine setIntegral_congr_fun hS fun u _ => ?_
       rw [RCLike.real_smul_eq_coe_mul, mul_one]
       exact (RCLike.ofReal_inv u).symm
-    rw [hfun, integral_abs_trunc_inv_smul_eq_zero]
+    rw [hfun, integral_abs_trunc_eq_zero_of_odd (fun u => by simp only [inv_neg, neg_smul])]
   rw [h0, zero_add]
 
 /-- Synopsis 8.15: `H(sin(πt)/(πt))(x) = (1 - cos(πx))/(πx)` for `x ≠ 0`, and `0` at `x = 0`.
@@ -372,7 +306,7 @@ theorem hasHilbertTransformAt_sinc (x : ℝ) :
       (if x = 0 then 0 else (1 - Real.cos (π * x)) / (π * x)) x := by
   sorry
 
-/-- GAPS and Synopsis 8.15: `‖R - z‖` tends to infinity with real `R`. -/
+/-- GAPS 8.15, Synopsis 8.15: `‖R - z‖` tends to infinity with real `R`. -/
 theorem tendsto_norm_coe_sub_atTop (z : ℂ) :
     Tendsto (fun R : ℝ => ‖(↑R - z)‖) atTop atTop := by
   refine tendsto_atTop.2 fun b => ?_
@@ -385,19 +319,19 @@ theorem tendsto_norm_coe_sub_atTop (z : ℂ) :
   rw [Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg hR0] at htri
   linarith
 
-/-- GAPS and Synopsis 8.15: `‖z - R‖` tends to infinity with real `R`. -/
+/-- GAPS 8.15, Synopsis 8.15: `‖z - R‖` tends to infinity with real `R`. -/
 theorem tendsto_norm_sub_coe_atTop (z : ℂ) :
     Tendsto (fun R : ℝ => ‖z - ↑R‖) atTop atTop := by
   refine (tendsto_norm_coe_sub_atTop z).congr fun R => ?_
   rw [← norm_neg, neg_sub]
 
-/-- GAPS and Synopsis 8.15: `‖z + R‖` tends to infinity with real `R`. -/
+/-- GAPS 8.15, Synopsis 8.15: `‖z + R‖` tends to infinity with real `R`. -/
 theorem tendsto_norm_add_coe_atTop (z : ℂ) :
     Tendsto (fun R : ℝ => ‖z + ↑R‖) atTop atTop := by
   refine (tendsto_norm_coe_sub_atTop (-z)).congr fun R => ?_
   rw [sub_neg_eq_add, add_comm]
 
-/-- GAPS and Synopsis 8.15: `(z + R)/(z - R)` tends to `-1` as `R → ∞`. -/
+/-- GAPS 8.15, Synopsis 8.15: `(z + R)/(z - R)` tends to `-1` as `R → ∞`. -/
 theorem tendsto_add_div_sub_atTop (z : ℂ) :
     Tendsto (fun R : ℝ => (z + (R : ℂ)) / (z - (R : ℂ))) atTop (𝓝 (-1)) := by
   have h0 := tendsto_inv_atTop_zero.ofReal
@@ -419,7 +353,7 @@ theorem tendsto_add_div_sub_atTop (z : ℂ) :
   rw [← mul_div_mul_right (c := (R : ℂ)⁻¹) (z + (R : ℂ)) (z - (R : ℂ))
     (inv_ne_zero hRc), add_mul, sub_mul, mul_inv_cancel₀ hRc]
 
-/-- GAPS and Synopsis 8.15: the ratio of norms `‖z + R‖ / ‖z - R‖` tends to `1`. -/
+/-- GAPS 8.15, Synopsis 8.15: the ratio of norms `‖z + R‖ / ‖z - R‖` tends to `1`. -/
 theorem tendsto_norm_add_div_norm_sub_atTop (z : ℂ) :
     Tendsto (fun R : ℝ => ‖z + ↑R‖ / ‖z - ↑R‖) atTop (𝓝 1) := by
   have hdiv := tendsto_add_div_sub_atTop z
@@ -428,7 +362,7 @@ theorem tendsto_norm_add_div_norm_sub_atTop (z : ℂ) :
   simp only [norm_neg, norm_one] at hnorm
   exact hnorm.congr fun R => by rw [norm_div]
 
-/-- GAPS and Synopsis 8.15: `log ‖z + R‖ - log ‖z - R‖` tends to `0`. -/
+/-- GAPS 8.15, Synopsis 8.15: `log ‖z + R‖ - log ‖z - R‖` tends to `0`. -/
 theorem tendsto_log_norm_sub_atTop {z : ℂ} (hz : z.im ≠ 0) :
     Tendsto (fun R : ℝ => Real.log ‖z + ↑R‖ - Real.log ‖z - ↑R‖) atTop (𝓝 0) := by
   have hratio := tendsto_norm_add_div_norm_sub_atTop z
@@ -447,7 +381,7 @@ theorem tendsto_log_norm_sub_atTop {z : ℂ} (hz : z.im ≠ 0) :
   rw [Function.comp_apply,
     Real.log_div (norm_ne_zero_iff.mpr hnz1) (norm_ne_zero_iff.mpr hnz2)]
 
-/-- GAPS and Synopsis 8.15: `arg(z + R)` tends to `0` as `R → ∞`. -/
+/-- GAPS 8.15, Synopsis 8.15: `arg(z + R)` tends to `0` as `R → ∞`. -/
 theorem tendsto_arg_add_atTop (z : ℂ) :
     Tendsto (fun R : ℝ => arg (z + (R : ℂ))) atTop (𝓝 0) := by
   have hre : ∀ᶠ (R : ℝ) in atTop, 0 ≤ (z + (R : ℂ)).re := by
@@ -467,7 +401,7 @@ theorem tendsto_arg_add_atTop (z : ℂ) :
   filter_upwards [hre] with R hR
   exact (arg_of_re_nonneg hR).symm
 
-/-- GAPS and Synopsis 8.15: if `z.im > 0`, then `arg(z - R)` tends to `π`. -/
+/-- GAPS 8.15, Synopsis 8.15: if `z.im > 0`, then `arg(z - R)` tends to `π`. -/
 theorem tendsto_arg_sub_atTop_of_im_pos {z : ℂ} (hz : 0 < z.im) :
     Tendsto (fun R : ℝ => arg (z - (R : ℂ))) atTop (𝓝 π) := by
   have hre : ∀ᶠ (R : ℝ) in atTop, (z - (R : ℂ)).re < 0 := by
@@ -494,7 +428,7 @@ theorem tendsto_arg_sub_atTop_of_im_pos {z : ℂ} (hz : 0 < z.im) :
   filter_upwards [hre] with R hR
   exact (arg_of_re_neg_of_im_nonneg hR (him R)).symm
 
-/-- GAPS and Synopsis 8.15: if `z.im < 0`, then `arg(z - R)` tends to `-π`. -/
+/-- GAPS 8.15, Synopsis 8.15: if `z.im < 0`, then `arg(z - R)` tends to `-π`. -/
 theorem tendsto_arg_sub_atTop_of_im_neg {z : ℂ} (hz : z.im < 0) :
     Tendsto (fun R : ℝ => arg (z - (R : ℂ))) atTop (𝓝 (-π)) := by
   have hre : ∀ᶠ (R : ℝ) in atTop, (z - (R : ℂ)).re < 0 := by
@@ -521,22 +455,22 @@ theorem tendsto_arg_sub_atTop_of_im_neg {z : ℂ} (hz : z.im < 0) :
   filter_upwards [hre] with R hR
   exact (arg_of_re_neg_of_im_neg hR (him R)).symm
 
-/-- GAPS and Synopsis 8.15: `arg(z - R)` tends to `π sgn(Im z)` when `z` is off the real axis. -/
+/-- GAPS 8.15, Synopsis 8.15: `arg(z - R)` tends to `π sgn(Im z)` when `z` is off the real axis. -/
 theorem tendsto_arg_sub_atTop {z : ℂ} (hz : z.im ≠ 0) :
     Tendsto (fun R : ℝ => arg (z - ↑R)) atTop (𝓝 (π * Real.sign z.im)) := by
   rcases hz.lt_or_gt with hlt | hgt
   · simpa [Real.sign_of_neg hlt] using tendsto_arg_sub_atTop_of_im_neg hlt
   · simpa [Real.sign_of_pos hgt, mul_one] using tendsto_arg_sub_atTop_of_im_pos hgt
 
-/-- GAPS and Synopsis 8.15: difference of complex logarithms, split into modulus and argument. -/
-theorem log_sub_log_eq (a b : ℂ) :
+/-- GAPS 8.15, Synopsis 8.15: difference of complex logarithms, split into modulus and argument. -/
+private theorem log_sub_log_eq (a b : ℂ) :
     log a - log b = ((Real.log ‖a‖ - Real.log ‖b‖ : ℝ) : ℂ) +
       ((a.arg - b.arg : ℝ) : ℂ) * I := by
   apply Complex.ext
   · simp [log_re, sub_re, ofReal_re, mul_re, I_re, I_im]
   · simp [log_im, sub_im, ofReal_im, mul_im, I_re, I_im]
 
-/-- GAPS and Synopsis 8.15: `log(z + R) - log(z - R)` tends to `-i π sgn(Im z)`. -/
+/-- GAPS 8.15, Synopsis 8.15: `log(z + R) - log(z - R)` tends to `-i π sgn(Im z)`. -/
 theorem tendsto_log_add_sub_log_sub_atTop {z : ℂ} (hz : z.im ≠ 0) :
     Tendsto (fun R : ℝ => log (z + ↑R) - log (z - ↑R)) atTop
       (𝓝 (-I * π * Real.sign z.im)) := by
@@ -551,7 +485,7 @@ theorem tendsto_log_add_sub_log_sub_atTop {z : ℂ} (hz : z.im ≠ 0) :
   rw [htarget] at h
   exact h.congr fun R => (log_sub_log_eq (z + ↑R) (z - ↑R)).symm
 
-/-- GAPS and Synopsis 8.15: `‖u⁻¹ (z - u)⁻¹‖ ≤ 4/(1 + u²)` for large `|u|`. -/
+/-- GAPS 8.15, Synopsis 8.15: `‖u⁻¹ (z - u)⁻¹‖ ≤ 4/(1 + u²)` for large `|u|`. -/
 theorem norm_inv_mul_inv_sub_le {z : ℂ} {u : ℝ} (hu : 2 * ‖z‖ ≤ |u|) (hu1 : 1 ≤ |u|) :
     ‖(↑u)⁻¹ * (z - ↑u)⁻¹‖ ≤ 4 * (1 + u ^ 2)⁻¹ := by
   have hu0 : 0 < |u| := lt_of_lt_of_le zero_lt_one hu1
@@ -587,7 +521,7 @@ theorem norm_inv_mul_inv_sub_le {z : ℂ} {u : ℝ} (hu : 2 * ‖z‖ ≤ |u|) (
     _ = 2 / u ^ 2 := hsq
     _ ≤ 4 * (1 + u ^ 2)⁻¹ := h2
 
-/-- GAPS and Synopsis 8.15: `u ↦ (u : ℂ)⁻¹ (z - u)⁻¹` is continuous for `|u| ≥ ε > 0`. -/
+/-- GAPS 8.15, Synopsis 8.15: `u ↦ (u : ℂ)⁻¹ (z - u)⁻¹` is continuous for `|u| ≥ ε > 0`. -/
 theorem continuousOn_inv_mul_inv_sub {z : ℂ} (hz : z.im ≠ 0) {ε : ℝ} (hε : 0 < ε) :
     ContinuousOn (fun u : ℝ => (u : ℂ)⁻¹ * (z - (u : ℂ))⁻¹) {u | ε ≤ |u|} := by
   refine ContinuousOn.mul ?_ ?_
@@ -602,7 +536,7 @@ theorem continuousOn_inv_mul_inv_sub {z : ℂ} (hz : z.im ≠ 0) {ε : ℝ} (hε
     have : (z - (u : ℂ)).im = 0 := by rw [h0, zero_im]
     exact hz (by simpa [sub_im, ofReal_im] using this)
 
-/-- GAPS and Synopsis 8.15: the tail `{|u| ≥ max(2‖z‖, 1)}` of `u⁻¹ (z - u)⁻¹` is integrable. -/
+/-- GAPS 8.15, Synopsis 8.15: the tail `{|u| ≥ max(2‖z‖, 1)}` of `u⁻¹ (z - u)⁻¹` is integrable. -/
 theorem integrableOn_inv_mul_inv_sub_tail {z : ℂ} (hz : z.im ≠ 0) {ε : ℝ} (hε : 0 < ε) :
     IntegrableOn (fun u : ℝ => (u : ℂ)⁻¹ * (z - (u : ℂ))⁻¹)
       ({u : ℝ | ε < |u|} ∩ {u | max (2 * ‖z‖) 1 ≤ |u|}) := by
@@ -623,7 +557,7 @@ theorem integrableOn_inv_mul_inv_sub_tail {z : ℂ} (hz : z.im ≠ 0) {ε : ℝ}
     have hMu : M ≤ |u| := by simpa [mem_ofPred_eq] using hu.2
     exact norm_inv_mul_inv_sub_le ((le_max_left _ _).trans hMu) ((le_max_right _ _).trans hMu)
 
-/-- GAPS and Synopsis 8.15: `u ↦ u⁻¹ (z - u)⁻¹` is integrable on `{|u| > ε}` for `ε > 0`. -/
+/-- GAPS 8.15, Synopsis 8.15: `u ↦ u⁻¹ (z - u)⁻¹` is integrable on `{|u| > ε}` for `ε > 0`. -/
 theorem integrableOn_inv_mul_inv_sub {z : ℂ} (hz : z.im ≠ 0) {ε : ℝ} (hε : 0 < ε) :
     IntegrableOn (fun u : ℝ => (u : ℂ)⁻¹ * (z - (u : ℂ))⁻¹) {u : ℝ | ε < |u|} := by
   let M : ℝ := max (2 * ‖z‖) 1
@@ -653,7 +587,7 @@ theorem integrableOn_inv_mul_inv_sub {z : ℂ} (hz : z.im ≠ 0) {ε : ℝ} (hε
   rw [hunion]
   exact hA.union htail
 
-/-- GAPS and Synopsis 8.15: `log(z - ε) - log(z + ε)` tends to `0` as `ε → 0+`. -/
+/-- GAPS 8.15, Synopsis 8.15: `log(z - ε) - log(z + ε)` tends to `0` as `ε → 0+`. -/
 theorem tendsto_log_sub_log_add_nhdsGT {z : ℂ} (hz : z.im ≠ 0) :
     Tendsto (fun ε : ℝ => log (z - ↑ε) - log (z + ↑ε)) (𝓝[>] 0) (𝓝 0) := by
   have hzmem : z ∈ slitPlane := mem_slitPlane_iff.2 (Or.inr hz)
@@ -667,7 +601,7 @@ theorem tendsto_log_sub_log_add_nhdsGT {z : ℂ} (hz : z.im ≠ 0) :
     simpa using tendsto_const_nhds.add hcoe
   simpa [sub_self] using (hsub.clog hzmem).sub (hadd.clog hzmem)
 
-/-- GAPS and Synopsis 8.15: the integral of `u⁻¹ (z - u)⁻¹` over `{|u| > ε}`. -/
+/-- GAPS 8.15, Synopsis 8.15: the integral of `u⁻¹ (z - u)⁻¹` over `{|u| > ε}`. -/
 theorem setIntegral_inv_mul_inv_sub_abs {z : ℂ} (hz : z.im ≠ 0) {ε : ℝ} (hε : 0 < ε) :
     ∫ u in {u : ℝ | ε < |u|}, (↑u)⁻¹ * (z - ↑u)⁻¹ =
       z⁻¹ * (log (z - ↑ε) - log (z + ↑ε) - I * π * Real.sign z.im) := by
@@ -711,7 +645,7 @@ theorem setIntegral_inv_mul_inv_sub_abs {z : ℂ} (hz : z.im ≠ 0) {ε : ℝ} (
   rw [← hunion]
   exact hunique
 
-/-- GAPS and Synopsis 8.15: translate `y ↦ (x - y)⁻¹ • φ y` by `u = x - y`. -/
+/-- GAPS 8.15, Synopsis 8.15: translate `y ↦ (x - y)⁻¹ • φ y` by `u = x - y`. -/
 theorem setIntegral_inv_smul_comp_sub {x : ℝ} {S : Set ℝ} (hS : MeasurableSet S) (φ : ℝ → ℂ) :
     ∫ y in {y | x - y ∈ S}, (x - y)⁻¹ • φ y =
       ∫ u in S, (↑u)⁻¹ * φ (x - u) := by
@@ -732,7 +666,7 @@ theorem setIntegral_inv_smul_comp_sub {x : ℝ} {S : Set ℝ} (hS : MeasurableSe
   simp_rw [hpt]
   exact integral_sub_left_eq_self (S.indicator fun u => (↑u)⁻¹ * φ (x - u)) volume x
 
-/-- GAPS and Synopsis 8.15: the truncated Hilbert integrand of `(t + iα)⁻¹`. -/
+/-- GAPS 8.15, Synopsis 8.15: the truncated Hilbert integrand of `(t + iα)⁻¹`. -/
 theorem setIntegral_hilbertKernel_inv_add_mul_I {α x ε : ℝ} (hα : α ≠ 0) (hε : 0 < ε) :
     ∫ y in {y | ε < |x - y|}, (x - y)⁻¹ • ((y : ℂ) + α * I)⁻¹ =
       ((x : ℂ) + α * I)⁻¹ * (log (((x : ℂ) + α * I) - ↑ε) -
@@ -753,8 +687,9 @@ theorem setIntegral_hilbertKernel_inv_add_mul_I {α x ε : ℝ} (hα : α ≠ 0)
     ring
   rw [hcong, setIntegral_inv_mul_inv_sub_abs hz hε, him]
 
-/-- GAPS and Synopsis 8.15: dividing the finite logarithmic part by `π` gives the Hilbert value. -/
-theorem smul_pi_inv_neg_I_sign (z : ℂ) (s : ℝ) :
+/-- Dividing the finite logarithmic part by `π` gives the Hilbert value.
+GAPS 8.15, Synopsis 8.15. -/
+private theorem smul_pi_inv_neg_I_sign (z : ℂ) (s : ℝ) :
     π⁻¹ • (z⁻¹ * (-I * π * s)) = -I * s * z⁻¹ := by
   rw [RCLike.real_smul_eq_coe_mul]
   ring_nf

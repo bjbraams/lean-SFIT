@@ -49,23 +49,6 @@ namespace SFIT.Radon
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
   [MeasurableSpace E] [BorelSpace E]
 
-omit [MeasurableSpace E] [BorelSpace E] in
-/-- The finite dimension of the hyperplane orthogonal to a unit vector. GAPS and Synopsis 14.11. -/
-theorem finrank_orthogonal_span_singleton_of_norm_eq_one {θ : E} (hθ : ‖θ‖ = 1) :
-    Module.finrank ℝ (ℝ ∙ θ)ᗮ + 1 = Module.finrank ℝ E := by
-  have hθ0 : θ ≠ 0 := by rintro rfl; simp at hθ
-  rw [← Submodule.finrank_add_finrank_orthogonal (ℝ ∙ θ), finrank_span_singleton hθ0,
-    add_comm]
-
-omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
-/-- Pythagoras for a point `p θ + y` with `y ⊥ θ` and `‖θ‖ = 1`. GAPS and Synopsis 14.11. -/
-theorem norm_smul_add_sq_of_mem_orthogonal {θ : E} (hθ : ‖θ‖ = 1) (p : ℝ) {y : E}
-    (hy : y ∈ (ℝ ∙ θ)ᗮ) : ‖p • θ + y‖ ^ 2 = p ^ 2 + ‖y‖ ^ 2 := by
-  rw [norm_add_sq_real, real_inner_smul_left,
-    (Submodule.mem_orthogonal_singleton_iff_inner_right).mp hy, norm_smul, hθ,
-    Real.norm_eq_abs, mul_one, sq_abs]
-  ring
-
 /-- The Radon transform of a complex Gaussian: for `re a > 0`, unit `θ` and every `p`,
 `R [e^{-a ‖x‖²}] (θ, p) = (π / a)^{(n-1)/2} e^{-a p²}` with the principal branch.
 Synopsis 14.11; GAPS entry 14.11; Natterer, §II.1, p. 12 (the synopsis has `a > 0`). -/
@@ -88,7 +71,7 @@ theorem radonTransform_gaussian {a : ℂ} (ha : 0 < a.re) {θ : E} (hθ : ‖θ�
   ring
 
 /-- A zero-dimensional inner-product space has unit Haar measure. GAPS and Synopsis 14.11. -/
-lemma real_volume_univ_of_finrank_eq_zero {V : Type*} [NormedAddCommGroup V]
+private lemma real_volume_univ_of_finrank_eq_zero {V : Type*} [NormedAddCommGroup V]
     [InnerProductSpace ℝ V] [FiniteDimensional ℝ V] [MeasurableSpace V] [BorelSpace V]
     (hV : Module.finrank ℝ V = 0) : (volume : Measure V).real Set.univ = 1 := by
   have hzero : ∀ v : V, v = 0 := (finrank_zero_iff_forall_zero (K := ℝ)).1 hV
@@ -105,23 +88,11 @@ lemma real_volume_univ_of_finrank_eq_zero {V : Type*} [NormedAddCommGroup V]
   rw [hV, hdiv, Complex.cpow_zero, Algebra.smul_def, mul_one] at hg
   exact Complex.ofReal_injective hg
 
-/-- Real volume of the Euclidean unit ball. GAPS and Synopsis 14.11. -/
-lemma real_volume_unitBall {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V]
-    [FiniteDimensional ℝ V] [MeasurableSpace V] [BorelSpace V] [Nontrivial V] :
-    (volume : Measure V).real (Metric.ball (0 : V) 1) =
-      √π ^ Module.finrank ℝ V /
-        Real.Gamma ((Module.finrank ℝ V : ℝ) / 2 + 1) := by
-  have hvol := InnerProductSpace.volume_ball (0 : V) (1 : ℝ)
-  have hnn : 0 ≤ √π ^ Module.finrank ℝ V /
-      Real.Gamma ((Module.finrank ℝ V : ℝ) / 2 + 1) := by
-    refine div_nonneg (pow_nonneg (Real.sqrt_nonneg _) _) ?_
-    exact (Real.Gamma_pos_of_pos (by positivity)).le
-  rw [Measure.real, hvol, ENNReal.ofReal_one, one_pow, one_mul, ENNReal.toReal_ofReal hnn]
-
 /-- `d · vol(B) · Β(d/2, b) / 2` is the complex sphere factor `π^{d/2} Γ(b) / Γ(d/2 + b)`.
 GAPS and Synopsis 14.11. -/
-lemma sphereFactor_mul_betaIntegral {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V]
-    [FiniteDimensional ℝ V] [MeasurableSpace V] [BorelSpace V] [Nontrivial V] {b : ℂ}
+private lemma sphereFactor_mul_betaIntegral {V : Type*} [NormedAddCommGroup V]
+    [InnerProductSpace ℝ V] [FiniteDimensional ℝ V] [MeasurableSpace V] [BorelSpace V]
+    [Nontrivial V] {b : ℂ}
     (hb : 0 < b.re) :
     (Module.finrank ℝ V : ℂ) * ((volume : Measure V).real (Metric.ball 0 1) : ℂ) *
         Complex.betaIntegral ((Module.finrank ℝ V : ℂ) / 2) b / 2 =
@@ -151,7 +122,7 @@ lemma sphereFactor_mul_betaIntegral {V : Type*} [NormedAddCommGroup V] [InnerPro
     rw [← Real.rpow_natCast (√π) d, Real.sqrt_eq_rpow, ← Real.rpow_mul Real.pi_nonneg]
     have hmul : (1 / 2 : ℝ) * (d : ℝ) = (d : ℝ) / 2 := by ring
     rw [hmul, Complex.ofReal_cpow Real.pi_nonneg, ← hcast]
-  rw [real_volume_unitBall (V := V), Real.Gamma_add_one (s := (d : ℝ) / 2) hhalf.ne',
+  rw [volume_real_unitBall (V := V), Real.Gamma_add_one (s := (d : ℝ) / 2) hhalf.ne',
     Complex.ofReal_div, Complex.ofReal_mul, hΓδ, ← hcast, hpi, hbeta]
   set Γ1 : ℂ := Complex.Gamma ((d : ℂ) / 2)
   set Γb : ℂ := Complex.Gamma b
@@ -167,14 +138,9 @@ lemma sphereFactor_mul_betaIntegral {V : Type*} [NormedAddCommGroup V] [InnerPro
   have hδ : (d : ℂ) / 2 ≠ 0 := div_ne_zero hd0 (by norm_num)
   field_simp [hΓ1, hΓ2, hd0, hδ]
 
-/-- Real part of division by two. GAPS and Synopsis 14.11. -/
-lemma div_two_re (z : ℂ) : (z / 2).re = z.re / 2 := by
-  rw [div_eq_mul_one_div, ← Complex.ofReal_one, ← Complex.ofReal_ofNat (n := 2),
-    ← Complex.ofReal_div, mul_comm, Complex.re_ofReal_mul, mul_comm, mul_one_div]
-
 /-- The monomial weight `x ^ (m - 1)` produced by the substitution `u = x ^ 2`. GAPS entry 14.11.
 Synopsis 14.11. -/
-lemma smul_rpow_monomial {m : ℕ} (hm : 0 < m) {x : ℝ} (hx : 0 < x) {z : ℂ} :
+private lemma smul_rpow_monomial {m : ℕ} (hm : 0 < m) {x : ℝ} (hx : 0 < x) {z : ℂ} :
     (2 * x) • ((1 / 2 : ℝ) • ((x ^ 2) ^ (((m : ℝ) - 2) / 2) • z)) =
       (x ^ (m - 1) : ℝ) • z := by
   set e : ℝ := ((m : ℝ) - 2) / 2
@@ -199,7 +165,8 @@ lemma smul_rpow_monomial {m : ℕ} (hm : 0 < m) {x : ℝ} (hx : 0 < x) {z : ℂ}
     _ = x ^ (m - 1) := by rw [hsum, Real.rpow_natCast]
 
 /-- The weight `2x` times the half-power cutoff is the monomial weight. GAPS and Synopsis 14.11. -/
-lemma two_smul_rpow_cutoff {m : ℕ} (hm : 0 < m) {R x : ℝ} (hx : 0 < x) (hR : 0 < R) {s : ℂ} :
+private lemma two_smul_rpow_cutoff {m : ℕ} (hm : 0 < m) {R x : ℝ} (hx : 0 < x) (hR : 0 < R)
+    {s : ℂ} :
     (2 * x) • ((1 / 2 : ℝ) •
         (if x ^ 2 < R ^ 2 then (x ^ 2) ^ (((m : ℝ) - 2) / 2) •
           ((R ^ 2 - x ^ 2 : ℝ) : ℂ) ^ s else 0)) =
@@ -214,7 +181,7 @@ lemma two_smul_rpow_cutoff {m : ℕ} (hm : 0 < m) {R x : ℝ} (hx : 0 < x) (hR :
     simp
 
 /-- Scaling `u = R² t` in the cutoff radial integral. GAPS and Synopsis 14.11. -/
-lemma half_smul_scaled_cutoff {m : ℕ} (_hm : 0 < m) {R2 t : ℝ} (hR2 : 0 < R2) (ht : 0 < t)
+private lemma half_smul_scaled_cutoff {m : ℕ} {R2 t : ℝ} (hR2 : 0 < R2) (ht : 0 < t)
     {s : ℂ} :
     (R2 : ℝ) • ((1 / 2 : ℝ) •
         (if R2 * t < R2 then (R2 * t) ^ (((m : ℝ) - 2) / 2) •
@@ -271,7 +238,7 @@ lemma half_smul_scaled_cutoff {m : ℕ} (_hm : 0 < m) {R2 t : ℝ} (hR2 : 0 < R2
 
 /-- The positive-half indicator of the cutoff Beta kernel is the unit-interval indicator.
 GAPS and Synopsis 14.11. -/
-lemma indicator_Ioi_ite_eq_Ioo (c : ℂ) (k : ℝ → ℂ) :
+private lemma indicator_Ioi_ite_eq_Ioo (c : ℂ) (k : ℝ → ℂ) :
     (Ioi (0 : ℝ)).indicator (fun t ↦ if t < 1 then c * k t else 0) =
       (Ioo (0 : ℝ) 1).indicator (fun t ↦ c * k t) := by
   ext t
@@ -283,7 +250,7 @@ lemma indicator_Ioi_ite_eq_Ioo (c : ℂ) (k : ℝ → ℂ) :
 
 /-- The radial one-dimensional integral of `y ^ (m - 1) (R² - y²) ^ s` on `(0, R)`.
 GAPS and Synopsis 14.11. -/
-lemma integral_pow_smul_cpow_sub_sq {m : ℕ} (hm : 0 < m) {R : ℝ} (hR : 0 < R) {s : ℂ} :
+private lemma integral_pow_smul_cpow_sub_sq {m : ℕ} (hm : 0 < m) {R : ℝ} (hR : 0 < R) {s : ℂ} :
     ∫ y in Ioi (0 : ℝ), (y ^ (m - 1) : ℝ) •
         (if y < R then ((R ^ 2 - y ^ 2 : ℝ) : ℂ) ^ s else 0) =
       ((R ^ 2 : ℝ) : ℂ) ^ (s + (m : ℂ) / 2) *
@@ -312,7 +279,7 @@ lemma integral_pow_smul_cpow_sub_sq {m : ℕ} (hm : 0 < m) {R : ℝ} (hR : 0 < R
       ∫ t : ℝ in Ioi 0, (if t < 1 then c *
         ((t : ℂ) ^ ((m : ℂ) / 2 - 1) * ((1 - t : ℝ) : ℂ) ^ s) else 0) := by
     refine setIntegral_congr_fun measurableSet_Ioi fun t ht => ?_
-    simpa [g, c] using half_smul_scaled_cutoff hm hR2 ht (s := s)
+    simpa [g, c] using half_smul_scaled_cutoff (m := m) hR2 ht (s := s)
   rw [hpt, ← integral_indicator measurableSet_Ioi, indicator_Ioi_ite_eq_Ioo,
     integral_indicator measurableSet_Ioo, integral_const_mul]
   have hbeta : ∫ t in Ioo (0 : ℝ) 1,
@@ -327,7 +294,7 @@ lemma integral_pow_smul_cpow_sub_sq {m : ℕ} (hm : 0 < m) {R : ℝ} (hR : 0 < R
 
 /-- Integral of `(R² - ‖x‖²) ^ s` over the Euclidean ball, in positive dimension.
 GAPS and Synopsis 14.11. -/
-lemma integral_cpow_sub_normSq {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V]
+private lemma integral_cpow_sub_normSq {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V]
     [FiniteDimensional ℝ V] [MeasurableSpace V] [BorelSpace V] [Nontrivial V] {R : ℝ}
     (hR : 0 < R) {s : ℂ} (hs : -1 < s.re) :
     ∫ x : V, (if ‖x‖ < R then ((R ^ 2 - ‖x‖ ^ 2 : ℝ) : ℂ) ^ s else 0) =
@@ -359,8 +326,9 @@ lemma integral_cpow_sub_normSq {V : Type*} [NormedAddCommGroup V] [InnerProductS
 
 /-- Integral of `(R² - ‖x‖²) ^ s` over the ball in every finite dimension. GAPS entry 14.11.
 Synopsis 14.11. -/
-lemma integral_cpow_sub_normSq_all {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V]
-    [FiniteDimensional ℝ V] [MeasurableSpace V] [BorelSpace V] {R : ℝ} (hR : 0 < R) {s : ℂ}
+private lemma integral_cpow_sub_normSq_all {V : Type*} [NormedAddCommGroup V]
+    [InnerProductSpace ℝ V] [FiniteDimensional ℝ V] [MeasurableSpace V] [BorelSpace V]
+    {R : ℝ} (hR : 0 < R) {s : ℂ}
     (hs : -1 < s.re) :
     ∫ x : V, (if ‖x‖ < R then ((R ^ 2 - ‖x‖ ^ 2 : ℝ) : ℂ) ^ s else 0) =
       (π : ℂ) ^ ((Module.finrank ℝ V : ℂ) / 2) * Complex.Gamma (s + 1) /
@@ -385,7 +353,7 @@ lemma integral_cpow_sub_normSq_all {V : Type*} [NormedAddCommGroup V] [InnerProd
 omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
 /-- On the slice `p θ + y`, the cutoff power is the ball power of radius `R`. GAPS entry 14.11.
 Synopsis 14.11. -/
-lemma rpow_slice_eq {a p R : ℝ} {θ y : E} (ha : 0 < a) (hθ : ‖θ‖ = 1) (hy : y ∈ (ℝ ∙ θ)ᗮ)
+private lemma rpow_slice_eq {a p R : ℝ} {θ y : E} (ha : 0 < a) (hθ : ‖θ‖ = 1) (hy : y ∈ (ℝ ∙ θ)ᗮ)
     (hR0 : 0 ≤ R) (hRsq : R ^ 2 = a ^ 2 - p ^ 2) {s : ℂ} :
     (if ‖p • θ + y‖ < a then ((a ^ 2 - ‖p • θ + y‖ ^ 2 : ℝ) : ℂ) ^ s else 0) =
       (if ‖y‖ < R then ((R ^ 2 - ‖y‖ ^ 2 : ℝ) : ℂ) ^ s else 0) := by
@@ -407,7 +375,7 @@ lemma rpow_slice_eq {a p R : ℝ} {θ y : E} (ha : 0 < a) (hθ : ‖θ‖ = 1) (
 
 omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
 /-- Outside `|p| < a` the slice of the cutoff power is empty. GAPS and Synopsis 14.11. -/
-lemma rpow_slice_zero {a p : ℝ} (ha : 0 < a) {θ y : E} (hθ : ‖θ‖ = 1) (hy : y ∈ (ℝ ∙ θ)ᗮ)
+private lemma rpow_slice_zero {a p : ℝ} (ha : 0 < a) {θ y : E} (hθ : ‖θ‖ = 1) (hy : y ∈ (ℝ ∙ θ)ᗮ)
     (hp : ¬ |p| < a) {s : ℂ} :
     (if ‖p • θ + y‖ < a then ((a ^ 2 - ‖p • θ + y‖ ^ 2 : ℝ) : ℂ) ^ s else 0) = 0 := by
   rw [ite_eq_right]
@@ -425,7 +393,7 @@ lemma rpow_slice_zero {a p : ℝ} (ha : 0 < a) {θ y : E} (hθ : ‖θ‖ = 1) (
 omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
 /-- The cutoff power depends on a subspace vector only through its norm. GAPS entry 14.11.
 Synopsis 14.11. -/
-lemma cutoff_norm_coe {K : Submodule ℝ E} {R : ℝ} {s : ℂ} (y : K) :
+private lemma cutoff_norm_coe {K : Submodule ℝ E} {R : ℝ} {s : ℂ} (y : K) :
     (if ‖(y : E)‖ < R then ((R ^ 2 - ‖(y : E)‖ ^ 2 : ℝ) : ℂ) ^ s else 0) =
       (if ‖y‖ < R then ((R ^ 2 - ‖y‖ ^ 2 : ℝ) : ℂ) ^ s else 0) := by
   by_cases hy : ‖y‖ < R
@@ -438,26 +406,9 @@ lemma cutoff_norm_coe {K : Submodule ℝ E} {R : ℝ} {s : ℂ} (y : K) :
       exact hy
     rw [ite_eq_right hyE, ite_eq_right hy]
 
-/-- Real volume of a Euclidean ball of nonnegative radius, in positive dimension:
-`vol(B_R) = R ^ m · (√π) ^ m / Γ(m / 2 + 1)`, with `m` the dimension. GAPS and Synopsis 14.11. -/
-lemma real_volume_ball {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V]
-    [FiniteDimensional ℝ V] [MeasurableSpace V] [BorelSpace V] [Nontrivial V] {R : ℝ}
-    (hR : 0 ≤ R) :
-    (volume : Measure V).real (Metric.ball (0 : V) R) =
-      R ^ Module.finrank ℝ V *
-        (√π ^ Module.finrank ℝ V /
-          Real.Gamma ((Module.finrank ℝ V : ℝ) / 2 + 1)) := by
-  have hvol := InnerProductSpace.volume_ball (0 : V) R
-  have hnn : 0 ≤ √π ^ Module.finrank ℝ V /
-      Real.Gamma ((Module.finrank ℝ V : ℝ) / 2 + 1) := by
-    refine div_nonneg (pow_nonneg (Real.sqrt_nonneg _) _) ?_
-    exact (Real.Gamma_pos_of_pos (by positivity)).le
-  rw [Measure.real, hvol, ENNReal.toReal_mul, ENNReal.toReal_pow, ENNReal.toReal_ofReal hR,
-    ENNReal.toReal_ofReal hnn]
-
 /-- For `m + 1 = n` and `M ≥ 0`, `√M ^ m · (√π) ^ m / Γ(m / 2 + 1)` equals
 `π ^ ((n - 1) / 2) / Γ((n + 1) / 2) · M ^ ((n - 1) / 2)`. GAPS and Synopsis 14.11. -/
-lemma real_volume_ball_sqrt_factor {m n : ℕ} (hn : m + 1 = n) {M : ℝ} (hM : 0 ≤ M) :
+private lemma real_volume_ball_sqrt_factor {m n : ℕ} (hn : m + 1 = n) {M : ℝ} (hM : 0 ≤ M) :
     Real.sqrt M ^ m * (√π ^ m / Real.Gamma ((m : ℝ) / 2 + 1)) =
       π ^ (((n : ℝ) - 1) / 2) / Real.Gamma ((n + 1) / 2) *
         M ^ (((n : ℝ) - 1) / 2) := by
@@ -486,7 +437,7 @@ lemma real_volume_ball_sqrt_factor {m n : ℕ} (hn : m + 1 = n) {M : ℝ} (hM : 
 omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
 /-- The slice of the indicator of the Euclidean ball of radius `a` at height `p` is the
 indicator of the ball of radius `√(a² - p²)₊` in the hyperplane. GAPS and Synopsis 14.11. -/
-lemma indicator_ball_slice {a p : ℝ} (ha : 0 < a) {θ : E} (hθ : ‖θ‖ = 1)
+private lemma indicator_ball_slice {a p : ℝ} (ha : 0 < a) {θ : E} (hθ : ‖θ‖ = 1)
     (y : (ℝ ∙ θ)ᗮ) :
     ((Metric.ball (0 : E) a).indicator (1 : E → ℝ)) (p • θ + y) =
       ((Metric.ball (0 : (ℝ ∙ θ)ᗮ)
@@ -542,7 +493,7 @@ theorem radonTransform_indicator_ball {a : ℝ} (ha : 0 < a) {θ : E} (hθ : ‖
   · have : Nontrivial (ℝ ∙ θ)ᗮ :=
       Module.nontrivial_of_finrank_pos (R := ℝ) (Nat.pos_of_ne_zero hm)
     simp_rw [indicator_ball_slice ha hθ]
-    rw [integral_indicator_one measurableSet_ball, real_volume_ball (Real.sqrt_nonneg _)]
+    rw [integral_indicator_one measurableSet_ball, volume_real_ball_zero (Real.sqrt_nonneg _)]
     exact real_volume_ball_sqrt_factor
       (finrank_orthogonal_span_singleton_of_norm_eq_one hθ) (le_max_right _ _)
 
@@ -570,7 +521,7 @@ theorem radonTransform_rpow_sub_sq {a : ℝ} (ha : 0 < a) {lam : ℂ} (hl : 0 < 
     set s : ℂ := lam / 2 - 1
     have hs : -1 < s.re := by
       unfold s
-      rw [Complex.sub_re, div_two_re, Complex.one_re]
+      rw [Complex.sub_re, Complex.div_ofNat_re, Complex.one_re]
       linarith
     have hslice (y : (ℝ ∙ θ)ᗮ) :
         (if ‖p • θ + (y : E)‖ < a then
@@ -607,7 +558,7 @@ theorem radonTransform_rpow_sub_sq {a : ℝ} (ha : 0 < a) {lam : ℂ} (hl : 0 < 
 
 /-- The chart `u ↦ u / (1 - u)` turns the second Beta kernel into the first.
 GAPS and Synopsis 14.11. -/
-lemma abs_deriv_smul_cpow_one_add {a b : ℂ} {u : ℝ} (hu0 : 0 ≤ u) (hu : u < 1) :
+private lemma abs_deriv_smul_cpow_one_add {a b : ℂ} {u : ℝ} (hu0 : 0 ≤ u) (hu : u < 1) :
     |((1 - u) ^ 2)⁻¹| • (((u / (1 - u) : ℝ) : ℂ) ^ (a - 1) *
         (((1 + u / (1 - u) : ℝ) : ℂ) ^ (-(a + b)))) =
       (u : ℂ) ^ (a - 1) * ((1 - u : ℝ) : ℂ) ^ (b - 1) := by
@@ -640,8 +591,10 @@ lemma abs_deriv_smul_cpow_one_add {a b : ℂ} {u : ℝ} (hu0 : 0 ≤ u) (hu : u 
       unfold δ
       rfl
 
-/-- Euler's second Beta integral for a complex integrand. GAPS and Synopsis 14.11. -/
-lemma integral_cpow_mul_one_add_cpow (a b : ℂ) :
+/-- Euler's second Beta integral for a complex integrand, as an identity of totalized integrals
+valid for all `a, b` (TauCeti's `Complex.integral_cpow_mul_add_cpow` needs `0 < re a, re b`).
+GAPS 14.11, Synopsis 14.11. -/
+private lemma integral_cpow_mul_one_add_cpow (a b : ℂ) :
     ∫ x in Ioi (0 : ℝ), (x : ℂ) ^ (a - 1) * ((1 + x : ℝ) : ℂ) ^ (-(a + b)) =
       Complex.betaIntegral a b := by
   have hchart : (fun u : ℝ => u / (1 - u)) '' Ioo (0 : ℝ) 1 = Ioi (0 : ℝ) := by
@@ -658,14 +611,14 @@ lemma integral_cpow_mul_one_add_cpow (a b : ℂ) :
 
 /-- The weight `2x` times the half-power of `v + x²` is the monomial weight. GAPS entry 14.11.
 Synopsis 14.11. -/
-lemma two_smul_rpow_add {m : ℕ} (hm : 0 < m) {v x : ℝ} (hx : 0 < x) {w : ℂ} :
+private lemma two_smul_rpow_add {m : ℕ} (hm : 0 < m) {v x : ℝ} (hx : 0 < x) {w : ℂ} :
     (2 * x) • ((1 / 2 : ℝ) •
         ((x ^ 2) ^ (((m : ℝ) - 2) / 2) • ((v + x ^ 2 : ℝ) : ℂ) ^ w)) =
       (x ^ (m - 1) : ℝ) • ((v + x ^ 2 : ℝ) : ℂ) ^ w :=
   smul_rpow_monomial hm hx
 
 /-- Scaling `u = v t` in the radial integral of `(v + u) ^ w`. GAPS and Synopsis 14.11. -/
-lemma half_smul_scaled_add {m : ℕ} (_hm : 0 < m) {v t : ℝ} (hv : 0 < v) (ht : 0 < t) {w : ℂ} :
+private lemma half_smul_scaled_add {m : ℕ} {v t : ℝ} (hv : 0 < v) (ht : 0 < t) {w : ℂ} :
     (v : ℝ) • ((1 / 2 : ℝ) •
         ((v * t) ^ (((m : ℝ) - 2) / 2) • ((v + v * t : ℝ) : ℂ) ^ w)) =
       ((v : ℂ) ^ (w + (m : ℂ) / 2) / 2) *
@@ -711,7 +664,7 @@ lemma half_smul_scaled_add {m : ℕ} (_hm : 0 < m) {v t : ℝ} (hv : 0 < v) (ht 
           ((t : ℂ) ^ ((m : ℂ) / 2 - 1) * ((1 + t : ℝ) : ℂ) ^ w) := by rw [hjoin]
 
 /-- The radial one-dimensional integral of `y ^ (m - 1) (v + y²) ^ w`. GAPS and Synopsis 14.11. -/
-lemma integral_pow_smul_cpow_add_sq {m : ℕ} (hm : 0 < m) {v : ℝ} (hv : 0 < v) {w : ℂ} :
+private lemma integral_pow_smul_cpow_add_sq {m : ℕ} (hm : 0 < m) {v : ℝ} (hv : 0 < v) {w : ℂ} :
     ∫ y in Ioi (0 : ℝ), (y ^ (m - 1) : ℝ) • ((v + y ^ 2 : ℝ) : ℂ) ^ w =
       (v : ℂ) ^ (w + (m : ℂ) / 2) *
         Complex.betaIntegral ((m : ℂ) / 2) (-w - (m : ℂ) / 2) / 2 := by
@@ -734,7 +687,7 @@ lemma integral_pow_smul_cpow_add_sq {m : ℕ} (hm : 0 < m) {v : ℝ} (hv : 0 < v
   have hpt : ∫ t : ℝ in Ioi 0, v • g (v * t) =
       ∫ t : ℝ in Ioi 0, c * ((t : ℂ) ^ ((m : ℂ) / 2 - 1) * ((1 + t : ℝ) : ℂ) ^ w) := by
     refine setIntegral_congr_fun measurableSet_Ioi fun t ht => ?_
-    simpa [g, c] using half_smul_scaled_add hm hv ht (w := w)
+    simpa [g, c] using half_smul_scaled_add (m := m) hv ht (w := w)
   have hwexp : w = -((m : ℂ) / 2 + (-w - (m : ℂ) / 2)) := by ring
   rw [hpt, integral_const_mul]
   conv_lhs =>
@@ -746,7 +699,7 @@ lemma integral_pow_smul_cpow_add_sq {m : ℕ} (hm : 0 < m) {v : ℝ} (hv : 0 < v
 
 /-- Integral of `(v + ‖x‖²) ^ w` over a positive-dimensional Euclidean space. GAPS entry 14.11.
 Synopsis 14.11. -/
-lemma integral_cpow_add_normSq {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V]
+private lemma integral_cpow_add_normSq {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V]
     [FiniteDimensional ℝ V] [MeasurableSpace V] [BorelSpace V] [Nontrivial V] {v : ℝ}
     (hv : 0 < v) {w : ℂ} (hw : 0 < (-w - (Module.finrank ℝ V : ℂ) / 2).re) :
     ∫ x : V, ((v + ‖x‖ ^ 2 : ℝ) : ℂ) ^ w =
@@ -774,8 +727,9 @@ lemma integral_cpow_add_normSq {V : Type*} [NormedAddCommGroup V] [InnerProductS
   rw [hmul, hsf, harg]
 
 /-- Integral of `(v + ‖x‖²) ^ w` in every finite dimension. GAPS and Synopsis 14.11. -/
-lemma integral_cpow_add_normSq_all {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V]
-    [FiniteDimensional ℝ V] [MeasurableSpace V] [BorelSpace V] {v : ℝ} (hv : 0 < v) {w : ℂ}
+private lemma integral_cpow_add_normSq_all {V : Type*} [NormedAddCommGroup V]
+    [InnerProductSpace ℝ V] [FiniteDimensional ℝ V] [MeasurableSpace V] [BorelSpace V]
+    {v : ℝ} (hv : 0 < v) {w : ℂ}
     (hw : 0 < (-w - (Module.finrank ℝ V : ℂ) / 2).re) :
     ∫ x : V, ((v + ‖x‖ ^ 2 : ℝ) : ℂ) ^ w =
       (π : ℂ) ^ ((Module.finrank ℝ V : ℂ) / 2) *
@@ -832,7 +786,7 @@ theorem radonTransform_add_sq_rpow {u : ℝ} (hu : 0 < u) {lam : ℂ} (hl : 0 < 
       rw [hd]
       unfold w
       ring
-    rw [hw', div_two_re]
+    rw [hw', Complex.div_ofNat_re]
     linarith
   have hb : -w - (d : ℂ) / 2 = lam / 2 := by
     rw [hd]

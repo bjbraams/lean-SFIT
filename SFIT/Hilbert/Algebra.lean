@@ -51,13 +51,19 @@ theorem tfae_mem_upperHardyTwo (F : Lp ℂ 2 (volume : Measure ℝ)) :
   sorry
 
 /-- Synopsis 8.8 (Titchmarsh, the holomorphic extension): for `F ∈ upperHardyTwo`,
-`G(z) = ∫_0^∞ 𝓕F(ξ) e^{2πizξ} dξ` is holomorphic on the upper half-plane and has boundary
-values `F` almost everywhere. GAPS entry 8.8; King, *Hilbert Transforms*, Vol. 1, (4.452),
-p. 215. -/
-theorem tendsto_integral_fourier_mul_exp_of_mem_upperHardyTwo
+`G(z) = ∫_0^∞ 𝓕F(ξ) e^{2πizξ} dξ` is holomorphic on the upper half-plane.
+GAPS 8.8, Synopsis 8.8; King, *Hilbert Transforms*, Vol. 1, (4.452), p. 215. -/
+theorem differentiableOn_integral_fourier_mul_exp_of_mem_upperHardyTwo
     {F : Lp ℂ 2 (volume : Measure ℝ)} (hF : F ∈ upperHardyTwo) :
     DifferentiableOn ℂ (fun z : ℂ => ∫ ξ in Ioi (0 : ℝ),
-        Lp.fourierTransformₗᵢ ℝ ℂ F ξ * cexp (2 * π * I * z * ξ)) {z | 0 < z.im} ∧
+        Lp.fourierTransformₗᵢ ℝ ℂ F ξ * cexp (2 * π * I * z * ξ)) {z | 0 < z.im} := by
+  sorry
+
+/-- Synopsis 8.8 (Titchmarsh, the boundary values): for `F ∈ upperHardyTwo`, the function
+`G(z) = ∫_0^∞ 𝓕F(ξ) e^{2πizξ} dξ` has boundary values `F` almost everywhere.
+GAPS 8.8, Synopsis 8.8; King, *Hilbert Transforms*, Vol. 1, (4.452), p. 215. -/
+theorem tendsto_integral_fourier_mul_exp_of_mem_upperHardyTwo
+    {F : Lp ℂ 2 (volume : Measure ℝ)} (hF : F ∈ upperHardyTwo) :
       ∀ᵐ (x : ℝ), Tendsto (fun y : ℝ => ∫ ξ in Ioi (0 : ℝ),
         Lp.fourierTransformₗᵢ ℝ ℂ F ξ * cexp (2 * π * I * ((x : ℂ) + y * I) * ξ)) (𝓝[>] 0)
         (𝓝 (F x)) := by
@@ -71,8 +77,8 @@ theorem exists_memLp_inv_add_mem_upperHardyTwo (a : ℝ) {b : ℝ} (hb : 0 < b) 
 
 /-! ### Even and odd functions; convolution (synopsis 8.9, 8.10) -/
 
-/-- GAPS and Synopsis 8.9: the even combination of Hilbert kernels is `2x / (x² - y²)`. -/
-theorem inv_sub_add_inv_add {x y : ℝ} (h : x ^ 2 ≠ y ^ 2) :
+/-- GAPS 8.9, Synopsis 8.9: the even combination of Hilbert kernels is `2x / (x² - y²)`. -/
+private theorem inv_sub_add_inv_add {x y : ℝ} (h : x ^ 2 ≠ y ^ 2) :
     (x - y)⁻¹ + (x + y)⁻¹ = 2 * x * (x ^ 2 - y ^ 2)⁻¹ := by
   have h1 : x - y ≠ 0 := by
     intro h0
@@ -83,8 +89,8 @@ theorem inv_sub_add_inv_add {x y : ℝ} (h : x ^ 2 ≠ y ^ 2) :
   field_simp [h1, h2]
   ring
 
-/-- GAPS and Synopsis 8.9: the odd combination of Hilbert kernels is `2y / (x² - y²)`. -/
-theorem inv_sub_sub_inv_add {x y : ℝ} (h : x ^ 2 ≠ y ^ 2) :
+/-- GAPS 8.9, Synopsis 8.9: the odd combination of Hilbert kernels is `2y / (x² - y²)`. -/
+private theorem inv_sub_sub_inv_add {x y : ℝ} (h : x ^ 2 ≠ y ^ 2) :
     (x - y)⁻¹ - (x + y)⁻¹ = 2 * y * (x ^ 2 - y ^ 2)⁻¹ := by
   have h1 : x - y ≠ 0 := by
     intro h0
@@ -95,12 +101,12 @@ theorem inv_sub_sub_inv_add {x y : ℝ} (h : x ^ 2 ≠ y ^ 2) :
   field_simp [h1, h2]
   ring
 
-/-- GAPS and Synopsis 8.9: division by a real is scalar multiplication by its inverse. -/
-theorem div_eq_inv_smul (r : ℝ) (z : ℂ) : z / r = r⁻¹ • z := by
+/-- GAPS 8.9, Synopsis 8.9: division by a real is scalar multiplication by its inverse. -/
+private theorem div_eq_inv_smul (r : ℝ) (z : ℂ) : z / r = r⁻¹ • z := by
   rw [div_eq_mul_inv, real_smul, ofReal_inv, mul_comm]
 
-/-- GAPS and Synopsis 8.9: pointwise even folding of the Hilbert kernel, off `y² = x²`. -/
-theorem even_kernel_div {x y : ℝ} {z : ℂ} (h : x ^ 2 ≠ y ^ 2) :
+/-- GAPS 8.9, Synopsis 8.9: pointwise even folding of the Hilbert kernel, off `y² = x²`. -/
+private theorem even_kernel_div {x y : ℝ} {z : ℂ} (h : x ^ 2 ≠ y ^ 2) :
     (x - y)⁻¹ • z + (x + y)⁻¹ • z = (2 * x) • (z / (x ^ 2 - y ^ 2)) := by
   rw [← add_smul, inv_sub_add_inv_add h, mul_smul, ← div_eq_inv_smul]
   congr 1
@@ -109,8 +115,8 @@ theorem even_kernel_div {x y : ℝ} {z : ℂ} (h : x ^ 2 ≠ y ^ 2) :
   push_cast
   ring
 
-/-- GAPS and Synopsis 8.9: pointwise odd folding of the Hilbert kernel, off `y² = x²`. -/
-theorem odd_kernel_div {x y : ℝ} {z : ℂ} (h : x ^ 2 ≠ y ^ 2) :
+/-- GAPS 8.9, Synopsis 8.9: pointwise odd folding of the Hilbert kernel, off `y² = x²`. -/
+private theorem odd_kernel_div {x y : ℝ} {z : ℂ} (h : x ^ 2 ≠ y ^ 2) :
     (x - y)⁻¹ • z - (x + y)⁻¹ • z = (2 : ℝ) • (y * z / (x ^ 2 - y ^ 2)) := by
   rw [← sub_smul, inv_sub_sub_inv_add h]
   have hfac : 2 * y * (x ^ 2 - y ^ 2)⁻¹ = 2 * (y * (x ^ 2 - y ^ 2)⁻¹) := by ring
@@ -123,24 +129,16 @@ theorem odd_kernel_div {x y : ℝ} {z : ℂ} (h : x ^ 2 ≠ y ^ 2) :
   push_cast
   ring
 
-/-- GAPS and Synopsis 8.9: the real prefactor `2x / π` matches scalar multiplication by `π⁻¹`. -/
-theorem pi_inv_smul_two_mul (x : ℝ) (z : ℂ) :
+/-- GAPS 8.9, Synopsis 8.9: the real prefactor `2x / π` matches scalar multiplication by `π⁻¹`. -/
+private theorem pi_inv_smul_two_mul (x : ℝ) (z : ℂ) :
     π⁻¹ • ((2 * x) • z) = (2 * x / π : ℂ) * z := by
   rw [smul_smul, real_smul, div_eq_mul_inv]
   push_cast
   ring
 
-/-- GAPS and Synopsis 8.9: the real prefactor `2 / π` matches scalar multiplication by `π⁻¹`. -/
-theorem pi_inv_smul_two (z : ℂ) : π⁻¹ • ((2 : ℝ) • z) = (2 / π : ℂ) * z := by
+/-- GAPS 8.9, Synopsis 8.9: the real prefactor `2 / π` matches scalar multiplication by `π⁻¹`. -/
+private theorem pi_inv_smul_two (z : ℂ) : π⁻¹ • ((2 : ℝ) • z) = (2 / π : ℂ) * z := by
   simpa [mul_one] using pi_inv_smul_two_mul 1 z
-
-/-- GAPS and Synopsis 8.9: `{y | ε < |x - y|}` is the union of the two outer half-lines. -/
-theorem setOf_lt_abs_sub_eq (x ε : ℝ) :
-    {y : ℝ | ε < |x - y|} = Iio (x - ε) ∪ Ioi (x + ε) := by
-  ext y
-  simp only [mem_ofPred_eq, mem_union, mem_Iio, mem_Ioi, lt_abs, neg_sub]
-  constructor <;> rintro (h | h) <;> [exact Or.inl (by linarith); exact Or.inr (by linarith);
-    exact Or.inl (by linarith); exact Or.inr (by linarith)]
 
 /-- GAPS entry 8.9: on the positive half-line the same cut is an open interval union a ray.
 Synopsis 8.9. -/
@@ -156,20 +154,7 @@ theorem setOf_pos_lt_abs_sub_eq {x ε : ℝ} (h : 0 ≤ x + ε) :
     · exact ⟨hy, Or.inl (by linarith)⟩
     · exact ⟨by linarith, Or.inr (by linarith)⟩
 
-/-- GAPS and Synopsis 8.9: `(-∞, b)` splits at `a ≤ b` into `(-∞, a)` and `[a, b)`. -/
-theorem Iio_eq_Iio_union_Ico {a b : ℝ} (h : a ≤ b) : Iio b = Iio a ∪ Ico a b := by
-  ext y
-  simp only [mem_Iio, mem_union, mem_Ico]
-  constructor
-  · intro hy
-    rcases lt_or_ge y a with hy' | hy'
-    · exact Or.inl hy'
-    · exact Or.inr ⟨hy', hy⟩
-  · rintro (hy | hy)
-    · exact hy.trans_le h
-    · exact hy.2
-
-/-- GAPS and Synopsis 8.9: the positive principal-value set is measurable. -/
+/-- GAPS 8.9, Synopsis 8.9: the positive principal-value set is measurable. -/
 theorem measurableSet_pos_trunc (ε x : ℝ) :
     MeasurableSet {y : ℝ | 0 < y ∧ ε < |x - y|} := by
   have hEq : {y | 0 < y ∧ ε < |x - y|} = Ioi 0 ∩ {y | ε < |x - y|} := by
@@ -204,7 +189,7 @@ theorem Ioi_eq_pos_trunc_union_Icc {x ε : ℝ} (hεx : ε < x) :
     · exact hy
     · linarith [hεx, hy.1, hy.2]
 
-/-- GAPS and Synopsis 8.9: off the diagonal `y² ≠ x²` on the positive principal-value set. -/
+/-- GAPS 8.9, Synopsis 8.9: off the diagonal `y² ≠ x²` on the positive principal-value set. -/
 theorem sq_ne_sq_of_mem_pos_trunc {x ε y : ℝ} (hx : 0 < x) (hε : 0 < ε)
     (hy : 0 < y ∧ ε < |x - y|) : x ^ 2 ≠ y ^ 2 := by
   intro hsq
@@ -248,7 +233,7 @@ theorem integral_inv_sub_smul_eq_Iio_add_target {f : ℝ → ℂ} {x ε : ℝ} (
   set φ : ℝ → ℂ := fun y => (x - y)⁻¹ • f y
   have hS : {y | ε < |x - y|} = Iio (x - ε) ∪ Ioi (x + ε) := setOf_lt_abs_sub_eq x ε
   have hI : Iio (x - ε) = Iio 0 ∪ Ico 0 (x - ε) :=
-    Iio_eq_Iio_union_Ico (by linarith : (0 : ℝ) ≤ x - ε)
+    (Iio_union_Ico_eq_Iio (by linarith : (0 : ℝ) ≤ x - ε)).symm
   have hT : {y | 0 < y ∧ ε < |x - y|} = Ioo 0 (x - ε) ∪ Ioi (x + ε) :=
     setOf_pos_lt_abs_sub_eq (by linarith : (0 : ℝ) ≤ x + ε)
   have hdisj : Disjoint (Iio (x - ε)) (Ioi (x + ε)) :=
@@ -283,7 +268,7 @@ theorem integral_inv_sub_smul_eq_Iio_add_target {f : ℝ → ℂ} {x ε : ℝ} (
     _ = (∫ y in Iio 0, φ y) + (∫ y in {y | 0 < y ∧ ε < |x - y|}, φ y) := by
       rw [add_assoc, ← h3, ← hT]
 
-/-- GAPS and Synopsis 8.9: the even combination integrates to the scaled target integrand. -/
+/-- GAPS 8.9, Synopsis 8.9: the even combination integrates to the scaled target integrand. -/
 theorem integral_even_kernel {f : ℝ → ℂ} {x : ℝ} (hx : 0 < x) {ε : ℝ} (hε : 0 < ε) :
     (∫ y in {y | 0 < y ∧ ε < |x - y|},
         (x - y)⁻¹ • f y + (x + y)⁻¹ • f y) =
@@ -291,7 +276,7 @@ theorem integral_even_kernel {f : ℝ → ℂ} {x : ℝ} (hx : 0 < x) {ε : ℝ}
   rw [setIntegral_congr_fun (measurableSet_pos_trunc ε x) fun y hy =>
     even_kernel_div (sq_ne_sq_of_mem_pos_trunc hx hε hy), integral_smul]
 
-/-- GAPS and Synopsis 8.9: the odd combination integrates to the scaled target integrand. -/
+/-- GAPS 8.9, Synopsis 8.9: the odd combination integrates to the scaled target integrand. -/
 theorem integral_odd_kernel {f : ℝ → ℂ} {x : ℝ} (hx : 0 < x) {ε : ℝ} (hε : 0 < ε) :
     (∫ y in {y | 0 < y ∧ ε < |x - y|},
         (x - y)⁻¹ • f y - (x + y)⁻¹ • f y) =
@@ -326,8 +311,8 @@ theorem tendsto_pi_inv_integral_Icc {g : ℝ → ℂ} {x : ℝ} (hx : 0 < x) (hg
   refine setIntegral_congr_fun measurableSet_Icc fun y hy => ?_
   exact indicator_of_mem (lt_of_lt_of_le (sub_pos.2 hεx) hy.1) g
 
-/-- GAPS and Synopsis 8.9: adding a null contribution does not change the limit at `0+`. -/
-theorem tendsto_iff_add_tendsto_zero {a b e : ℝ → ℂ} {L : ℂ} (he : Tendsto e (𝓝[>] 0) (𝓝 0))
+/-- GAPS 8.9, Synopsis 8.9: adding a null contribution does not change the limit at `0+`. -/
+private theorem tendsto_iff_add_tendsto_zero {a b e : ℝ → ℂ} {L : ℂ} (he : Tendsto e (𝓝[>] 0) (𝓝 0))
     (heq : a =ᶠ[𝓝[>] (0 : ℝ)] fun ε => b ε + e ε) :
     Tendsto a (𝓝[>] 0) (𝓝 L) ↔ Tendsto b (𝓝[>] 0) (𝓝 L) := by
   constructor
@@ -339,38 +324,6 @@ theorem tendsto_iff_add_tendsto_zero {a b e : ℝ → ℂ} {L : ℂ} (he : Tends
     have hadd : Tendsto (fun ε => b ε + e ε) (𝓝[>] 0) (𝓝 L) := by
       simpa using h.add he
     exact hadd.congr' heq.symm
-
-/-- GAPS and Synopsis 8.9: reflection anticommutes with the principal value, in both directions. -/
-theorem hasHilbertTransformAt_comp_neg_iff {f : ℝ → ℂ} {L : ℂ} {x : ℝ} :
-    HasHilbertTransformAt (fun y => f (-y)) (-L) x ↔ HasHilbertTransformAt f L (-x) := by
-  constructor
-  · intro h
-    have h0 : HasHilbertTransformAt (fun y => f (-y)) (-L) (-(-x)) := by
-      simpa [neg_neg] using h
-    have h' := h0.comp_neg
-    have hfun : (fun y => f (- - y)) = f := by
-      ext y
-      simp
-    simpa [hfun, neg_neg] using h'
-  · intro h
-    exact h.comp_neg
-
-/-- GAPS entry 8.9: an even function has an odd Hilbert transform, at points of existence.
-Synopsis 8.9. -/
-theorem hasHilbertTransformAt_even_neg_iff {f : ℝ → ℂ} (heven : ∀ y, f (-y) = f y) {L : ℂ}
-    {x : ℝ} : HasHilbertTransformAt f L x ↔ HasHilbertTransformAt f (-L) (-x) := by
-  have hfun : (fun y => f (-y)) = f := funext heven
-  simpa [hfun, neg_neg] using hasHilbertTransformAt_comp_neg_iff (f := f) (L := -L) (x := x)
-
-/-- GAPS entry 8.9: an odd function has an even Hilbert transform, at points of existence.
-Synopsis 8.9. -/
-theorem hasHilbertTransformAt_odd_neg_iff {f : ℝ → ℂ} (hodd : ∀ y, f (-y) = -f y) {L : ℂ}
-    {x : ℝ} : HasHilbertTransformAt f L x ↔ HasHilbertTransformAt f L (-x) := by
-  have hfun : (fun y => f (-y)) = -f := funext hodd
-  have hneg : HasHilbertTransformAt (-f) (-L) x ↔ HasHilbertTransformAt f L x := by
-    constructor <;> intro h <;> simpa using h.neg
-  rw [← hneg]
-  simpa [hfun] using hasHilbertTransformAt_comp_neg_iff (f := f) (L := L) (x := x)
 
 /-- GAPS entry 8.9: for `0 < ε < x` and even `f`, the truncation equals the folded integral plus
 the integral of `f(y)/(x + y)` across the gap `[x - ε, x + ε]`. Synopsis 8.9. -/
@@ -532,8 +485,8 @@ theorem hasHilbertTransformAt_iff_of_odd_pos {f : ℝ → ℂ} {p : ℝ≥0∞} 
       hilbertTruncated_eq_odd_target_sub hp hp' hf hodd hx hε hεx
   exact tendsto_iff_add_tendsto_zero herr heq
 
-/-- GAPS and Synopsis 8.9: negating the prefactor negates the limit. -/
-theorem tendsto_neg_prefactor_iff {c : ℂ} {g : ℝ → ℂ} {L : ℂ} :
+/-- GAPS 8.9, Synopsis 8.9: negating the prefactor negates the limit. -/
+private theorem tendsto_neg_prefactor_iff {c : ℂ} {g : ℝ → ℂ} {L : ℂ} :
     Tendsto (fun ε => (-c) * g ε) (𝓝[>] 0) (𝓝 (-L)) ↔
       Tendsto (fun ε => c * g ε) (𝓝[>] 0) (𝓝 L) := by
   constructor

@@ -85,7 +85,7 @@ theorem norm_fourierPhaseCLM_le (x : EuclideanSpace ℝ ι) :
 
 /-- The real part of the phase grows at most linearly in `‖ζ‖` and `‖x‖`.
 GAPS.md entry 2.7, Synopsis 2.7. -/
-theorem re_fourierPhase_le (x : EuclideanSpace ℝ ι) (ζ : ι → ℂ) :
+theorem re_fourierPhaseCLM_apply_le (x : EuclideanSpace ℝ ι) (ζ : ι → ℂ) :
     (fourierPhaseCLM x ζ).re ≤ 2 * π * Fintype.card ι * ‖ζ‖ * ‖x‖ := by
   calc (fourierPhaseCLM x ζ).re
       ≤ ‖fourierPhaseCLM x ζ‖ :=
@@ -155,7 +155,7 @@ theorem fourierLaplace_apply_coe (f : EuclideanSpace ℝ ι → ℂ)
 
 /-- The Fourier–Laplace integrand is almost strongly measurable.
 GAPS.md entry 2.7, Synopsis 2.7. -/
-theorem aestronglyMeasurable_fourierIntegrand {f : EuclideanSpace ℝ ι → ℂ}
+theorem aestronglyMeasurable_cexp_fourierPhaseCLM_mul {f : EuclideanSpace ℝ ι → ℂ}
     (hf : AEStronglyMeasurable f volume) (ζ : ι → ℂ) :
     AEStronglyMeasurable (fun x => Complex.exp (fourierPhaseCLM x ζ) * f x) volume :=
   (continuous_exp_fourierPhase ζ).aestronglyMeasurable.mul hf

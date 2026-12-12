@@ -22,7 +22,7 @@ Theorem 27.3, p. 181; ABHN, Proposition 1.7.2 and Theorem 1.7.3, p. 40. Synopsis
 ## Main results
 
 All admitted: `SFIT.Laplace.ae_eq_of_laplace_eq_arithmetic`,
-`SFIT.Laplace.LaplaceConvergent.eq_zero_of_periodic`,
+`SFIT.Laplace.laplace_eq_zero_of_periodic`,
 `SFIT.Laplace.ae_eq_zero_Ioi_iff_exists_entire`.
 -/
 
@@ -34,10 +34,10 @@ namespace SFIT.Laplace
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] [CompleteSpace E]
 
-/-- **Lerch's theorem** (Doetsch, Theorem 5.1, p. 21; ABHN, Theorem 1.7.3, p. 40): if the Laplace
-integrals of `f` and `g` converge at the real point `a`, `b > 0`, and
-`𝓛 f (a + nb) = 𝓛 g (a + nb)` for `n = 1, 2, …`, then `f = g` a.e. on `(0, ∞)`. This weakens
-Doetsch's "`a` above both abscissae" to convergence at `a`. Synopsis 4.7. GAPS 4.7. -/
+/-- **Lerch's theorem**: if the Laplace integrals of `f` and `g` converge at the real point `a`,
+`b > 0`, and `𝓛 f (a + nb) = 𝓛 g (a + nb)` for `n = 1, 2, …`, then `f = g` a.e. on `(0, ∞)`. This
+weakens Doetsch's "`a` above both abscissae" to convergence at `a`. GAPS 4.7, Synopsis 4.7;
+Doetsch, Theorem 5.1, p. 21; ABHN, Theorem 1.7.3, p. 40. -/
 theorem ae_eq_of_laplace_eq_arithmetic {f g : ℝ → E} {a b : ℝ} (hb : 0 < b)
     (hf : LaplaceConvergent f a) (hg : LaplaceConvergent g a)
     (h : ∀ n : ℕ, laplace f (a + (n + 1) * b) = laplace g (a + (n + 1) * b)) :
@@ -46,27 +46,26 @@ theorem ae_eq_of_laplace_eq_arithmetic {f g : ℝ → E} {a b : ℝ} (hb : 0 < b
   -- progression `a + (n + 1) b`, which is not in SFIT.
   sorry
 
-/-- **A Laplace transform is not periodic** (Doetsch, Theorem 5.6, p. 24): if `p ≠ 0` and
-`𝓛 f (s + p) = 𝓛 f (s)` whenever `s` and `s + p` lie in the half-plane of convergence, then
-`𝓛 f = 0` there. Synopsis 4.7. GAPS 4.7. -/
-theorem LaplaceConvergent.eq_zero_of_periodic {f : ℝ → ℂ} {s₀ p : ℂ} (hp : p ≠ 0)
-    (hf : LaplaceConvergent f s₀)
-    (hper : ∀ s : ℂ, laplaceAbscissaOfConv f < (s.re : EReal) →
-      laplaceAbscissaOfConv f < ((s + p).re : EReal) → laplace f (s + p) = laplace f s) :
-    ∀ s : ℂ, laplaceAbscissaOfConv f < (s.re : EReal) → laplace f s = 0 := by
-  -- BLOCKED: periodicity in the half-plane needs the identity theorem for the analytic
-  -- Laplace transform, and that continuation is not proved in SFIT.
+/-- **A Laplace transform is not periodic**: if `p ≠ 0` and `𝓛 f (s + p) = 𝓛 f (s)` whenever `s`
+and `s + p` lie in the half-plane of convergence, then `𝓛 f = 0` there. GAPS 4.7, Synopsis 4.7;
+Doetsch, Theorem 5.6, p. 24. -/
+theorem laplace_eq_zero_of_periodic {f : ℝ → E} {p : ℂ} (hp : p ≠ 0)
+    (hper : ∀ s : ℂ, abscissaOfConv f < (s.re : EReal) →
+      abscissaOfConv f < ((s + p).re : EReal) → laplace f (s + p) = laplace f s) :
+    ∀ s : ℂ, abscissaOfConv f < (s.re : EReal) → laplace f s = 0 := by
+  -- BLOCKED: `𝓛 f (s + p) = 𝓛 [e^{-pt} f] (s)`, so periodicity gives `(e^{-pt} - 1) f = 0`
+  -- a.e. by Lerch's theorem `ae_eq_of_laplace_eq_arithmetic`, which is itself admitted.
   sorry
 
-/-- **Functions vanishing beyond `h`** (Doetsch, Theorem 27.3, p. 181): if the Laplace integral
-of `f` converges somewhere and `h ≥ 0`, then `f = 0` a.e. on `(h, ∞)` if and only if `𝓛 f`
-extends from `re s > σ_c` to an entire function `G` with `‖G(x + iy)‖ ≤ C` and
-`‖G(-x + iy)‖ ≤ C e^{hx}` for `x ≥ 0`. Synopsis 4.14. GAPS 4.14. -/
+/-- **Functions vanishing beyond `h`**: if the Laplace integral of `f` converges somewhere and
+`h ≥ 0`, then `f = 0` a.e. on `(h, ∞)` if and only if `𝓛 f` extends from `re s > σ_c` to an
+entire function `G` with `‖G(x + iy)‖ ≤ C` and `‖G(-x + iy)‖ ≤ C e^{hx}` for `x ≥ 0`. GAPS 4.14,
+Synopsis 4.14; Doetsch, Theorem 27.3, p. 181. -/
 theorem ae_eq_zero_Ioi_iff_exists_entire {f : ℝ → E} {s₀ : ℂ} {h : ℝ} (hh : 0 ≤ h)
     (hf : LaplaceConvergent f s₀) :
     (∀ᵐ t ∂(volume.restrict (Ioi h)), f t = 0) ↔
       ∃ G : ℂ → E, Differentiable ℂ G ∧
-        (∀ s : ℂ, laplaceAbscissaOfConv f < (s.re : EReal) → G s = laplace f s) ∧
+        (∀ s : ℂ, abscissaOfConv f < (s.re : EReal) → G s = laplace f s) ∧
         ∃ C, ∀ x : ℝ, 0 ≤ x → ∀ y : ℝ,
           ‖G (x + y * I)‖ ≤ C ∧ ‖G (-x + y * I)‖ ≤ C * Real.exp (h * x) := by
   -- BLOCKED: the Paley–Wiener characterization needs Phragmén–Lindelöf and an inversion

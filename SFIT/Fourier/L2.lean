@@ -19,6 +19,15 @@ transform is reflection and its fourth power is the identity. We also prove the 
 pairing identity and convergence in L² of the integral transforms of truncations to balls.
 The latter uses TauCeti's `MeasureTheory.Integrable.coeFn_fourier_toLp` on L¹ ∩ L².
 
+The reflection `SFIT.Fourier.reflectLp` is defined in `SFIT.Fourier.Basic.L2`.
+
+## Main results
+
+* `SFIT.Fourier.fourierInv_eq_reflectLp`, `SFIT.Fourier.fourier_fourier_eq_reflectLp`,
+  `SFIT.Fourier.fourier_fourier_fourier_fourier_Lp`.
+* `SFIT.Fourier.integral_mul_fourier_Lp`: the bilinear pairing identity.
+* `SFIT.Fourier.tendsto_eLpNorm_fourier_indicator_ball_sub`: convergence of truncations.
+
 Synopsis 2.1–2.2, GAPS.md entry 2.1. Grafakos, §2.2.4, pp. 113–114.
 -/
 
@@ -34,45 +43,7 @@ namespace SFIT.Fourier
 section Plancherel
 
 variable {V E : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V]
-
-/-- Negation on the domain. GAPS.md entry 2.1, Synopsis 2.1. -/
-abbrev negV : V ≃ₗᵢ[ℝ] V := LinearIsometryEquiv.neg ℝ
-
-/-- Pointwise value of domain negation. GAPS.md entry 2.1, Synopsis 2.1. -/
-theorem negV_apply (x : V) : negV x = -x :=
-  congr_fun LinearIsometryEquiv.coe_neg x
-
-variable [FiniteDimensional ℝ V] [MeasurableSpace V] [BorelSpace V] [NormedAddCommGroup E]
-
-/-- Negation preserves Lebesgue measure on `V`. GAPS.md entry 2.1, Synopsis 2.1. -/
-theorem measurePreserving_neg :
-    MeasurePreserving (⇑negV) (volume : Measure V) (volume : Measure V) :=
-  negV.measurePreserving
-
-/-- Reflection `f ↦ (fun x ↦ f (-x))` as a map on `L²`. GAPS.md entry 2.1, Synopsis 2.1. -/
-abbrev reflectLp : Lp E 2 (volume : Measure V) → Lp E 2 (volume : Measure V) :=
-  Lp.compMeasurePreserving (⇑negV) measurePreserving_neg
-
-/-- Reflection is an involution of `L²`. GAPS.md entry 2.1, Synopsis 2.1. -/
-theorem reflectLp_reflectLp (f : Lp E 2 (volume : Measure V)) :
-    reflectLp (reflectLp f) = f := by
-  refine Lp.ext ?_
-  calc
-    (reflectLp (reflectLp f) : V → E) =ᵐ[volume] (reflectLp f : V → E) ∘ ⇑negV :=
-      Lp.coeFn_compMeasurePreserving (reflectLp f) measurePreserving_neg
-    _ =ᵐ[volume] ((f : V → E) ∘ ⇑negV) ∘ ⇑negV :=
-      measurePreserving_neg.quasiMeasurePreserving.ae_eq_comp
-        (Lp.coeFn_compMeasurePreserving f measurePreserving_neg)
-    _ =ᵐ[volume] (f : V → E) := by
-      filter_upwards with x
-      rw [Function.comp_apply, Function.comp_apply, negV_apply, negV_apply, neg_neg]
-
-/-- The coercion of a reflected `L²` function is the pointwise reflection.
-GAPS.md entry 2.1, Synopsis 2.1. -/
-theorem coeFn_reflectLp (f : Lp E 2 (volume : Measure V)) :
-    (reflectLp f : V → E) =ᵐ[volume] fun x => (f : V → E) (-x) := by
-  filter_upwards [Lp.coeFn_compMeasurePreserving f measurePreserving_neg] with x hx
-  rw [hx, Function.comp_apply, negV_apply]
+  [FiniteDimensional ℝ V] [MeasurableSpace V] [BorelSpace V] [NormedAddCommGroup E]
 
 variable [InnerProductSpace ℂ E] [CompleteSpace E]
 
@@ -89,11 +60,11 @@ theorem fourierInv_toLp_eq_reflectLp (φ : 𝓢(V, E)) :
     rfl
   have hR : (reflectLp ((𝓕 φ).toLp 2) : V → E) =ᵐ[volume]
       fun x => ((𝓕 φ : 𝓢(V, E)) : V → E) (-x) := by
-    refine (Lp.coeFn_compMeasurePreserving ((𝓕 φ).toLp 2) measurePreserving_neg).trans ?_
-    refine (measurePreserving_neg.quasiMeasurePreserving.ae_eq_comp
-      ((𝓕 φ).coeFn_toLp 2)).trans ?_
-    filter_upwards with x
-    rw [Function.comp_apply, negV_apply]
+    filter_upwards [coeFn_reflectLp ((𝓕 φ).toLp 2),
+      (Measure.measurePreserving_neg (volume : Measure V)).quasiMeasurePreserving.ae_eq_comp
+        ((𝓕 φ).coeFn_toLp 2)] with x hx hx'
+    rw [hx]
+    exact hx'
   exact hL.trans hR.symm
 
 /-- `𝓕⁻¹ f = reflect (𝓕 f)` in `L²`, by density of Schwartz functions.
@@ -102,7 +73,7 @@ theorem fourierInv_eq_reflectLp (f : Lp E 2 (volume : Measure V)) : 𝓕⁻ f = 
   let L : Lp E 2 (volume : Measure V) →L[ℂ] Lp E 2 (volume : Measure V) :=
     fourierInvCLM ℂ _
   have hcont : Continuous fun g : Lp E 2 (volume : Measure V) => reflectLp (𝓕 g) :=
-    (Lp.isometry_compMeasurePreserving measurePreserving_neg).continuous.comp
+    isometry_reflectLp.continuous.comp
       (fourierCLM ℂ (Lp E 2 (volume : Measure V))).continuous
   have hagree : ⇑L ∘ ⇑(SchwartzMap.toLpCLM ℝ E 2 (volume : Measure V)) =
       (fun g : Lp E 2 (volume : Measure V) => reflectLp (𝓕 g)) ∘
@@ -233,7 +204,6 @@ theorem integral_smul_fourierLp_eq {f : V → E} (hf : MemLp f 2) (ψ : 𝓢(V, 
 GAPS.md entry 2.1, Synopsis 2.1. -/
 theorem fourier_ae_eq_coe_fourierLp {f : V → E} (hf1 : MemLp f 1) (hf2 : MemLp f 2) :
     𝓕 f =ᵐ[volume] (𝓕 (hf2.toLp f) : Lp E 2 (volume : Measure V)) := by
-  -- TauCeti identifies the integral transform with the unitary extension.
   exact ((memLp_one_iff_integrable.mp hf1).coeFn_fourier_toLp hf2).symm
 
 /-- Replacing `f` by its truncation changes the `L²` Fourier transform by the tail.

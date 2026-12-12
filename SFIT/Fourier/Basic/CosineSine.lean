@@ -41,6 +41,8 @@ The lemmas `MeasureTheory.integral_eq_integral_Ioi_add_neg` and
   `SFIT.Fourier.fourierSin_eq_I_smul_fourier_oddExtension`: bridges to `𝓕`.
 * `SFIT.Fourier.fourierCos_eq_fourierCosTransform`,
   `SFIT.Fourier.fourierSin_eq_fourierSinTransform`: bridges to lean-DLMF.
+* `SFIT.Fourier.sqrt_two_mul_pi_mul_sqrt_two_div_pi`: the constant `√(2π) √(2/π) = 2` of the
+  bridges.
 * `SFIT.Fourier.fourierCos_comp_mul`, `SFIT.Fourier.fourierSin_comp_mul`: the dilation rules
   (Synopsis 2.13).
 -/
@@ -267,6 +269,12 @@ theorem fourier_oddExtension {f : ℝ → E} (hf : IntegrableOn f (Ioi 0)) (ξ :
   rw [fourierSin_eq_I_smul_fourier_oddExtension hf, smul_smul, neg_mul, Complex.I_mul_I,
     neg_neg, one_smul]
 
+/-- `√(2π) · √(2/π) = 2`, the constant relating the synopsis and DLMF normalizations of the
+cosine and sine transforms. GAPS and Synopsis 2.12. -/
+theorem sqrt_two_mul_pi_mul_sqrt_two_div_pi : Real.sqrt (2 * π) * Real.sqrt (2 / π) = 2 := by
+  rw [← Real.sqrt_mul (by positivity), show 2 * π * (2 / π) = 2 ^ 2 by field_simp,
+    Real.sqrt_sq zero_le_two]
+
 /-- **Bridge to lean-DLMF**: `𝓕_c f(ξ) = √(2π) · F_c(2πξ)`, where `F_c` is DLMF's cosine
 transform `√(2/π) ∫₀^∞ f(t) cos(xt) dt` (DLMF 1.14.9). No hypotheses are needed: both sides
 are multiples of the same Bochner integral. GAPS and Synopsis 2.12. -/
@@ -274,10 +282,8 @@ theorem fourierCos_eq_fourierCosTransform (f : ℝ → ℂ) (ξ : ℝ) :
     fourierCos f ξ =
       (Real.sqrt (2 * π) : ℂ) * DLMF.AlgebraicAnalytic.fourierCosTransform f (2 * π * ξ) := by
   rw [fourierCos_def, DLMF.AlgebraicAnalytic.fourierCosTransform_def, ← mul_assoc,
-    ← Complex.ofReal_mul, ← Real.sqrt_mul (by positivity),
-    show 2 * π * (2 / π) = 4 by field_simp; ring,
-    show Real.sqrt 4 = 2 by rw [show (4 : ℝ) = 2 ^ 2 by norm_num, Real.sqrt_sq zero_le_two],
-    Complex.ofReal_ofNat, ← Complex.coe_smul, Complex.ofReal_ofNat, smul_eq_mul]
+    ← Complex.ofReal_mul, sqrt_two_mul_pi_mul_sqrt_two_div_pi, Complex.ofReal_ofNat,
+    ← Complex.coe_smul, Complex.ofReal_ofNat, smul_eq_mul]
   congr 1
   refine setIntegral_congr_fun measurableSet_Ioi fun x _ => ?_
   rw [← Complex.coe_smul, smul_eq_mul, mul_comm]
@@ -291,10 +297,8 @@ theorem fourierSin_eq_fourierSinTransform (f : ℝ → ℂ) (ξ : ℝ) :
     fourierSin f ξ =
       (Real.sqrt (2 * π) : ℂ) * DLMF.AlgebraicAnalytic.fourierSinTransform f (2 * π * ξ) := by
   rw [fourierSin_def, DLMF.AlgebraicAnalytic.fourierSinTransform_def, ← mul_assoc,
-    ← Complex.ofReal_mul, ← Real.sqrt_mul (by positivity),
-    show 2 * π * (2 / π) = 4 by field_simp; ring,
-    show Real.sqrt 4 = 2 by rw [show (4 : ℝ) = 2 ^ 2 by norm_num, Real.sqrt_sq zero_le_two],
-    Complex.ofReal_ofNat, ← Complex.coe_smul, Complex.ofReal_ofNat, smul_eq_mul]
+    ← Complex.ofReal_mul, sqrt_two_mul_pi_mul_sqrt_two_div_pi, Complex.ofReal_ofNat,
+    ← Complex.coe_smul, Complex.ofReal_ofNat, smul_eq_mul]
   congr 1
   refine setIntegral_congr_fun measurableSet_Ioi fun x _ => ?_
   rw [← Complex.coe_smul, smul_eq_mul, mul_comm]

@@ -37,14 +37,13 @@ namespace SFIT.Laplace
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
 
-/-- `TwoSidedLaplaceConvergent f s`: the two-sided Laplace integral
-`∫_{-∞}^{∞} e^{-st} f(t) dt` converges at `s`, that is both `∫₀^∞ e^{-st} f(t) dt` and
-`∫₀^∞ e^{su} f(-u) du` converge as improper integrals (Doetsch, Chapter 24, p. 155).
-Synopsis 4.11. GAPS 4.11. -/
+/-- `TwoSidedLaplaceConvergent f s`: the two-sided Laplace integral `∫_{-∞}^{∞} e^{-st} f(t) dt`
+converges at `s`, that is both `∫₀^∞ e^{-st} f(t) dt` and `∫₀^∞ e^{su} f(-u) du` converge as
+improper integrals. GAPS 4.11, Synopsis 4.11; Doetsch, Chapter 24, p. 155. -/
 @[expose] def TwoSidedLaplaceConvergent (f : ℝ → E) (s : ℂ) : Prop :=
   LaplaceConvergent f s ∧ LaplaceConvergent (fun t ↦ f (-t)) (-s)
 
-/-- The defining property of `TwoSidedLaplaceConvergent`. GAPS and Synopsis 4.11. -/
+/-- The defining property of `TwoSidedLaplaceConvergent`. GAPS 4.11, Synopsis 4.11. -/
 theorem twoSidedLaplaceConvergent_iff {f : ℝ → E} {s : ℂ} :
     TwoSidedLaplaceConvergent f s ↔
       LaplaceConvergent f s ∧ LaplaceConvergent (fun t ↦ f (-t)) (-s) :=
@@ -52,18 +51,18 @@ theorem twoSidedLaplaceConvergent_iff {f : ℝ → E} {s : ℂ} :
 
 /-- The two-sided Laplace transform `𝓛_II f (s) = ∫_{-∞}^{∞} e^{-st} f(t) dt`, as the sum
 `𝓛 f (s) + 𝓛 [t ↦ f(-t)] (-s)` of the two one-sided improper integrals. Junk value: a divergent
-half contributes `0` (Doetsch, Chapter 24, p. 155). Synopsis 4.11. GAPS 4.11. -/
+half contributes `0`. GAPS 4.11, Synopsis 4.11; Doetsch, Chapter 24, p. 155. -/
 @[expose] def twoSidedLaplace (f : ℝ → E) (s : ℂ) : E :=
   laplace f s + laplace (fun t ↦ f (-t)) (-s)
 
-/-- The defining formula of `twoSidedLaplace`. GAPS and Synopsis 4.11. -/
+/-- The defining formula of `twoSidedLaplace`. GAPS 4.11, Synopsis 4.11. -/
 theorem twoSidedLaplace_def (f : ℝ → E) (s : ℂ) :
     twoSidedLaplace f s = laplace f s + laplace (fun t ↦ f (-t)) (-s) :=
   rfl
 
 /-- The one-sided Laplace transform is the two-sided transform of `f 1_{[0, ∞)}`, at every `s`
-and without hypotheses: both sides use the same junk value (Doetsch, Chapter 24, p. 156).
-Synopsis 4.11(ii). GAPS 4.11. -/
+and without hypotheses: both sides use the same junk value. GAPS 4.11, Synopsis 4.11(ii);
+Doetsch, Chapter 24, p. 156. -/
 theorem laplace_eq_twoSidedLaplace_indicator (f : ℝ → E) (s : ℂ) :
     laplace f s = twoSidedLaplace ((Ici 0).indicator f) s := by
   have h₁ : (Ici 0).indicator f =ᵐ[volume.restrict (Ioi 0)] f := by

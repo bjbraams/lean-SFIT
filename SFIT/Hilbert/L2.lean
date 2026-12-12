@@ -25,7 +25,8 @@ bridge of `SFIT.Hilbert.Basic.Bridge`.
 
 ## Main results
 
-* `ae_hasHilbertTransformAt`: a.e. existence on `Lᵖ`, `1 ≤ p < ∞` (GAPS entry 8.2).
+* `ae_hasHilbertTransformAt`, `ae_exists_hasHilbertTransformAt_of_real`: a.e. existence on
+  `Lᵖ`, `1 ≤ p < ∞` (GAPS entry 8.2).
 * `hilbertTransform_ae_eq_rieszTransform`: the bridge to the `L²` multiplier (GAPS entry 8.3(a)).
 * `integral_norm_hilbertTransform_sq`, `hilbertTransform_hilbertTransform_ae_of_memLp_two`.
 * Admitted: `hilbertTransform_ae_eq_rieszTransform_of_innerProductSpace`, the bridge for
@@ -50,8 +51,16 @@ theorem ae_hasHilbertTransformAt {f : ℝ → ℂ} {p : ℝ≥0∞} (hp : 1 ≤ 
   filter_upwards [DLMF.AlgebraicAnalytic.ae_tendsto_hilbertTruncated hp hp' hf] with x hx
   exact hasHilbertTransformAt_hilbertTransform ⟨_, hasHilbertTransformAt_neg_dlmf hx⟩
 
+/-- Synopsis 8.2 (first claim, real-valued form): for real-valued `f ∈ Lᵖ(ℝ)`, `1 ≤ p < ∞`, the
+principal value `Hf(x)` exists for almost every `x`. GAPS 8.2, Synopsis 8.2; Grafakos,
+Theorem 5.1.12, p. 323. -/
+theorem ae_exists_hasHilbertTransformAt_of_real {f : ℝ → ℝ} {p : ℝ≥0∞} (hp : 1 ≤ p)
+    (hp' : p ≠ ∞) (hf : MemLp f p) : ∀ᵐ x, ∃ L, HasHilbertTransformAt f L x := by
+  filter_upwards [ae_hasHilbertTransformAt hp hp' hf.ofReal] with x hx
+  exact ⟨_, hx.re_of_ofReal⟩
+
 /-- For complex-valued `f ∈ Lᵖ`, `1 ≤ p < ∞`, the SFIT and lean-DLMF Hilbert transforms differ
-by a sign almost everywhere. GAPS and Synopsis 8.2. -/
+by a sign almost everywhere. GAPS 8.2, Synopsis 8.2. -/
 theorem hilbertTransform_ae_eq_neg_dlmf {f : ℝ → ℂ} {p : ℝ≥0∞} (hp : 1 ≤ p) (hp' : p ≠ ∞)
     (hf : MemLp f p) :
     hilbertTransform f =ᵐ[volume] fun x => -DLMF.AlgebraicAnalytic.hilbertTransform f x := by
@@ -68,7 +77,7 @@ theorem hilbertTransform_ae_eq_rieszTransform {f : ℝ → ℂ} (hf : MemLp f 2)
     Lp.coeFn_neg (TauCeti.rieszTransform ℂ (1 : ℝ) (hf.toLp f))] with x h₁ h₂ h₃
   rw [h₁, h₂, h₃, Pi.neg_apply, neg_neg]
 
-/-- For complex-valued `f ∈ L²`, the principal value `Hf` lies in `L²`. GAPS and Synopsis 8.3. -/
+/-- For complex-valued `f ∈ L²`, the principal value `Hf` lies in `L²`. GAPS 8.3, Synopsis 8.3. -/
 theorem memLp_hilbertTransform_two {f : ℝ → ℂ} (hf : MemLp f 2) :
     MemLp (hilbertTransform f) 2 :=
   (Lp.memLp _).ae_eq (hilbertTransform_ae_eq_rieszTransform hf).symm
@@ -82,7 +91,7 @@ theorem integral_norm_hilbertTransform_sq {f : ℝ → ℂ} (hf : MemLp f 2) :
   filter_upwards [hilbertTransform_ae_eq_neg_dlmf one_le_two ENNReal.ofNat_ne_top hf] with x hx
   rw [hx, norm_neg]
 
-/-- On the real line the Hilbert transform `R₁` squares to `-I` on `L²`. GAPS and Synopsis 8.3. -/
+/-- On the real line the Hilbert transform `R₁` squares to `-I` on `L²`. GAPS 8.3, Synopsis 8.3. -/
 theorem rieszTransform_rieszTransform (F : Lp ℂ 2 (volume : Measure ℝ)) :
     TauCeti.rieszTransform ℂ (1 : ℝ) (TauCeti.rieszTransform ℂ (1 : ℝ) F) = -F := by
   have h := TauCeti.sum_rieszTransform_compL_rieszTransform (F := ℂ)

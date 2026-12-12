@@ -42,7 +42,7 @@ namespace SFIT.Laplace
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] [CompleteSpace E]
 
 /-- On a right sector of vertex `z₀`, `s - s₀` has positive real part comparable to its norm.
-GAPS.md entry 4.6. Synopsis 4.6. -/
+GAPS 4.6, Synopsis 4.6. -/
 theorem exists_sector_re_ratio {z₀ s₀ : ℂ} {δ : ℝ} (hδ : 0 < δ) :
     ∃ R : ℝ, 1 ≤ R ∧ ∀ w : ℂ, R ≤ ‖w‖ → δ * ‖w‖ ≤ w.re →
       s₀.re < (w + z₀).re ∧
@@ -86,42 +86,37 @@ theorem exists_sector_re_ratio {z₀ s₀ : ℂ} {δ : ℝ} (hδ : 0 < δ) :
         mul_le_mul_of_nonneg_left hwle (by positivity)
       _ = (2 + δ) / δ * a.re := by rw [mul_comm a.re, ← mul_assoc, hcoe]
 
-/-- `𝓛 f (s) = (s - s₀) ∫₀^∞ e^{-(s - s₀) t} Φ(t) dt` for `re s > re s₀`, with `Φ` the primitive
-of `e^{-s₀ t} f(t)`. GAPS.md entry 4.6. Synopsis 4.6. -/
-theorem laplace_eq_smul_integral_primitive {f : ℝ → E} {s₀ s : ℂ}
-    (hf : LaplaceConvergent f s₀) (hs : s₀.re < s.re) :
-    laplace f s = (s - s₀) • ∫ t : ℝ in Ioi 0, cexp (-((s - s₀) * t)) •
-      (∫ τ in (0 : ℝ)..t, cexp (-(s₀ * τ)) • f τ) := by
-  rw [(hf.hasLaplace_of_re_lt hs).laplace_eq,
-    (hf.laplaceIntegrable_primitive hs).laplace_eq_integral]
+omit [NormedAddCommGroup E] [NormedSpace ℂ E] [CompleteSpace E] in
+/-- For `σ > 0`, `t ↦ e^{-σ t}` is integrable on `(c, ∞)`. -/
+private lemma integrableOn_exp_neg_mul_Ioi {σ : ℝ} (hσ : 0 < σ) (c : ℝ) :
+    IntegrableOn (fun t : ℝ ↦ Real.exp (-(σ * t))) (Ioi c) := by
+  simpa only [neg_mul] using integrableOn_exp_mul_Ioi (neg_lt_zero.mpr hσ) c
+
+omit [NormedAddCommGroup E] [NormedSpace ℂ E] [CompleteSpace E] in
+/-- For `σ > 0`, `∫_{(c, ∞)} e^{-σ t} dt = e^{-σ c} / σ`. -/
+private lemma integral_exp_neg_mul_Ioi {σ : ℝ} (hσ : 0 < σ) (c : ℝ) :
+    ∫ t in Ioi c, Real.exp (-(σ * t)) = Real.exp (-(σ * c)) / σ := by
+  simpa only [neg_mul, neg_div_neg_eq] using integral_exp_mul_Ioi (neg_lt_zero.mpr hσ) c
 
 omit [NormedSpace ℂ E] [CompleteSpace E] in
-/-- Bound `∫₀^∞ e^{-σ t} ‖Φ(t)‖ dt` by the size of `Φ` on `[0, η]` and a global bound.
-GAPS.md entry 4.6. Synopsis 4.6. -/
+/-- Bound `∫₀^∞ e^{-σ t} ‖Φ(t)‖ dt` by the size of `Φ` on `[0, η]` and a global bound. GAPS 4.6,
+Synopsis 4.6. -/
 theorem integral_norm_exp_decay_le {Φ : ℝ → E} {σ η ε₀ M : ℝ} (hη : 0 < η) (hσ : 0 < σ)
     (hM : ∀ t, 0 ≤ t → ‖Φ t‖ ≤ M) (hε : ∀ t, 0 ≤ t → t ≤ η → ‖Φ t‖ ≤ ε₀)
     (hF : IntegrableOn (fun t : ℝ ↦ Real.exp (-(σ * t)) * ‖Φ t‖) (Ioi 0)) :
     ∫ t in Ioi 0, Real.exp (-(σ * t)) * ‖Φ t‖ ≤
       (ε₀ + M * Real.exp (-(σ * η))) / σ := by
   have hε0 : 0 ≤ ε₀ := le_trans (norm_nonneg _) (hε 0 le_rfl hη.le)
-  have hexp (t : ℝ) : Real.exp (-(σ * t)) = Real.exp ((-σ) * t) := by rw [neg_mul]
   have hhead : IntegrableOn (fun t : ℝ ↦ Real.exp (-(σ * t)) * ‖Φ t‖) (Ioc (0 : ℝ) η) :=
     hF.mono_set fun t ht ↦ mem_Ioi.mpr (mem_Ioc.mp ht).1
   have htail : IntegrableOn (fun t : ℝ ↦ Real.exp (-(σ * t)) * ‖Φ t‖) (Ioi η) :=
     hF.mono_set fun t ht ↦ mem_Ioi.mpr (hη.trans (mem_Ioi.mp ht))
-  have hExp : IntegrableOn (fun t : ℝ ↦ Real.exp (-(σ * t))) (Ioi 0) :=
-    (integrableOn_exp_mul_Ioi (neg_lt_zero.mpr hσ) 0).congr_fun (fun t _ ↦ (hexp t).symm)
-      measurableSet_Ioi
+  have hExp := integrableOn_exp_neg_mul_Ioi hσ 0
   have hExpH : IntegrableOn (fun t : ℝ ↦ Real.exp (-(σ * t))) (Ioc (0 : ℝ) η) :=
     hExp.mono_set fun t ht ↦ mem_Ioi.mpr (mem_Ioc.mp ht).1
-  have hExpT : IntegrableOn (fun t : ℝ ↦ Real.exp (-(σ * t))) (Ioi η) :=
-    hExp.mono_set fun t ht ↦ mem_Ioi.mpr (hη.trans (mem_Ioi.mp ht))
   have hint0 : ∫ t in Ioi 0, Real.exp (-(σ * t)) = 1 / σ := by
-    rw [setIntegral_congr_fun measurableSet_Ioi fun t _ ↦ hexp t,
-      integral_exp_mul_Ioi (neg_lt_zero.mpr hσ) 0, neg_div_neg_eq, mul_zero, Real.exp_zero]
-  have hintη : ∫ t in Ioi η, Real.exp (-(σ * t)) = Real.exp (-(σ * η)) / σ := by
-    rw [setIntegral_congr_fun measurableSet_Ioi fun t _ ↦ hexp t,
-      integral_exp_mul_Ioi (neg_lt_zero.mpr hσ) η, neg_div_neg_eq, neg_mul]
+    simpa using integral_exp_neg_mul_Ioi hσ 0
+  have hintη := integral_exp_neg_mul_Ioi hσ η
   have hleH : ∫ t in Ioc 0 η, Real.exp (-(σ * t)) * ‖Φ t‖ ≤ ε₀ * (1 / σ) := by
     have hconst : IntegrableOn (fun t : ℝ ↦ ε₀ * Real.exp (-(σ * t))) (Ioc 0 η) :=
       Integrable.const_mul hExpH ε₀
@@ -138,7 +133,7 @@ theorem integral_norm_exp_decay_le {Φ : ℝ → E} {σ η ε₀ M : ℝ} (hη :
   have hleT : ∫ t in Ioi η, Real.exp (-(σ * t)) * ‖Φ t‖ ≤
       M * (Real.exp (-(σ * η)) / σ) := by
     have hconst : IntegrableOn (fun t : ℝ ↦ M * Real.exp (-(σ * t))) (Ioi η) :=
-      Integrable.const_mul hExpT M
+      Integrable.const_mul (integrableOn_exp_neg_mul_Ioi hσ η) M
     have hmono := setIntegral_mono_on htail hconst measurableSet_Ioi fun t ht ↦ by
       rw [mul_comm M]
       exact mul_le_mul_of_nonneg_left
@@ -150,8 +145,8 @@ theorem integral_norm_exp_decay_le {Φ : ℝ → E} {σ η ε₀ M : ℝ} (hη :
   rw [mul_one_div, ← mul_div_assoc, ← add_div]
 
 omit [CompleteSpace E] in
-/-- Bound `‖a • ∫₀^∞ e^{-a t} Φ(t) dt‖` when `Φ` is bounded and small on `[0, η]`.
-GAPS.md entry 4.6. Synopsis 4.6. -/
+/-- Bound `‖a • ∫₀^∞ e^{-a t} Φ(t) dt‖` when `Φ` is bounded and small on `[0, η]`. GAPS 4.6,
+Synopsis 4.6. -/
 theorem norm_smul_integral_exp_decay_le {Φ : ℝ → E} {a : ℂ} {M ε₀ η : ℝ} (hη : 0 < η)
     (hσ : 0 < a.re) (hM : ∀ t, 0 ≤ t → ‖Φ t‖ ≤ M)
     (hε : ∀ t, 0 ≤ t → t ≤ η → ‖Φ t‖ ≤ ε₀)
@@ -178,8 +173,8 @@ theorem norm_smul_integral_exp_decay_le {Φ : ℝ → E} {a : ℂ} {M ε₀ η :
         rw [← mul_div_assoc, mul_comm ‖a‖, mul_div_assoc, mul_comm]
 
 omit [CompleteSpace E] in
-/-- Near `0`, the primitive of a locally integrable function is arbitrarily small.
-GAPS.md entry 4.6. Synopsis 4.6. -/
+/-- Near `0`, the primitive of a locally integrable function is arbitrarily small. GAPS 4.6,
+Synopsis 4.6. -/
 theorem exists_primitive_norm_le {f : ℝ → E} {s₀ : ℂ} (hf : LocallyIntegrableOn f (Ici 0))
     {ε₀ : ℝ} (hε₀ : 0 < ε₀) :
     ∃ η : ℝ, 0 < η ∧ ∀ t, 0 ≤ t → t ≤ η →
@@ -196,7 +191,7 @@ theorem exists_primitive_norm_le {f : ℝ → E} {s₀ : ℂ} (hf : LocallyInteg
   exact hnear.le
 
 /-- A sector comparison makes the exponential tail smaller than a fixed positive number.
-GAPS.md entry 4.6. Synopsis 4.6. -/
+GAPS 4.6, Synopsis 4.6. -/
 theorem mul_exp_sector_tail_lt {a : ℂ} {δ η K M ε : ℝ} {w : ℂ} (hη : 0 < η) (hK : 0 < K)
     (hlow : (δ / 2) * ‖w‖ ≤ a.re) (hM : 0 ≤ M)
     (htail : K * M * Real.exp (-((δ / 2) * η * ‖w‖)) < ε) :
@@ -208,10 +203,9 @@ theorem mul_exp_sector_tail_lt {a : ℂ} {δ η K M ε : ℝ} {w : ℂ} (hη : 0
     (mul_nonneg hK.le hM)) htail
 
 omit [CompleteSpace E] in
-/-- Sector bound from a bounded primitive that is small on `[0, η]`. GAPS.md entry 4.6.
-Synopsis 4.6. -/
+/-- Sector bound from a bounded primitive that is small on `[0, η]`. GAPS 4.6, Synopsis 4.6. -/
 theorem norm_smul_integral_sector_lt {Φ : ℝ → E} {a : ℂ} {M ε₀ η K ε : ℝ} (hη : 0 < η)
-    (_hK : 0 < K) (hσ : 0 < a.re) (hM : ∀ t, 0 ≤ t → ‖Φ t‖ ≤ M)
+    (hσ : 0 < a.re) (hM : ∀ t, 0 ≤ t → ‖Φ t‖ ≤ M)
     (hΦ : ∀ t, 0 ≤ t → t ≤ η → ‖Φ t‖ ≤ ε₀)
     (hInt : IntegrableOn (fun t : ℝ ↦ cexp (-(a * t)) • Φ t) (Ioi 0))
     (hdiv : ‖a‖ / a.re ≤ K) (hεK : K * ε₀ = ε / 2)
@@ -228,10 +222,9 @@ theorem norm_smul_integral_sector_lt {Φ : ℝ → E} {a : ℂ} {M ε₀ η K ε
     _ < ε / 2 + ε / 2 := add_lt_add_right htail _
     _ = ε := by rw [add_halves]
 
-/-- **Decay in sectors** (Doetsch, Theorem 23.2 with its Supplement, p. 141): if the Laplace
-integral of `f` converges somewhere, then `𝓛 f (s) → 0` as `s → ∞` with
-`δ |s - z₀| ≤ re (s - z₀)`, for every vertex `z₀` and `δ > 0` (for `δ > 1` the filter is
-trivial). Synopsis 4.6(i). GAPS 4.6. -/
+/-- **Decay in sectors**: if the Laplace integral of `f` converges somewhere, then `𝓛 f (s) → 0`
+as `s → ∞` with `δ |s - z₀| ≤ re (s - z₀)`, for every vertex `z₀` and `δ > 0` (for `δ > 1` the
+filter is trivial). GAPS 4.6, Synopsis 4.6(i); Doetsch, Theorem 23.2 with its Supplement, p. 141. -/
 theorem LaplaceConvergent.tendsto_laplace_sector {f : ℝ → E} {s₀ : ℂ}
     (hf : LaplaceConvergent f s₀) (z₀ : ℂ) {δ : ℝ} (hδ : 0 < δ) :
     Tendsto (laplace f) (map (· + z₀) (Asymptotics.sectorAtTop δ)) (𝓝 0) := by
@@ -267,8 +260,8 @@ theorem LaplaceConvergent.tendsto_laplace_sector {f : ℝ → E} {s₀ : ℂ}
   rw [Real.dist_eq, sub_zero,
     abs_of_nonneg (mul_nonneg (mul_nonneg hK.le hM0) (Real.exp_pos _).le)] at hsmall
   have htailw := mul_exp_sector_tail_lt hη hK hlow hM0 hsmall
-  rw [mem_ofPred, dist_eq_norm, sub_zero, laplace_eq_smul_integral_primitive hf hs]
-  exact norm_smul_integral_sector_lt hη hK hpos hM hΦη (hf.laplaceIntegrable_primitive hs)
+  rw [mem_ofPred, dist_eq_norm, sub_zero, hf.laplace_eq_smul_integral_primitive hs]
+  exact norm_smul_integral_sector_lt hη hpos hM hΦη (hf.laplaceIntegrable_primitive hs)
     hdiv hεK htailw
 
 open scoped Real FourierTransform
@@ -369,9 +362,9 @@ theorem LaplaceConvergent.exists_bound_sector {f : ℝ → E} {s₀ : ℂ}
   simpa only [add_zero, dist_zero_right] using hR ‖s‖ hs s rfl
     (by rw [mem_ofPred_eq]; linarith)
 
-/-- **Decay in a half-plane** (Doetsch, Theorems 23.6 and 23.7, pp. 145–146): if the Laplace
-integral of `f` converges absolutely at the real point `x₀`, then `𝓛 f (s) → 0` as `|s| → ∞` in
-`re s ≥ x₀`. Synopsis 4.6(ii). GAPS 4.6. -/
+/-- **Decay in a half-plane**: if the Laplace integral of `f` converges absolutely at the real
+point `x₀`, then `𝓛 f (s) → 0` as `|s| → ∞` in `re s ≥ x₀`. GAPS 4.6, Synopsis 4.6(ii); Doetsch,
+Theorems 23.6 and 23.7, pp. 145–146. -/
 theorem LaplaceIntegrable.tendsto_laplace_halfPlane {f : ℝ → E} {x₀ : ℝ}
     (hf : LaplaceIntegrable f x₀) :
     Tendsto (laplace f) (comap (‖·‖) atTop ⊓ 𝓟 {s : ℂ | x₀ ≤ s.re}) (𝓝 0) := by
@@ -395,9 +388,9 @@ theorem LaplaceIntegrable.tendsto_laplace_halfPlane {f : ℝ → E} {x₀ : ℝ}
   · rw [abs_of_nonpos hp] at hn
     linarith
 
-/-- **Growth on vertical lines** (Doetsch, Theorem 23.8, p. 147): if the Laplace integral of `f`
-converges at `s₀`, then `𝓛 f (x + iy) = o(|y|)` as `|y| → ∞`, uniformly in
-`x ≥ re s₀ + ε`, for every `ε > 0`. Synopsis 4.6(iii). GAPS 4.6. -/
+/-- **Growth on vertical lines**: if the Laplace integral of `f` converges at `s₀`, then
+`𝓛 f (x + iy) = o(|y|)` as `|y| → ∞`, uniformly in `x ≥ re s₀ + ε`, for every `ε > 0`. GAPS 4.6,
+Synopsis 4.6(iii); Doetsch, Theorem 23.8, p. 147. -/
 theorem LaplaceConvergent.norm_laplace_le_mul_abs_im {f : ℝ → E} {s₀ : ℂ}
     (hf : LaplaceConvergent f s₀) {ε : ℝ} (hε : 0 < ε) {η : ℝ} (hη : 0 < η) :
     ∃ Y, ∀ s : ℂ, s₀.re + ε ≤ s.re → Y ≤ |s.im| → ‖laplace f s‖ ≤ η * |s.im| := by
@@ -430,9 +423,9 @@ theorem LaplaceConvergent.norm_laplace_le_mul_abs_im {f : ℝ → E} {s₀ : ℂ
     (norm_nonneg _) (by positivity)).trans ?_
   exact le_of_eq (by ring)
 
-/-- **No polynomial is a Laplace transform** (Doetsch, Theorem 23.2, p. 141): if the Laplace
-transform of `f` agrees with a polynomial on a right half-plane, the polynomial is `0`.
-Synopsis 4.6(iv). GAPS 4.6. -/
+/-- **No polynomial is a Laplace transform**: if the Laplace transform of `f` agrees with a
+polynomial on a right half-plane, the polynomial is `0`. GAPS 4.6, Synopsis 4.6(iv); Doetsch,
+Theorem 23.2, p. 141. -/
 theorem LaplaceConvergent.eq_zero_of_laplace_eq_eval {f : ℝ → ℂ} {s₀ : ℂ}
     (hf : LaplaceConvergent f s₀) {p : Polynomial ℂ} {x₁ : ℝ}
     (hp : ∀ s : ℂ, x₁ < s.re → laplace f s = p.eval s) : p = 0 := by

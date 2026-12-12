@@ -13,6 +13,7 @@ import DLMF.Zeta.IntegralReps.ExponentialKernels
 import Mathlib.Analysis.Normed.Group.InfiniteSum
 import Mathlib.MeasureTheory.Integral.DominatedConvergence
 import Mathlib.NumberTheory.LSeries.Dirichlet
+import Mathlib.NumberTheory.LSeries.MellinEqDirichlet
 import Mathlib.Topology.Algebra.InfiniteSum.Module
 import Mathlib.Topology.Algebra.InfiniteSum.NatInt
 
@@ -55,8 +56,8 @@ namespace SFIT.Mellin
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
 
-/-- GAPS entry 6.14 (synopsis 6.14). Norm of one scaled Mellin integrand on `(0, ∞)`. -/
-lemma integral_norm_mellin_const_smul_comp_mul {f : ℝ → E} {s : ℂ} {a : ℝ} (ha : 0 < a)
+/-- Norm of one scaled Mellin integrand on `(0, ∞)`. GAPS 6.14, Synopsis 6.14. -/
+private lemma integral_norm_mellin_const_smul_comp_mul {f : ℝ → E} {s : ℂ} {a : ℝ} (ha : 0 < a)
     (c : ℂ) :
     ∫ (t : ℝ) in Ioi (0 : ℝ), ‖(t : ℂ) ^ (s - 1) • c • f (a * t)‖ =
       ‖c‖ * a ^ (-s.re) *
@@ -97,9 +98,8 @@ lemma integral_norm_mellin_const_smul_comp_mul {f : ℝ → E} {s : ℂ} {a : �
     _ = ‖c‖ * a ^ (-s.re) * ∫ (t : ℝ) in Ioi (0 : ℝ), ‖(t : ℂ) ^ (s - 1) • f t‖ := by
       rw [hscal]
 
-/-- GAPS entry 6.14 (synopsis 6.14). One scaled Mellin integrand integrates to
-`(c * a^{-s}) • 𝓜f(s)`. -/
-lemma integral_mellin_const_smul_comp_mul {f : ℝ → E} {s : ℂ} {a : ℝ} (ha : 0 < a) (c : ℂ) :
+/-- One scaled Mellin integrand integrates to `(c * a^{-s}) • 𝓜f(s)`. GAPS 6.14, Synopsis 6.14. -/
+private lemma integral_mellin_const_smul_comp_mul {f : ℝ → E} {s : ℂ} {a : ℝ} (ha : 0 < a) (c : ℂ) :
     ∫ (t : ℝ) in Ioi (0 : ℝ), (t : ℂ) ^ (s - 1) • c • f (a * t) =
       (c * (a : ℂ) ^ (-s)) • mellin f s := by
   calc
@@ -110,9 +110,10 @@ lemma integral_mellin_const_smul_comp_mul {f : ℝ → E} {s : ℂ} {a : ℝ} (h
     _ = (c * (a : ℂ) ^ (-s)) • mellin f s := by rw [smul_smul]
 
 omit [NormedSpace ℂ E] in
-/-- GAPS entry 6.14 (synopsis 6.14). On a complete codomain, a countable sum of integrable
-functions is integrable on `(0, ∞)` when the integrals of the norms are summable. -/
-lemma integrableOn_tsum_of_summable_integral_norm [CompleteSpace E] {ι : Type*} [Countable ι]
+/-- On a complete codomain, a countable sum of integrable functions is integrable on `(0, ∞)` when
+the integrals of the norms are summable. GAPS 6.14, Synopsis 6.14. -/
+private lemma integrableOn_tsum_of_summable_integral_norm [CompleteSpace E] {ι : Type*}
+    [Countable ι]
     {F : ι → ℝ → E} (hF : ∀ k, IntegrableOn (F k) (Ioi 0))
     (hSn : Summable fun k => ∫ t in Ioi 0, ‖F k t‖) :
     IntegrableOn (fun t => ∑' k, F k t) (Ioi 0) := by
@@ -135,9 +136,9 @@ lemma integrableOn_tsum_of_summable_integral_norm [CompleteSpace E] {ι : Type*}
       (ENNReal.ofReal_tsum_of_nonneg (fun k => integral_nonneg fun _ => norm_nonneg _) hSn).symm
     _ < ⊤ := ENNReal.ofReal_lt_top
 
-/-- GAPS entry 6.14 (synopsis 6.14). For `Re s > 1`,
-`∑_{n ≥ 0} (-1)^n (n + 1)^{-s} = (1 - 2^{1-s}) ζ(s)`. -/
-lemma tsum_neg_one_pow_mul_nat_add_one_cpow_neg {s : ℂ} (hs : 1 < s.re) :
+/-- For `Re s > 1`, `∑_{n ≥ 0} (-1)^n (n + 1)^{-s} = (1 - 2^{1-s}) ζ(s)`. GAPS 6.14,
+Synopsis 6.14. -/
+private lemma tsum_neg_one_pow_mul_nat_add_one_cpow_neg {s : ℂ} (hs : 1 < s.re) :
     ∑' n : ℕ, (-1 : ℂ) ^ n * (Complex.ofReal ((n : ℝ) + 1) ^ (-s)) =
       (1 - 2 ^ (1 - s)) * riemannZeta s := by
   let u : ℕ → ℂ := fun n => Complex.ofReal ((n : ℝ) + 1) ^ (-s)
@@ -180,11 +181,11 @@ lemma tsum_neg_one_pow_mul_nat_add_one_cpow_neg {s : ℂ} (hs : 1 < s.re) :
     _ = (1 - 2 * (2 : ℂ) ^ (-s)) * ∑' n, u n := by ring
     _ = (1 - 2 ^ (1 - s)) * riemannZeta s := by rw [h2, hζ]
 
-/-- Harmonic sums (GAPS entry 6.14 (i); synopsis 6.14, and the first claim of 7.14): let
-`λ_k ∈ ℂ`, `μ_k > 0` (countable index), `f ∈ X_{Re s}` and `∑ |λ_k| μ_k^{-Re s} < ∞`. Then
-`g(x) = ∑ λ_k f(μ_k x)` converges absolutely for a.e. `x > 0`, `g ∈ X_{Re s}`, and
-`𝓜g(s) = Λ(s) 𝓜f(s)` with `Λ(s) = ∑ λ_k μ_k^{-s}`. `E` is complete: without that, the sum of
-a.e.-strongly measurable terms need not be a.e. strongly measurable. PK, (4.1.1), p. 118. -/
+/-- Harmonic sums: let `λ_k ∈ ℂ`, `μ_k > 0` (countable index), `f ∈ X_{Re s}` and
+`∑ |λ_k| μ_k^{-Re s} < ∞`. Then `g(x) = ∑ λ_k f(μ_k x)` converges absolutely for a.e. `x > 0`,
+`g ∈ X_{Re s}`, and `𝓜g(s) = Λ(s) 𝓜f(s)` with `Λ(s) = ∑ λ_k μ_k^{-s}`. `E` is complete: without
+that, the sum of a.e.-strongly measurable terms need not be a.e. strongly measurable. GAPS 6.14 (i),
+Synopsis 6.14, and the first claim of 7.14; PK, (4.1.1), p. 118. -/
 theorem hasMellin_tsum_smul_comp_mul [CompleteSpace E] {ι : Type*} [Countable ι]
     {lam : ι → ℂ} {μ : ι → ℝ} (hμ : ∀ k, 0 < μ k) {f : ℝ → E} {s : ℂ}
     (hf : MellinConvergent f s) (hΛ : Summable fun k => ‖lam k‖ * μ k ^ (-s.re)) :
@@ -213,9 +214,8 @@ theorem hasMellin_tsum_smul_comp_mul [CompleteSpace E] {ι : Type*} [Countable �
     simp_rw [integral_mellin_const_smul_comp_mul (hμ _) (lam _)]
     exact hcoeff.tsum_smul_const (mellin f s)
 
-/-- The zeta harmonic sum (GAPS entry 6.14 (i); synopsis 6.14): for `Re s > 1` and
-`f ∈ X_{Re s}`, `𝓜[∑_{n ≥ 1} f(nx)](s) = ζ(s) 𝓜f(s)`, with absolute convergence. PK, (4.1.2),
-p. 118. -/
+/-- The zeta harmonic sum: for `Re s > 1` and `f ∈ X_{Re s}`, `𝓜[∑_{n ≥ 1} f(nx)](s) = ζ(s) 𝓜f(s)`,
+with absolute convergence. GAPS 6.14 (i), Synopsis 6.14; PK, (4.1.2), p. 118. -/
 theorem hasMellin_tsum_comp_nat_mul [CompleteSpace E] {f : ℝ → E} {s : ℂ} (hs : 1 < s.re)
     (hf : MellinConvergent f s) :
     HasMellin (fun x => ∑' n : ℕ, f ((n + 1) * x)) s (riemannZeta s • mellin f s) := by
@@ -235,9 +235,8 @@ theorem hasMellin_tsum_comp_nat_mul [CompleteSpace E] {f : ℝ → E} {s : ℂ} 
   push_cast
   rfl
 
-/-- The alternating harmonic sum (GAPS entry 6.14 (i); synopsis 6.14): for `Re s > 1` and
-`f ∈ X_{Re s}`, `𝓜[∑_{n ≥ 1} (-1)^{n-1} f(nx)](s) = (1 - 2^{1-s}) ζ(s) 𝓜f(s)`. PK, (4.1.6),
-p. 119. -/
+/-- The alternating harmonic sum: for `Re s > 1` and `f ∈ X_{Re s}`, `𝓜[∑_{n ≥ 1} (-1)^{n-1}
+f(nx)](s) = (1 - 2^{1-s}) ζ(s) 𝓜f(s)`. GAPS 6.14 (i), Synopsis 6.14; PK, (4.1.6), p. 119. -/
 theorem hasMellin_tsum_neg_one_pow_comp_nat_mul [CompleteSpace E] {f : ℝ → E} {s : ℂ}
     (hs : 1 < s.re) (hf : MellinConvergent f s) :
     HasMellin (fun x => ∑' n : ℕ, (-1 : ℂ) ^ n • f ((n + 1) * x)) s
@@ -252,11 +251,10 @@ theorem hasMellin_tsum_neg_one_pow_comp_nat_mul [CompleteSpace E] {f : ℝ → E
   convert h using 2
   exact (tsum_neg_one_pow_mul_nat_add_one_cpow_neg hs).symm
 
-/-- Müntz's formula (GAPS entry 6.14 (ii); synopsis 6.14): let `f` be of bounded variation on
-`(0, ∞)` with `f(x) = f(0⁺) + O(x^α)` (`α > 0`) as `x → 0⁺` and `f(x) = O(x^{-b})` (`b > 1`) as
-`x → ∞`. Then for `0 < Re s < 1`,
-`ζ(s) 𝓜f(s) = ∫₀^∞ x^{s-1} (∑_{n ≥ 1} f(nx) - 𝓜f(1)/x) dx`. PK, (4.1.11), p. 120 (derived
-formally there; the bounded-variation hypothesis is added). -/
+/-- Müntz's formula: let `f` be of bounded variation on `(0, ∞)` with `f(x) = f(0⁺) + O(x^α)`
+(`α > 0`) as `x → 0⁺` and `f(x) = O(x^{-b})` (`b > 1`) as `x → ∞`. Then for `0 < Re s < 1`, `ζ(s)
+𝓜f(s) = ∫₀^∞ x^{s-1} (∑_{n ≥ 1} f(nx) - 𝓜f(1)/x) dx`. GAPS 6.14 (ii), Synopsis 6.14; PK, (4.1.11),
+p. 120 (derived formally there; the bounded-variation hypothesis is added). -/
 theorem riemannZeta_mul_mellin_eq_integral {f : ℝ → ℂ} {α b : ℝ} {f₀ : ℂ}
     (hα : 0 < α) (hb : 1 < b) (hbv : BoundedVariationOn f (Ioi 0))
     (h0 : (fun x => f x - f₀) =O[𝓝[>] 0] fun x => x ^ α)
@@ -266,9 +264,9 @@ theorem riemannZeta_mul_mellin_eq_integral {f : ℝ → ℂ} {α b : ℝ} {f₀ 
   -- BLOCKED: continuation of the harmonic sum into `0 < Re s < 1` (Müntz). Not in Mathlib.
   sorry
 
-/-- The Bose pair (GAPS entry 6.14 (iii); synopsis 6.14): for `Re s > 1`,
-`𝓜[1/(e^x - 1)](s) = Γ(s) ζ(s)`, with absolute convergence. PK, (4.1.2), p. 118. From
-lean-DLMF's `DLMF.Zeta.riemannZeta_eq_integral_exp_sub_one` (DLMF 25.5.1). -/
+/-- The Bose pair: for `Re s > 1`, `𝓜[1/(e^x - 1)](s) = Γ(s) ζ(s)`, with absolute convergence. PK,
+(4.1.2), p. 118. From lean-DLMF's `DLMF.Zeta.riemannZeta_eq_integral_exp_sub_one` (DLMF 25.5.1).
+GAPS 6.14 (iii), Synopsis 6.14. -/
 theorem hasMellin_one_div_exp_sub_one {s : ℂ} (hs : 1 < s.re) :
     HasMellin (fun x : ℝ => 1 / (cexp x - 1)) s (Gamma s * riemannZeta s) := by
   obtain ⟨hint, hval⟩ := DLMF.Zeta.riemannZeta_eq_integral_exp_sub_one hs
@@ -280,26 +278,24 @@ theorem hasMellin_one_div_exp_sub_one {s : ℂ} (hs : 1 < s.re) :
   rw [mellin, hfun, hval]
   field_simp
 
-/-- The continued Bose pair on `0 < Re s < 1` (GAPS entry 6.14 (iii); synopsis 6.14):
-`𝓜[1/(e^x - 1) - 1/x](s) = Γ(s) ζ(s)`, with absolute convergence. PK, (4.1.3), p. 118. -/
+/-- The continued Bose pair on `0 < Re s < 1`: `𝓜[1/(e^x - 1) - 1/x](s) = Γ(s) ζ(s)`, with absolute
+convergence. GAPS 6.14 (iii), Synopsis 6.14; PK, (4.1.3), p. 118. -/
 theorem hasMellin_one_div_exp_sub_one_sub_inv {s : ℂ} (hs₀ : 0 < s.re) (hs₁ : s.re < 1) :
     HasMellin (fun x : ℝ => 1 / (cexp x - 1) - 1 / x) s (Gamma s * riemannZeta s) := by
   -- BLOCKED: the DLMF identity is only for `Re s > 1`; subtracting `1/x` needs a new tail estimate.
   sorry
 
-/-- The continued Bose pair on `-1 < Re s < 0` (GAPS entry 6.14 (iii); synopsis 6.14):
-`𝓜[1/(e^x - 1) - 1/x + 1/2](s) = Γ(s) ζ(s)`, with absolute convergence. PK, (4.1.3),
-p. 118. -/
+/-- The continued Bose pair on `-1 < Re s < 0`: `𝓜[1/(e^x - 1) - 1/x + 1/2](s) = Γ(s) ζ(s)`, with
+absolute convergence. GAPS 6.14 (iii), Synopsis 6.14; PK, (4.1.3), p. 118. -/
 theorem hasMellin_one_div_exp_sub_one_sub_inv_add_half {s : ℂ} (hs₀ : -1 < s.re)
     (hs₁ : s.re < 0) :
     HasMellin (fun x : ℝ => 1 / (cexp x - 1) - 1 / x + 1 / 2) s (Gamma s * riemannZeta s) := by
   -- BLOCKED: same continuation gap as `hasMellin_one_div_exp_sub_one_sub_inv`, one order further.
   sorry
 
-/-- The Fermi pair (GAPS entry 6.14 (iii); synopsis 6.14): for `Re s > 0`, `s ≠ 1`,
-`𝓜[1/(e^x + 1)](s) = (1 - 2^{1-s}) Γ(s) ζ(s)`, with absolute convergence. The point `s = 1`
-(where the value is `log 2`) is excluded because Mathlib's `riemannZeta 1` is a junk value.
-PK, (4.1.6), p. 119. -/
+/-- The Fermi pair: for `Re s > 0`, `s ≠ 1`, `𝓜[1/(e^x + 1)](s) = (1 - 2^{1-s}) Γ(s) ζ(s)`, with
+absolute convergence. The point `s = 1` (where the value is `log 2`) is excluded because Mathlib's
+`riemannZeta 1` is a junk value. GAPS 6.14 (iii), Synopsis 6.14; PK, (4.1.6), p. 119. -/
 theorem hasMellin_one_div_exp_add_one {s : ℂ} (hs : 0 < s.re) (hs1 : s ≠ 1) :
     HasMellin (fun x : ℝ => 1 / (cexp x + 1)) s ((1 - 2 ^ (1 - s)) * Gamma s * riemannZeta s) := by
   obtain ⟨hint, hval⟩ := DLMF.Zeta.riemannZeta_eq_integral_exp_add_one hs hs1
@@ -311,8 +307,8 @@ theorem hasMellin_one_div_exp_add_one {s : ℂ} (hs : 0 < s.re) (hs1 : s ≠ 1) 
   rw [mellin, hfun]
   exact hval.symm
 
-/-- GAPS and Synopsis 6.14. For `t > 0` the series `∑ exp(-π (n+1)² t)` converges. -/
-lemma summable_exp_neg_pi_mul_sq {t : ℝ} (ht : 0 < t) :
+/-- For `t > 0` the series `∑ exp(-π (n+1)² t)` converges. GAPS 6.14, Synopsis 6.14. -/
+private lemma summable_exp_neg_pi_mul_sq {t : ℝ} (ht : 0 < t) :
     Summable fun n : ℕ => Real.exp (-(Real.pi * (n + 1) ^ 2 * t)) := by
   have hc : -(Real.pi * t) < 0 := by nlinarith [Real.pi_pos, ht]
   refine (Real.summable_exp_nat_mul_of_ge (c := -(Real.pi * t)) hc
@@ -324,80 +320,46 @@ lemma summable_exp_neg_pi_mul_sq {t : ℝ} (ht : 0 < t) :
     push_cast
     ring_nf
 
-/-- GAPS entry 6.14. The comparison series for the theta Mellin transform at `Re w > 1/2`.
-Synopsis 6.14. -/
-lemma summable_inv_pi_mul_sq_rpow {w : ℂ} (hw : 1 / 2 < w.re) :
-    Summable fun n : ℕ => ‖(1 : ℂ)‖ / (Real.pi * (n + 1) ^ 2) ^ w.re := by
-  simp only [norm_one, one_div]
-  have hpow : Summable fun n : ℕ => ((n : ℝ) + 1) ^ (-(2 * w.re)) :=
-    (Real.summable_nat_rpow.mpr (by linarith : -(2 * w.re) < -1)).comp_injective
-      (add_left_injective 1) |>.congr fun n => by
-        simp only [Function.comp_apply, Nat.cast_add, Nat.cast_one]
-  refine (hpow.mul_left (Real.pi ^ (-w.re))).congr fun n => ?_
-  have hn : 0 ≤ (n : ℝ) + 1 := by positivity
-  rw [← Real.rpow_neg (mul_nonneg Real.pi_pos.le (sq_nonneg ((n : ℝ) + 1)))]
-  rw [Real.mul_rpow Real.pi_pos.le (sq_nonneg _)]
-  rw [← Real.rpow_natCast_mul hn 2 (-w.re)]
-  refine congr_arg (fun t : ℝ => Real.pi ^ (-w.re) * ((n : ℝ) + 1) ^ t) ?_
-  ring_nf
-
-/-- GAPS and Synopsis 6.14. One summand of `π^{-w} Γ(w) ζ(2w)`. -/
-lemma gamma_div_pi_mul_sq_cpow {w : ℂ} (n : ℕ) :
-    Gamma w * (1 : ℂ) / ((Real.pi * (n + 1) ^ 2 : ℝ) : ℂ) ^ w =
-      (Real.pi : ℂ) ^ (-w) * Gamma w * (1 / (n + 1 : ℂ) ^ (2 * w)) := by
-  set a : ℝ := (n : ℝ) + 1
-  have ha : 0 ≤ a := by positivity
-  have hsq : 0 ≤ a ^ 2 := sq_nonneg _
-  have hreal : (Real.pi * (n + 1) ^ 2 : ℝ) = Real.pi * a ^ 2 := by
-    simp only [a]
-  rw [hreal, Complex.ofReal_mul, mul_cpow_ofReal_nonneg Real.pi_pos.le hsq]
-  have hpow : ((a ^ 2 : ℝ) : ℂ) = ((n : ℂ) + 1) ^ 2 := by
-    rw [Complex.ofReal_pow]
-    simp only [a]
-    push_cast
-    ring_nf
-  have harg : ((n : ℂ) + 1).arg = 0 := by
-    rw [show (n : ℂ) + 1 = (a : ℂ) by simp [a]]
-    exact arg_ofReal_of_nonneg ha
-  rw [hpow, ← cpow_nat_mul' (x := (n : ℂ) + 1) (n := 2) (y := w)
-    (by rw [harg, mul_zero]; exact neg_lt_zero.mpr Real.pi_pos)
-    (by rw [harg, mul_zero]; exact Real.pi_pos.le), div_eq_mul_inv, mul_inv, ← cpow_neg]
-  ring_nf
-
-/-- The theta pair (GAPS entry 6.14 (iii); synopsis 6.14): with `ψ(x) = ∑_{n ≥ 1} e^{-πn²x}`,
-`𝓜ψ(w) = π^{-w} Γ(w) ζ(2w)` for `Re w > 1/2`, i.e. `𝓜ψ(s/2) = π^{-s/2} Γ(s/2) ζ(s)` on
-`Re s > 1`, with absolute convergence. PK, (4.1.12), p. 120. -/
+/-- The theta pair: with `ψ(x) = ∑_{n ≥ 1} e^{-πn²x}`, `𝓜ψ(w) = π^{-w} Γ(w) ζ(2w)` for `Re w > 1/2`,
+i.e. `𝓜ψ(s/2) = π^{-s/2} Γ(s/2) ζ(s)` on `Re s > 1`, with absolute convergence. PK, (4.1.12),
+p. 120. From Mathlib's `hasSum_mellin_pi_mul_sq`. GAPS 6.14 (iii), Synopsis 6.14. -/
 theorem hasMellin_tsum_exp_neg_pi_mul_sq {w : ℂ} (hw : 1 / 2 < w.re) :
     HasMellin (fun x : ℝ => ∑' n : ℕ, (Real.exp (-(Real.pi * (n + 1) ^ 2 * x)) : ℂ)) w
       ((Real.pi : ℂ) ^ (-w) * Gamma w * riemannZeta (2 * w)) := by
   set F : ℝ → ℂ := fun x => ∑' n : ℕ, (Real.exp (-(Real.pi * (n + 1) ^ 2 * x)) : ℂ)
-  have hs : 0 < w.re := by linarith
   have h2re : (2 * w).re = 2 * w.re := by simp [Complex.mul_re]
+  have hs : 0 < (2 * w).re := by linarith
   have h2 : 1 < (2 * w).re := by linarith
-  have hF : ∀ t ∈ Ioi (0 : ℝ), HasSum (fun n : ℕ =>
-      (1 : ℂ) * Real.exp (-(Real.pi * (n + 1) ^ 2) * t)) (F t) := by
+  have hF : ∀ t ∈ Ioi (0 : ℝ), HasSum (fun n : ℕ => if ((n : ℝ) + 1) = 0 then 0 else
+      (1 : ℂ) * Real.exp (-Real.pi * ((n : ℝ) + 1) ^ 2 * t)) (F t) := by
     intro t ht
-    have hsumC := (Complex.hasSum_ofReal.mpr (summable_exp_neg_pi_mul_sq ht).hasSum)
+    have hsumC := Complex.hasSum_ofReal.mpr (summable_exp_neg_pi_mul_sq ht).hasSum
     rw [Complex.ofReal_tsum] at hsumC
-    refine hsumC.congr_fun fun _ => ?_
-    rw [one_mul]
-    apply congr_arg Complex.ofReal
-    apply congr_arg Real.exp
-    ring_nf
-  have hhs := hasSum_mellin (a := fun _ : ℕ => (1 : ℂ))
-    (p := fun n : ℕ => Real.pi * (n + 1) ^ 2) (F := F) (s := w)
-    (fun _ => Or.inr (by positivity)) hs hF (summable_inv_pi_mul_sq_rpow hw)
-  have hval : mellin F w =
-      (Real.pi : ℂ) ^ (-w) * Gamma w * riemannZeta (2 * w) := by
-    rw [← hhs.tsum_eq, zeta_eq_tsum_one_div_nat_add_one_cpow h2]
-    simp_rw [gamma_div_pi_mul_sq_cpow, tsum_mul_left]
+    refine hsumC.congr_fun fun n => ?_
+    rw [ite_eq_right (by positivity), one_mul, neg_mul, neg_mul]
+  have hsum : Summable fun n : ℕ => ‖(1 : ℂ)‖ / |(n : ℝ) + 1| ^ (2 * w).re := by
+    simp only [norm_one, one_div]
+    refine ((Real.summable_nat_rpow.mpr (by linarith : -(2 * w).re < -1)).comp_injective
+      (add_left_injective 1)).congr fun n => ?_
+    rw [abs_of_pos (by positivity), Function.comp_apply, Real.rpow_neg (by positivity)]
+    push_cast
+    rfl
+  have hhs := hasSum_mellin_pi_mul_sq hs hF hsum
+  rw [mul_div_cancel_left₀ w two_ne_zero] at hhs
+  have hval : mellin F w = (Real.pi : ℂ) ^ (-w) * Gamma w * riemannZeta (2 * w) := by
+    rw [← hhs.tsum_eq, zeta_eq_tsum_one_div_nat_add_one_cpow h2, ← tsum_mul_left]
+    refine tsum_congr fun n => ?_
+    rw [Gammaℝ_def, abs_of_pos (by positivity), mul_div_cancel_left₀ w two_ne_zero, neg_div,
+      mul_div_cancel_left₀ w two_ne_zero]
+    push_cast
+    ring
+  refine ⟨?_, hval⟩
+  by_contra h
   have hne : mellin F w ≠ 0 := by
     rw [hval]
     exact mul_ne_zero (mul_ne_zero ((cpow_ne_zero_iff).mpr
-      (Or.inl (ofReal_ne_zero.mpr Real.pi_ne_zero))) (Gamma_ne_zero_of_re_pos hs))
+      (Or.inl (ofReal_ne_zero.mpr Real.pi_ne_zero))) (Gamma_ne_zero_of_re_pos (by linarith)))
       (riemannZeta_ne_zero_of_one_lt_re h2)
-  refine ⟨?_, hval⟩
-  by_contra h
   exact hne (by simpa [mellin] using integral_undef h)
 
 end SFIT.Mellin

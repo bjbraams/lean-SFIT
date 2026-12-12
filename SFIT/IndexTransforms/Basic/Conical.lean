@@ -59,13 +59,13 @@ and the value is not used. GAPS 12.1. -/
 @[expose]
 def conicalP (τ x : ℝ) : ℂ := DLMF.Legendre.legendreP (-1 / 2 + τ * I) x
 
-/-- The conical degree on the principal branch is `-1/2 + iτ`.
-GAPS and Synopsis 12.1, Sneddon (7-4-1), p. 381. -/
+/-- The conical degree on the principal branch is `-1/2 + iτ`. GAPS 12.1, Synopsis 12.1;
+Sneddon (7-4-1), p. 381. -/
 theorem conicalP_def (τ x : ℝ) : conicalP τ x = DLMF.Legendre.legendreP (-1 / 2 + τ * I) x :=
   rfl
 
-/-- The argument `(1-x)/2` lies in the cut plane `ℂ ∖ [1, ∞)` exactly when `x > -1`.
-GAPS and Synopsis 12.1. -/
+/-- The argument `(1-x)/2` lies in the cut plane `ℂ ∖ [1, ∞)` exactly when `x > -1`. GAPS 12.1,
+Synopsis 12.1. -/
 theorem one_sub_div_two_mem_cutPlane {x : ℝ} (hx : -1 < x) :
     ((1 - (x : ℂ)) / 2) ∈ DLMF.Hypergeometric.cutPlane := by
   rw [DLMF.Hypergeometric.mem_cutPlane]
@@ -73,8 +73,9 @@ theorem one_sub_div_two_mem_cutPlane {x : ℝ} (hx : -1 < x) :
   rw [this]
   exact ofReal_mem_slitPlane.mpr (by linarith)
 
-/-- **Agreement with the Ferrers conical function** (GAPS 12.6; synopsis 12.6; Sneddon, p. 392):
-for `-1 < x < 1`, `P_{-1/2+iτ}(x) = 𝖯_{-1/2+iτ}(x)`, lean-DLMF's `conicalP τ 0 x`. -/
+/-- **Agreement with the Ferrers conical function**: for `-1 < x < 1`,
+`P_{-1/2+iτ}(x) = 𝖯_{-1/2+iτ}(x)`, lean-DLMF's `conicalP τ 0 x`. GAPS 12.6, Synopsis 12.6; Sneddon,
+p. 392. -/
 theorem conicalP_eq_conicalP_ferrers (τ : ℝ) {x : ℝ} (hx : -1 < x) (hx' : x < 1) :
     conicalP τ x = DLMF.Legendre.conicalP τ 0 x := by
   have h1 : (1 - x) ≠ 0 := by linarith
@@ -85,7 +86,7 @@ theorem conicalP_eq_conicalP_ferrers (τ : ℝ) {x : ℝ} (hx : -1 < x) (hx' : x
   congr 1 <;> ring
 
 /-- **Conjugation symmetry of the conical function**: for `x > -1`,
-`conj P_{-1/2+iτ}(x) = P_{-1/2+iτ}(x)`. GAPS and Synopsis 12.1. -/
+`conj P_{-1/2+iτ}(x) = P_{-1/2+iτ}(x)`. GAPS 12.1, Synopsis 12.1. -/
 theorem conj_conicalP (τ : ℝ) {x : ℝ} (hx : -1 < x) : conj (conicalP τ x) = conicalP τ x := by
   have hz := one_sub_div_two_mem_cutPlane hx
   have harg : conj ((1 - (x : ℂ)) / 2) = (1 - (x : ℂ)) / 2 := by
@@ -95,19 +96,19 @@ theorem conj_conicalP (τ : ℝ) {x : ℝ} (hx : -1 < x) : conj (conicalP τ x) 
     DLMF.Hypergeometric.regularizedGaussHypergeometric_symm _ _ _ hz]
   congr 1 <;> apply Complex.ext <;> simp [Complex.conj_ofNat] <;> ring
 
-/-- **Realness of the conical function** (GAPS 12.1; synopsis 12.1; Sneddon (7-4-1), p. 381):
-for `x > -1`, `Im P_{-1/2+iτ}(x) = 0`. -/
+/-- **Realness of the conical function**: for `x > -1`, `Im P_{-1/2+iτ}(x) = 0`. GAPS 12.1,
+Synopsis 12.1; Sneddon (7-4-1), p. 381. -/
 theorem im_conicalP (τ : ℝ) {x : ℝ} (hx : -1 < x) : (conicalP τ x).im = 0 :=
   conj_eq_iff_im.mp (conj_conicalP τ hx)
 
-/-- The conical function is the real number `Re P_{-1/2+iτ}(x)` for `x > -1`.
-GAPS and Synopsis 12.1. -/
+/-- The conical function is the real number `Re P_{-1/2+iτ}(x)` for `x > -1`. GAPS 12.1,
+Synopsis 12.1. -/
 theorem ofReal_re_conicalP (τ : ℝ) {x : ℝ} (hx : -1 < x) :
     ((conicalP τ x).re : ℂ) = conicalP τ x :=
   conj_eq_iff_re.mp (conj_conicalP τ hx)
 
-/-- **Evenness in the index** (GAPS 12.1; synopsis 12.1; Sneddon (7-4-1), p. 381): for
-`x > -1`, `P_{-1/2-iτ}(x) = P_{-1/2+iτ}(x)`. -/
+/-- **Evenness in the index**: for `x > -1`, `P_{-1/2-iτ}(x) = P_{-1/2+iτ}(x)`. GAPS 12.1,
+Synopsis 12.1; Sneddon (7-4-1), p. 381. -/
 theorem conicalP_neg (τ : ℝ) {x : ℝ} (hx : -1 < x) : conicalP (-τ) x = conicalP τ x := by
   rw [conicalP_def, conicalP_def, DLMF.Legendre.legendreP_def, DLMF.Legendre.legendreP_def,
     DLMF.Hypergeometric.regularizedGaussHypergeometric_symm _ _ _
@@ -121,21 +122,21 @@ theorem conicalP_neg (τ : ℝ) {x : ℝ} (hx : -1 < x) : conicalP (-τ) x = con
 def conicalPOrder (m : ℕ) (τ x : ℝ) : ℂ :=
   DLMF.Legendre.associatedP (-1 / 2 + τ * I) (-(m : ℂ)) x
 
-/-- The associated kernel indexed by `m` uses Legendre order `-m`.
-GAPS and Synopsis 12.8, Sneddon (7-13-1), p. 415. -/
+/-- The associated kernel indexed by `m` uses Legendre order `-m`. GAPS 12.8, Synopsis 12.8;
+Sneddon (7-13-1), p. 415. -/
 theorem conicalPOrder_def (m : ℕ) (τ x : ℝ) :
     conicalPOrder m τ x = DLMF.Legendre.associatedP (-1 / 2 + τ * I) (-(m : ℂ)) x :=
   rfl
 
-/-- The **Mehler–Fock transform** (synopsis 12.2; Sneddon (7-6-16), p. 392; Lebedev (8.9.2),
-p. 221): `𝓟f(τ) = ∫₁^∞ f(x) P_{-1/2+iτ}(x) dx`, a Bochner integral with the junk value `0` where
-the integrand is not integrable on `(1, ∞)`. GAPS 12.2. -/
+/-- The **Mehler–Fock transform**: `𝓟f(τ) = ∫₁^∞ f(x) P_{-1/2+iτ}(x) dx`, a Bochner integral with
+the junk value `0` where the integrand is not integrable on `(1, ∞)`. GAPS 12.2. Synopsis 12.2;
+Sneddon (7-6-16), p. 392; Lebedev (8.9.2), p. 221. -/
 @[expose]
 def mehlerFock (f : ℝ → E) (τ : ℝ) : E :=
   ∫ x in Ioi 1, conicalP τ x • f x
 
-/-- The Mehler–Fock integral pairs the data with the conical function on `x > 1`.
-GAPS and Synopsis 12.2, Sneddon (7-6-16), p. 392. -/
+/-- The Mehler–Fock integral pairs the data with the conical function on `x > 1`. GAPS 12.2,
+Synopsis 12.2; Sneddon (7-6-16), p. 392. -/
 theorem mehlerFock_def (f : ℝ → E) (τ : ℝ) :
     mehlerFock f τ = ∫ x in Ioi 1, conicalP τ x • f x :=
   rfl
@@ -146,15 +147,14 @@ theorem mehlerFock_neg (f : ℝ → E) (τ : ℝ) : mehlerFock f (-τ) = mehlerF
   setIntegral_congr_fun measurableSet_Ioi fun x hx => by
     rw [conicalP_neg τ (by linarith [mem_Ioi.mp hx])]
 
-/-- The **Mehler–Fock transform of order `m`** (synopsis 12.8; Sneddon (7-13-1), p. 415):
-`𝓟_m f(τ) = ∫₁^∞ f(x) P^{-m}_{-1/2+iτ}(x) dx`, with the junk value `0` off integrability.
-GAPS 12.8. -/
+/-- The **Mehler–Fock transform of order `m`**: `𝓟_m f(τ) = ∫₁^∞ f(x) P^{-m}_{-1/2+iτ}(x) dx`, with
+the junk value `0` off integrability. GAPS 12.8. Synopsis 12.8; Sneddon (7-13-1), p. 415. -/
 @[expose]
 def mehlerFockOrder (m : ℕ) (f : ℝ → E) (τ : ℝ) : E :=
   ∫ x in Ioi 1, conicalPOrder m τ x • f x
 
-/-- The order-`m` transform integrates against the associated conical kernel.
-GAPS and Synopsis 12.8, Sneddon (7-13-1), p. 415. -/
+/-- The order-`m` transform integrates against the associated conical kernel. GAPS 12.8,
+Synopsis 12.8; Sneddon (7-13-1), p. 415. -/
 theorem mehlerFockOrder_def (m : ℕ) (f : ℝ → E) (τ : ℝ) :
     mehlerFockOrder m f τ = ∫ x in Ioi 1, conicalPOrder m τ x • f x :=
   rfl
@@ -165,8 +165,8 @@ theorem mehlerFockOrder_def (m : ℕ) (f : ℝ → E) (τ : ℝ) :
 def mehlerFockWeight : Measure ℝ :=
   (volume.restrict (Ioi 0)).withDensity fun τ => ENNReal.ofReal (τ * Real.tanh (π * τ))
 
-/-- The Mehler–Fock spectral density is `τ tanh(πτ)` for positive indices.
-GAPS and Synopsis 12.3, Sneddon (7-7-1), p. 394. -/
+/-- The Mehler–Fock spectral density is `τ tanh(πτ)` for positive indices. GAPS 12.3, Synopsis 12.3;
+Sneddon (7-7-1), p. 394. -/
 theorem mehlerFockWeight_def :
     mehlerFockWeight =
       (volume.restrict (Ioi 0)).withDensity fun τ => ENNReal.ofReal (τ * Real.tanh (π * τ)) :=
@@ -181,15 +181,16 @@ def olevskiiKernel (a τ y : ℝ) : ℂ :=
   Gamma (2 * a) * DLMF.Hypergeometric.regularizedGaussHypergeometric (a + τ * I) (a - τ * I)
     (2 * a) (-y)
 
-/-- The Olevskii kernel restores the factor `Γ(2a)` in the regularized Gauss function.
-GAPS and Synopsis 12.9, Yakubovich–Luchko, Corollary 7.4, p. 136. -/
+/-- The Olevskii kernel restores the factor `Γ(2a)` in the regularized Gauss function. GAPS 12.9,
+Synopsis 12.9; Yakubovich–Luchko, Corollary 7.4, p. 136. -/
 theorem olevskiiKernel_def (a τ y : ℝ) :
     olevskiiKernel a τ y = Gamma (2 * a) *
       DLMF.Hypergeometric.regularizedGaussHypergeometric (a + τ * I) (a - τ * I) (2 * a) (-y) :=
   rfl
 
-/-- **The Olevskii kernel at `a = 1/2`** (GAPS 12.9; synopsis 12.9; Yakubovich–Luchko,
-Corollary 7.4, p. 136): for `y ≥ 0`, `₂F₁(1/2+iτ, 1/2-iτ; 1; -y) = P_{-1/2+iτ}(1 + 2y)`. -/
+/-- **The Olevskii kernel at `a = 1/2`**: for `y ≥ 0`,
+`₂F₁(1/2+iτ, 1/2-iτ; 1; -y) = P_{-1/2+iτ}(1 + 2y)`. GAPS 12.9, Synopsis 12.9; Yakubovich–Luchko,
+Corollary 7.4, p. 136. -/
 theorem olevskiiKernel_half (τ : ℝ) {y : ℝ} (hy : 0 ≤ y) :
     olevskiiKernel (1 / 2) τ y = conicalP τ (1 + 2 * y) := by
   have hz := one_sub_div_two_mem_cutPlane (x := 1 + 2 * y) (by linarith)
@@ -199,15 +200,15 @@ theorem olevskiiKernel_half (τ : ℝ) {y : ℝ} (hy : 0 ≤ y) :
   rw [show (2 : ℂ) * (1 / 2) = 1 by norm_num, Gamma_one, one_mul]
   congr 1 <;> ring
 
-/-- The **Olevskii transform** (synopsis 12.9; Yakubovich–Luchko, Corollary 7.4, p. 136):
-`∫₀^∞ ₂F₁(a+iτ, a-iτ; 2a; -y) f(y) dy` as a Bochner integral, with the junk value `0` off
-integrability; the `L²` transform is its limit in mean. GAPS 12.9. -/
+/-- The **Olevskii transform**: `∫₀^∞ ₂F₁(a+iτ, a-iτ; 2a; -y) f(y) dy` as a Bochner integral, with
+the junk value `0` off integrability; the `L²` transform is its limit in mean. GAPS 12.9.
+Synopsis 12.9; Yakubovich–Luchko, Corollary 7.4, p. 136. -/
 @[expose]
 def olevskii (a : ℝ) (f : ℝ → E) (τ : ℝ) : E :=
   ∫ y in Ioi 0, olevskiiKernel a τ y • f y
 
-/-- The Olevskii transform integrates the hypergeometric kernel over `y > 0`.
-GAPS and Synopsis 12.9, Yakubovich–Luchko, Corollary 7.4, p. 136. -/
+/-- The Olevskii transform integrates the hypergeometric kernel over `y > 0`. GAPS 12.9,
+Synopsis 12.9; Yakubovich–Luchko, Corollary 7.4, p. 136. -/
 theorem olevskii_def (a : ℝ) (f : ℝ → E) (τ : ℝ) :
     olevskii a f τ = ∫ y in Ioi 0, olevskiiKernel a τ y • f y :=
   rfl
@@ -219,8 +220,8 @@ def olevskiiWeight (a : ℝ) : Measure ℝ :=
   (volume.restrict (Ioi 0)).withDensity fun τ => ENNReal.ofReal
     ((π ^ 2 * Real.Gamma (2 * a) ^ 2)⁻¹ * τ * Real.sinh (2 * π * τ) * ‖Gamma (a + τ * I)‖ ^ 4)
 
-/-- The Olevskii density contains the fourth power of the modulus of `Γ(a+iτ)`.
-GAPS and Synopsis 12.9, Yakubovich–Luchko (7.141), p. 136. -/
+/-- The Olevskii density contains the fourth power of the modulus of `Γ(a+iτ)`. GAPS 12.9,
+Synopsis 12.9; Yakubovich–Luchko (7.141), p. 136. -/
 theorem olevskiiWeight_def (a : ℝ) :
     olevskiiWeight a = (volume.restrict (Ioi 0)).withDensity fun τ => ENNReal.ofReal
       ((π ^ 2 * Real.Gamma (2 * a) ^ 2)⁻¹ * τ * Real.sinh (2 * π * τ) *

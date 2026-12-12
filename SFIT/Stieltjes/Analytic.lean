@@ -389,7 +389,6 @@ private theorem hasStieltjesTransform_succ {ρ : ℝ} (hρ : 0 < ρ) {f : ℝ �
     HasStieltjesTransform (ρ + 1) f s (stieltjesTransform (ρ + 1) f s) :=
   hasStieltjesTransform_stieltjesTransform ⟨_, hasStieltjesTransform_succ_eq_integral hρ hf h hs₀ hs
     (integral_kernelRatio_hasDerivAt hρ hf h hs₀ hs).1⟩
-set_option maxHeartbeats 1000000 in
 /-- GAPS entry 9.1, synopsis 9.1. Convergence of `S_ρ` yields convergence of `S_{ρ + k}`. -/
 private theorem exists_hasStieltjesTransform_add_nat {ρ : ℝ} (hρ : 0 < ρ) {f : ℝ → ℂ}
     (hf : LocallyIntegrableOn f (Ici 0)) {s₀ L : ℂ} (h : HasStieltjesTransform ρ f s₀ L)
@@ -409,7 +408,6 @@ theorem differentiableOn_stieltjesTransform {ρ : ℝ} (hρ : 0 < ρ) {f : ℝ �
     (h : HasStieltjesTransform ρ f s₀ L) (hs₀ : s₀ ∈ slitPlane) :
     DifferentiableOn ℂ (stieltjesTransform ρ f) slitPlane := fun s hs =>
     (hasDerivAt_stieltjesTransform (s := s) hρ hf h hs₀ hs).differentiableAt.differentiableWithinAt
-set_option maxHeartbeats 1000000 in
 /-- Synopsis 9.1: under the hypotheses of `HasStieltjesTransform.exists_of_mem_slitPlane`,
 `(dᵏ/dsᵏ) S_ρ f = (-1)ᵏ (ρ)ₖ S_{ρ+k} f` on the slit plane. GAPS entry 9.1; Zayed, (8.10), p. 184. -/
 theorem iteratedDeriv_stieltjesTransform {ρ : ℝ} (hρ : 0 < ρ) {f : ℝ → ℂ}
@@ -446,8 +444,8 @@ theorem not_exists_differentiableOn_ball_eq_stieltjesTransformMeasure {ρ : ℝ}
   sorry
 /-- Synopsis 9.2 (iterated Laplace representation, corrected hypothesis): if `ρ > 0`, `f` is
 locally integrable on `[0, ∞)` and `f(t) = O(t^a)` as `t → ∞` with `a < ρ - 1`, then for
-`Re s > 0`, `S_ρ f(s) = Γ(ρ)⁻¹ ∫_0^∞ x^{ρ-1} e^{-sx} 𝓛f(x) dx`. (With only `a < ρ` the
-statement fails: `ρ = 1`, `f = 1`.) GAPS entry 9.2; Zayed, (8.4), pp. 180–181. -/
+`Re s > 0`, `S_ρ f(s) = Γ(ρ)⁻¹ ∫_0^∞ x^{ρ-1} e^{-sx} 𝓛f(x) dx`.
+GAPS 9.2, Synopsis 9.2; Zayed, (8.4), pp. 180–181. -/
 theorem stieltjesTransform_eq_integral_laplace {ρ : ℝ} (hρ : 0 < ρ) {f : ℝ → ℂ}
     (hf : LocallyIntegrableOn f (Ici 0)) {a : ℝ} (ha : a < ρ - 1)
     (hO : f =O[atTop] fun t => t ^ a) {s : ℂ} (hs : 0 < s.re) :

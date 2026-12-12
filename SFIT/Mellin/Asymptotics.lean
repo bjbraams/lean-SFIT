@@ -45,12 +45,15 @@ open scoped Nat
 
 namespace SFIT.Mellin
 
-/-- The asymptotic expansion from the poles of the transform (GAPS entry 7.13; synopsis 7.13):
-let `F` be holomorphic on `c ≤ Re s ≤ β` except at finitely many poles `P` with
-`c < Re λ < β`, `F(σ + iτ) → 0` as `|τ| → ∞` uniformly in `σ ∈ [c, β]`, `F` integrable on
-`Re s = c`, and the truncated inversion integrals on `Re s = β` uniformly convergent for
-`x ≥ X > 0`. Then `mellinInv c F x + ∑_{λ ∈ P} Res_{s=λ} (x^{-s} F(s)) = O(x^{-β})` as
-`x → ∞`. PK, (5.1.12), p. 150. -/
+/-- The asymptotic expansion from the poles of the transform: let `F` be holomorphic on
+`c ≤ Re s ≤ β` except at finitely many poles `P` with `c < Re λ < β`, `F(σ + iτ) → 0` as
+`|τ| → ∞` uniformly in `σ ∈ [c, β]`, `F` integrable on `Re s = c`, and the truncated integrals
+`∫_{-T}^{T} x^{-iτ} F(β + iτ) dτ` uniformly convergent for `x ≥ X > 0`. Then
+`mellinInv c F x + ∑_{λ ∈ P} Res_{s=λ} (x^{-s} F(s)) = O(x^{-β})` as `x → ∞`. The uniform
+convergence hypothesis is on the integrals without the factor `x^{-β}`, as in Doetsch's
+theorem; uniform convergence of the weighted integrals `∫ x^{-(β+iτ)} F(β + iτ) dτ`, assumed in
+an earlier version, does not bound their limit by `x^{-β}`. GAPS 7.13, Synopsis 7.13;
+Oberhettinger, Introduction, Theorem 2, pp. 8–9; PK, §5.1, pp. 179–180. -/
 theorem isBigO_mellinInv_add_sum_residue {F : ℂ → ℂ} {c β X : ℝ} (hcβ : c < β)
     (hX : 0 < X) (P : Finset ℂ) (hP : ∀ p ∈ P, c < p.re ∧ p.re < β)
     (hF : DifferentiableOn ℂ F ({s | c ≤ s.re ∧ s.re ≤ β} \ ↑P))
@@ -58,15 +61,15 @@ theorem isBigO_mellinInv_add_sum_residue {F : ℂ → ℂ} {c β X : ℝ} (hcβ 
     (hdecay : TendstoUniformlyOn (fun (τ σ : ℝ) => F (σ + τ * I)) 0 (cocompact ℝ) (Icc c β))
     (hc : VerticalIntegrable F c)
     (hβ : ∃ L : ℝ → ℂ, TendstoUniformlyOn (fun (T x : ℝ) => ∫ τ in -T..T,
-      (x : ℂ) ^ (-(β + τ * I)) * F (β + τ * I)) L atTop (Ici X)) :
+      (x : ℂ) ^ (-(τ * I)) * F (β + τ * I)) L atTop (Ici X)) :
     (fun x : ℝ => mellinInv c F x +
         ∑ p ∈ P, TauCeti.Contour.residue (fun s => (x : ℂ) ^ (-s) * F s) p)
       =O[atTop] fun x => x ^ (-β) := by
   sorry
 
-/-- The structure of the residues (GAPS entry 7.13; synopsis 7.13): at a pole `λ` of order
-`k` of `F`, `Res_{s=λ} (x^{-s} F(s)) = x^{-λ} Q(log x)` for `x > 0`, with a polynomial `Q` of
-degree less than `k` independent of `x`. PK, (5.1.13), p. 151. -/
+/-- The structure of the residues: at a pole `λ` of order `k` of `F`, `Res_{s=λ} (x^{-s} F(s)) =
+x^{-λ} Q(log x)` for `x > 0`, with a polynomial `Q` of degree less than `k` independent of `x`.
+GAPS 7.13, Synopsis 7.13; PK, (5.1.13), p. 151. -/
 theorem residue_cpow_neg_mul_eq {F : ℂ → ℂ} {p : ℂ} (hF : MeromorphicAt F p)
     (hp : meromorphicOrderAt F p < 0) :
     ∃ Q : Polynomial ℂ, Q.natDegree < (-(meromorphicOrderAt F p).untop₀).toNat ∧
@@ -74,15 +77,14 @@ theorem residue_cpow_neg_mul_eq {F : ℂ → ℂ} {p : ℂ} (hF : MeromorphicAt 
         (x : ℂ) ^ (-p) * Q.eval (Real.log x : ℂ) := by
   sorry
 
-/-- Harmonic sums at `0⁺` (GAPS entry 7.14; synopsis 7.14): let `f` be locally integrable on
-`(0, ∞)`, `f(x) = O(x^{-b})` at `∞` with `b > 1`, and
-`f(x) = f₀ + ∑_{k<N} A_k x^{α_k} + O(x^{Re α_N})` at `0⁺` for every `N`, with
-`0 < Re α_0 < Re α_1 < ⋯ → ∞`. Let `G` continue `𝓜f` to `Re s < b`
-(`IsMellinContinuation`) with `G(σ + iτ) = O(|τ|^{-K})` for every `K`, uniformly on vertical
-strips. Then, as `x → 0⁺`, for every `N`,
-`∑_{n≥1} f(nx) = 𝓜f(1)/x - f₀/2 + ∑_{k<N} A_k ζ(-α_k) x^{α_k} + O(x^{Re α_N})`. PK, (4.1.11)
-and §5.2, pp. 120, 160; the decay hypothesis on `G` replaces the synopsis' unstated growth
-condition (GAPS corrections file). -/
+/-- Harmonic sums at `0⁺`: let `f` be locally integrable on `(0, ∞)`, `f(x) = O(x^{-b})` at `∞` with
+`b > 1`, and `f(x) = f₀ + ∑_{k<N} A_k x^{α_k} + O(x^{Re α_N})` at `0⁺` for every `N`, with
+`0 < Re α_0 < Re α_1 < ⋯ → ∞`. Let `G` continue `𝓜f` to `Re s < b` (`IsMellinContinuation`) with
+`G(σ + iτ) = O(|τ|^{-K})` for every `K`, uniformly on vertical strips. Then, as `x → 0⁺`, for every
+`N`, `∑_{n≥1} f(nx) = 𝓜f(1)/x - f₀/2 + ∑_{k<N} A_k ζ(-α_k) x^{α_k} + O(x^{Re α_N})`. PK, (4.1.11)
+and §5.2, pp. 120, 160; the decay hypothesis on `G` replaces the synopsis' unstated growth condition
+(GAPS corrections file). The decay is assumed only on strips `σ₁ ≤ Re s ≤ σ₂` with `σ₂ < b`, where
+`G` is the continuation; to the right of `b` it is unconstrained. GAPS 7.14, Synopsis 7.14. -/
 theorem isBigO_tsum_comp_nat_mul_sub_eulerMaclaurin {f : ℝ → ℂ} {A α : ℕ → ℂ}
     {f₀ : ℂ} {b : ℝ} (hb : 1 < b) (hfc : LocallyIntegrableOn f (Ioi 0))
     (hinf : f =O[atTop] fun x => x ^ (-b)) (hα₀ : ∀ k, 0 < (α k).re)
@@ -90,7 +92,7 @@ theorem isBigO_tsum_comp_nat_mul_sub_eulerMaclaurin {f : ℝ → ℂ} {A α : �
     (hf : ∀ N, (fun x => f x - f₀ - ∑ k ∈ Finset.range N, A k * (x : ℂ) ^ α k)
       =O[𝓝[>] 0] fun x => x ^ (α N).re)
     {G : ℂ → ℂ} (hG : IsMellinContinuation f b G)
-    (hdecay : ∀ K σ₁ σ₂ : ℝ, (fun p : ℝ × ℝ => G (p.1 + p.2 * I))
+    (hdecay : ∀ K σ₁ σ₂ : ℝ, σ₂ < b → (fun p : ℝ × ℝ => G (p.1 + p.2 * I))
         =O[𝓟 (Icc σ₁ σ₂) ×ˢ cocompact ℝ] fun p => |p.2| ^ (-K))
     (N : ℕ) :
     (fun x : ℝ => ∑' n : ℕ, f ((n + 1) * x) - (mellin f 1 / x - f₀ / 2 +
@@ -98,12 +100,12 @@ theorem isBigO_tsum_comp_nat_mul_sub_eulerMaclaurin {f : ℝ → ℂ} {A α : �
       =O[𝓝[>] 0] fun x => x ^ (α N).re := by
   sorry
 
-/-- `a * I / π` lies in the upper half-plane when `Re a > 0` (GAPS and Synopsis 7.14). -/
+/-- `a * I / π` lies in the upper half-plane when `Re a > 0`. GAPS 7.14, Synopsis 7.14. -/
 private theorem im_mul_I_div_pi_pos {a : ℂ} (ha : 0 < a.re) : 0 < (a * I / Real.pi).im := by
   rw [div_ofReal_im, mul_I_im]
   exact div_pos ha Real.pi_pos
 
-/-- `π * I * (a * I / π) = -a` (GAPS and Synopsis 7.14). -/
+/-- `π * I * (a * I / π) = -a`. GAPS 7.14, Synopsis 7.14. -/
 private theorem pi_mul_I_mul_mul_I_div_pi_eq_neg (a : ℂ) :
     ↑Real.pi * I * (a * I / Real.pi) = -a := by
   rw [div_eq_mul_inv]
@@ -114,7 +116,7 @@ private theorem pi_mul_I_mul_mul_I_div_pi_eq_neg (a : ℂ) :
       rw [mul_inv_cancel₀ (ofReal_ne_zero.mpr Real.pi_ne_zero), I_mul_I]
       ring
 
-/-- `-I * (a * I / π) = a / π` (GAPS and Synopsis 7.14). -/
+/-- `-I * (a * I / π) = a / π`. GAPS 7.14, Synopsis 7.14. -/
 private theorem neg_I_mul_mul_I_div_pi_eq_div (a : ℂ) :
     -I * (a * I / Real.pi) = a / ↑Real.pi := by
   rw [div_eq_mul_inv]
@@ -123,8 +125,8 @@ private theorem neg_I_mul_mul_I_div_pi_eq_div (a : ℂ) :
   refine Eq.trans ?_ (div_eq_mul_inv a ↑Real.pi).symm
   ring
 
-/-- For `Re a > 0`, `((a / π) ^ (1 / 2))⁻¹ = (π / a) ^ (1 / 2)` on the principal branch
-(GAPS and Synopsis 7.14). -/
+/-- For `Re a > 0`, `((a / π) ^ (1 / 2))⁻¹ = (π / a) ^ (1 / 2)` on the principal branch. GAPS 7.14,
+Synopsis 7.14. -/
 private theorem inv_cpow_one_half_div_pi {a : ℂ} (ha : 0 < a.re) :
     ((a / ↑Real.pi) ^ (1 / 2 : ℂ))⁻¹ = (Real.pi / a) ^ (1 / 2 : ℂ) := by
   have hre : 0 < (a / ↑Real.pi).re := by
@@ -133,7 +135,7 @@ private theorem inv_cpow_one_half_div_pi {a : ℂ} (ha : 0 < a.re) :
   have harg : (a / ↑Real.pi).arg ≠ Real.pi := fun h => lt_asymm hre (arg_eq_pi_iff.mp h).1
   rw [← inv_cpow _ _ harg, inv_div]
 
-/-- `S • (a * I / π) = π * I / a` when `Re a > 0` (GAPS and Synopsis 7.14). -/
+/-- `S • (a * I / π) = π * I / a` when `Re a > 0`. GAPS 7.14, Synopsis 7.14. -/
 private theorem coe_S_smul_mul_I_div_pi {a : ℂ} (ha : 0 < a.re) :
     (↑(ModularGroup.S • UpperHalfPlane.mk (a * I / Real.pi) (im_mul_I_div_pi_pos ha)) : ℂ) =
       ↑Real.pi * I / a := by
@@ -147,7 +149,7 @@ private theorem coe_S_smul_mul_I_div_pi {a : ℂ} (ha : 0 < a.re) :
     _ = ↑Real.pi * I * a⁻¹ := by ring
     _ = ↑Real.pi * I / a := by rw [← div_eq_mul_inv]
 
-/-- `π * I * (π * I / a) = -(π ^ 2 / a)` (GAPS and Synopsis 7.14). -/
+/-- `π * I * (π * I / a) = -(π ^ 2 / a)`. GAPS 7.14, Synopsis 7.14. -/
 private theorem pi_mul_I_mul_pi_mul_I_div_eq_neg_div (a : ℂ) :
     ↑Real.pi * I * (↑Real.pi * I / a) = -((↑Real.pi) ^ 2 / a) := by
   have h : ↑Real.pi * I * (↑Real.pi * I * a⁻¹) = (↑Real.pi) ^ 2 * (I * I) * a⁻¹ := by
@@ -156,8 +158,8 @@ private theorem pi_mul_I_mul_pi_mul_I_div_eq_neg_div (a : ℂ) :
   rw [div_eq_mul_inv, h, I_mul_I]
   ring
 
-/-- Jacobi's inversion at `τ = a * I / π`: `θ(τ) = √(π / a) θ(π I / a)` for `Re a > 0`
-(GAPS and Synopsis 7.14). The square root is the principal branch, from `jacobiTheta_S_smul`. -/
+/-- Jacobi's inversion at `τ = a * I / π`: `θ(τ) = √(π / a) θ(π I / a)` for `Re a > 0`. The square
+root is the principal branch, from `jacobiTheta_S_smul`. GAPS 7.14, Synopsis 7.14. -/
 private theorem jacobiTheta_mul_I_div_pi_eq_mul_cpow {a : ℂ} (ha : 0 < a.re) :
     jacobiTheta (a * I / Real.pi) =
       jacobiTheta (↑Real.pi * I / a) * (Real.pi / a) ^ (1 / 2 : ℂ) := by
@@ -185,7 +187,7 @@ private theorem jacobiTheta_mul_I_div_pi_eq_mul_cpow {a : ℂ} (ha : 0 < a.re) :
       rw [hσ, inv_cpow_one_half_div_pi ha]
       exact mul_comm _ _
 
-/-- For `Re a > 0`, `∑_{n≥1} exp(-a n²) = (θ(a I / π) - 1) / 2` (GAPS and Synopsis 7.14). -/
+/-- For `Re a > 0`, `∑_{n≥1} exp(-a n²) = (θ(a I / π) - 1) / 2`. GAPS 7.14, Synopsis 7.14. -/
 private theorem tsum_cexp_neg_mul_sq_eq_sub_jacobiTheta_div_two {a : ℂ} (ha : 0 < a.re) :
     ∑' n : ℕ, cexp (-(a * ((n : ℂ) + 1) ^ 2)) =
       (jacobiTheta (a * I / Real.pi) - 1) / 2 := by
@@ -197,7 +199,7 @@ private theorem tsum_cexp_neg_mul_sq_eq_sub_jacobiTheta_div_two {a : ℂ} (ha : 
   rw [hmul, ← hπτ]
   ring
 
-/-- For `Re a > 0`, `∑_{n≥1} exp(-π² n² / a) = (θ(π I / a) - 1) / 2` (GAPS and Synopsis 7.14). -/
+/-- For `Re a > 0`, `∑_{n≥1} exp(-π² n² / a) = (θ(π I / a) - 1) / 2`. GAPS 7.14, Synopsis 7.14. -/
 private theorem tsum_cexp_neg_pi_sq_div_eq_sub_jacobiTheta_div_two {a : ℂ} (ha : 0 < a.re) :
     ∑' n : ℕ, cexp (-(Real.pi ^ 2 * ((n : ℂ) + 1) ^ 2 / a)) =
       (jacobiTheta (↑Real.pi * I / a) - 1) / 2 := by
@@ -215,10 +217,10 @@ private theorem tsum_cexp_neg_pi_sq_div_eq_sub_jacobiTheta_div_two {a : ℂ} (ha
   rw [hmul, hπσ, div_eq_mul_inv]
   ring
 
-/-- The theta example (GAPS entry 7.14; synopsis 7.14): for `Re a > 0`,
-`∑_{n≥1} e^{-a n²} = ½ √(π/a) - ½ + √(π/a) ∑_{n≥1} e^{-π² n²/a}` (principal square root).
-PK, (4.1.13), p. 121. From Mathlib's `hasSum_nat_jacobiTheta` (the sum form of
-`jacobiTheta_eq_tsum_nat`) and `jacobiTheta_S_smul` at `τ = a * I / π`. -/
+/-- The theta example: for `Re a > 0`, `∑_{n≥1} e^{-a n²} = ½ √(π/a) - ½ + √(π/a) ∑_{n≥1} e^{-π²
+n²/a}` (principal square root). PK, (4.1.13), p. 121. From Mathlib's `hasSum_nat_jacobiTheta` (the
+sum form of `jacobiTheta_eq_tsum_nat`) and `jacobiTheta_S_smul` at `τ = a * I / π`. GAPS 7.14,
+Synopsis 7.14. -/
 theorem tsum_exp_neg_mul_sq {a : ℂ} (ha : 0 < a.re) :
     ∑' n : ℕ, cexp (-(a * ((n : ℂ) + 1) ^ 2)) =
       1 / 2 * (Real.pi / a) ^ (1 / 2 : ℂ) - 1 / 2 +
@@ -230,14 +232,13 @@ theorem tsum_exp_neg_mul_sq {a : ℂ} (ha : 0 < a.re) :
   rw [div_eq_mul_inv]
   ring
 
-/-- **Watson's lemma** (GAPS entry 7.15 (ii); synopsis 7.15): let `e^{-Ct} f(t)` be integrable
-on `(0, ∞)` and `f(t) ∼ ∑ a_n t^{λ_n}` as `t → 0⁺` with `Re λ_n > -1`. Then
-`∫₀^∞ e^{-zt} f(t) dt ∼ ∑ a_n Γ(λ_n + 1) z^{-λ_n-1}` as `|z| → ∞` in the sector
-`δ |z| ≤ Re z` (lean-DLMF's `Asymptotics.sectorAtTop δ`, which is `|arg z| ≤ arccos δ`).
-PK, (5.1.17), p. 153; DLMF 2.3.6. From lean-DLMF's
-`DLMF.AsymptoticApproximations.hasAsymptoticExpansion_integral_cexp_smul_cpow_seq`. GAPS
-assumes `Re λ_n` strictly increasing to `∞` and the sector `|arg z| ≤ π/2 - δ`; neither the
-ordering nor the growth is needed for the statement. -/
+/-- **Watson's lemma**: let `e^{-Ct} f(t)` be integrable on `(0, ∞)` and `f(t) ∼ ∑ a_n t^{λ_n}` as
+`t → 0⁺` with `Re λ_n > -1`. Then `∫₀^∞ e^{-zt} f(t) dt ∼ ∑ a_n Γ(λ_n + 1) z^{-λ_n-1}` as `|z| → ∞`
+in the sector `δ |z| ≤ Re z` (lean-DLMF's `Asymptotics.sectorAtTop δ`, which is
+`|arg z| ≤ arccos δ`). PK, (5.1.17), p. 153; DLMF 2.3.6. From lean-DLMF's
+`DLMF.AsymptoticApproximations.hasAsymptoticExpansion_integral_cexp_smul_cpow_seq`. GAPS assumes
+`Re λ_n` strictly increasing to `∞` and the sector `|arg z| ≤ π/2 - δ`; neither the ordering nor the
+growth is needed for the statement. GAPS 7.15 (ii), Synopsis 7.15. -/
 theorem hasAsymptoticExpansion_laplace_of_watson {f : ℝ → ℂ} {a e : ℕ → ℂ} {C δ : ℝ}
     (hδ : 0 < δ) (hint : IntegrableOn (fun t => Real.exp (-C * t) • f t) (Ioi 0))
     (he : ∀ n, -1 < (e n).re)

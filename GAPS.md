@@ -287,8 +287,10 @@ Sources: [mathematical synopsis](SYNOPSIS.md#1-the-fourier-transform-on-l¹-and-
       (h : 𝓕 f = 0) : f =ᵐ[volume] 0 := by sorry
 
   theorem SFIT.integrable_fourier_of_nonneg {f : V → ℂ} (hf : Integrable f)
-      (h0 : ContinuousAt f 0) (hpos : ∀ ξ, 0 ≤ 𝓕 f ξ) :
-      Integrable (𝓕 f) ∧ ∫ ξ, 𝓕 f ξ = f 0 := by sorry
+      (h0 : ContinuousAt f 0) (hpos : ∀ ξ, 0 ≤ 𝓕 f ξ) : Integrable (𝓕 f) := by sorry
+
+  theorem SFIT.integral_fourier_eq_of_nonneg {f : V → ℂ} (hf : Integrable f)
+      (h0 : ContinuousAt f 0) (hpos : ∀ ξ, 0 ≤ 𝓕 f ξ) : ∫ ξ, 𝓕 f ξ = f 0 := by sorry
   ```
   *Present.* Mathlib `MeasureTheory.Integrable.fourierInv_fourier_eq` (at continuity points),
   `Real.tendsto_integral_gaussian_smul'`; TauCeti `Continuous.eq_zero_of_fourier_eq_zero`,
@@ -624,7 +626,7 @@ Sources: [mathematical synopsis](SYNOPSIS.md#2-the-fourier-transform-on-l²-and-
       (∫ x, ‖f x‖ ^ 2) ^ 2 ≤ (4 * π / finrank ℝ V) ^ 2 *
         (∫ x, ‖x - y‖ ^ 2 * ‖f x‖ ^ 2) * (∫ ξ, ‖ξ - z‖ ^ 2 * ‖𝓕 f ξ‖ ^ 2) := by sorry
 
-  theorem SFIT.sq_integral_norm_sq_eq_iff (f : 𝓢(ℝ, ℂ)) (hf : f ≠ 0) :
+  theorem SFIT.sq_integral_norm_sq_eq_iff (f : 𝓢(ℝ, ℂ)) :
       (∫ x, ‖f x‖ ^ 2) ^ 2 = (4 * π) ^ 2 *
           (∫ x, x ^ 2 * ‖f x‖ ^ 2) * (∫ ξ, ξ ^ 2 * ‖𝓕 f ξ‖ ^ 2) ↔
         ∃ (A : ℂ) (B : ℝ), 0 < B ∧ ∀ x, f x = A * Real.exp (-(B * x ^ 2)) := by sorry
@@ -675,14 +677,14 @@ Sources: [mathematical synopsis](SYNOPSIS.md#2-the-fourier-transform-on-l²-and-
   it.
   *Lean shape.*
   ```lean
-  theorem SFIT.paleyWiener {R : ℝ} (hR : 0 < R) {F : ℂ → ℂ} :
+  theorem SFIT.differentiable_and_hasExponentialTypeLE_and_memLp_iff {R : ℝ} (hR : 0 < R) {F : ℂ → ℂ} :
       (Differentiable ℂ F ∧ HasExponentialTypeLE F (2 * π * R) ∧
           MemLp (fun x : ℝ => F x) 2) ↔
         ∃ φ : ℝ → ℂ, MemLp φ 2 (volume.restrict (Set.Icc (-R) R)) ∧
           ∀ z, F z = ∫ ξ in -R..R, φ ξ * Complex.exp (2 * π * Complex.I * z * ξ) := by
     sorry
 
-  theorem SFIT.paleyWiener_fourier {R : ℝ} (hR : 0 < R) {F : ℂ → ℂ}
+  theorem SFIT.fourier_ae_eq_zero_of_hasExponentialTypeLE {R : ℝ} (hR : 0 < R) {F : ℂ → ℂ}
       (hF : Differentiable ℂ F) (hτ : HasExponentialTypeLE F (2 * π * R))
       (h2 : MemLp (fun x : ℝ => F x) 2) :
       ∀ᵐ ξ ∂volume, R < |ξ| → (𝓕 (h2.toLp _) : ℝ → ℂ) ξ = 0 := by sorry
@@ -1112,7 +1114,7 @@ Sources: [mathematical synopsis](SYNOPSIS.md#3-tempered-distributions-and-poisso
   $|F(x)|\le C(1+|x|)^N$ on $\mathbb R$.
   *Lean shape.*
   ```lean
-  theorem SFIT.paleyWienerSchwartz {R : ℝ} (hR : 0 < R) {F : ℂ → ℂ}
+  theorem SFIT.exists_dsupport_subset_Icc_fourier_eq_iff {R : ℝ} (hR : 0 < R) {F : ℂ → ℂ}
       (hF : Differentiable ℂ F) :
       (∃ u : 𝓢'(ℝ, ℂ), Distribution.dsupport u ⊆ Set.Icc (-R) R ∧
           ∀ φ : 𝓢(ℝ, ℂ), 𝓕 u φ = ∫ x : ℝ, F x * φ x) ↔
@@ -1290,10 +1292,10 @@ def laplace (f : ℝ → E) (s : ℂ) : E :=
 def LaplaceIntegrable (f : ℝ → E) (s : ℂ) : Prop :=
   IntegrableOn (fun t : ℝ ↦ cexp (-(s * t)) • f t) (Ioi 0)
 
-def laplaceAbscissaOfConv (f : ℝ → E) : EReal :=
+def abscissaOfConv (f : ℝ → E) : EReal :=
   sInf (Real.toEReal '' {x : ℝ | LaplaceConvergent f x})
 
-def laplaceAbscissaOfAbsConv (f : ℝ → E) : EReal :=
+def abscissaOfAbsConv (f : ℝ → E) : EReal :=
   sInf (Real.toEReal '' {x : ℝ | LaplaceIntegrable f x})
 
 /-- Exponential growth bound `ω(g)` on `[0, ∞)` (item 4.3). -/
@@ -1322,10 +1324,10 @@ def twoSidedLaplace (f : ℝ → E) (s : ℂ) : E :=
   to `TauCeti.laplaceTransform (μ_f.map Real.toNNReal) x`, where
   `μ_f = (volume.restrict (Ioi 0)).withDensity (fun t ↦ ENNReal.ofReal (f t))`, and
   `x ∈ integrableExpSet (fun t ↦ -t) μ_f ↔ LaplaceIntegrable f x`.
-* `SFIT.laplaceAbscissaOfConv`, `SFIT.laplaceAbscissaOfAbsConv : EReal`, modelled on
+* `SFIT.abscissaOfConv`, `SFIT.abscissaOfAbsConv : EReal`, modelled on
   `TauCeti.LSeries.abscissaOfConv` and Mathlib's `LSeries.abscissaOfAbsConv`. No junk: `sInf ∅ = ⊤`
   is "nowhere convergent" and `⊥` is "convergent everywhere", the intended meanings. Bridge:
-  `laplaceAbscissaOfAbsConv f = MeasureTheory.laplaceAbscissa f` (lean-DLMF) for continuous `f`.
+  `abscissaOfAbsConv f = MeasureTheory.laplaceAbscissa f` (lean-DLMF) for continuous `f`.
 * `SFIT.expGrowthBound : (ℝ → E) → EReal` (4.3); Mathlib's `expGrowthSup` is for sequences only.
   Bridge: `expGrowthBound f < α → DLMF.AlgebraicAnalytic.IsOfExponentialGrowth f α`.
 * `SFIT.TwoSidedLaplaceConvergent`, `SFIT.twoSidedLaplace` (4.11): the negative half is the
@@ -1364,25 +1366,25 @@ def twoSidedLaplace (f : ℝ → E) (s : ℂ) : E :=
           laplace (fun t ↦ ∫ τ in (0 : ℝ)..t, cexp (-(s₀ * τ)) • f τ) (s - s₀)) := by sorry
 
   theorem laplaceConvergent_of_abscissaOfConv_lt {f : ℝ → E} {s : ℂ}
-      (h : laplaceAbscissaOfConv f < (s.re : EReal)) : LaplaceConvergent f s := by sorry
+      (h : abscissaOfConv f < (s.re : EReal)) : LaplaceConvergent f s := by sorry
 
   theorem not_laplaceConvergent_of_lt_abscissaOfConv {f : ℝ → E} {s : ℂ}
-      (h : (s.re : EReal) < laplaceAbscissaOfConv f) : ¬ LaplaceConvergent f s := by sorry
+      (h : (s.re : EReal) < abscissaOfConv f) : ¬ LaplaceConvergent f s := by sorry
 
   theorem LaplaceIntegrable.of_re_le {f : ℝ → E} {s₀ s : ℂ} (hf : LaplaceIntegrable f s₀)
       (hs : s₀.re ≤ s.re) : LaplaceIntegrable f s ∧
         ‖laplace f s‖ ≤ ∫ t in Ioi 0, Real.exp (-(s₀.re * t)) * ‖f t‖ := by sorry
 
-  theorem laplaceAbscissaOfConv_le_abscissaOfAbsConv (f : ℝ → E) :
-      laplaceAbscissaOfConv f ≤ laplaceAbscissaOfAbsConv f := by sorry
+  theorem abscissaOfConv_le_abscissaOfAbsConv (f : ℝ → E) :
+      abscissaOfConv f ≤ abscissaOfAbsConv f := by sorry
 
-  theorem laplaceAbscissaOfConv_ofReal_of_nonneg {f : ℝ → ℝ}
+  theorem abscissaOfConv_ofReal_eq_abscissaOfAbsConv {f : ℝ → ℝ}
       (hf : 0 ≤ᵐ[volume.restrict (Ioi 0)] f) :
-      laplaceAbscissaOfConv (fun t ↦ (f t : ℂ)) =
-        laplaceAbscissaOfAbsConv (fun t ↦ (f t : ℂ)) := by sorry
+      abscissaOfConv (fun t ↦ (f t : ℂ)) =
+        abscissaOfAbsConv (fun t ↦ (f t : ℂ)) := by sorry
 
-  theorem exists_laplaceAbscissaOfConv_eq_bot_of_abscissaOfAbsConv_eq_top :
-      ∃ f : ℝ → ℂ, laplaceAbscissaOfConv f = ⊥ ∧ laplaceAbscissaOfAbsConv f = ⊤ := by sorry
+  theorem exists_abscissaOfConv_eq_bot_and_abscissaOfAbsConv_eq_top :
+      ∃ f : ℝ → ℂ, abscissaOfConv f = ⊥ ∧ abscissaOfAbsConv f = ⊤ := by sorry
   ```
   *Present.* TauCeti `TauCeti.differentiable_intervalIntegral_mul_cexp_neg_mul` (truncations,
   ℂ-valued), `TauCeti.LSeriesConverges.of_re_lt_re` and `abscissaOfConv_le_abscissaOfAbsConv`
@@ -1405,9 +1407,9 @@ def twoSidedLaplace (f : ℝ → E) (s : ℂ) : E :=
   $\omega(\Phi-c)=\omega(\Phi)$ for every $c$, so the junk value of `limUnder` is harmless.
   *Lean shape.*
   ```lean
-  theorem laplaceAbscissaOfConv_eq_expGrowthBound {f : ℝ → E}
+  theorem abscissaOfConv_eq_expGrowthBound {f : ℝ → E}
       (hf : LocallyIntegrableOn f (Ici 0)) :
-      laplaceAbscissaOfConv f = expGrowthBound (fun t ↦ (∫ τ in (0 : ℝ)..t, f τ) -
+      abscissaOfConv f = expGrowthBound (fun t ↦ (∫ τ in (0 : ℝ)..t, f τ) -
         limUnder atTop (fun T : ℝ ↦ ∫ τ in (0 : ℝ)..T, f τ)) := by sorry
   ```
   *Present.* Nothing for integrals; the Dirichlet-series abscissa in TauCeti is defined, not
@@ -1427,7 +1429,7 @@ def twoSidedLaplace (f : ℝ → E) (s : ℂ) : E :=
   *Lean shape.*
   ```lean
   theorem differentiableOn_laplace (f : ℝ → E) :
-      DifferentiableOn ℂ (laplace f) {s : ℂ | laplaceAbscissaOfConv f < (s.re : EReal)} := by
+      DifferentiableOn ℂ (laplace f) {s : ℂ | abscissaOfConv f < (s.re : EReal)} := by
     sorry
 
   theorem LaplaceConvergent.hasLaplace_pow_smul {f : ℝ → E} {s₀ s : ℂ}
@@ -1464,9 +1466,9 @@ def twoSidedLaplace (f : ℝ → E) (s : ℂ) : E :=
   $\sigma_c=0$ while $\mathcal Lf$ extends to an entire function.
   *Lean shape.*
   ```lean
-  theorem not_exists_differentiableOn_ball_laplaceAbscissaOfConv {f : ℝ → ℝ}
+  theorem not_exists_differentiableOn_ball_abscissaOfConv {f : ℝ → ℝ}
       (hf : 0 ≤ᵐ[volume.restrict (Ioi 0)] f) {σ : ℝ}
-      (hσ : laplaceAbscissaOfConv (fun t ↦ (f t : ℂ)) = σ) :
+      (hσ : abscissaOfConv (fun t ↦ (f t : ℂ)) = σ) :
       ¬ ∃ r > 0, ∃ G : ℂ → ℂ, DifferentiableOn ℂ G (Metric.ball (σ : ℂ) r) ∧
         ∀ s ∈ Metric.ball (σ : ℂ) r, σ < s.re →
           G s = laplace (fun t ↦ (f t : ℂ)) s := by sorry
@@ -1532,11 +1534,10 @@ def twoSidedLaplace (f : ℝ → E) (s : ℂ) : E :=
       (h : ∀ n : ℕ, laplace f (a + (n + 1) * b) = laplace g (a + (n + 1) * b)) :
       f =ᵐ[volume.restrict (Ioi 0)] g := by sorry
 
-  theorem LaplaceConvergent.eq_zero_of_periodic {f : ℝ → ℂ} {s₀ p : ℂ} (hp : p ≠ 0)
-      (hf : LaplaceConvergent f s₀)
-      (hper : ∀ s : ℂ, laplaceAbscissaOfConv f < (s.re : EReal) →
-        laplaceAbscissaOfConv f < ((s + p).re : EReal) → laplace f (s + p) = laplace f s) :
-      ∀ s : ℂ, laplaceAbscissaOfConv f < (s.re : EReal) → laplace f s = 0 := by sorry
+  theorem laplace_eq_zero_of_periodic {f : ℝ → E} {p : ℂ} (hp : p ≠ 0)
+      (hper : ∀ s : ℂ, abscissaOfConv f < (s.re : EReal) →
+        abscissaOfConv f < ((s + p).re : EReal) → laplace f (s + p) = laplace f s) :
+      ∀ s : ℂ, abscissaOfConv f < (s.re : EReal) → laplace f s = 0 := by sorry
   ```
   *Present.* TauCeti `TauCeti.Measure.ext_of_forall_integral_exp_neg_natCast_mul_eq` (finite
   positive measures on $\mathbb R_{\ge0}$ equal if transforms agree at all $n\ge0$); Mathlib
@@ -1607,7 +1608,7 @@ def twoSidedLaplace (f : ℝ → E) (s : ℂ) : E :=
         ∀ s : ℂ, x₀ < s.re → LaplaceIntegrable (fun t ↦ ∫ τ in (0 : ℝ)..t, f τ) s ∧
           laplace (fun t ↦ ∫ τ in (0 : ℝ)..t, f τ) s = s⁻¹ • laplace f s := by sorry
 
-  theorem laplace_iteratedDeriv_sub {n : ℕ} {g : ℕ → ℝ → E} {x₀ : ℝ} (hx₀ : 0 < x₀)
+  theorem laplace_eq_pow_smul_sub_sum_of_hasDerivAt {n : ℕ} {g : ℕ → ℝ → E} {x₀ : ℝ} (hx₀ : 0 < x₀)
       (hac : ∀ k < n, ∀ δ T : ℝ, 0 < δ → AbsolutelyContinuousOnInterval (g k) δ T)
       (hd : ∀ k < n, ∀ᵐ t ∂(volume.restrict (Ioi 0)), HasDerivAt (g k) (g (k + 1) t) t)
       (hn : LaplaceConvergent (g n) x₀) :
@@ -1769,7 +1770,7 @@ def twoSidedLaplace (f : ℝ → E) (s : ℂ) : E :=
       (hf : LaplaceConvergent f s₀) :
       (∀ᵐ t ∂(volume.restrict (Ioi h)), f t = 0) ↔
         ∃ G : ℂ → E, Differentiable ℂ G ∧
-          (∀ s : ℂ, laplaceAbscissaOfConv f < (s.re : EReal) → G s = laplace f s) ∧
+          (∀ s : ℂ, abscissaOfConv f < (s.re : EReal) → G s = laplace f s) ∧
           ∃ C, ∀ x : ℝ, 0 ≤ x → ∀ y : ℝ,
             ‖G (x + y * I)‖ ≤ C ∧ ‖G (-x + y * I)‖ ≤ C * Real.exp (h * x) := by sorry
   ```
@@ -1942,7 +1943,7 @@ Sources: [mathematical synopsis](SYNOPSIS.md#5-the-laplace-transform-abelian-and
   theorem tendsto_smul_laplace_of_tendsto_average {f : ℝ → E} {A : E}
       (hf : LocallyIntegrableOn f (Ici 0))
       (hA : Tendsto (fun t : ℝ ↦ t⁻¹ • ∫ τ in (0 : ℝ)..t, f τ) atTop (𝓝 A)) :
-      laplaceAbscissaOfConv f ≤ 0 ∧
+      abscissaOfConv f ≤ 0 ∧
         Tendsto (fun x : ℝ ↦ (x : ℂ) • laplace f x) (𝓝[>] 0) (𝓝 A) := by sorry
 
   theorem HasLaplace.tendsto_laplace_nhdsGT_zero {f : ℝ → E} {A : E} (hf : HasLaplace f 0 A) :
@@ -2267,7 +2268,6 @@ Sources: [mathematical synopsis](SYNOPSIS.md#6-the-mellin-transform);
   ```lean
   theorem SFIT.iteratedDeriv_mellin [CompleteSpace E] {f : ℝ → E} {a b : ℝ}
       (hf : ∀ σ ∈ Ioo a b, MellinConvergent f σ) (r : ℕ) {s : ℂ} (hs : s.re ∈ Ioo a b) :
-      MellinConvergent (fun x => (Real.log x : ℂ) ^ r • f x) s ∧
       iteratedDeriv r (mellin f) s = mellin (fun x => (Real.log x : ℂ) ^ r • f x) s := by
     sorry
 
@@ -3220,7 +3220,7 @@ Sources: [mathematical synopsis](SYNOPSIS.md#7-mellinbarnes-integrals-and-asympt
       (hdecay : TendstoUniformlyOn (fun (τ σ : ℝ) => F (σ + τ * I)) 0 (cocompact ℝ) (Icc c β))
       (hc : VerticalIntegrable F c)
       (hβ : ∃ L : ℝ → ℂ, TendstoUniformlyOn (fun (T x : ℝ) => ∫ τ in -T..T,
-        (x : ℂ) ^ (-(β + τ * I)) * F (β + τ * I)) L atTop (Ici X)) :
+        (x : ℂ) ^ (-(τ * I)) * F (β + τ * I)) L atTop (Ici X)) :
       (fun x : ℝ => mellinInv c F x +
           ∑ p ∈ P, TauCeti.Contour.residue (fun s => (x : ℂ) ^ (-s) * F s) p)
         =O[atTop] fun x => x ^ (-β) := by
@@ -3267,7 +3267,7 @@ Sources: [mathematical synopsis](SYNOPSIS.md#7-mellinbarnes-integrals-and-asympt
       (hf : ∀ N, (fun x => f x - f₀ - ∑ k ∈ Finset.range N, A k * (x : ℂ) ^ α k)
         =O[𝓝[>] 0] fun x => x ^ (α N).re)
       {G : ℂ → ℂ} (hG : SFIT.IsMellinContinuation f b G)
-      (hdecay : ∀ K σ₁ σ₂ : ℝ, (fun p : ℝ × ℝ => G (p.1 + p.2 * I))
+      (hdecay : ∀ K σ₁ σ₂ : ℝ, σ₂ < b → (fun p : ℝ × ℝ => G (p.1 + p.2 * I))
           =O[𝓟 (Icc σ₁ σ₂) ×ˢ cocompact ℝ] fun p => |p.2| ^ (-K))
       (N : ℕ) :
       (fun x : ℝ => ∑' n : ℕ, f ((n + 1) * x) - (mellin f 1 / x - f₀ / 2 +
@@ -3482,7 +3482,7 @@ Sources: [mathematical synopsis](SYNOPSIS.md#8-the-hilbert-transform); [coverage
 
   theorem hasHilbertTransformAt_of_holderOnWith {f : ℝ → E} (hf : Integrable f) {x δ : ℝ}
       (hδ : 0 < δ) {C r : ℝ≥0} (hr : 0 < r) (hH : HolderOnWith C r f (Metric.ball x δ)) :
-      ∃ L, HasHilbertTransformAt f L x := by sorry
+      HasHilbertTransformAt f (π⁻¹ • ∫ t in Ioi 0, t⁻¹ • (f (x - t) - f (x + t))) x
   ```
   (`reflectSubCLM x : 𝓢(ℝ, ℂ) →L[ℝ] 𝓢(ℝ, ℂ)`, $\varphi\mapsto\varphi(x-\cdot)$, is a small
   helper built with `SchwartzMap.compCLMOfAntilipschitz`, as Mathlib builds
@@ -3509,10 +3509,10 @@ Sources: [mathematical synopsis](SYNOPSIS.md#8-the-hilbert-transform); [coverage
       Tendsto (fun ε => eLpNorm (fun x => hilbertTruncated f ε x - hilbertTransform f x) p)
         (𝓝[>] 0) (𝓝 0) := by sorry
 
-  theorem exists_eLpNorm_maximalHilbertTransform_le : ∃ C : ℝ≥0, ∀ {p : ℝ} (hp : 1 < p)
-      (f : ℝ → E), MemLp f (ENNReal.ofReal p) →
-      eLpNorm (maximalHilbertTransform f) (ENNReal.ofReal p) ≤
-        C * ENNReal.ofReal (max p ((p - 1) ^ (-2 : ℤ))) * eLpNorm f (ENNReal.ofReal p) := by
+  theorem exists_eLpNorm_maximalHilbertTransform_le : ∃ C : ℝ≥0, ∀ {p : ℝ≥0∞}, 1 < p →
+      p ≠ ∞ → ∀ f : ℝ → E, MemLp f p →
+      eLpNorm (maximalHilbertTransform f) p ≤
+        C * ENNReal.ofReal (max p.toReal ((p.toReal - 1) ^ (-2 : ℤ))) * eLpNorm f p := by
     sorry
   ```
   *Present.* The a.e. existence is proved for $\mathbb C$-valued $f$ in lean-DLMF
@@ -3569,11 +3569,13 @@ Sources: [mathematical synopsis](SYNOPSIS.md#8-the-hilbert-transform); [coverage
   $f\in\mathcal S(\mathbb R)$, $(Hf)^2=f^2+2H(f\,Hf)$ pointwise.
   *Lean shape.*
   ```lean
-  theorem memLp_hilbertTransform_and_eLpNorm_le {p : ℝ} (hp : 1 < p) {f : ℝ → ℂ}
-      (hf : MemLp f (ENNReal.ofReal p)) :
-      MemLp (hilbertTransform f) (ENNReal.ofReal p) ∧
-        eLpNorm (hilbertTransform f) (ENNReal.ofReal p) ≤
-          ENNReal.ofReal (pichoridesConstant p) * eLpNorm f (ENNReal.ofReal p) := by sorry
+  theorem memLp_hilbertTransform {p : ℝ≥0∞} (hp : 1 < p) (hp' : p ≠ ∞) {f : ℝ → ℂ}
+      (hf : MemLp f p) : MemLp (hilbertTransform f) p
+
+  theorem eLpNorm_hilbertTransform_le {p : ℝ≥0∞} (hp : 1 < p) (hp' : p ≠ ∞) {f : ℝ → ℂ}
+      (hf : MemLp f p) :
+      eLpNorm (hilbertTransform f) p ≤
+        ENNReal.ofReal (pichoridesConstant p.toReal) * eLpNorm f p
 
   theorem norm_hilbertLp {p : ℝ} (hp : 1 < p) [Fact (1 ≤ ENNReal.ofReal p)] :
       ‖hilbertLp (E := ℂ) (ENNReal.ofReal p)‖ = pichoridesConstant p := by sorry
@@ -4004,10 +4006,9 @@ Sources: [mathematical synopsis](SYNOPSIS.md#9-the-stieltjes-transform-and-the-f
   `MemLp f p (volume.restrict (Ioo (-1) 1))`. All value statements use `HasHilbertTransformAt`
   for the indicator, because `finiteHilbertTransform … x = 0` would otherwise be satisfied by
   the junk value.
-- Legendre $P_n$ on $[-1,1]$: not in Mathlib; define
-  `SFIT.legendreP (n : ℕ) : ℝ[X] := (Polynomial.shiftedLegendre n).map (Int.castRingHom ℝ)
-  |>.comp ((1 - X) / 2)` (Mathlib's `shiftedLegendre n` evaluates to $P_n(1-2x)$; check by
-  $P_n(1)=1$), or port `DLMF.OrthogonalPolynomials.legendrePolynomialP`. The Ferrers function
+- Legendre $P_n$ on $[-1,1]$: lean-DLMF's `DLMF.Legendre.legendrePolynomial (n : ℕ) : ℝ[X]`
+  `= (Polynomial.shiftedLegendre n).map (Int.castRingHom ℝ) |>.comp ((1 - X) / 2)`, with
+  special values in `SFIT.Stieltjes.Basic.FiniteHilbert` (`eval_one_legendrePolynomial`). The Ferrers function
   $\mathsf Q_n$ on $(-1,1)$ can be defined by Neumann's formula itself (9.13 then becomes the
   closed form), or ported as `DLMF.Legendre.ferrersQ n 0`.
 
@@ -4309,7 +4310,7 @@ Sources: [mathematical synopsis](SYNOPSIS.md#9-the-stieltjes-transform-and-the-f
   theorem hasHilbertTransformAt_indicator_sqrt_one_sub_sq {x : ℝ} (hx : x ∈ Ioo (-1 : ℝ) 1) :
       HasHilbertTransformAt ((Ioo (-1 : ℝ) 1).indicator fun y => √(1 - y ^ 2)) x x := by sorry
 
-  theorem not_injective_finiteHilbertTransform {p : ℝ≥0∞} (hp : p < 2) :
+  theorem exists_ne_zero_hasHilbertTransformAt_indicator_eq_zero {p : ℝ≥0∞} (hp : p < 2) :
       ∃ f : ℝ → ℝ, MemLp f p (volume.restrict (Ioo (-1) 1)) ∧
         ¬ (f =ᵐ[volume.restrict (Ioo (-1) 1)] 0) ∧
         ∀ x ∈ Ioo (-1 : ℝ) 1, HasHilbertTransformAt ((Ioo (-1 : ℝ) 1).indicator f) 0 x := by sorry
@@ -4339,9 +4340,9 @@ Sources: [mathematical synopsis](SYNOPSIS.md#9-the-stieltjes-transform-and-the-f
 
   theorem hasHilbertTransformAt_mul_legendreP (n : ℕ) {p : ℝ[X]} (hp : p.natDegree ≤ n)
       {x : ℝ} (hx : x ∈ Ioo (-1 : ℝ) 1) :
-      HasHilbertTransformAt ((Ioo (-1 : ℝ) 1).indicator fun t => (p * legendreP n).eval t)
-        (2 / π * p.eval x * (1 / 2 * (legendreP n).eval x * Real.log ((1 + x) / (1 - x)) -
-          ∑ j ∈ Finset.Icc 1 n, ((legendreP (j - 1)).eval x * (legendreP (n - j)).eval x) / j))
+      HasHilbertTransformAt ((Ioo (-1 : ℝ) 1).indicator fun t => (p * legendrePolynomial n).eval t)
+        (2 / π * p.eval x * (1 / 2 * (legendrePolynomial n).eval x * Real.log ((1 + x) / (1 - x)) -
+          ∑ j ∈ Finset.Icc 1 n, ((legendrePolynomial (j - 1)).eval x * (legendrePolynomial (n - j)).eval x) / j))
         x := by sorry
   ```
   *Present.* Mathlib `Polynomial.Chebyshev.T_real_cos`, `U_real_cos`; lean-DLMF
@@ -4368,11 +4369,14 @@ Sources: [mathematical synopsis](SYNOPSIS.md#9-the-stieltjes-transform-and-the-f
   $\mathcal T$ is injective on $L^p(-1,1)$, $p\ge2$.
   *Lean shape.*
   ```lean
+  theorem memLp_airfoilSolution {q : ℝ≥0∞} (hq : 4 / 3 < q) {g : ℝ → ℝ}
+      (hg : MemLp g q (volume.restrict (Ioo (-1) 1))) (C : ℝ) {p : ℝ≥0∞} (hp : 1 < p)
+      (hp' : p < 4 / 3) : MemLp (airfoilSolution C g) p (volume.restrict (Ioo (-1) 1)) := by
+    sorry
+
   theorem finiteHilbertTransform_airfoilSolution {q : ℝ≥0∞} (hq : 4 / 3 < q) {g : ℝ → ℝ}
       (hg : MemLp g q (volume.restrict (Ioo (-1) 1))) (C : ℝ) :
-      (∀ p : ℝ≥0∞, 1 < p → p < 4 / 3 →
-          MemLp (airfoilSolution C g) p (volume.restrict (Ioo (-1) 1))) ∧
-        finiteHilbertTransform (airfoilSolution C g) =ᵐ[volume.restrict (Ioo (-1) 1)] g := by
+      finiteHilbertTransform (airfoilSolution C g) =ᵐ[volume.restrict (Ioo (-1) 1)] g := by
     sorry
 
   theorem eq_airfoilSolution_of_finiteHilbertTransform_eq {p : ℝ≥0∞} (hp : 1 < p)
@@ -5051,7 +5055,7 @@ Sources: [mathematical synopsis](SYNOPSIS.md#11-the-kontorovichlebedev-transform
   `L_{ν,p}` as `ε → 0+`.
   *Lean shape.*
   ```lean
-  theorem SFIT.kontorovichLebedev_regularizedInverse_eq {ν p : ℝ} (hν : ν < 1) (hp : 1 ≤ p)
+  theorem SFIT.kontorovichLebedevRegularizedInverse_kontorovichLebedev_eq {ν p : ℝ} (hν : ν < 1) (hp : 1 ≤ p)
       {f : ℝ → ℂ} (hf : MemLp f (ENNReal.ofReal p) (powerMeasure (ν * p - 1))) {ε : ℝ}
       (hε₀ : 0 < ε) (hε : ε < π) {x : ℝ} (hx : 0 < x) :
       2 / (π ^ 2 * x ^ (1 - ε)) * ∫ τ in Ioi 0,
@@ -5529,7 +5533,7 @@ Sources: [mathematical synopsis](SYNOPSIS.md#12-the-mehlerfock-and-other-index-t
   `∫₁^∞ f g dx = ∫₀^∞ τ tanh(πτ) w_m(τ) 𝓟_m f 𝓟_m g dτ`.
   *Lean shape.*
   ```lean
-  theorem SFIT.associatedP_conical_pos_order (m : ℕ) (τ : ℝ) {x : ℝ} (hx : 1 < x) :
+  theorem SFIT.associatedP_natCast_conical (m : ℕ) (τ : ℝ) {x : ℝ} (hx : 1 < x) :
       DLMF.Legendre.associatedP (-1 / 2 + τ * I) m x =
         (-1) ^ m * (∏ k ∈ Finset.range m, ((τ : ℂ) ^ 2 + ((k : ℂ) + 1 / 2) ^ 2)) *
           conicalPOrder m τ x := by sorry
@@ -5726,8 +5730,8 @@ the Radon–Nikodym property of `E`.
       riemannLiouvilleDeriv α a (riemannLiouvilleIntegral α a f)
         =ᵐ[volume.restrict (Ioo a b)] f := by sorry
 
-  theorem riemannLiouvilleDeriv_sub_cpow {α β : ℂ} (hα : 0 < α.re) (hβ : -1 < β.re)
-      {a x : ℝ} (hx : a < x) :
+  theorem riemannLiouvilleDeriv_sub_cpow {α β : ℂ} (hβ : -1 < β.re) {a x : ℝ}
+      (hx : a < x) :
       riemannLiouvilleDeriv α a (fun y ↦ ((y - a : ℝ) : ℂ) ^ β) x =
         Complex.Gamma (β + 1) / Complex.Gamma (β + 1 - α) * ((x - a : ℝ) : ℂ) ^ (β - α) := by
     sorry
@@ -5758,12 +5762,16 @@ the Radon–Nikodym property of `E`.
   is 13.1(v).
   *Lean shape.*
   ```lean
-  theorem integral_exp_mul_riemannLiouvilleIntegral {α s : ℂ} (hα : 0 < α.re) {σ : ℝ}
-      (hσ : 0 ≤ σ) (hs : σ < s.re) {f : ℝ → E}
+  theorem integrableOn_exp_mul_riemannLiouvilleIntegral {α s : ℂ} (hα : 0 < α.re)
+      (hs0 : 0 < s.re) {σ : ℝ} (hs : σ < s.re) {f : ℝ → E}
       (hf : IntegrableOn (fun t ↦ Real.exp (-(σ * t)) • f t) (Ioi 0)) :
-      IntegrableOn (fun t : ℝ ↦ cexp (-(s * t)) • riemannLiouvilleIntegral α 0 f t) (Ioi 0) ∧
+      IntegrableOn (fun t : ℝ ↦ cexp (-(s * t)) • riemannLiouvilleIntegral α 0 f t) (Ioi 0)
+
+  theorem integral_exp_mul_riemannLiouvilleIntegral {α s : ℂ} (hα : 0 < α.re) (hs0 : 0 < s.re)
+      {σ : ℝ} (hs : σ < s.re) {f : ℝ → E}
+      (hf : IntegrableOn (fun t ↦ Real.exp (-(σ * t)) • f t) (Ioi 0)) :
       ∫ t in Ioi 0, cexp (-(s * t)) • riemannLiouvilleIntegral α 0 f t =
-        s ^ (-α) • ∫ t in Ioi 0, cexp (-(s * t)) • f t := by sorry
+        s ^ (-α) • ∫ t in Ioi 0, cexp (-(s * t)) • f t
   ```
   When section 4 introduces `SFIT.laplaceTransform`, restate the conclusion through it.
   *Present.* `MeasureTheory.posConvolution` and `MeasureTheory.integral_posConvolution`
@@ -5875,18 +5883,21 @@ the Radon–Nikodym property of `E`.
   *Lean shape.*
   ```lean
   theorem exists_riemannLiouvilleIntegral_eq_iff {α : ℂ} (hα0 : 0 < α.re) (hα1 : α.re < 1)
-      {a b : ℝ} (hab : a < b) {φ : ℝ → ℂ} (hφ : IntegrableOn φ (Ioo a b)) :
+      {a b : ℝ} {φ : ℝ → ℂ} (hφ : IntegrableOn φ (Ioo a b)) :
       (∃ f, IntegrableOn f (Ioo a b) ∧
           riemannLiouvilleIntegral α a f =ᵐ[volume.restrict (Ioo a b)] φ) ↔
         ∃ g : ℝ → ℂ, AbsolutelyContinuousOnInterval g a b ∧ g a = 0 ∧
           g =ᵐ[volume.restrict (Ioo a b)] riemannLiouvilleIntegral (1 - α) a φ := by sorry
 
+  -- abelSolution α a φ x = (Γ(1 - α))⁻¹ *
+  --   ((x - a) ^ (-α) * φ a + ∫ y in a..x, (x - y) ^ (-α) * deriv φ y)
+  theorem integrableOn_abelSolution {α : ℂ} (hα1 : α.re < 1) {a b : ℝ}
+      {φ : ℝ → ℂ} (hφ : AbsolutelyContinuousOnInterval φ a b) :
+      IntegrableOn (abelSolution α a φ) (Ioo a b)
+
   theorem riemannLiouvilleIntegral_abelSolution {α : ℂ} (hα0 : 0 < α.re) (hα1 : α.re < 1)
-      {a b : ℝ} (hab : a < b) {φ : ℝ → ℂ} (hφ : AbsolutelyContinuousOnInterval φ a b) :
-      let f : ℝ → ℂ := fun x ↦ (Complex.Gamma (1 - α))⁻¹ *
-        (((x - a : ℝ) : ℂ) ^ (-α) * φ a + ∫ y in a..x, ((x - y : ℝ) : ℂ) ^ (-α) * deriv φ y)
-      IntegrableOn f (Ioo a b) ∧
-        riemannLiouvilleIntegral α a f =ᵐ[volume.restrict (Ioo a b)] φ := by sorry
+      {a b : ℝ} {φ : ℝ → ℂ} (hφ : AbsolutelyContinuousOnInterval φ a b) :
+      riemannLiouvilleIntegral α a (abelSolution α a φ) =ᵐ[volume.restrict (Ioo a b)] φ
   ```
   Uniqueness, the composition formula and the Marchaud form are stated in the same vocabulary.
   *Present.* Mathlib has `AbsolutelyContinuousOnInterval`,
@@ -6093,11 +6104,14 @@ Sources: [mathematical synopsis](SYNOPSIS.md#14-the-radon-transform);
   a homogeneous polynomial of degree $k$.
   *Lean shape.*
   ```lean
+  theorem ae_integrable_slice {f : E → F} (hf : Integrable f) {θ : E} (hθ : ‖θ‖ = 1) :
+      ∀ᵐ p : ℝ, Integrable (fun y ↦ f (p • θ + y)) (hyperplaneMeasure θ)
   theorem integrable_radonTransform {f : E → F} (hf : Integrable f) {θ : E} (hθ : ‖θ‖ = 1) :
-      (∀ᵐ p : ℝ, Integrable (fun y ↦ f (p • θ + y)) (hyperplaneMeasure θ)) ∧
-        Integrable (radonTransform f θ) ∧
-        ∫ p, ‖radonTransform f θ p‖ ≤ ∫ x, ‖f x‖ ∧
-        ∫ p, radonTransform f θ p = ∫ x, f x := by sorry
+      Integrable (radonTransform f θ)
+  theorem integral_norm_radonTransform_le {f : E → F} (hf : Integrable f) {θ : E}
+      (hθ : ‖θ‖ = 1) : ∫ p, ‖radonTransform f θ p‖ ≤ ∫ x, ‖f x‖
+  theorem integral_radonTransform {f : E → F} (hf : Integrable f) {θ : E} (hθ : ‖θ‖ = 1) :
+      ∫ p, radonTransform f θ p = ∫ x, f x
 
   theorem radonTransform_neg (f : E → F) (θ : E) (p : ℝ) :
       radonTransform f (-θ) (-p) = radonTransform f θ p := by sorry
@@ -6694,21 +6708,21 @@ Sources: [mathematical synopsis](SYNOPSIS.md#16-the-weinstein-transform);
 **Definitions needed.** `E` is a finite-dimensional real inner product space (the $x'$ variables,
 $d-1=$ `finrank ℝ E` $\ge1$); points of $\mathbb R^d_+$ are `x : E × ℝ` with `0 < x.2`.
 
-- `SFIT.normalizedBesselJ (α z : ℂ) : ℂ := Complex.Gamma (α + 1) *
+- `SFIT.Hankel.besselJNormalized (α z : ℂ) : ℂ := Complex.Gamma (α + 1) *
   Complex.regularizedHGFun 0 {α + 1} (-(z ^ 2 / 4))`. Entire in `z` for every `α`. At
   $\alpha\in\{-1,-2,\dots\}$, `Complex.Gamma` returns its junk value $0$, which is harmless since
   all statements assume `-1/2 < α.re` (or $\alpha>-\frac12$). Use the same declaration for
   section 10's $\mathfrak j_\nu$. Bridges:
-  `normalizedBesselJ α z = Complex.Gamma (α + 1) * (z / 2) ^ (-α) * Complex.besselJ α z` for
+  `besselJNormalized α z = Complex.Gamma (α + 1) * (z / 2) ^ (-α) * Complex.besselJ α z` for
   `z ≠ 0` (unfold `Complex.besselJ_def`), and
-  `SFVK.MotionGroups.besselZonal n lam r = normalizedBesselJ (n / 2 - 1) (lam * r)`.
+  `SFVK.MotionGroups.besselZonal n lam r = besselJNormalized (n / 2 - 1) (lam * r)`.
 - `SFIT.weinsteinMeasure (α : ℝ) : Measure (E × ℝ) :=`
   `ENNReal.ofReal (((2 * π) ^ ((finrank ℝ E : ℝ) / 2))⁻¹
   / (2 ^ α * Real.Gamma (α + 1))) • (volume : Measure E).prod
   ((volume.restrict (Ioi 0)).withDensity fun t ↦ ENNReal.ofReal (t ^ (2 * α + 1)))`
   ($\mu_\alpha$). $L^p_\alpha$ is `Lp ℂ p (weinsteinMeasure α)`.
 - `SFIT.weinsteinKernel (α : ℝ) (x : E × ℝ) (ξ : E × ℂ) : ℂ :=
-  cexp (-(I * ⟪x.1, ξ.1⟫)) * normalizedBesselJ α (x.2 * ξ.2)`, with real $\xi'$ and complex
+  cexp (-(I * ⟪x.1, ξ.1⟫)) * besselJNormalized α (x.2 * ξ.2)`, with real $\xi'$ and complex
   $\xi_d$. The complex-$\xi'$ case of 16.4 needs the bilinear (not sesquilinear) pairing; use
   `∑ i, x i * ξ i` in coordinates when $\xi'$ is complex.
 - `SFIT.weinsteinTransform (α : ℝ) (φ : E × ℝ → ℂ) (ξ : E × ℝ) : ℂ :=
@@ -6759,18 +6773,18 @@ $d-1=$ `finrank ℝ E` $\ge1$); points of $\mathbb R^d_+$ are `x : E × ℝ` wit
   $\sup_{x\in\mathbb R}|\mathcal J_\alpha(x\zeta)|\le1$ if and only if $\zeta\in\mathbb R$.
   *Lean shape.*
   ```lean
-  theorem normalizedBesselJ_eq_integral_cos {α : ℂ} (hα : -1 / 2 < α.re) (z : ℂ) :
-      normalizedBesselJ α z = 2 * Complex.Gamma (α + 1) /
+  theorem besselJNormalized_eq_integral_cos {α : ℂ} (hα : -1 / 2 < α.re) (z : ℂ) :
+      besselJNormalized α z = 2 * Complex.Gamma (α + 1) /
         (Real.sqrt π * Complex.Gamma (α + 1 / 2)) *
           ∫ t in (0 : ℝ)..1, (1 - (t : ℂ) ^ 2) ^ (α - 1 / 2) * Complex.cos (z * t) := by sorry
 
-  theorem norm_iteratedDeriv_normalizedBesselJ_le {α : ℝ} (hα : -1 / 2 < α) (k : ℕ) (x : ℝ)
+  theorem norm_iteratedDeriv_besselJNormalized_le {α : ℝ} (hα : -1 / 2 < α) (k : ℕ) (x : ℝ)
       (ζ : ℂ) :
-      ‖iteratedDeriv k (fun w ↦ normalizedBesselJ α (x * w)) ζ‖ ≤
+      ‖iteratedDeriv k (fun w ↦ besselJNormalized α (x * w)) ζ‖ ≤
         |x| ^ k * Real.exp (|ζ.im| * |x|) := by sorry
 
-  theorem forall_norm_normalizedBesselJ_le_one_iff {α : ℝ} (hα : -1 / 2 < α) (ζ : ℂ) :
-      (∀ x : ℝ, ‖normalizedBesselJ α (x * ζ)‖ ≤ 1) ↔ ζ.im = 0 := by sorry
+  theorem forall_norm_besselJNormalized_le_one_iff {α : ℝ} (hα : -1 / 2 < α) (ζ : ℂ) :
+      (∀ x : ℝ, ‖besselJNormalized α (x * ζ)‖ ≤ 1) ↔ ζ.im = 0 := by sorry
   ```
   *Present.* `Complex.analyticOnNhd_regularizedHGFun_zero`, `Complex.regularizedHGFun_zero`
   (Mathlib); `Complex.regularizedHGFunCoeff_zero_singleton`, `Complex.hasSum_regularizedHGFun`
@@ -6800,17 +6814,17 @@ $d-1=$ `finrank ℝ E` $\ge1$); points of $\mathbb R^d_+$ are `x : E × ℝ` wit
   $\Lambda_\alpha(0,\xi)=1$, and $|\Lambda_\alpha(x,\xi)|\le1$ for real $x,\xi$.
   *Lean shape.*
   ```lean
-  theorem hasDerivAt_normalizedBesselJ_bessel_operator {α : ℝ} (hα : -1 / 2 < α) (lam : ℂ)
+  theorem SFIT.Hankel.deriv_deriv_besselJNormalized_add (α : ℝ) (lam : ℂ)
       {t : ℝ} (ht : 0 < t) :
-      deriv (deriv fun s : ℝ ↦ normalizedBesselJ α (s * lam)) t +
-          (2 * α + 1) / t * deriv (fun s : ℝ ↦ normalizedBesselJ α (s * lam)) t =
-        -lam ^ 2 * normalizedBesselJ α (t * lam) := by sorry
+      deriv (deriv fun s : ℝ ↦ besselJNormalized α (s * lam)) t +
+          (2 * α + 1) / t * deriv (fun s : ℝ ↦ besselJNormalized α (s * lam)) t =
+        -lam ^ 2 * besselJNormalized α (t * lam) := by sorry
 
-  theorem eq_normalizedBesselJ_of_bessel_ode {α : ℝ} (hα : -1 / 2 < α) (lam : ℂ)
+  theorem eq_besselJNormalized_of_bessel_ode {α : ℝ} (hα : -1 / 2 < α) (lam : ℂ)
       {u : ℝ → ℂ} (hu : ContDiffOn ℝ 2 u (Ici 0))
       (hode : ∀ t > 0, deriv (deriv u) t + (2 * α + 1) / t * deriv u t = -lam ^ 2 * u t)
       (h0 : u 0 = 1) (h1 : derivWithin u (Ici 0) 0 = 0) :
-      ∀ t ≥ 0, u t = normalizedBesselJ α (t * lam) := by sorry
+      ∀ t ≥ 0, u t = besselJNormalized α (t * lam) := by sorry
   ```
   The $d$-variable statement follows by separation of variables in $x'$.
   *Present.* `DLMF.Bessel.besselJ_ode` (proved) and the derivative formula
@@ -6863,7 +6877,7 @@ $d-1=$ `finrank ℝ E` $\ge1$); points of $\mathbb R^d_+$ are `x : E × ℝ` wit
         ∫ ξ, conj (weinsteinKernel α x ((ξ.1, ξ.2) : E × ℂ)) * weinsteinTransform α φ ξ
           ∂weinsteinMeasure α := by sorry
 
-  theorem exists_weinsteinTransformₗᵢ {α : ℝ} (hα : -1 / 2 < α) :
+  theorem exists_linearIsometryEquiv_eq_weinsteinTransform {α : ℝ} (hα : -1 / 2 < α) :
       ∃ U : Lp ℂ 2 (weinsteinMeasure (E := E) α) ≃ₗᵢ[ℂ] Lp ℂ 2 (weinsteinMeasure α),
         ∀ φ ∈ weinsteinSchwartz (E := E), ∀ hφ : MemLp φ 2 (weinsteinMeasure α),
           (U (hφ.toLp φ) : E × ℝ → ℂ) =ᵐ[weinsteinMeasure α] weinsteinTransform α φ := by
@@ -6940,11 +6954,11 @@ $d-1=$ `finrank ℝ E` $\ge1$); points of $\mathbb R^d_+$ are `x : E × ℝ` wit
   inequality $\|\varphi*_\alpha\psi\|_r\le\|\varphi\|_p\|\psi\|_q$ for $1/p+1/q-1/r=1$.
   *Lean shape.*
   ```lean
-  theorem normalizedBesselJ_mul_normalizedBesselJ {α : ℝ} (hα : -1 / 2 < α) (lam : ℂ)
-      {s t : ℝ} (hs : 0 ≤ s) (ht : 0 ≤ t) :
-      normalizedBesselJ α (s * lam) * normalizedBesselJ α (t * lam) =
+  theorem besselJNormalized_mul_besselJNormalized {α : ℝ} (hα : -1 / 2 < α) (lam : ℂ)
+      (s t : ℝ) :
+      besselJNormalized α (s * lam) * besselJNormalized α (t * lam) =
         Complex.Gamma (α + 1) / (Real.sqrt π * Complex.Gamma (α + 1 / 2)) *
-          ∫ θ in (0 : ℝ)..π, normalizedBesselJ α
+          ∫ θ in (0 : ℝ)..π, besselJNormalized α
             (Real.sqrt (s ^ 2 + t ^ 2 + 2 * s * t * Real.cos θ) * lam) *
               (Real.sin θ : ℂ) ^ (2 * α) := by sorry
 
@@ -7076,7 +7090,7 @@ Proposed files under `SFIT/Laplace/`. Build in this order; later items depend on
    locally uniform convergence of truncations on `{s | s₀.re < s.re}` (proved by Fubini on the
    triangle; Mathlib's absolutely-continuous integration by parts is real-valued only).
    Unlocks: 4.1–4.7, 4.9, 4.10(iii), 4.12(iv), 4.15, 5.1, 5.4.
-5. **F5. Abscissae** `laplaceAbscissaOfConv`, `laplaceAbscissaOfAbsConv : EReal` with the
+5. **F5. Abscissae** `abscissaOfConv`, `abscissaOfAbsConv : EReal` with the
    order API of TauCeti's `LSeries.abscissaOfConv` (`…_le_of_forall_lt`,
    `LaplaceConvergent.abscissaOfConv_le`, convergence above / divergence below), and
    `expGrowthBound : (ℝ → E) → EReal`. Unlocks: statements of 4.1–4.5, 4.7, 4.14.
@@ -7219,7 +7233,7 @@ $A_p^p$). DLMF's Stieltjes transform and jump formula agree with SFIT's $\rho=1$
    Unlocks 8.7, the boundary-value half of 8.8, 9.16.
 5. **$L^p$ theory** (`SFIT/Hilbert/Lp.lean`). `SFIT.pichoridesConstant`, port of
    `hilbertTransform_lp_bound` (and of `DLMFMathlib.Analysis.Fourier.Pichorides`, which is
-   large), `memLp_hilbertTransform_and_eLpNorm_le`, `SFIT.hilbertLp` with
+   large), `memLp_hilbertTransform`, `eLpNorm_hilbertTransform_le`, `SFIT.hilbertLp` with
    `‖hilbertLp p‖ ≤ pichoridesConstant p`; pairing identities and $H^2=-I$ on $L^p$ (8.3(b)).
    Unlocks 8.4 (except sharpness), 8.11 Tricomi, 9.12 boundedness, 9.14, 9.15.
 6. **Stieltjes transform** (`SFIT/Stieltjes/Basic.lean`). `SFIT.HasStieltjesTransform`,
@@ -7230,7 +7244,7 @@ $A_p^p$). DLMF's Stieltjes transform and jump formula agree with SFIT's $\rho=1$
 7. **Finite Hilbert transform** (`SFIT/Stieltjes/FiniteHilbert.lean`).
    `SFIT.finiteHilbertTransform`, Glauert's principal-value integral
    $\frac1\pi\mathrm{p.v.}\int_0^\pi\frac{\cos n\theta}{\cos\phi-\cos\theta}d\theta
-   =-\frac{\sin n\phi}{\sin\phi}$, `SFIT.legendreP` from Mathlib's `shiftedLegendre`. Unlocks
+   =-\frac{\sin n\phi}{\sin\phi}$, `DLMF.Legendre.legendrePolynomial` (lean-DLMF). Unlocks
    9.12, 9.13, 9.15.
 8. **Special-function layer** (shared with other sections): Struve $\mathbf H_\nu$, $Y_\nu$,
    $\mathrm{Ei}$, ${}_1F_1$, ported from lean-DLMF with their Poisson integral representations.
@@ -7397,7 +7411,7 @@ F8, F9.
    $\int_{S^{n-1}}\int_{S\cap\theta^\perp}h=|S^{n-2}|\int_{S^{n-1}}h$, the Funk transform
    `SFIT.funkTransform`, and a port of lean-DLMF's `funk_hecke_dimension` (re-expressed for
    TauCeti's `MvPolynomial.harmonicSubmodule`). Unlocks 14.3(ii), 14.13, and later 14.9, 14.14.
-7. **Normalized Bessel function** `SFIT.normalizedBesselJ α z :=
+7. **Normalized Bessel function** `SFIT.Hankel.besselJNormalized α z :=
    Γ(α+1) · ₀F̃₁(;α+1;-z²/4)`, shared with section 10's $\mathfrak j_\nu$ (10.14). Port the
    Poisson integral (`DLMF.Bessel.regularized0F1_eq_poisson_cos`) and derive the bounds and the
    Bessel-operator eigen-equation (termwise, or from `DLMF.Bessel.besselJ_ode`). Unlocks 16.3,
@@ -7437,7 +7451,7 @@ lean-DLMF, so they cannot be ported.
    the build order and `weylIntegral`. TauCeti's `hasMellin_integral_mul_div` plus two Beta–Mellin
    pairs. A high-value bridge between section 13 and the Mellin sections 6–7.
 4. **16.3 (normalized Bessel function: series, Poisson integral, bounds).** S, unblocked.
-   `SFIT.normalizedBesselJ` is shared by sections 10, 15 and 16. The Poisson integral is a
+   `SFIT.Hankel.besselJNormalized` is shared by sections 10, 15 and 16. The Poisson integral is a
    direct port of `DLMF.Bessel.regularized0F1_eq_poisson_cos` (proved). The bounds follow by
    differentiating under the integral.
 5. **13.6 (Abel equation: solvability, inversion, explicit solution).** M, needs target 1. Port

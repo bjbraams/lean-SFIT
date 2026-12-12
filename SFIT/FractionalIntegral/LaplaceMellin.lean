@@ -6,6 +6,7 @@ Authors: Bastiaan J Braams
 module
 
 public import SFIT.FractionalIntegral.Basic
+public import SFIT.FractionalIntegral.Semigroup
 public import Mathlib.Analysis.MellinTransform
 
 import Mathlib.Analysis.Complex.Trigonometric
@@ -20,8 +21,9 @@ import TauCeti.Analysis.SpecialFunctions.Gamma.IntegralComplexRate
 /-!
 # Laplace and Mellin transforms of fractional integrals
 
-* `integral_exp_mul_riemannLiouvilleIntegral`: `𝓛 [I^α_+ f] (s) = s^{-α} 𝓛 f (s)` for
-  `re s > σ` when `∫_0^∞ ‖f(t)‖ e^{-σ t} dt < ∞` (GAPS entry 13.3). It is stated with
+* `integrableOn_exp_mul_riemannLiouvilleIntegral`, `integral_exp_mul_riemannLiouvilleIntegral`:
+  `𝓛 [I^α_+ f] (s) = s^{-α} 𝓛 f (s)` for `re s > max σ 0` when
+  `∫_0^∞ ‖f(t)‖ e^{-σ t} dt < ∞` (GAPS entry 13.3). It is stated with
   explicit integrals; section 4's Laplace transform is not imported here. The proof is Fubini
   on `0 < u < t < ∞` and TauCeti's Gamma integral
   `Complex.integral_cpow_mul_exp_neg_mul_Ioi_of_re_pos`.
@@ -40,27 +42,6 @@ open MeasureTheory Set
 namespace SFIT.FractionalIntegral
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] [CompleteSpace E]
-
-/-- Translation `r ↦ u + r` sends `(0, ∞)` onto `(u, ∞)`. GAPS and Synopsis 13.3. -/
-private theorem integral_Ioi_comp_add {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
-    (u : ℝ) (g : ℝ → F) :
-    ∫ t in Ioi u, g t = ∫ r in Ioi 0, g (u + r) := by
-  have himg : (fun r : ℝ ↦ u + r) '' Ioi 0 = Ioi u := by
-    ext t
-    constructor
-    · rintro ⟨r, hr, rfl⟩
-      rw [mem_Ioi] at hr ⊢
-      linarith
-    · intro ht
-      refine ⟨t - u, ?_, ?_⟩
-      · rw [mem_Ioi] at ht ⊢
-        linarith
-      · ring
-  have hinj : InjOn (fun r : ℝ ↦ u + r) (Ioi 0) := fun _ _ _ _ h ↦ add_left_cancel h
-  rw [← himg, integral_image_eq_integral_abs_deriv_smul (f := fun r : ℝ ↦ u + r)
-    (f' := fun _ ↦ (1 : ℝ)) measurableSet_Ioi
-    (fun r _ ↦ ((hasDerivAt_id r).const_add u).hasDerivWithinAt (s := Ioi 0)) hinj]
-  simp only [abs_one, one_smul]
 
 /-- The norm of `e^{-s t} (t - u)^{α - 1}` on `t > u`, and `0` otherwise. GAPS entry 13.3.
 Synopsis 13.3. -/
@@ -94,7 +75,7 @@ private theorem integral_norm_exp_mul_kernel {α s : ℂ} (hα : 0 < α.re) (hs 
   have hind : (Ioi (0 : ℝ)).indicator ((Ioi u).indicator g) = (Ioi u).indicator g := by
     rw [indicator_indicator, inter_eq_right.mpr hsub]
   rw [setIntegral_congr_fun measurableSet_Ioi hpt, ← integral_indicator measurableSet_Ioi, hind,
-    integral_indicator measurableSet_Ioi, integral_Ioi_comp_add u g]
+    integral_indicator measurableSet_Ioi, ← setIntegral_Ioi_comp_add u g]
   have hcongr : ∀ r ∈ Ioi (0 : ℝ), g (u + r) =
       Real.exp (-(s.re * u)) * (r ^ (α.re - 1) * Real.exp (-(s.re * r))) := by
     intro r _
@@ -126,7 +107,7 @@ private theorem integral_exp_mul_kernel {α s : ℂ} (hα : 0 < α.re) (hs : 0 <
   have hind : (Ioi (0 : ℝ)).indicator ((Ioi u).indicator g) = (Ioi u).indicator g := by
     rw [indicator_indicator, inter_eq_right.mpr hsub]
   rw [setIntegral_congr_fun measurableSet_Ioi hpt, ← integral_indicator measurableSet_Ioi, hind,
-    integral_indicator measurableSet_Ioi, integral_Ioi_comp_add u g]
+    integral_indicator measurableSet_Ioi, ← setIntegral_Ioi_comp_add u g]
   have hcongr : ∀ r ∈ Ioi (0 : ℝ), g (u + r) =
       Complex.exp (-(s * u)) * (((r : ℝ) : ℂ) ^ (α - 1) * Complex.exp (-(s * r))) := by
     intro r _
@@ -228,63 +209,76 @@ private theorem integral_exp_kernel_section_u {α s : ℂ} (hα : 0 < α.re) (hs
       (Complex.exp (-(s * u)) * Complex.Gamma α * s ^ (-α)) • f u := by
   rw [integral_smul_const, integral_exp_mul_kernel hα hs hu]
 
-/-- The Laplace transform of a fractional integral: let `0 < re α`, `0 ≤ σ < re s`, and let `f`
-satisfy `∫_0^∞ ‖f(t)‖ e^{-σ t} dt < ∞`. Then `t ↦ e^{-s t} I^α_{0+} f (t)` is integrable on
-`(0, ∞)` and `∫_0^∞ e^{-s t} I^α_{0+} f (t) dt = s^{-α} ∫_0^∞ e^{-s t} f(t) dt`, with the
-principal branch of `s^{-α}`. Synopsis 13.3; GAPS entry 13.3; Debnath–Bhatta, (6.2.1)–(6.2.8),
-p. 312. -/
-theorem integral_exp_mul_riemannLiouvilleIntegral {α s : ℂ} (hα : 0 < α.re) {σ : ℝ}
-    (hσ : 0 ≤ σ) (hs : σ < s.re) {f : ℝ → E}
+omit [CompleteSpace E] in
+/-- Absolute convergence of the Laplace kernel against `f` on `(0, ∞)²` under the weighted
+hypothesis on `f`. GAPS 13.3, Synopsis 13.3. -/
+private theorem integrable_exp_kernel_smul_of_exp {α s : ℂ} (hα : 0 < α.re) (hs0 : 0 < s.re)
+    {σ : ℝ} (hs : σ < s.re) {f : ℝ → E}
+    (hf : IntegrableOn (fun t ↦ Real.exp (-(σ * t)) • f t) (Ioi 0)) :
+    Integrable (fun p : ℝ × ℝ ↦
+        (Complex.exp (-(s * p.1)) * riemannLiouvilleKernel α p) • f p.2)
+      ((volume.restrict (Ioi 0)).prod (volume.restrict (Ioi 0))) := by
+  have hm : AEStronglyMeasurable f (volume.restrict (Ioi 0)) :=
+    (aestronglyMeasurable_smul_iff₀
+        (by fun_prop : AEStronglyMeasurable (fun t : ℝ ↦ Real.exp (-(σ * t)))
+          (volume.restrict (Ioi 0)))
+        (ae_of_all _ fun _ ↦ (Real.exp_pos _).ne')).1
+      hf.aestronglyMeasurable
+  exact integrable_exp_kernel_smul hα hs0 (integrableOn_exp_re_mul_norm hs hf) hm
+
+omit [CompleteSpace E] in
+/-- Almost every `t`-section of the Laplace kernel against `f` is
+`Γ(α) e^{-s t} • I^α_{0+} f (t)`. GAPS 13.3, Synopsis 13.3. -/
+private theorem integral_exp_kernel_section_ae {α s : ℂ} (hα : 0 < α.re) (f : ℝ → E) :
+    (fun t : ℝ ↦ ∫ u in Ioi (0 : ℝ),
+        (Complex.exp (-(s * t)) * riemannLiouvilleKernel α (t, u)) • f u)
+      =ᵐ[volume.restrict (Ioi 0)] fun t : ℝ ↦
+        Complex.Gamma α • (Complex.exp (-(s * t)) • riemannLiouvilleIntegral α 0 f t) := by
+  filter_upwards [ae_restrict_mem measurableSet_Ioi] with t ht
+  exact integral_exp_kernel_section hα ht f
+
+omit [CompleteSpace E] in
+/-- The Laplace transform of a fractional integral converges absolutely: let `0 < re α`,
+`0 < re s`, `σ < re s`, and let `f` satisfy `∫_0^∞ ‖f(t)‖ e^{-σ t} dt < ∞`. Then
+`t ↦ e^{-s t} I^α_{0+} f (t)` is integrable on `(0, ∞)`. GAPS 13.3, Synopsis 13.3;
+Debnath–Bhatta, (6.2.1)–(6.2.8), p. 312. -/
+theorem integrableOn_exp_mul_riemannLiouvilleIntegral {α s : ℂ} (hα : 0 < α.re)
+    (hs0 : 0 < s.re) {σ : ℝ} (hs : σ < s.re) {f : ℝ → E}
     (hf : IntegrableOn (fun t ↦ Real.exp (-(σ * t)) • f t) (Ioi 0)) :
     IntegrableOn (fun t : ℝ ↦ Complex.exp (-(s * t)) • riemannLiouvilleIntegral α 0 f t)
-        (Ioi 0) ∧
-      ∫ t in Ioi (0 : ℝ), Complex.exp (-(s * t)) • riemannLiouvilleIntegral α 0 f t =
-        s ^ (-α) • ∫ t in Ioi (0 : ℝ), Complex.exp (-(s * t)) • f t := by
-  have hs0 : 0 < s.re := lt_of_le_of_lt hσ hs
+      (Ioi 0) := by
+  have hΓ : Complex.Gamma α ≠ 0 := Complex.Gamma_ne_zero_of_re_pos hα
+  refine (((integrable_exp_kernel_smul_of_exp hα hs0 hs hf).integral_prod_left.congr
+    (integral_exp_kernel_section_ae hα f)).smul (Complex.Gamma α)⁻¹).congr ?_
+  filter_upwards with t
+  exact inv_smul_smul₀ hΓ _
+
+/-- The Laplace transform of a fractional integral: let `0 < re α`, `0 < re s`, `σ < re s`, and
+let `f` satisfy `∫_0^∞ ‖f(t)‖ e^{-σ t} dt < ∞`. Then
+`∫_0^∞ e^{-s t} I^α_{0+} f (t) dt = s^{-α} ∫_0^∞ e^{-s t} f(t) dt`, with the principal branch of
+`s^{-α}`. GAPS 13.3, Synopsis 13.3; Debnath–Bhatta, (6.2.1)–(6.2.8), p. 312. -/
+theorem integral_exp_mul_riemannLiouvilleIntegral {α s : ℂ} (hα : 0 < α.re) (hs0 : 0 < s.re)
+    {σ : ℝ} (hs : σ < s.re) {f : ℝ → E}
+    (hf : IntegrableOn (fun t ↦ Real.exp (-(σ * t)) • f t) (Ioi 0)) :
+    ∫ t in Ioi (0 : ℝ), Complex.exp (-(s * t)) • riemannLiouvilleIntegral α 0 f t =
+      s ^ (-α) • ∫ t in Ioi (0 : ℝ), Complex.exp (-(s * t)) • f t := by
   have hΓ : Complex.Gamma α ≠ 0 := Complex.Gamma_ne_zero_of_re_pos hα
   set μ := volume.restrict (Ioi (0 : ℝ))
   set K : ℝ × ℝ → ℂ := fun p ↦ Complex.exp (-(s * p.1)) * riemannLiouvilleKernel α p
-  have hm : AEStronglyMeasurable f μ :=
-    (aestronglyMeasurable_smul_iff₀
-        (by fun_prop : AEStronglyMeasurable (fun t : ℝ ↦ Real.exp (-(σ * t))) μ)
-        (ae_of_all _ fun _ ↦ (Real.exp_pos _).ne')).1
-      hf.aestronglyMeasurable
-  have hG := integrable_exp_kernel_smul hα hs0 (integrableOn_exp_re_mul_norm hs hf) hm
-  have hsec : (fun t ↦ ∫ u, K (t, u) • f u ∂μ) =ᵐ[μ] fun t ↦
-      Complex.Gamma α • (Complex.exp (-(s * t)) • riemannLiouvilleIntegral α 0 f t) := by
-    filter_upwards [ae_restrict_mem measurableSet_Ioi] with t ht
-    simpa [K] using integral_exp_kernel_section hα ht f
-  have hint : IntegrableOn (fun t : ℝ ↦ Complex.exp (-(s * t)) •
-      riemannLiouvilleIntegral α 0 f t) (Ioi (0 : ℝ)) := by
-    refine ((hG.integral_prod_left.congr hsec).smul (Complex.Gamma α)⁻¹).congr ?_
-    filter_upwards [ae_restrict_mem measurableSet_Ioi] with t _
-    simp only [Pi.smul_apply, smul_smul, inv_mul_cancel_left₀ hΓ]
-  refine ⟨hint, ?_⟩
-  have hswap := integral_integral_swap (f := fun t u ↦ K (t, u) • f u) hG
+  have hG := integrable_exp_kernel_smul_of_exp hα hs0 hs hf
   have hL : ∫ t, ∫ u, K (t, u) • f u ∂μ ∂μ =
       Complex.Gamma α • ∫ (t : ℝ) in Ioi (0 : ℝ), Complex.exp (-(s * t)) •
         riemannLiouvilleIntegral α 0 f t := by
-    rw [integral_congr_ae hsec, integral_smul]
+    rw [integral_congr_ae (integral_exp_kernel_section_ae hα f), integral_smul]
   have hR : ∫ u, ∫ t, K (t, u) • f u ∂μ ∂μ =
       (Complex.Gamma α * s ^ (-α)) •
         ∫ (u : ℝ) in Ioi (0 : ℝ), Complex.exp (-(s * u)) • f u := by
-    have huae : (fun u : ℝ ↦ ∫ t, K (t, u) • f u ∂μ) =ᵐ[μ]
-        (fun u : ℝ ↦ (Complex.exp (-(s * u)) * Complex.Gamma α * s ^ (-α)) • f u) := by
-      filter_upwards [ae_restrict_mem measurableSet_Ioi] with u hu
-      simpa [K] using integral_exp_kernel_section_u hα hs0 hu f
-    have hfact : (fun u : ℝ ↦
-          (Complex.exp (-(s * u)) * Complex.Gamma α * s ^ (-α)) • f u) =
-        fun u : ℝ ↦ (Complex.Gamma α * s ^ (-α)) • (Complex.exp (-(s * u)) • f u) := by
-      funext u
-      rw [smul_smul]
-      congr 1
-      rw [mul_assoc, mul_comm (Complex.exp (-(s * u)))]
-    rw [integral_congr_ae huae, hfact, integral_smul]
-  have hEq : Complex.Gamma α • ∫ (t : ℝ) in Ioi (0 : ℝ), Complex.exp (-(s * t)) •
-        riemannLiouvilleIntegral α 0 f t =
-      (Complex.Gamma α * s ^ (-α)) •
-        ∫ (t : ℝ) in Ioi (0 : ℝ), Complex.exp (-(s * t)) • f t := by
-    rw [← hL, hswap, hR]
+    rw [← integral_smul]
+    refine setIntegral_congr_fun measurableSet_Ioi fun u hu ↦ ?_
+    rw [integral_exp_kernel_section_u hα hs0 hu f, smul_smul]
+    congr 1
+    ring
+  have hEq := (hL.symm.trans (integral_integral_swap (f := fun t u ↦ K (t, u) • f u) hG)).trans hR
   have hcancel := congrArg (fun v : E ↦ (Complex.Gamma α)⁻¹ • v) hEq
   rwa [inv_smul_smul₀ hΓ, smul_smul, inv_mul_cancel_left₀ hΓ] at hcancel
 
@@ -387,7 +381,7 @@ private theorem integral_weyl_mul_kernel (α : ℂ) (x : ℝ) (f : ℝ → ℂ) 
     ∫ u in Ioi (0 : ℝ), (u : ℂ) ^ (α - 1) * f (x * (1 + u)) =
       ∫ u in Ioi (0 : ℝ), weylMellinKernel α u * f (x * u) := by
   set g : ℝ → ℂ := fun v ↦ ((v - 1 : ℝ) : ℂ) ^ (α - 1) * f (x * v)
-  have hshift := integral_Ioi_comp_add (1 : ℝ) g
+  have hshift := (setIntegral_Ioi_comp_add (1 : ℝ) g).symm
   have hpt : ∀ r ∈ Ioi (0 : ℝ), g (1 + r) = (r : ℂ) ^ (α - 1) * f (x * (1 + r)) := by
     intro r _
     simp only [g, add_sub_cancel_left]
@@ -490,6 +484,20 @@ private theorem hasMellin_rlMellinKernel {α s : ℂ} (hα : 0 < α.re) (hs : s.
       hval, betaIntegral_eq_Gamma_mul_div (1 - s - α) α hσ hα,
       show (1 - s - α) + α = 1 - s by ring]
 
+/-- Mellin transform of `x ↦ x^α ∫_0^∞ K(t) f(x t) dt`, the common shape of the Riemann–Liouville
+and Weyl integrals after scaling: if `𝓜 K (1 - s - α) = c` and `f` is Mellin convergent at `s + α`,
+the Mellin transform at `s` is `c 𝓜 f (s + α)`. GAPS 13.5, Synopsis 13.5. -/
+private theorem hasMellin_cpow_smul_integral_mul_comp_mul {α s c : ℂ} {K f : ℝ → ℂ}
+    (hK : HasMellin K (1 - s - α) c) (hf : MellinConvergent f (s + α)) :
+    HasMellin (fun x : ℝ ↦ (x : ℂ) ^ α • ∫ t in Ioi 0, K t * f (x * t)) s
+      (c * mellin f (s + α)) := by
+  have hσ : 1 - (s + α) = 1 - s - α := by ring
+  have hmul := hasMellin_integral_mul_comp_mul (f := K) (by simpa [hσ] using hK.1) hf
+  rw [hσ, hK.2] at hmul
+  refine ⟨MellinConvergent.cpow_smul.mpr hmul.1, ?_⟩
+  rw [mellin_cpow_smul]
+  simpa [smul_eq_mul] using hmul.2
+
 /-- The Mellin transform of `I^α_{0+} f`: for `0 < re α`, `re s + re α < 1` and `f` with
 `∫_0^∞ |f(t)| t^{re (s+α) - 1} dt < ∞`, the Mellin transform of `I^α_{0+} f` converges absolutely
 at `s` and equals `Γ(1 - α - s) / Γ(1 - s) · 𝓜 f (s + α)`. Synopsis 13.5; GAPS entry 13.5;
@@ -498,16 +506,7 @@ theorem hasMellin_riemannLiouvilleIntegral {α s : ℂ} (hα : 0 < α.re)
     (hs : s.re + α.re < 1) {f : ℝ → ℂ} (hf : MellinConvergent f (s + α)) :
     HasMellin (riemannLiouvilleIntegral α 0 f) s
       (Complex.Gamma (1 - α - s) / Complex.Gamma (1 - s) * mellin f (s + α)) := by
-  set K := rlMellinKernel α
-  have hK := hasMellin_rlMellinKernel hα hs
-  have hσ : 1 - (s + α) = 1 - s - α := by ring
-  have hmul := hasMellin_integral_mul_comp_mul (f := K) (by simpa [hσ] using hK.1) hf
-  rw [hσ, hK.2] at hmul
-  have hF : HasMellin (fun x : ℝ ↦ (x : ℂ) ^ α • ∫ t in Ioi 0, K t * f (x * t)) s
-      (Gamma (1 - s - α) * Gamma α / Gamma (1 - s) * mellin f (s + α)) := by
-    refine ⟨MellinConvergent.cpow_smul.mpr hmul.1, ?_⟩
-    rw [mellin_cpow_smul]
-    simpa [smul_eq_mul] using hmul.2
+  have hF := hasMellin_cpow_smul_integral_mul_comp_mul (hasMellin_rlMellinKernel hα hs) hf
   have hΓ : Gamma α ≠ 0 := Gamma_ne_zero_of_re_pos hα
   have hΓ1 : Gamma (1 - s) ≠ 0 := by
     refine Gamma_ne_zero_of_re_pos ?_
@@ -534,16 +533,7 @@ theorem hasMellin_weylIntegral {α s : ℂ} (hα : 0 < α.re) (hs : 0 < s.re) {f
     (hf : MellinConvergent f (s + α)) :
     HasMellin (weylIntegral α f) s
       (Complex.Gamma s / Complex.Gamma (s + α) * mellin f (s + α)) := by
-  set K := weylMellinKernel α
-  have hK := hasMellin_weylMellinKernel hα hs
-  have hσ : 1 - (s + α) = 1 - s - α := by ring
-  have hmul := hasMellin_integral_mul_comp_mul (f := K) (by simpa [hσ] using hK.1) hf
-  rw [hσ, hK.2] at hmul
-  have hF : HasMellin (fun x : ℝ ↦ (x : ℂ) ^ α • ∫ t in Ioi 0, K t * f (x * t)) s
-      (Gamma s * Gamma α / Gamma (s + α) * mellin f (s + α)) := by
-    refine ⟨MellinConvergent.cpow_smul.mpr hmul.1, ?_⟩
-    rw [mellin_cpow_smul]
-    simpa [smul_eq_mul] using hmul.2
+  have hF := hasMellin_cpow_smul_integral_mul_comp_mul (hasMellin_weylMellinKernel hα hs) hf
   have hΓ : Gamma α ≠ 0 := Gamma_ne_zero_of_re_pos hα
   have hΓsα : Gamma (s + α) ≠ 0 :=
     Gamma_ne_zero_of_re_pos (by rw [add_re]; exact add_pos hs hα)

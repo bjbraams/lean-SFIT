@@ -35,11 +35,12 @@ namespace SFIT.Laplace
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] [CompleteSpace E]
 
-/-- **Doetsch's theorem on the leading singularity** (Doetsch, Theorem 37.1, pp. 254–255): let
-`π/2 < ψ ≤ π`, `F` holomorphic on `{s ≠ α₀ : |arg (s - α₀)| ≤ ψ}` with `F(s) → 0` as `|s| → ∞`
-there, `F(s) ~ ∑ c_n (s - α₀)^{ν_n}` as `s → α₀` in the sector with `re ν_n` strictly increasing,
-`a > re α₀`, and `f(t) = lim_R (2π)⁻¹ ∫_{-R}^{R} e^{(a + iy)t} F(a + iy) dy` for `t > T`. Then
-`f(t) ~ e^{α₀ t} ∑ c_n t^{-ν_n-1} / Γ(-ν_n)` as `t → ∞`. Synopsis 5.7. GAPS 5.7. -/
+/-- **Doetsch's theorem on the leading singularity**: let `π/2 < ψ ≤ π`, `F` holomorphic on
+`{s ≠ α₀ : |arg (s - α₀)| ≤ ψ}` with `F(s) → 0` as `|s| → ∞` there, `F(s) ~ ∑ c_n (s - α₀)^{ν_n}`
+as `s → α₀` in the sector with `re ν_n` strictly increasing, `a > re α₀`, and
+`f(t) = lim_R (2π)⁻¹ ∫_{-R}^{R} e^{(a + iy)t} F(a + iy) dy` for `t > T`. Then
+`f(t) ~ e^{α₀ t} ∑ c_n t^{-ν_n-1} / Γ(-ν_n)` as `t → ∞`. GAPS 5.7, Synopsis 5.7; Doetsch,
+Theorem 37.1, pp. 254–255. -/
 theorem hasAsymptoticExpansion_atTop_of_singularity {F : ℂ → E} {f : ℝ → E}
     {α₀ : ℂ} {ψ a T : ℝ} (hψ : π / 2 < ψ) (hψπ : ψ ≤ π)
     (hF : DifferentiableOn ℂ F {s | s ≠ α₀ ∧ |arg (s - α₀)| ≤ ψ})
@@ -52,8 +53,9 @@ theorem hasAsymptoticExpansion_atTop_of_singularity {F : ℂ → E} {f : ℝ →
     HasAsymptoticExpansion atTop
       (fun n (t : ℝ) ↦ cexp (α₀ * t) * (t : ℂ) ^ (-ν n - 1))
       (fun n ↦ (Complex.Gamma (-ν n))⁻¹ • c n) f := by
-  -- BLOCKED: Doetsch 37.1 shifts the Bromwich contour and applies Watson's lemma. No Watson
-  -- lemma is in the import closure, and a new DLMF import is forbidden.
+  -- BLOCKED: Doetsch 37.1 shifts the Bromwich contour and applies Watson's lemma along the
+  -- rays. lean-DLMF's `watson_lemma_sector` covers only exponents `(s + λ - μ)/μ` and Laplace
+  -- integrals along rays, not a general strictly increasing `ν` or the contour shift.
   sorry
 
 end SFIT.Laplace

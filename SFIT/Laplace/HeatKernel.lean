@@ -28,6 +28,7 @@ import Mathlib.Analysis.Normed.Algebra.Exponential
 import Mathlib.Analysis.SpecialFunctions.Pow.Continuity
 import TauCeti.Analysis.SpecialFunctions.Gamma.IntegralComplexRate
 import SFIT.Laplace.Pairs
+import SFIT.Laplace.Analyticity
 
 /-!
 # Laplace transforms of the heat kernel and the complementary error function
@@ -57,7 +58,7 @@ namespace SFIT.Laplace
 section HeatKernel
 
 /-- At `t = x² > 0`, the Jacobian factor times `t^{-3/2} exp(-σ t - a²/(4t))` is
-`2 x^{-2} exp(-(σ x² + a²/(4 x²)))`. Synopsis 5.15; `GAPS.md` entry 5.13. -/
+`2 x^{-2} exp(-(σ x² + a²/(4 x²)))`. GAPS 5.13, Synopsis 5.15. -/
 lemma two_mul_heat_sq {σ a x : ℝ} (hx : 0 < x) :
     (2 * x ^ ((2 : ℝ) - 1)) *
         (Real.exp (-(σ * x ^ 2)) *
@@ -90,8 +91,8 @@ lemma two_mul_heat_sq {σ a x : ℝ} (hx : 0 < x) :
     _ = 2 * (Real.exp (-(σ * x ^ 2 + a ^ 2 / (4 * x ^ 2))) / x ^ 2) := by
           rw [← div_eq_mul_inv]
 
-/-- `∫₀^∞ x^{-2} exp(-(β² x² + γ²/x²)) dx = √π/(2γ) exp(-2βγ)` for `β, γ > 0`.
-Synopsis 5.15; `GAPS.md` entry 5.13. -/
+/-- `∫₀^∞ x^{-2} exp(-(β² x² + γ²/x²)) dx = √π/(2γ) exp(-2βγ)` for `β, γ > 0`. GAPS 5.13,
+Synopsis 5.15. -/
 lemma integral_exp_div_sq_Ioi {β γ : ℝ} (hβ : 0 < β) (hγ : 0 < γ) :
     ∫ x in Ioi (0 : ℝ), Real.exp (-(β ^ 2 * x ^ 2 + γ ^ 2 / x ^ 2)) / x ^ 2 =
       Real.sqrt π / (2 * γ) * Real.exp (-(2 * β * γ)) := by
@@ -107,9 +108,8 @@ lemma integral_exp_div_sq_Ioi {β γ : ℝ} (hβ : 0 < β) (hγ : 0 < γ) :
     _ = (γ / β) * (Real.sqrt π / (2 * γ) * Real.exp (-(2 * β * γ))) := by
           field_simp
 
-/-- For `σ > 0` and `a > 0`,
-`∫₀^∞ exp(-σ t) t^{-3/2} exp(-a²/(4t)) dt = 2 √π / a · exp(-a √σ)`.
-Synopsis 5.15; `GAPS.md` entry 5.13. -/
+/-- For `σ > 0` and `a > 0`, `∫₀^∞ exp(-σ t) t^{-3/2} exp(-a²/(4t)) dt = 2 √π / a · exp(-a √σ)`.
+GAPS 5.13, Synopsis 5.15. -/
 lemma integral_exp_mul_rpow_neg_three_half {σ a : ℝ} (hσ : 0 < σ) (ha : 0 < a) :
     ∫ t in Ioi (0 : ℝ), Real.exp (-(σ * t)) *
         (t ^ (-(3 / 2 : ℝ)) * Real.exp (-(a ^ 2 / (4 * t)))) =
@@ -139,8 +139,7 @@ lemma integral_exp_mul_rpow_neg_three_half {σ a : ℝ} (hσ : 0 < σ) (ha : 0 <
         = (2 * (Real.sqrt π / (2 * (a / 2)))) * Real.exp (-(a * Real.sqrt σ)) := by ring
     _ = (2 * Real.sqrt π / a) * Real.exp (-(a * Real.sqrt σ)) := by rw [hcoef]
 
-/-- `t^{-3/2} exp(-a²/(4t))` is bounded by a multiple of `t^{-1/2}`. Synopsis 5.15;
-`GAPS.md` entry 5.13. -/
+/-- `t^{-3/2} exp(-a²/(4t))` is bounded by a multiple of `t^{-1/2}`. GAPS 5.13, Synopsis 5.15. -/
 lemma heat_rpow_le {a t : ℝ} (ha : 0 < a) (ht : 0 < t) :
     t ^ (-(3 / 2 : ℝ)) * Real.exp (-(a ^ 2 / (4 * t))) ≤
       (4 / (a ^ 2 * Real.exp 1)) * t ^ (-(1 / 2 : ℝ)) := by
@@ -164,63 +163,13 @@ lemma heat_rpow_le {a t : ℝ} (ha : 0 < a) (ht : 0 < t) :
   field_simp
   exact le_rfl
 
-/-- The heat kernel is continuous on `(0, ∞)`. Synopsis 5.15; `GAPS.md` entry 5.13. -/
-lemma continuousOn_heatKernel {a : ℝ} :
-    ContinuousOn (fun t : ℝ ↦ a / (2 * Real.sqrt π) * t ^ (-(3 / 2 : ℝ)) *
-      Real.exp (-(a ^ 2 / (4 * t)))) (Ioi 0) := by
-  have ht : ContinuousOn (fun t : ℝ ↦ t) (Ioi 0) := continuousOn_id
-  have hr : ContinuousOn (fun t : ℝ ↦ t ^ (-(3 / 2 : ℝ))) (Ioi 0) :=
-    ht.rpow_const fun t ht ↦ Or.inl ht.ne'
-  have hdiv : ContinuousOn (fun t : ℝ ↦ a ^ 2 / (4 * t)) (Ioi 0) :=
-    continuousOn_const.div (continuousOn_const.mul ht)
-      fun t ht ↦ mul_ne_zero (by norm_num) ht.ne'
-  exact (continuousOn_const.mul hr).mul (Real.continuous_exp.comp_continuousOn hdiv.neg)
-
-/-- Derivative bound for the heat-kernel Laplace integrand. Synopsis 5.15; `GAPS.md` entry 5.13. -/
-lemma norm_heat_param_le {a ε zre t : ℝ} (ha : 0 < a) (ht : 0 < t) (hε : ε ≤ zre) :
-    t * Real.exp (-(zre * t)) *
-        ‖((a / (2 * Real.sqrt π) * t ^ (-(3 / 2 : ℝ)) *
-            Real.exp (-(a ^ 2 / (4 * t))) : ℝ) : ℂ)‖ ≤
-      (a / (2 * Real.sqrt π) * (4 / (a ^ 2 * Real.exp 1))) *
-        (t ^ (1 / 2 : ℝ) * Real.exp (-(ε * t))) := by
-  set C : ℝ := a / (2 * Real.sqrt π) * (4 / (a ^ 2 * Real.exp 1))
-  have h1 : Real.exp (-(zre * t)) ≤ Real.exp (-(ε * t)) :=
-    Real.exp_le_exp.2 (neg_le_neg (mul_le_mul_of_nonneg_right hε ht.le))
-  have hp : 0 ≤ a / (2 * Real.sqrt π) :=
-    div_nonneg ha.le (mul_nonneg (by norm_num) (Real.sqrt_nonneg _))
-  have hnn : 0 ≤ a / (2 * Real.sqrt π) * t ^ (-(3 / 2 : ℝ)) *
-      Real.exp (-(a ^ 2 / (4 * t))) :=
-    mul_nonneg (mul_nonneg hp (Real.rpow_nonneg ht.le _)) (Real.exp_nonneg _)
-  rw [norm_real, Real.norm_of_nonneg hnn]
-  have htpow : t * t ^ (-(1 / 2 : ℝ)) = t ^ (1 / 2 : ℝ) := by
-    have h := (Real.rpow_add ht (1 : ℝ) (-(1 / 2 : ℝ))).symm
-    rw [Real.rpow_one] at h
-    rw [h, show (1 : ℝ) + -(1 / 2) = 1 / 2 by norm_num]
-  have hψ : a / (2 * Real.sqrt π) * t ^ (-(3 / 2 : ℝ)) *
-      Real.exp (-(a ^ 2 / (4 * t))) ≤ C * t ^ (-(1 / 2 : ℝ)) := by
-    calc
-      a / (2 * Real.sqrt π) * t ^ (-(3 / 2 : ℝ)) * Real.exp (-(a ^ 2 / (4 * t)))
-          = a / (2 * Real.sqrt π) *
-              (t ^ (-(3 / 2 : ℝ)) * Real.exp (-(a ^ 2 / (4 * t)))) := by ring
-      _ ≤ a / (2 * Real.sqrt π) *
-            ((4 / (a ^ 2 * Real.exp 1)) * t ^ (-(1 / 2 : ℝ))) :=
-          mul_le_mul_of_nonneg_left (heat_rpow_le ha ht) hp
-      _ = C * t ^ (-(1 / 2 : ℝ)) := by ring
-  refine (mul_le_mul (mul_le_mul_of_nonneg_left h1 ht.le) hψ hnn
-    (mul_nonneg ht.le (Real.exp_nonneg _))).trans_eq ?_
-  calc
-    t * Real.exp (-(ε * t)) * (C * t ^ (-(1 / 2 : ℝ)))
-        = C * (t * t ^ (-(1 / 2 : ℝ))) * Real.exp (-(ε * t)) := by ring
-    _ = C * (t ^ (1 / 2 : ℝ) * Real.exp (-(ε * t))) := by rw [htpow]; ring
-
-/-- The heat kernel is Laplace-integrable for `re s > 0`. Synopsis 5.15; `GAPS.md` entry 5.13. -/
+/-- The heat kernel is Laplace-integrable for `re s > 0`. GAPS 5.13, Synopsis 5.15. -/
 lemma laplaceIntegrable_heatKernel {a : ℝ} (ha : 0 < a) {s : ℂ} (hs : 0 < s.re) :
-    LaplaceIntegrable (fun t : ℝ ↦
-      ((a / (2 * Real.sqrt π) * t ^ (-(3 / 2 : ℝ)) *
-        Real.exp (-(a ^ 2 / (4 * t))) : ℝ) : ℂ)) s := by
+    LaplaceIntegrable (fun t : ℝ ↦ (heatKernel a t : ℂ)) s := by
   rw [laplaceIntegrable_iff_integrableOn_norm]
   refine ⟨(Complex.continuous_ofReal.comp_continuousOn
-    (continuousOn_heatKernel (a := a))).aestronglyMeasurable measurableSet_Ioi, ?_⟩
+    (continuousOn_heatKernel a)).aestronglyMeasurable measurableSet_Ioi, ?_⟩
+  simp only [heatKernel_def]
   set C : ℝ := a / (2 * Real.sqrt π) * (4 / (a ^ 2 * Real.exp 1))
   have hC : 0 ≤ C := by
     have hp : 0 ≤ a / (2 * Real.sqrt π) :=
@@ -235,7 +184,7 @@ lemma laplaceIntegrable_heatKernel {a : ℝ} (ha : 0 < a) {s : ℂ} (hs : 0 < s.
   have hexp : ContinuousOn (fun t : ℝ ↦ Real.exp (-(s.re * t))) (Ioi 0) :=
     Real.continuous_exp.comp_continuousOn (continuousOn_const.mul continuousOn_id).neg
   have hcont := hexp.mul ((Complex.continuous_ofReal.comp_continuousOn
-    (continuousOn_heatKernel (a := a))).norm)
+    (continuousOn_heatKernel a)).norm)
   refine Integrable.mono' hdom (hcont.aestronglyMeasurable measurableSet_Ioi) ?_
   filter_upwards [ae_restrict_mem measurableSet_Ioi] with t (ht : 0 < t)
   have hp : 0 ≤ a / (2 * Real.sqrt π) :=
@@ -259,13 +208,11 @@ lemma laplaceIntegrable_heatKernel {a : ℝ} (ha : 0 < a) {s : ℂ} (hs : 0 < s.
       C * (t ^ (-(1 / 2 : ℝ)) * Real.exp (-(s.re * t))) := by ring
   exact (mul_le_mul_of_nonneg_left hmid (Real.exp_nonneg _)).trans_eq heq
 
-/-- On the positive real axis the heat-kernel integral is `exp(-a √σ)`. Synopsis 5.15;
-`GAPS.md` entry 5.13. -/
+/-- On the positive real axis the heat-kernel integral is `exp(-a √σ)`. GAPS 5.13, Synopsis 5.15. -/
 lemma integral_cexp_heat_real {a σ : ℝ} (ha : 0 < a) (hσ : 0 < σ) :
-    ∫ t in Ioi (0 : ℝ), cexp (-((σ : ℂ) * t)) •
-        ((a / (2 * Real.sqrt π) * t ^ (-(3 / 2 : ℝ)) *
-          Real.exp (-(a ^ 2 / (4 * t))) : ℝ) : ℂ) =
+    ∫ t in Ioi (0 : ℝ), cexp (-((σ : ℂ) * t)) • (heatKernel a t : ℂ) =
       cexp (-((a : ℂ) * (σ : ℂ) ^ (1 / 2 : ℂ))) := by
+  simp only [heatKernel_def]
   set g : ℝ → ℝ := fun t ↦ Real.exp (-(σ * t)) *
     (a / (2 * Real.sqrt π) * t ^ (-(3 / 2 : ℝ)) * Real.exp (-(a ^ 2 / (4 * t))))
   have hfun : (fun t : ℝ ↦ cexp (-((σ : ℂ) * t)) •
@@ -300,88 +247,31 @@ lemma integral_cexp_heat_real {a σ : ℝ} (ha : 0 < a) (hσ : 0 < σ) :
   push_cast
   ring
 
-/-- `s ↦ e^{-a √s}` is holomorphic on `re s > 0`. Synopsis 5.15; `GAPS.md` entry 5.13. -/
+/-- `s ↦ e^{-a √s}` is holomorphic on `re s > 0`. GAPS 5.13, Synopsis 5.15. -/
 lemma differentiableOn_heat_rhs {a : ℝ} :
     DifferentiableOn ℂ (fun z : ℂ ↦ cexp (-((a : ℂ) * z ^ (1 / 2 : ℂ)))) {z | 0 < z.re} :=
   (differentiableOn_id.cpow_const fun _ hz ↦ Or.inl hz).const_mul (a : ℂ) |>.neg.cexp
 
-/-- The heat-kernel integral is holomorphic for `re z > 0`. Synopsis 5.15; `GAPS.md` entry 5.13. -/
-lemma differentiableOn_integral_heat {a : ℝ} (ha : 0 < a) :
-    DifferentiableOn ℂ (fun z : ℂ ↦ ∫ t in Ioi (0 : ℝ), cexp (-(z * t)) •
-        ((a / (2 * Real.sqrt π) * t ^ (-(3 / 2 : ℝ)) *
-          Real.exp (-(a ^ 2 / (4 * t))) : ℝ) : ℂ)) {z | 0 < z.re} := by
-  intro z₀ hz₀
-  have hz₀' : 0 < z₀.re := hz₀
-  set ε : ℝ := z₀.re / 2
-  have hε0 : 0 < ε := by positivity
-  set C : ℝ := a / (2 * Real.sqrt π) * (4 / (a ^ 2 * Real.exp 1))
-  set φ : ℝ → ℂ := fun t ↦
-    ((a / (2 * Real.sqrt π) * t ^ (-(3 / 2 : ℝ)) *
-      Real.exp (-(a ^ 2 / (4 * t))) : ℝ) : ℂ)
-  have hball : ∀ z ∈ Metric.ball z₀ ε, ε ≤ z.re := by
-    intro z hz
-    have hdist : ‖z - z₀‖ < ε := by rwa [mem_ball_iff_norm] at hz
-    have hre := (abs_re_le_norm (z - z₀)).trans_lt hdist
-    have habs := abs_lt.mp hre
-    have hlt : ε < z.re := by
-      dsimp [ε] at habs ⊢
-      linarith
-    exact hlt.le
-  have hφm : AEStronglyMeasurable φ (volume.restrict (Ioi 0)) :=
-    (Complex.continuous_ofReal.comp_continuousOn continuousOn_heatKernel).aestronglyMeasurable
-      measurableSet_Ioi
-  have hmeas : ∀ z : ℂ, AEStronglyMeasurable (fun t : ℝ ↦ cexp (-(z * t)) • φ t)
-      (volume.restrict (Ioi 0)) := fun z ↦ (aestronglyMeasurable_cexp_smul_iff z).2 hφm
-  have hbd : IntegrableOn (fun t : ℝ ↦ C * (t ^ (1 / 2 : ℝ) * Real.exp (-(ε * t))))
-      (Ioi 0) := by
-    have h := integrableOn_rpow_mul_exp_neg_mul_rpow (s := (1 / 2 : ℝ)) (p := 1)
-      (by norm_num) one_pos hε0
-    refine IntegrableOn.congr_fun (h.const_mul C) (fun _ _ ↦ ?_) measurableSet_Ioi
-    rw [Real.rpow_one, neg_mul_eq_neg_mul]
-  have hint : IntegrableOn (fun t : ℝ ↦ cexp (-(z₀ * t)) • φ t) (Ioi 0) :=
-    laplaceIntegrable_heatKernel ha hz₀'
-  have hcont : Continuous fun t : ℝ ↦ (-(t : ℂ) * cexp (-(z₀ * t))) :=
-    (Complex.continuous_ofReal.neg.comp continuous_id).mul
-      (Complex.continuous_exp.comp ((continuous_const.mul Complex.continuous_ofReal).neg))
-  have hd := hasDerivAt_integral_of_dominated_loc_of_deriv_le
-    (F := fun z : ℂ ↦ fun t : ℝ ↦ cexp (-(z * t)) • φ t)
-    (F' := fun z : ℂ ↦ fun t : ℝ ↦ (-(t : ℂ) * cexp (-(z * t))) • φ t)
-    (bound := fun t : ℝ ↦ C * (t ^ (1 / 2 : ℝ) * Real.exp (-(ε * t))))
-    (Metric.ball_mem_nhds z₀ hε0) (Eventually.of_forall hmeas) hint
-    (hcont.aestronglyMeasurable.smul hφm) ?_ hbd ?_
-  · exact hd.2.differentiableAt.differentiableWithinAt
-  · filter_upwards [ae_restrict_mem measurableSet_Ioi] with t (ht : 0 < t) z hz
-    rw [norm_smul, norm_mul, norm_neg, norm_real, Real.norm_of_nonneg ht.le, norm_cexp_neg_mul]
-    exact norm_heat_param_le ha ht (hball z hz)
-  · refine Eventually.of_forall fun t z _ ↦ ?_
-    have hderiv := ((hasDerivAt_id z).mul_const (t : ℂ)).neg.cexp
-    simp only [id, one_mul, Pi.neg_apply] at hderiv
-    convert hderiv.smul_const (φ t) using 2
-    ring
-
-/-- The heat-kernel integral equals `e^{-a √s}` for `re s > 0`. Synopsis 5.15;
-`GAPS.md` entry 5.13. -/
+/-- The heat-kernel integral equals `e^{-a √s}` for `re s > 0`. GAPS 5.13, Synopsis 5.15. -/
 lemma integral_heatKernel_eq {a : ℝ} (ha : 0 < a) {s : ℂ} (hs : 0 < s.re) :
-    ∫ t in Ioi (0 : ℝ), cexp (-(s * t)) •
-        ((a / (2 * Real.sqrt π) * t ^ (-(3 / 2 : ℝ)) *
-          Real.exp (-(a ^ 2 / (4 * t))) : ℝ) : ℂ) =
-      cexp (-((a : ℂ) * s ^ (1 / 2 : ℂ))) := by
-  exact eqOn_rightHalfPlane_of_ofReal_pos_eq (differentiableOn_integral_heat ha)
+    ∫ t in Ioi (0 : ℝ), cexp (-(s * t)) • (heatKernel a t : ℂ) =
+      cexp (-((a : ℂ) * s ^ (1 / 2 : ℂ))) :=
+  eqOn_rightHalfPlane_of_ofReal_pos_eq
+    (differentiableOn_integral_cexp_smul_of_laplaceIntegrable fun x hx ↦
+      laplaceIntegrable_heatKernel ha (by simpa using hx))
     (differentiableOn_heat_rhs (a := a)) (fun _ hx ↦ integral_cexp_heat_real ha hx) hs
 
-/-- **The heat-kernel (Lévy) pair** (Doetsch, table, p. 320, no. 49): for `a > 0` and `re s > 0`,
-the Laplace transform of `ψ_a(t) = a/(2√π) t^{-3/2} e^{-a²/(4t)}` is `e^{-a√s}`, principal root.
-Synopsis 5.15. GAPS 5.13. -/
+/-- **The heat-kernel (Lévy) pair**: for `a > 0` and `re s > 0`, the Laplace transform of
+`ψ_a(t) = a/(2√π) t^{-3/2} e^{-a²/(4t)}` is `e^{-a√s}`, principal root. GAPS 5.13, Synopsis 5.15;
+Doetsch, table, p. 320, no. 49. -/
 theorem hasLaplace_heatKernel {a : ℝ} (ha : 0 < a) {s : ℂ} (hs : 0 < s.re) :
-    HasLaplace (fun t : ℝ ↦
-      ((a / (2 * Real.sqrt π) * t ^ (-(3 / 2 : ℝ)) * Real.exp (-(a ^ 2 / (4 * t))) : ℝ) : ℂ))
-      s (cexp (-(a * s ^ (1 / 2 : ℂ)))) := by
+    HasLaplace (fun t : ℝ ↦ (heatKernel a t : ℂ)) s (cexp (-(a * s ^ (1 / 2 : ℂ)))) := by
   have hL := laplaceIntegrable_heatKernel ha hs
   have h := hL.hasLaplace
   rwa [integral_heatKernel_eq ha hs] at h
 
 /-- (Doetsch, table, p. 320, no. 50): for `a ≥ 0` and `re s > 0`,
-`𝓛 [(πt)^{-1/2} e^{-a²/(4t)}] (s) = e^{-a√s} / √s`, principal roots. Synopsis 5.15. GAPS 5.13. -/
+`𝓛 [(πt)^{-1/2} e^{-a²/(4t)}] (s) = e^{-a√s} / √s`, principal roots. GAPS 5.13, Synopsis 5.15. -/
 theorem hasLaplace_rpow_neg_half_mul_exp {a : ℝ} (ha : 0 ≤ a) {s : ℂ} (hs : 0 < s.re) :
     HasLaplace (fun t : ℝ ↦ (((π * t) ^ (-(1 / 2 : ℝ)) * Real.exp (-(a ^ 2 / (4 * t))) : ℝ) : ℂ))
       s (cexp (-(a * s ^ (1 / 2 : ℂ))) / s ^ (1 / 2 : ℂ)) := by
@@ -389,7 +279,7 @@ theorem hasLaplace_rpow_neg_half_mul_exp {a : ℝ} (ha : 0 ≤ a) {s : ℂ} (hs 
   have h := hL.hasLaplace
   rwa [integral_halfKernel_eq ha hs] at h
 
-/-- Derivative of `b ↦ erfc(b / (2 √t))`. Synopsis 5.15; `GAPS.md` entry 5.13. -/
+/-- Derivative of `b ↦ erfc(b / (2 √t))`. GAPS 5.13, Synopsis 5.15. -/
 lemma hasDerivAt_erfc_div_sqrt {t b : ℝ} (ht : 0 < t) :
     HasDerivAt (fun b : ℝ ↦ TauCeti.Real.erfc (b / (2 * Real.sqrt t)))
       (-((π * t) ^ (-(1 / 2 : ℝ)) * Real.exp (-(b ^ 2 / (4 * t))))) b := by
@@ -424,8 +314,7 @@ lemma hasDerivAt_erfc_div_sqrt {t b : ℝ} (ht : 0 < t) :
     ring
   exact hchain.congr_deriv heq
 
-/-- `erfc(a / (2 √t)) = 1 - ∫_0^a (π t)^{-1/2} exp(-b²/(4t)) db`. Synopsis 5.15;
-`GAPS.md` entry 5.13. -/
+/-- `erfc(a / (2 √t)) = 1 - ∫_0^a (π t)^{-1/2} exp(-b²/(4t)) db`. GAPS 5.13, Synopsis 5.15. -/
 lemma erfc_eq_one_sub_integral {a t : ℝ} (ht : 0 < t) :
     TauCeti.Real.erfc (a / (2 * Real.sqrt t)) =
       1 - ∫ b in (0 : ℝ)..a, (π * t) ^ (-(1 / 2 : ℝ)) *
@@ -443,9 +332,8 @@ lemma erfc_eq_one_sub_integral {a t : ℝ} (ht : 0 < t) :
   rw [← hftc]
   ring
 
-/-- For `a ≥ 0` and `t > 0`, `erfc(a / (2 √t))` lies in `[0, 1]`. Synopsis 5.15;
-`GAPS.md` entry 5.13. -/
-lemma erfc_div_sqrt_mem_Icc {a t : ℝ} (ha : 0 ≤ a) (_ht : 0 < t) :
+/-- For `a ≥ 0` and `t > 0`, `erfc(a / (2 √t))` lies in `[0, 1]`. GAPS 5.13, Synopsis 5.15. -/
+lemma erfc_div_sqrt_mem_Icc {a : ℝ} (ha : 0 ≤ a) (t : ℝ) :
     TauCeti.Real.erfc (a / (2 * Real.sqrt t)) ∈ Icc (0 : ℝ) 1 := by
   have hx : 0 ≤ a / (2 * Real.sqrt t) :=
     div_nonneg ha (mul_nonneg (by norm_num) (Real.sqrt_nonneg _))
@@ -453,7 +341,7 @@ lemma erfc_div_sqrt_mem_Icc {a t : ℝ} (ha : 0 ≤ a) (_ht : 0 < t) :
   rw [TauCeti.Real.erfc_def]
   exact sub_le_self 1 (TauCeti.Real.erf_nonneg hx)
 
-/-- `t ↦ erfc(a / (2 √t))` is continuous on `(0, ∞)`. Synopsis 5.15; `GAPS.md` entry 5.13. -/
+/-- `t ↦ erfc(a / (2 √t))` is continuous on `(0, ∞)`. GAPS 5.13, Synopsis 5.15. -/
 lemma continuousOn_erfc_div_sqrt {a : ℝ} :
     ContinuousOn (fun t : ℝ ↦ TauCeti.Real.erfc (a / (2 * Real.sqrt t))) (Ioi 0) := by
   have ht : ContinuousOn (fun t : ℝ ↦ t) (Ioi 0) := continuousOn_id
@@ -462,8 +350,7 @@ lemma continuousOn_erfc_div_sqrt {a : ℝ} :
       fun t ht ↦ mul_ne_zero (by norm_num) (Real.sqrt_pos.2 ht).ne'
   exact TauCeti.Real.continuous_erfc.comp_continuousOn hdiv
 
-/-- `erfc(a / (2 √t))` is Laplace-integrable for `re s > 0`. Synopsis 5.15; `GAPS.md`
-entry 5.13. -/
+/-- `erfc(a / (2 √t))` is Laplace-integrable for `re s > 0`. GAPS 5.13, Synopsis 5.15. -/
 lemma laplaceIntegrable_erfc {a : ℝ} (ha : 0 ≤ a) {s : ℂ} (hs : 0 < s.re) :
     LaplaceIntegrable (fun t : ℝ ↦ (TauCeti.Real.erfc (a / (2 * Real.sqrt t)) : ℂ)) s := by
   rw [laplaceIntegrable_iff_integrableOn_norm]
@@ -476,12 +363,12 @@ lemma laplaceIntegrable_erfc {a : ℝ} (ha : 0 ≤ a) {s : ℂ} (hs : 0 < s.re) 
   refine Integrable.mono' (exp_neg_integrableOn_Ioi 0 hs)
     (hcont.aestronglyMeasurable measurableSet_Ioi) ?_
   filter_upwards [ae_restrict_mem measurableSet_Ioi] with t ht
-  have hmem := erfc_div_sqrt_mem_Icc ha ht
+  have hmem := erfc_div_sqrt_mem_Icc ha t
   rw [Real.norm_of_nonneg (mul_nonneg (Real.exp_nonneg _) (norm_nonneg _)), norm_real,
     Real.norm_of_nonneg hmem.1, neg_mul_eq_neg_mul]
   exact mul_le_of_le_one_right (Real.exp_nonneg _) hmem.2
 
-/-- `∫₀^∞ e^{-s t} dt = 1 / s` for `re s > 0`. Synopsis 5.15; `GAPS.md` entry 5.13. -/
+/-- `∫₀^∞ e^{-s t} dt = 1 / s` for `re s > 0`. GAPS 5.13, Synopsis 5.15. -/
 lemma integral_cexp_one {s : ℂ} (hs : 0 < s.re) :
     ∫ t in Ioi (0 : ℝ), cexp (-(s * t)) • (1 : ℂ) = s⁻¹ := by
   have hL : LaplaceIntegrable (fun _ : ℝ ↦ (1 : ℂ)) s := by
@@ -490,8 +377,8 @@ lemma integral_cexp_one {s : ℂ} (hs : 0 < s.re) :
     simpa [norm_one] using exp_neg_integrableOn_Ioi (0 : ℝ) hs
   rw [← hL.laplace_eq_integral, (hasLaplace_one hs).laplace_eq]
 
-/-- `∫_0^a exp(-b √s) / √s db = (1 - exp(-a √s)) / s`. Synopsis 5.15; `GAPS.md` entry 5.13. -/
-lemma integral_cexp_neg_sqrt {a : ℝ} (_ha : 0 ≤ a) {s : ℂ} (hs : 0 < s.re) :
+/-- `∫_0^a exp(-b √s) / √s db = (1 - exp(-a √s)) / s`. GAPS 5.13, Synopsis 5.15. -/
+lemma integral_cexp_neg_sqrt (a : ℝ) {s : ℂ} (hs : 0 < s.re) :
     ∫ b in (0 : ℝ)..a, cexp (-((b : ℂ) * s ^ (1 / 2 : ℂ))) / s ^ (1 / 2 : ℂ) =
       (1 - cexp (-((a : ℂ) * s ^ (1 / 2 : ℂ)))) / s := by
   set β : ℂ := s ^ (1 / 2 : ℂ)
@@ -522,7 +409,7 @@ lemma integral_cexp_neg_sqrt {a : ℝ} (_ha : 0 ≤ a) {s : ℂ} (hs : 0 < s.re)
   field_simp [hβ]
   ring
 
-/-- The half-kernel integrand is continuous for `t > 0`. Synopsis 5.15; `GAPS.md` entry 5.13. -/
+/-- The half-kernel integrand is continuous for `t > 0`. GAPS 5.13, Synopsis 5.15. -/
 lemma continuousOn_cexp_halfKernel_prod {s : ℂ} :
     ContinuousOn (fun p : ℝ × ℝ ↦ cexp (-(s * p.2)) *
       (((π * p.2) ^ (-(1 / 2 : ℝ)) *
@@ -541,7 +428,7 @@ lemma continuousOn_cexp_halfKernel_prod {s : ℂ} :
   exact hcexp.mul (Complex.continuous_ofReal.comp_continuousOn hreal)
 
 /-- Norm bound for the half-kernel Laplace integrand, uniform in the Gaussian parameter.
-Synopsis 5.15; `GAPS.md` entry 5.13. -/
+GAPS 5.13, Synopsis 5.15. -/
 lemma norm_cexp_halfKernel_le {b t : ℝ} (ht : 0 < t) (s : ℂ) :
     ‖cexp (-(s * t)) * (((π * t) ^ (-(1 / 2 : ℝ)) *
       Real.exp (-(b ^ 2 / (4 * t))) : ℝ) : ℂ)‖ ≤
@@ -551,9 +438,8 @@ lemma norm_cexp_halfKernel_le {b t : ℝ} (ht : 0 < t) (s : ℂ) :
     (Real.exp_nonneg _)).trans_eq ?_
   ring
 
-/-- The half-kernel integrand is integrable on `(0, a) × (0, ∞)`. Synopsis 5.15;
-`GAPS.md` entry 5.13. -/
-lemma integrable_cexp_halfKernel_uncurry {a : ℝ} (_ha : 0 ≤ a) {s : ℂ} (hs : 0 < s.re) :
+/-- The half-kernel integrand is integrable on `(0, a) × (0, ∞)`. GAPS 5.13, Synopsis 5.15. -/
+lemma integrable_cexp_halfKernel_uncurry (a : ℝ) {s : ℂ} (hs : 0 < s.re) :
     Integrable (Function.uncurry fun b t : ℝ ↦ cexp (-(s * t)) *
       (((π * t) ^ (-(1 / 2 : ℝ)) * Real.exp (-(b ^ 2 / (4 * t))) : ℝ) : ℂ))
       ((volume.restrict (uIoc 0 a)).prod (volume.restrict (Ioi 0))) := by
@@ -592,7 +478,7 @@ lemma integrable_cexp_halfKernel_uncurry {a : ℝ} (_ha : 0 ≤ a) {s : ℂ} (hs
   filter_upwards [htpos] with p ht
   simpa [f, dom, Function.uncurry] using norm_cexp_halfKernel_le ht s
 
-/-- Integrating the half kernel in its Gaussian parameter. Synopsis 5.15; `GAPS.md` entry 5.13. -/
+/-- Integrating the half kernel in its Gaussian parameter. GAPS 5.13, Synopsis 5.15. -/
 lemma integral_cexp_sub_kernel {a : ℝ} (ha : 0 ≤ a) {s : ℂ} (hs : 0 < s.re) :
     ∫ t in Ioi (0 : ℝ), cexp (-(s * t)) * ((∫ b in (0 : ℝ)..a,
       (π * t) ^ (-(1 / 2 : ℝ)) * Real.exp (-(b ^ 2 / (4 * t))) : ℝ) : ℂ) =
@@ -606,7 +492,7 @@ lemma integral_cexp_sub_kernel {a : ℝ} (ha : 0 ≤ a) {s : ℂ} (hs : 0 < s.re
     rw [← intervalIntegral.integral_ofReal, ← intervalIntegral.integral_const_mul]
   rw [setIntegral_congr_fun measurableSet_Ioi hpull]
   have hswap := intervalIntegral_integral_swap
-    (μ := volume.restrict (Ioi (0 : ℝ))) (integrable_cexp_halfKernel_uncurry ha hs)
+    (μ := volume.restrict (Ioi (0 : ℝ))) (integrable_cexp_halfKernel_uncurry a hs)
   rw [← hswap]
   have hinner : EqOn (fun b : ℝ ↦ ∫ t in Ioi (0 : ℝ), f b t)
       (fun b : ℝ ↦ cexp (-((b : ℂ) * s ^ (1 / 2 : ℂ))) / s ^ (1 / 2 : ℂ)) (uIcc 0 a) := by
@@ -615,10 +501,9 @@ lemma integral_cexp_sub_kernel {a : ℝ} (ha : 0 ≤ a) {s : ℂ} (hs : 0 < s.re
       rw [uIcc, min_eq_left ha, max_eq_right ha] at hb
       exact (mem_Icc.mp hb).1
     simpa [f, smul_eq_mul] using integral_halfKernel_eq hb0 hs
-  rw [intervalIntegral.integral_congr hinner, integral_cexp_neg_sqrt ha hs]
+  rw [intervalIntegral.integral_congr hinner, integral_cexp_neg_sqrt a hs]
 
-/-- The Laplace integral of `erfc(a / (2 √t))` equals `e^{-a √s} / s`. Synopsis 5.15;
-`GAPS.md` entry 5.13. -/
+/-- The Laplace integral of `erfc(a / (2 √t))` equals `e^{-a √s} / s`. GAPS 5.13, Synopsis 5.15. -/
 lemma integral_erfc_eq {a : ℝ} (ha : 0 ≤ a) {s : ℂ} (hs : 0 < s.re) :
     ∫ t in Ioi (0 : ℝ), cexp (-(s * t)) •
         (TauCeti.Real.erfc (a / (2 * Real.sqrt t)) : ℂ) =
@@ -650,8 +535,9 @@ lemma integral_erfc_eq {a : ℝ} (ha : 0 ≤ a) {s : ℂ} (hs : 0 < s.re) :
     integral_cexp_one hs, integral_cexp_sub_kernel ha hs, inv_eq_one_div]
   ring
 
-/-- **The complementary error function** (Doetsch, table, p. 320, no. 53): for `a ≥ 0` and
-`re s > 0`, `𝓛 [erfc(a/(2√t))] (s) = e^{-a√s} / s`, principal root. Synopsis 5.15. GAPS 5.13. -/
+/-- **The complementary error function**: for `a ≥ 0` and `re s > 0`,
+`𝓛 [erfc(a/(2√t))] (s) = e^{-a√s} / s`, principal root. GAPS 5.13, Synopsis 5.15; Doetsch,
+table, p. 320, no. 53. -/
 theorem hasLaplace_erfc {a : ℝ} (ha : 0 ≤ a) {s : ℂ} (hs : 0 < s.re) :
     HasLaplace (fun t : ℝ ↦ (TauCeti.Real.erfc (a / (2 * Real.sqrt t)) : ℂ)) s
       (cexp (-(a * s ^ (1 / 2 : ℂ))) / s) := by

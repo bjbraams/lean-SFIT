@@ -39,9 +39,9 @@ namespace SFIT.Hankel
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
 
-/-- **Recurrence rule** (GAPS 10.5(ii); synopsis 10.5; Sneddon (5-2-3), p. 300): if the
-transforms of orders `ν ± 1` converge absolutely at `k > 0`, then
-`𝓗_{ν-1} f(k) + 𝓗_{ν+1} f(k) = (2ν/k) 𝓗_ν[r^{-1} f](k)`, also at `ν = 0`. -/
+/-- **Recurrence rule**: if the transforms of orders `ν ± 1` converge absolutely at `k > 0`, then
+`𝓗_{ν-1} f(k) + 𝓗_{ν+1} f(k) = (2ν/k) 𝓗_ν[r^{-1} f](k)`, also at `ν = 0`. GAPS 10.5(ii),
+Synopsis 10.5; Sneddon (5-2-3), p. 300. -/
 theorem hankelTransform_sub_one_add_hankelTransform_add_one (ν : ℂ) {f : ℝ → E} {k : ℝ}
     (hk : 0 < k)
     (h₁ : IntegrableOn (fun r : ℝ => ((r : ℂ) * besselJ (ν - 1) (k * r)) • f r) (Ioi 0))
@@ -59,11 +59,33 @@ theorem hankelTransform_sub_one_add_hankelTransform_add_one (ν : ℂ) {f : ℝ 
   rw [← mul_add, ← hrec]
   field_simp
 
-/-- **Derivative rule** (GAPS 10.5(iii); synopsis 10.5; Sneddon (5-4-2), p. 310,
-Debnath–Bhatta, Theorem 7.3.3, p. 348): let `ν ≠ 0`, `k > 0`, let `f` have derivative `f'` on
-`(0, ∞)`, let the transforms of `f'` (order `ν`) and of `f` (orders `ν ± 1`) converge
-absolutely, and let `r J_ν(kr) f(r) → 0` as `r → 0⁺` and as `r → ∞`. Then
-`𝓗_ν[f'](k) = (k/2ν)[(ν-1) 𝓗_{ν+1} f(k) - (ν+1) 𝓗_{ν-1} f(k)]`. -/
+/-- The derivative of `r J_ν(kr)` in terms of `J_{ν ± 1}`: for `ν ≠ 0`, `k > 0` and `r > 0`,
+`(r J_ν(kr))' = (k/2ν)[(1 + ν) r J_{ν-1}(kr) + (1 - ν) r J_{ν+1}(kr)]`. GAPS 10.5(iii),
+Synopsis 10.5; DLMF 10.6.1. -/
+private theorem hasDerivAt_ofReal_mul_besselJ_mul {ν : ℂ} (hν : ν ≠ 0) {k r : ℝ} (hk : 0 < k)
+    (hr : 0 < r) :
+    HasDerivAt (fun r : ℝ => (r : ℂ) * besselJ ν (k * r))
+      (k / (2 * ν) * ((1 + ν) * ((r : ℂ) * besselJ (ν - 1) (k * r)) +
+        (1 - ν) * ((r : ℂ) * besselJ (ν + 1) (k * r)))) r := by
+  have hJ := hasDerivAt_besselJ_mul ν hk hr
+  have hid : HasDerivAt (fun r : ℝ => (r : ℂ)) 1 r := (hasDerivAt_id (r : ℂ)).comp_ofReal
+  refine (hid.mul hJ).congr_deriv ?_
+  have hz := ofReal_mul_mem_slitPlane hk hr
+  have h2 := DLMF.Bessel.two_deriv_besselJ (ν := ν) hz
+  have hrec := DLMF.Bessel.besselJ_add_sub (ν := ν) (slitPlane_ne_zero hz)
+  have hr0 : (r : ℂ) ≠ 0 := ofReal_ne_zero.mpr (ne_of_gt hr)
+  have hk0 : (k : ℂ) ≠ 0 := ofReal_ne_zero.mpr hk.ne'
+  set Jm := besselJ (ν - 1) (k * r)
+  set Jp := besselJ (ν + 1) (k * r)
+  rw [show (k : ℂ) / (2 * ν) * ((1 + ν) * ((r : ℂ) * Jm) + (1 - ν) * ((r : ℂ) * Jp)) =
+    (k * r / (2 * ν)) * ((Jm + Jp) + ν * (Jm - Jp)) by ring, ← hrec, ← h2]
+  field_simp
+
+/-- **Derivative rule**: let `ν ≠ 0`, `k > 0`, let `f` have derivative `f'` on `(0, ∞)`, let the
+transforms of `f'` (order `ν`) and of `f` (orders `ν ± 1`) converge absolutely, and let
+`r J_ν(kr) f(r) → 0` as `r → 0⁺` and as `r → ∞`. Then
+`𝓗_ν[f'](k) = (k/2ν)[(ν-1) 𝓗_{ν+1} f(k) - (ν+1) 𝓗_{ν-1} f(k)]`. GAPS 10.5(iii), Synopsis 10.5;
+Sneddon (5-4-2), p. 310, Debnath–Bhatta, Theorem 7.3.3, p. 348. -/
 theorem hankelTransform_deriv [CompleteSpace E] {ν : ℂ} (hν : ν ≠ 0) {f f' : ℝ → E} {k : ℝ}
     (hk : 0 < k) (hf : ∀ r ∈ Ioi (0 : ℝ), HasDerivAt f (f' r) r)
     (h' : IntegrableOn (fun r : ℝ => ((r : ℂ) * besselJ ν (k * r)) • f' r) (Ioi 0))
@@ -75,26 +97,11 @@ theorem hankelTransform_deriv [CompleteSpace E] {ν : ℂ} (hν : ν ≠ 0) {f f
       (k / (2 * ν)) • ((ν - 1) • hankelTransform (ν + 1) f k -
         (ν + 1) • hankelTransform (ν - 1) f k) := by
   set c : ℂ := k / (2 * ν)
-  -- the derivative of `r J_ν(kr)` in terms of `J_{ν ± 1}`
   set D : ℝ → ℂ := fun r => c * ((1 + ν) * ((r : ℂ) * besselJ (ν - 1) (k * r)) +
     (1 - ν) * ((r : ℂ) * besselJ (ν + 1) (k * r)))
   have hD : ∀ r ∈ Ioi (0 : ℝ),
-      HasDerivAt (fun r : ℝ => (r : ℂ) * besselJ ν (k * r)) (D r) r := by
-    intro r hr
-    have hJ := hasDerivAt_besselJ_mul ν hk hr
-    have hid : HasDerivAt (fun r : ℝ => (r : ℂ)) 1 r := (hasDerivAt_id (r : ℂ)).comp_ofReal
-    refine (hid.mul hJ).congr_deriv ?_
-    have hz := ofReal_mul_mem_slitPlane hk hr
-    have h2 := DLMF.Bessel.two_deriv_besselJ (ν := ν) hz
-    have hrec := DLMF.Bessel.besselJ_add_sub (ν := ν) (slitPlane_ne_zero hz)
-    have hr0 : (r : ℂ) ≠ 0 := ofReal_ne_zero.mpr (ne_of_gt hr)
-    have hk0 : (k : ℂ) ≠ 0 := ofReal_ne_zero.mpr hk.ne'
-    set Jm := besselJ (ν - 1) (k * r)
-    set Jp := besselJ (ν + 1) (k * r)
-    simp only [D, c]
-    rw [show (k : ℂ) / (2 * ν) * ((1 + ν) * ((r : ℂ) * Jm) + (1 - ν) * ((r : ℂ) * Jp)) =
-      (k * r / (2 * ν)) * ((Jm + Jp) + ν * (Jm - Jp)) by ring, ← hrec, ← h2]
-    field_simp
+      HasDerivAt (fun r : ℝ => (r : ℂ) * besselJ ν (k * r)) (D r) r :=
+    fun r hr => hasDerivAt_ofReal_mul_besselJ_mul hν hk hr
   have hderiv : ∀ r ∈ Ioi (0 : ℝ), HasDerivAt (fun r : ℝ => ((r : ℂ) * besselJ ν (k * r)) • f r)
       (D r • f r + ((r : ℂ) * besselJ ν (k * r)) • f' r) r :=
     fun r hr => ((hD r hr).smul (hf r hr)).congr_deriv (add_comm _ _)
@@ -120,8 +127,8 @@ theorem hankelTransform_deriv [CompleteSpace E] {ν : ℂ} (hν : ν ≠ 0) {f f
   rw [hankelTransform_def, eq_neg_of_add_eq_zero_right hI, hDint]
   module
 
-/-- The derivative rule at order one (GAPS 10.5(iii); synopsis 10.5; Sneddon (5-4-2), p. 310):
-under the hypotheses of `hankelTransform_deriv`, `𝓗_1[f'](k) = -k 𝓗_0 f(k)`. -/
+/-- The derivative rule at order one: under the hypotheses of `hankelTransform_deriv`,
+`𝓗_1[f'](k) = -k 𝓗_0 f(k)`. GAPS 10.5(iii), Synopsis 10.5; Sneddon (5-4-2), p. 310. -/
 theorem hankelTransform_one_deriv [CompleteSpace E] {f f' : ℝ → E} {k : ℝ} (hk : 0 < k)
     (hf : ∀ r ∈ Ioi (0 : ℝ), HasDerivAt f (f' r) r)
     (h' : IntegrableOn (fun r : ℝ => ((r : ℂ) * besselJ 1 (k * r)) • f' r) (Ioi 0))
@@ -133,17 +140,16 @@ theorem hankelTransform_one_deriv [CompleteSpace E] {f f' : ℝ → E} {k : ℝ}
   have h₁' : IntegrableOn (fun r : ℝ => ((r : ℂ) * besselJ (1 - 1) (k * r)) • f r) (Ioi 0) := by
     simpa using h₁
   have h₂' : IntegrableOn (fun r : ℝ => ((r : ℂ) * besselJ (1 + 1) (k * r)) • f r) (Ioi 0) := by
-    norm_num; exact h₂
+    rwa [show (1 : ℂ) + 1 = 2 by norm_num]
   rw [hankelTransform_deriv one_ne_zero hk hf h' h₁' h₂' h0 hinf,
     show (1 : ℂ) - 1 = 0 by norm_num, show (1 : ℂ) + 1 = 2 by norm_num]
   module
 
-/-- **Transform of the Bessel operator** (GAPS 10.6; synopsis 10.6; Debnath–Bhatta,
-Theorem 7.3.4 and (7.3.10), p. 349; Davies, p. 231; Piessens (9.20), p. 9-3): let `k > 0`, let
-`f` be twice differentiable on `(0, ∞)`, let `𝓗_ν f(k)` and `𝓗_ν[Δ_ν f](k)` converge absolutely,
-with `Δ_ν f = f'' + r⁻¹ f' - ν² r⁻² f`, and let the boundary term
-`r [J_ν(kr) f'(r) - k J_ν'(kr) f(r)]` tend to `0` as `r → 0⁺` and as `r → ∞`. Then
-`𝓗_ν[Δ_ν f](k) = -k² 𝓗_ν f(k)`. -/
+/-- **Transform of the Bessel operator**: let `k > 0`, let `f` be twice differentiable on `(0, ∞)`,
+let `𝓗_ν f(k)` and `𝓗_ν[Δ_ν f](k)` converge absolutely, with `Δ_ν f = f'' + r⁻¹ f' - ν² r⁻² f`, and
+let the boundary term `r [J_ν(kr) f'(r) - k J_ν'(kr) f(r)]` tend to `0` as `r → 0⁺` and as `r → ∞`.
+Then `𝓗_ν[Δ_ν f](k) = -k² 𝓗_ν f(k)`. GAPS 10.6, Synopsis 10.6; Debnath–Bhatta, Theorem 7.3.4 and
+(7.3.10), p. 349; Davies, p. 231; Piessens (9.20), p. 9-3. -/
 theorem hankelTransform_besselOperator [CompleteSpace E] {ν : ℂ} {f f' f'' : ℝ → E} {k : ℝ}
     (hk : 0 < k) (hf : ∀ r ∈ Ioi (0 : ℝ), HasDerivAt f (f' r) r)
     (hf' : ∀ r ∈ Ioi (0 : ℝ), HasDerivAt f' (f'' r) r)
@@ -161,29 +167,8 @@ theorem hankelTransform_besselOperator [CompleteSpace E] {ν : ℂ} {f f' f'' : 
   set I₁ : ℝ → E := fun r => ((r : ℂ) * besselJ ν (k * r)) •
     (f'' r + (r : ℂ)⁻¹ • f' r - (ν ^ 2 / (r : ℂ) ^ 2) • f r)
   set I₂ : ℝ → E := fun r => ((r : ℂ) * besselJ ν (k * r)) • f r
-  have hW : ∀ r ∈ Ioi (0 : ℝ), HasDerivAt W (I₁ r + ((k : ℂ) ^ 2) • I₂ r) r := by
-    intro r hr
-    have hr0 : (r : ℂ) ≠ 0 := ofReal_ne_zero.mpr (ne_of_gt hr)
-    have hJ := hasDerivAt_besselJ_mul ν hk hr
-    have hG := hasDerivAt_mul_deriv_besselJ_mul ν hk hr
-    have hid : HasDerivAt (fun r : ℝ => (r : ℂ)) 1 r := (hasDerivAt_id (r : ℂ)).comp_ofReal
-    have h1 := ((hid.mul hJ).smul (hf' r hr)).sub (hG.smul (hf r hr))
-    have hWeq : W = fun r : ℝ => ((r : ℂ) * besselJ ν (k * r)) • f' r -
-        ((r : ℂ) * k * deriv (besselJ ν) (k * r)) • f r := by
-      funext r
-      simp only [W, smul_sub, smul_smul]
-      congr 2
-      ring
-    rw [hWeq]
-    refine h1.congr_deriv ?_
-    have e1 : (r : ℂ) * besselJ ν (k * r) * (r : ℂ)⁻¹ = besselJ ν (k * r) := by field_simp
-    have e2 : (r : ℂ) * besselJ ν (k * r) * (ν ^ 2 / (r : ℂ) ^ 2) =
-        (ν ^ 2 / r - k ^ 2 * r) * besselJ ν (k * r) + k ^ 2 * (r * besselJ ν (k * r)) := by
-      field_simp
-      ring
-    simp only [I₁, I₂, Pi.mul_apply, smul_add, smul_sub, smul_smul, one_mul]
-    rw [e1, e2]
-    module
+  have hW : ∀ r ∈ Ioi (0 : ℝ), HasDerivAt W (I₁ r + ((k : ℂ) ^ 2) • I₂ r) r := fun r hr =>
+    hasDerivAt_besselJ_wronskian ν hk hr (hf r hr) (hf' r hr)
   have hint : IntegrableOn (fun r => I₁ r + ((k : ℂ) ^ 2) • I₂ r) (Ioi 0) :=
     h₂.add (h₁.smul _)
   have hI := integral_Ioi_of_hasDerivAt_of_tendsto_nhdsGT hW hint h0 hinf

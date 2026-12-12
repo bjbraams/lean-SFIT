@@ -17,7 +17,7 @@ exponential nodes: `lin_c(e^k) = δ_{k0}` for integers `k`. The value at `x ≤ 
 `Real.log` returns `log |x|` and the power is a junk value) is never used.
 
 GAPS.md, Definitions needed for section 6; entry 6.16 (ii) (synopsis 6.16): BBMS,
-Definition 8.1, p. 217, and Lemma 12.2, p. 321.
+§12.1, p. 320, and Lemma 12.2, p. 321.
 
 ## Main results
 
@@ -31,8 +31,8 @@ open Real
 
 namespace SFIT.Mellin
 
-/-- The exponential-sampling kernel `lin_c(x) = x^{-c} sinc(π log x)` (BBMS, Definition 8.1,
-p. 217). Only its values on `(0, ∞)` are meaningful. GAPS and Synopsis 6.16. -/
+/-- The exponential-sampling kernel `lin_c(x) = x^{-c} sinc(π log x)`. Only its values on
+`(0, ∞)` are meaningful. GAPS 6.16, Synopsis 6.16; BBMS, §12.1, p. 320. -/
 @[expose]
 noncomputable def mellinSinc (c x : ℝ) : ℝ :=
   x ^ (-c) * Real.sinc (π * Real.log x)
@@ -42,13 +42,13 @@ GAPS 6.16(ii), Synopsis 6.16. -/
 theorem mellinSinc_def (c x : ℝ) : mellinSinc c x = x ^ (-c) * Real.sinc (π * Real.log x) :=
   rfl
 
-/-- `lin_c(1) = 1`. GAPS and Synopsis 6.16. -/
+/-- `lin_c(1) = 1`. GAPS 6.16, Synopsis 6.16. -/
 @[simp]
 theorem mellinSinc_one (c : ℝ) : mellinSinc c 1 = 1 := by
   simp [mellinSinc_def]
 
 /-- Interpolation at the exponential nodes: `lin_c(e^k) = δ_{k0}` for `k ∈ ℤ` (BBMS, Lemma 12.2,
-p. 321; GAPS and Synopsis 6.16 (ii), first claim). -/
+p. 321; GAPS 6.16 (ii), first claim, Synopsis 6.16). -/
 theorem mellinSinc_exp_intCast (c : ℝ) (k : ℤ) :
     mellinSinc c (Real.exp k) = if k = 0 then 1 else 0 := by
   split_ifs with hk
@@ -58,8 +58,8 @@ theorem mellinSinc_exp_intCast (c : ℝ) (k : ℤ) :
       mul_comm π, Real.sin_int_mul_pi]
     simp
 
-/-- On `(0, ∞)` the kernel is `x^{-c} sin(π log x) / (π log x)` away from `x = 1`.
-GAPS and Synopsis 6.16. -/
+/-- On `(0, ∞)` the kernel is `x^{-c} sin(π log x) / (π log x)` away from `x = 1`. GAPS 6.16,
+Synopsis 6.16. -/
 theorem mellinSinc_of_ne_one {c x : ℝ} (hx : 0 < x) (hx1 : x ≠ 1) :
     mellinSinc c x = x ^ (-c) * (Real.sin (π * Real.log x) / (π * Real.log x)) := by
   rw [mellinSinc_def, Real.sinc_of_ne_zero (mul_ne_zero pi_ne_zero

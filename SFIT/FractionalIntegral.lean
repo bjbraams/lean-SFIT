@@ -6,7 +6,10 @@ Authors: Bastiaan J Braams
 module -- shake: keep-all
 
 public import SFIT.FractionalIntegral.Basic
+public import SFIT.FractionalIntegral.Semigroup
 public import SFIT.FractionalIntegral.RiemannLiouville
+public import SFIT.FractionalIntegral.AbsolutelyContinuous
+public import SFIT.FractionalIntegral.Injectivity
 public import SFIT.FractionalIntegral.Abel
 public import SFIT.FractionalIntegral.Weyl
 public import SFIT.FractionalIntegral.WeylConvergence
@@ -18,7 +21,18 @@ public import SFIT.FractionalIntegral.AbelTransform
 # Abel integral equations and fractional integrals (GAPS and Synopsis section 13)
 
 Area umbrella: imports the foundational layer `SFIT.FractionalIntegral.Basic` and the
-theorem-layer files: Riemann–Liouville integrals and derivatives (13.1, 13.2), the Abel equation
-(13.6), the Weyl integral (13.4), Laplace and Mellin transforms (13.3, 13.5), the Erdélyi–Kober
-operators (13.9) and the Abel transform (13.10). Entry 13.11 is in `SFIT.Radon.Radial`.
+theorem-layer files:
+
+* `Semigroup`: power rule, `L¹` boundedness and the semigroup law (13.1, 13.2);
+* `RiemannLiouville`: further Riemann–Liouville results and derivatives (13.1, 13.2);
+* `AbsolutelyContinuous`: the fundamental theorem of calculus for complex absolutely continuous
+  functions;
+* `Injectivity`: uniqueness of solutions of `I^α_{a+} φ = f` (13.6);
+* `Abel`: the Abel integral equation and its explicit solution (13.6);
+* `Weyl`, `WeylConvergence`: the Weyl integral (13.4);
+* `LaplaceMellin`: Laplace and Mellin transforms of fractional integrals (13.3, 13.5);
+* `ErdelyiKober`: the Erdélyi–Kober operators (13.9);
+* `AbelTransform`: the Abel transform (13.10).
+
+Entry 13.11 is in `SFIT.Radon.Radial`.
 -/

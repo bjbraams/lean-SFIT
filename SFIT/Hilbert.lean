@@ -19,8 +19,9 @@ public import SFIT.Hilbert.Poles
 # The Hilbert transform (GAPS and Synopsis section 8)
 
 Area umbrella: imports the foundational layer `SFIT.Hilbert.Basic` and the theorem-layer files
-`SFIT.Hilbert.L2` (a.e. existence, the `L²` bridge), `SFIT.Hilbert.Lp` (the M. Riesz–Pichorides
-bound, weak type, endpoints), `SFIT.Hilbert.Poisson` (Poisson integrals), `SFIT.Hilbert.Algebra`
+`SFIT.Hilbert.Pointwise` (pointwise existence of the principal value), `SFIT.Hilbert.L2`
+(a.e. existence, the `L²` bridge), `SFIT.Hilbert.Lp` (the M. Riesz–Pichorides bound, weak
+type, endpoints), `SFIT.Hilbert.Poisson` (Poisson integrals), `SFIT.Hilbert.Algebra`
 (Titchmarsh, product identities, spectral theory), `SFIT.Hilbert.Cayley` (Cayley eigenfunctions),
 `SFIT.Hilbert.Poles` and `SFIT.Hilbert.Pairs` (principal values and symmetric truncations).
 -/

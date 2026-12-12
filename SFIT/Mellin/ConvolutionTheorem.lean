@@ -43,9 +43,9 @@ open Set MeasureTheory Complex
 
 namespace SFIT.Mellin
 
-/-- The Mellin transform of a product (GAPS entry 6.8 (iv); synopsis 6.8): if `f ∈ X_c`,
-`g ∈ X_{Re z - c}` and `τ ↦ 𝓜f(c + iτ)` is integrable, then `f g ∈ X_{Re z}` and
-`𝓜[f g](z) = (2π)⁻¹ ∫ 𝓜f(c + iτ) 𝓜g(z - c - iτ) dτ`. PK, (3.1.13), p. 83. -/
+/-- The Mellin transform of a product: if `f ∈ X_c`, `g ∈ X_{Re z - c}` and `τ ↦ 𝓜f(c + iτ)` is
+integrable, then `f g ∈ X_{Re z}` and `𝓜[f g](z) = (2π)⁻¹ ∫ 𝓜f(c + iτ) 𝓜g(z - c - iτ) dτ`. GAPS 6.8
+(iv), Synopsis 6.8; PK, (3.1.13), p. 83. -/
 theorem hasMellin_mul_eq_integral {f g : ℝ → ℂ} {c : ℝ} {z : ℂ}
     (hf : MellinConvergent f c) (hg : MellinConvergent g (z - c))
     (hF : VerticalIntegrable (mellin f) c) :
@@ -84,9 +84,9 @@ theorem hasMellin_mul_eq_integral {f g : ℝ → ℂ} {c : ℝ} {z : ℂ}
   simp only [H, μ, integral_const_mul, mellin, smul_eq_mul, ofReal_inv, ofReal_mul,
     ofReal_ofNat]
 
-/-- Pointwise inversion of a Mellin convolution (GAPS entry 6.8 (i), second claim; synopsis 6.8):
-if `f, g ∈ X_c` and `τ ↦ 𝓜f(c + iτ)` is integrable, then for every `x > 0`,
-`(f ⋆ g)(x) = (2π)⁻¹ ∫ 𝓜f(c + iτ) 𝓜g(c + iτ) x^{-c-iτ} dτ`. BBMS, Theorem 6.81, p. 177. -/
+/-- Pointwise inversion of a Mellin convolution: if `f, g ∈ X_c` and `τ ↦ 𝓜f(c + iτ)` is integrable,
+then for every `x > 0`, `(f ⋆ g)(x) = (2π)⁻¹ ∫ 𝓜f(c + iτ) 𝓜g(c + iτ) x^{-c-iτ} dτ`. GAPS 6.8 (i),
+second claim, Synopsis 6.8; BBMS, Theorem 6.81, p. 177. -/
 theorem mellinConvolution_eq_mellinInv {f g : ℝ → ℂ} {c x : ℝ} (hx : 0 < x)
     (hf : MellinConvergent f c) (hg : MellinConvergent g c)
     (hF : VerticalIntegrable (mellin f) c) :
@@ -108,9 +108,9 @@ theorem mellinConvolution_eq_mellinInv {f g : ℝ → ℂ} {c x : ℝ} (hx : 0 <
     apply integral_congr_ae
     exact Filter.Eventually.of_forall fun τ => mul_left_comm _ _ _
 
-/-- The Gamma example (GAPS entry 6.8 (ii); synopsis 6.8): for `Re α > 0` and `x > 0`,
-`∫₀^∞ t^{α-1} e^{-t-t/x} dt = Γ(α) (1 + 1/x)^{-α}`. BBMS, Example 6.82, p. 178; BMS,
-Appendix I, Example I.1, pp. 560–561. -/
+/-- The Gamma example: for `Re α > 0` and `x > 0`, `∫₀^∞ t^{α-1} e^{-t-t/x} dt = Γ(α) (1 +
+1/x)^{-α}`. GAPS 6.8 (ii), Synopsis 6.8; BBMS, Example 6.82, p. 178; BMS, Appendix I, Example I.1,
+pp. 560–561. -/
 theorem integral_cpow_mul_exp_neg_add_div {α : ℂ} (hα : 0 < α.re) {x : ℝ} (hx : 0 < x) :
     ∫ t in Ioi (0 : ℝ), (t : ℂ) ^ (α - 1) * cexp (-((t : ℂ) + t / x)) =
       Gamma α * (1 + 1 / (x : ℂ)) ^ (-α) := by
@@ -129,10 +129,9 @@ theorem integral_cpow_mul_exp_neg_add_div {α : ℂ} (hα : 0 < α.re) {x : ℝ}
   push_cast
   rfl
 
-/-- The scaled Parseval formula (GAPS entry 6.8 (v); synopsis 6.9): if `g ∈ X_c`, `f ∈ X_{1-c}`
-and `τ ↦ 𝓜f(1 - c + iτ)` is integrable, then for `λ, μ > 0`
-`∫₀^∞ f(λx) g(μx) dx = (2πi)⁻¹ ∫_{(1-c)} 𝓜f(s) 𝓜g(1-s) λ^{-s} μ^{s-1} ds`. PK, (3.1.14),
-p. 83. -/
+/-- The scaled Parseval formula: if `g ∈ X_c`, `f ∈ X_{1-c}` and `τ ↦ 𝓜f(1 - c + iτ)` is integrable,
+then for `λ, μ > 0` `∫₀^∞ f(λx) g(μx) dx = (2πi)⁻¹ ∫_{(1-c)} 𝓜f(s) 𝓜g(1-s) λ^{-s} μ^{s-1} ds`.
+GAPS 6.8 (v), Synopsis 6.9; PK, (3.1.14), p. 83. -/
 theorem integral_comp_mul_mul_comp_mul_eq {f g : ℝ → ℂ} {c l m : ℝ} (hl : 0 < l) (hm : 0 < m)
     (hf : MellinConvergent f (1 - c)) (hg : MellinConvergent g c)
     (hF : VerticalIntegrable (mellin f) (1 - c)) :

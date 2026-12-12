@@ -48,9 +48,9 @@ open Set MeasureTheory Complex
 
 namespace SFIT.Mellin
 
-/-- The Mellin–Barnes integral of the exponential (GAPS entry 7.3 (i); synopsis 7.3): for
-`c > 0` and `Re z > 0`, `e^{-z} = (2π)⁻¹ ∫ Γ(c + iτ) z^{-(c+iτ)} dτ`. PK, (3.3.1), p. 89.
-From lean-DLMF's `DLMF.Gamma.integral_Gamma_mul_cpow_neg`. -/
+/-- The Mellin–Barnes integral of the exponential: for `c > 0` and `Re z > 0`, `e^{-z} = (2π)⁻¹ ∫
+Γ(c + iτ) z^{-(c+iτ)} dτ`. PK, (3.3.1), p. 89. From lean-DLMF's
+`DLMF.Gamma.integral_Gamma_mul_cpow_neg`. GAPS 7.3 (i), Synopsis 7.3. -/
 theorem integral_Gamma_mul_cpow_neg {c : ℝ} (hc : 0 < c) {z : ℂ} (hz : 0 < z.re) :
     (2 * Real.pi)⁻¹ * ∫ τ : ℝ, Gamma (c + τ * I) * z ^ (-(c + τ * I)) = cexp (-z) := by
   rw [DLMF.Gamma.integral_Gamma_mul_cpow_neg hc hz]
@@ -58,10 +58,9 @@ theorem integral_Gamma_mul_cpow_neg {c : ℝ} (hc : 0 < c) {z : ℂ} (hz : 0 < z
   push_cast
   field_simp
 
-/-- The Mellin–Barnes beta integral for real argument (GAPS entry 7.3 (iii); synopsis 7.3):
-for `-Re a < c < Re b` and `x > 0`,
-`(2π)⁻¹ ∫ Γ(c + iτ + a) Γ(b - c - iτ) x^{-(c+iτ)} dτ = Γ(a+b) x^a (1+x)^{-a-b}`. PK, (3.3.6),
-p. 90. From lean-DLMF's `DLMF.Gamma.mellin_barnes_beta`. -/
+/-- The Mellin–Barnes beta integral for real argument: for `-Re a < c < Re b` and `x > 0`, `(2π)⁻¹ ∫
+Γ(c + iτ + a) Γ(b - c - iτ) x^{-(c+iτ)} dτ = Γ(a+b) x^a (1+x)^{-a-b}`. PK, (3.3.6), p. 90. From
+lean-DLMF's `DLMF.Gamma.mellin_barnes_beta`. GAPS 7.3 (iii), Synopsis 7.3. -/
 theorem integral_Gamma_add_mul_Gamma_sub_mul_rpow {a b : ℂ} {c : ℝ} (ha : -a.re < c)
     (hb : c < b.re) {x : ℝ} (hx : 0 < x) :
     (2 * Real.pi)⁻¹ * ∫ τ : ℝ, Gamma (c + τ * I + a) * Gamma (b - (c + τ * I)) *
@@ -72,20 +71,19 @@ theorem integral_Gamma_add_mul_Gamma_sub_mul_rpow {a b : ℂ} {c : ℝ} (ha : -a
   push_cast
   rw [cpow_neg, ← div_eq_mul_inv, ← h, one_div]
 
-/-- The Mellin–Barnes beta integral (GAPS entry 7.3 (iii); synopsis 7.3): for
-`-Re a < c < Re b` and `z` in the slit plane,
-`(2π)⁻¹ ∫ Γ(c + iτ + a) Γ(b - c - iτ) z^{-(c+iτ)} dτ = Γ(a+b) z^a (1+z)^{-a-b}`. PK, (3.3.6),
-p. 90. Extends `integral_Gamma_add_mul_Gamma_sub_mul_rpow` by analytic continuation in `z`. -/
+/-- The Mellin–Barnes beta integral: for `-Re a < c < Re b` and `z` in the slit plane, `(2π)⁻¹ ∫ Γ(c
++ iτ + a) Γ(b - c - iτ) z^{-(c+iτ)} dτ = Γ(a+b) z^a (1+z)^{-a-b}`. PK, (3.3.6), p. 90. Extends
+`integral_Gamma_add_mul_Gamma_sub_mul_rpow` by analytic continuation in `z`. GAPS 7.3 (iii),
+Synopsis 7.3. -/
 theorem integral_Gamma_add_mul_Gamma_sub_mul_cpow {a b : ℂ} {c : ℝ}
     (ha : -a.re < c) (hb : c < b.re) {z : ℂ} (hz : z ∈ slitPlane) :
     (2 * Real.pi)⁻¹ * ∫ τ : ℝ, Gamma (c + τ * I + a) * Gamma (b - (c + τ * I)) *
         z ^ (-(c + τ * I)) = Gamma (a + b) * z ^ a * (1 + z) ^ (-(a + b)) := by
   sorry
 
-/-- The Mellin–Barnes integral of `(1+z)^{-a}` (GAPS entry 7.3 (ii); synopsis 7.3): for
-`0 < c < Re a` and `z` in the slit plane,
-`Γ(a)(1+z)^{-a} = (2π)⁻¹ ∫ Γ(c + iτ) Γ(a - c - iτ) z^{-(c+iτ)} dτ`. PK, (3.3.5), p. 90. The
-case `0` of `integral_Gamma_add_mul_Gamma_sub_mul_cpow`. -/
+/-- The Mellin–Barnes integral of `(1+z)^{-a}`: for `0 < c < Re a` and `z` in the slit plane,
+`Γ(a)(1+z)^{-a} = (2π)⁻¹ ∫ Γ(c + iτ) Γ(a - c - iτ) z^{-(c+iτ)} dτ`. PK, (3.3.5), p. 90. The case `0`
+of `integral_Gamma_add_mul_Gamma_sub_mul_cpow`. GAPS 7.3 (ii), Synopsis 7.3. -/
 theorem integral_Gamma_mul_Gamma_sub_mul_cpow {a : ℂ} {c : ℝ} (hc : 0 < c) (ha : c < a.re)
     {z : ℂ} (hz : z ∈ slitPlane) :
     (2 * Real.pi)⁻¹ * ∫ τ : ℝ, Gamma (c + τ * I) * Gamma (a - (c + τ * I)) *
@@ -93,8 +91,8 @@ theorem integral_Gamma_mul_Gamma_sub_mul_cpow {a : ℂ} {c : ℝ} (hc : 0 < c) (
   have h := integral_Gamma_add_mul_Gamma_sub_mul_cpow (a := 0) (b := a) (by simpa using hc) ha hz
   simpa using h
 
-/-- The Mellin–Barnes integral of `(1+x)^{-a}` for real `x > 0` (GAPS entry 7.3 (ii); synopsis
-7.3), proved from the real beta integral. -/
+/-- The Mellin–Barnes integral of `(1+x)^{-a}` for real `x > 0`, proved from the real beta integral.
+GAPS 7.3 (ii), Synopsis 7.3. -/
 theorem integral_Gamma_mul_Gamma_sub_mul_rpow {a : ℂ} {c : ℝ} (hc : 0 < c) (ha : c < a.re)
     {x : ℝ} (hx : 0 < x) :
     (2 * Real.pi)⁻¹ * ∫ τ : ℝ, Gamma (c + τ * I) * Gamma (a - (c + τ * I)) *
@@ -102,10 +100,10 @@ theorem integral_Gamma_mul_Gamma_sub_mul_rpow {a : ℂ} {c : ℝ} (hc : 0 < c) (
   have h := integral_Gamma_add_mul_Gamma_sub_mul_rpow (a := 0) (b := a) (by simpa using hc) ha hx
   simpa using h
 
-/-- The Mellin–Barnes integral of the Macdonald function (GAPS entry 7.3 (iv); synopsis 7.3): for
-`c > max(-Re a, -Re b)` and `z` in the slit plane,
-`(2π)⁻¹ ∫ Γ(c + iτ + a) Γ(c + iτ + b) z^{-(c+iτ)} dτ = 2 z^{(a+b)/2} K_{a-b}(2 z^{1/2})`, with
-lean-DLMF's `DLMF.Bessel.besselK`. PK, (3.3.35), p. 97. -/
+/-- The Mellin–Barnes integral of the Macdonald function: for `c > max(-Re a, -Re b)` and `z` in the
+slit plane, `(2π)⁻¹ ∫ Γ(c + iτ + a) Γ(c + iτ + b) z^{-(c+iτ)} dτ = 2 z^{(a+b)/2} K_{a-b}(2
+z^{1/2})`, with lean-DLMF's `DLMF.Bessel.besselK`. GAPS 7.3 (iv), Synopsis 7.3; PK, (3.3.35),
+p. 97. -/
 theorem integral_Gamma_add_mul_Gamma_add_mul_cpow {a b : ℂ} {c : ℝ}
     (ha : -a.re < c) (hb : -b.re < c) {z : ℂ} (hz : z ∈ slitPlane) :
     (2 * Real.pi)⁻¹ * ∫ τ : ℝ, Gamma (c + τ * I + a) * Gamma (c + τ * I + b) *
@@ -113,13 +111,12 @@ theorem integral_Gamma_add_mul_Gamma_add_mul_cpow {a b : ℂ} {c : ℝ}
       2 * z ^ ((a + b) / 2) * DLMF.Bessel.besselK (a - b) (2 * z ^ (1 / 2 : ℂ)) := by
   sorry
 
-/-- **Barnes' first lemma** (GAPS entry 7.5 (i); synopsis 7.5): on every separating contour `C`
-for the left families `a, b` and the right families `c, d`, the integrand
-`Γ(a+s) Γ(b+s) Γ(c-s) Γ(d-s)` is integrable and
-`(2πi)⁻¹ ∫_C = Γ(a+c) Γ(a+d) Γ(b+c) Γ(b+d) / Γ(a+b+c+d)` (both sides `0` when `a+b+c+d` is a
-non-positive integer, by `x / 0 = 0`). The existence of `C` encodes that none of
-`a+c, a+d, b+c, b+d` is a non-positive integer. PK, (3.4.8), p. 104. From lean-DLMF's
-`DLMF.Gamma.BarnesFirst.isIntegrable_kernel` and `integral_kernel_div_eq`. -/
+/-- **Barnes' first lemma**: on every separating contour `C` for the left families `a, b` and the
+right families `c, d`, the integrand `Γ(a+s) Γ(b+s) Γ(c-s) Γ(d-s)` is integrable and `(2πi)⁻¹ ∫_C =
+Γ(a+c) Γ(a+d) Γ(b+c) Γ(b+d) / Γ(a+b+c+d)` (both sides `0` when `a+b+c+d` is a non-positive integer,
+by `x / 0 = 0`). The existence of `C` encodes that none of `a+c, a+d, b+c, b+d` is a non-positive
+integer. PK, (3.4.8), p. 104. From lean-DLMF's `DLMF.Gamma.BarnesFirst.isIntegrable_kernel` and
+`integral_kernel_div_eq`. GAPS 7.5 (i), Synopsis 7.5. -/
 theorem barnes_first_lemma {a b c d : ℂ} (C : BarnesContour ![a, b] ![c, d]) :
     C.IsIntegrable (fun s => Gamma (a + s) * Gamma (b + s) * Gamma (c - s) * Gamma (d - s)) ∧
       C.integral (fun s => Gamma (a + s) * Gamma (b + s) * Gamma (c - s) * Gamma (d - s)) /
@@ -128,10 +125,9 @@ theorem barnes_first_lemma {a b c d : ℂ} (C : BarnesContour ![a, b] ![c, d]) :
           Gamma (a + b + c + d) :=
   ⟨DLMF.Gamma.BarnesFirst.isIntegrable_kernel C, DLMF.Gamma.BarnesFirst.integral_kernel_div_eq C⟩
 
-/-- Barnes' first lemma on the imaginary axis (GAPS entry 7.5 (i); synopsis 7.5): for
-`a, b, c, d` with positive real parts,
-`(2π)⁻¹ ∫ Γ(a+iτ) Γ(b+iτ) Γ(c-iτ) Γ(d-iτ) dτ = Γ(a+c) Γ(a+d) Γ(b+c) Γ(b+d) / Γ(a+b+c+d)`.
-From lean-DLMF's `DLMF.Gamma.mellin_barnes_four`. -/
+/-- Barnes' first lemma on the imaginary axis: for `a, b, c, d` with positive real parts, `(2π)⁻¹ ∫
+Γ(a+iτ) Γ(b+iτ) Γ(c-iτ) Γ(d-iτ) dτ = Γ(a+c) Γ(a+d) Γ(b+c) Γ(b+d) / Γ(a+b+c+d)`. From lean-DLMF's
+`DLMF.Gamma.mellin_barnes_four`. GAPS 7.5 (i), Synopsis 7.5. -/
 theorem barnes_first_lemma_vertical {a b c d : ℂ} (ha : 0 < a.re) (hb : 0 < b.re)
     (hc : 0 < c.re) (hd : 0 < d.re) :
     (2 * Real.pi)⁻¹ * ∫ τ : ℝ, Gamma (a + τ * I) * Gamma (b + τ * I) * Gamma (c - τ * I) *
@@ -142,12 +138,11 @@ theorem barnes_first_lemma_vertical {a b c d : ℂ} (ha : 0 < a.re) (hb : 0 < b.
   push_cast
   exact h
 
-/-- **Barnes' second lemma** (GAPS entry 7.5 (ii); synopsis 7.6): with
-`H(s) = Γ(a+s) Γ(b+s) Γ(c+s) Γ(d-s) Γ(-s) / Γ(a+b+c+d+s)`, on every contour `C` separating the
-poles of `Γ(a+s) Γ(b+s) Γ(c+s)` from those of `Γ(d-s) Γ(-s)`, `H` is integrable and
-`(2πi)⁻¹ ∫_C H = Γ(a) Γ(b) Γ(c) Γ(a+d) Γ(b+d) Γ(c+d) / (Γ(b+c+d) Γ(a+c+d) Γ(a+b+d))`.
-Andrews–Askey–Roy, Theorem 2.4.3. From lean-DLMF's `DLMF.Gamma.BarnesSecond.evaluation` at
-`e = 0`. -/
+/-- **Barnes' second lemma**: with `H(s) = Γ(a+s) Γ(b+s) Γ(c+s) Γ(d-s) Γ(-s) / Γ(a+b+c+d+s)`, on
+every contour `C` separating the poles of `Γ(a+s) Γ(b+s) Γ(c+s)` from those of `Γ(d-s) Γ(-s)`, `H`
+is integrable and `(2πi)⁻¹ ∫_C H = Γ(a) Γ(b) Γ(c) Γ(a+d) Γ(b+d) Γ(c+d) / (Γ(b+c+d) Γ(a+c+d)
+Γ(a+b+d))`. Andrews–Askey–Roy, Theorem 2.4.3. From lean-DLMF's `DLMF.Gamma.BarnesSecond.evaluation`
+at `e = 0`. GAPS 7.5 (ii), Synopsis 7.6. -/
 theorem barnes_second_lemma {a b c d : ℂ} (C : BarnesContour ![a, b, c] ![d, 0]) :
     C.IsIntegrable (fun s => Gamma (a + s) * Gamma (b + s) * Gamma (c + s) * Gamma (d - s) *
         Gamma (-s) / Gamma (a + b + c + d + s)) ∧

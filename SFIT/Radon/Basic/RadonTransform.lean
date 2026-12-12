@@ -9,12 +9,17 @@ public import Mathlib.MeasureTheory.Constructions.HaarToSphere
 public import Mathlib.MeasureTheory.Measure.Haar.InnerProductSpace
 public import Mathlib.MeasureTheory.Integral.Prod
 public import TauCeti.MeasureTheory.Measure.Lebesgue.OrthogonalSlices
+public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
+
+import Mathlib.Analysis.InnerProductSpace.Projection.FiniteDimensional
+import Mathlib.MeasureTheory.Measure.Lebesgue.VolumeOfBalls
+import Mathlib.Analysis.SpecialFunctions.Sqrt
 
 /-!
 # The Radon transform: definitions and hyperplane slicing
 
 Let `E` be a finite-dimensional real inner product space with its Lebesgue measure, and `F` a
-complex normed space. For a unit vector `θ` the hyperplane `θ^⊥ = (ℝ ∙ θ)ᗮ` carries its own
+real normed space. For a unit vector `θ` the hyperplane `θ^⊥ = (ℝ ∙ θ)ᗮ` carries its own
 Lebesgue measure; pushed into `E` it is `SFIT.Radon.hyperplaneMeasure θ`. The Radon transform is
 `R f (θ, p) = ∫_{θ^⊥} f (p θ + y) dy`, the integral of `f` over the hyperplane
 `{x | ⟪x, θ⟫ = p}`.
@@ -32,9 +37,12 @@ Lebesgue measure; pushed into `E` it is `SFIT.Radon.hyperplaneMeasure θ`. The R
 * `integral_hyperplaneMeasure`: integrals against `hyperplaneMeasure θ` are integrals over the
   subtype `(ℝ ∙ θ)ᗮ`.
 * `hyperplaneMeasure_neg`: `θ` and `-θ` give the same measure.
-* `integral_eq_integral_radonTransform`, `lintegral_eq_lintegral_radonTransformENNReal`: the
-  slicing identities `∫ f = ∫ R f (θ, p) dp` for integrable and for nonnegative `f`, from
-  TauCeti's `TauCeti.measurePreserving_orthogonalLineEquiv`.
+* `ae_integrable_slice`, `integrable_radonTransform`, `integral_radonTransform`,
+  `integral_norm_radonTransform_le`, `lintegral_eq_lintegral_radonTransformENNReal`: the slicing
+  identities `∫ R f (θ, p) dp = ∫ f` for integrable and for nonnegative `f`, from TauCeti's
+  `TauCeti.measurePreserving_orthogonalLineEquiv`.
+* `norm_smul_add_sq_of_mem_orthogonal`, `norm_smul_add_eq_sqrt_of_mem_orthogonal`,
+  `finrank_orthogonal_span_singleton_of_norm_eq_one`: geometry of the slice `p θ + θ^⊥`.
 
 ## Junk values
 
@@ -49,7 +57,7 @@ Lemma 2.1, p. 3; Natterer, §II.1, p. 9.
 public noncomputable section
 
 open MeasureTheory Set
-open scoped ENNReal RealInnerProductSpace
+open scoped ENNReal RealInnerProductSpace Real
 
 namespace SFIT.Radon
 
@@ -173,6 +181,55 @@ theorem inner_smul_add_of_mem_orthogonal {θ : E} (hθ : ‖θ‖ = 1) (p : ℝ)
     (Submodule.mem_orthogonal_singleton_iff_inner_left).mp hy]
   ring
 
+omit [MeasurableSpace E] [BorelSpace E] in
+/-- The finite dimension of the hyperplane orthogonal to a unit vector. GAPS and Synopsis 14.11. -/
+theorem finrank_orthogonal_span_singleton_of_norm_eq_one {θ : E} (hθ : ‖θ‖ = 1) :
+    Module.finrank ℝ (ℝ ∙ θ)ᗮ + 1 = Module.finrank ℝ E := by
+  have hθ0 : θ ≠ 0 := by rintro rfl; simp at hθ
+  rw [← Submodule.finrank_add_finrank_orthogonal (ℝ ∙ θ), finrank_span_singleton hθ0,
+    add_comm]
+
+omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
+/-- Pythagoras for a point `p θ + y` with `y ⊥ θ` and `‖θ‖ = 1`. GAPS and Synopsis 14.11. -/
+theorem norm_smul_add_sq_of_mem_orthogonal {θ : E} (hθ : ‖θ‖ = 1) (p : ℝ) {y : E}
+    (hy : y ∈ (ℝ ∙ θ)ᗮ) : ‖p • θ + y‖ ^ 2 = p ^ 2 + ‖y‖ ^ 2 := by
+  rw [norm_add_sq_real, real_inner_smul_left,
+    (Submodule.mem_orthogonal_singleton_iff_inner_right).mp hy, norm_smul, hθ,
+    Real.norm_eq_abs, mul_one, sq_abs]
+  ring
+
+omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
+/-- For unit `θ` and `y` orthogonal to `θ`, `‖p θ + y‖ = √(p² + ‖y‖²)`. GAPS and Synopsis 13.11. -/
+theorem norm_smul_add_eq_sqrt_of_mem_orthogonal {θ : E} (hθ : ‖θ‖ = 1) (p : ℝ) {y : E}
+    (hy : y ∈ (ℝ ∙ θ)ᗮ) :
+    ‖p • θ + y‖ = Real.sqrt (p ^ 2 + ‖y‖ ^ 2) := by
+  rw [← Real.sqrt_sq (norm_nonneg (p • θ + y)),
+    norm_smul_add_sq_of_mem_orthogonal hθ p hy]
+
+/-- Real volume of a Euclidean ball of nonnegative radius, in positive dimension:
+`vol(B_R) = R ^ m · (√π) ^ m / Γ(m / 2 + 1)`, with `m` the dimension. GAPS 14.11, Synopsis 14.11. -/
+theorem volume_real_ball_zero {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V]
+    [FiniteDimensional ℝ V] [MeasurableSpace V] [BorelSpace V] [Nontrivial V] {R : ℝ}
+    (hR : 0 ≤ R) :
+    (volume : Measure V).real (Metric.ball (0 : V) R) =
+      R ^ Module.finrank ℝ V *
+        (√π ^ Module.finrank ℝ V /
+          Real.Gamma ((Module.finrank ℝ V : ℝ) / 2 + 1)) := by
+  have hvol := InnerProductSpace.volume_ball (0 : V) R
+  have hnn : 0 ≤ √π ^ Module.finrank ℝ V /
+      Real.Gamma ((Module.finrank ℝ V : ℝ) / 2 + 1) := by
+    refine div_nonneg (pow_nonneg (Real.sqrt_nonneg _) _) ?_
+    exact (Real.Gamma_pos_of_pos (by positivity)).le
+  rw [Measure.real, hvol, ENNReal.toReal_mul, ENNReal.toReal_pow, ENNReal.toReal_ofReal hR,
+    ENNReal.toReal_ofReal hnn]
+
+/-- Real volume of the Euclidean unit ball in positive dimension. GAPS 14.11, Synopsis 14.11. -/
+theorem volume_real_unitBall {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V]
+    [FiniteDimensional ℝ V] [MeasurableSpace V] [BorelSpace V] [Nontrivial V] :
+    (volume : Measure V).real (Metric.ball (0 : V) 1) =
+      √π ^ Module.finrank ℝ V / Real.Gamma ((Module.finrank ℝ V : ℝ) / 2 + 1) := by
+  rw [volume_real_ball_zero zero_le_one, one_pow, one_mul]
+
 /-- Orthogonal line coordinates, with the longitudinal coordinate first:
 `(t, y) ↦ t θ + y` preserves the product of Lebesgue measures. GAPS and Synopsis 14.1. -/
 theorem measurePreserving_smul_add {θ : E} (hθ : ‖θ‖ = 1) :
@@ -200,36 +257,49 @@ theorem measurableEmbedding_smul_add {θ : E} (hθ : ‖θ‖ = 1) :
   rw [show MeasurableEquiv.prodComm (t, y) = (y, t) from rfl, TauCeti.orthogonalLineEquiv_apply,
     add_comm]
 
-/-- Slicing of integrable functions, `∫_E f = ∫_ℝ R f (θ, p) dp` for unit `θ`, together with
-almost-everywhere integrability of the slices and integrability of `p ↦ R f (θ, p)`.
-Synopsis 14.1; GAPS entry 14.1(i); Rubin, (4.1.3), p. 121; Natterer, p. 16. -/
-theorem integrable_radonTransform_and_integral_eq {f : E → F} (hf : Integrable f) {θ : E}
+omit [NormedSpace ℝ F] in
+/-- The slice integrand `(t, y) ↦ f (t θ + y)` of an integrable `f` is integrable on
+`ℝ × (ℝ ∙ θ)ᗮ`, for unit `θ`. GAPS 14.1(i), Synopsis 14.1. -/
+private theorem integrable_comp_smul_add {f : E → F} (hf : Integrable f) {θ : E}
     (hθ : ‖θ‖ = 1) :
-    (∀ᵐ p : ℝ, Integrable (fun y ↦ f (p • θ + y)) (hyperplaneMeasure θ)) ∧
-      Integrable (radonTransform f θ) ∧ ∫ p, radonTransform f θ p = ∫ x, f x := by
-  have hL := measurePreserving_smul_add hθ
-  have hg : Integrable (fun q : ℝ × (ℝ ∙ θ)ᗮ ↦ f (q.1 • θ + q.2))
-      ((volume : Measure ℝ).prod volume) := hL.integrable_comp_of_integrable hf
-  refine ⟨?_, ?_, ?_⟩
-  · filter_upwards [hg.prod_right_ae] with p hp
-    exact (integrable_hyperplaneMeasure_iff θ).mpr hp
-  · have h := hg.integral_prod_left
-    simp only at h
-    convert h using 1
-    funext p
-    exact radonTransform_eq_integral_subtype f θ p
-  · simp only [radonTransform_eq_integral_subtype]
-    rw [← integral_prod _ hg, hL.integral_comp (measurableEmbedding_smul_add hθ)]
+    Integrable (fun q : ℝ × (ℝ ∙ θ)ᗮ ↦ f (q.1 • θ + q.2)) ((volume : Measure ℝ).prod volume) :=
+  (measurePreserving_smul_add hθ).integrable_comp_of_integrable hf
+
+omit [NormedSpace ℝ F] in
+/-- Slicing, integrability of the slices: for `f ∈ L¹(E)` and unit `θ`, the slice
+`y ↦ f (p θ + y)` is integrable against `hyperplaneMeasure θ` for almost every `p`. GAPS 14.1(i),
+Synopsis 14.1; Rubin, (4.1.3), p. 121; Natterer, p. 16. -/
+theorem ae_integrable_slice {f : E → F} (hf : Integrable f) {θ : E} (hθ : ‖θ‖ = 1) :
+    ∀ᵐ p : ℝ, Integrable (fun y ↦ f (p • θ + y)) (hyperplaneMeasure θ) := by
+  filter_upwards [(integrable_comp_smul_add hf hθ).prod_right_ae] with p hp
+  exact (integrable_hyperplaneMeasure_iff θ).mpr hp
+
+/-- Slicing, integrability of the Radon transform: for `f ∈ L¹(E)` and unit `θ`,
+`p ↦ R f (θ, p)` is integrable on `ℝ`. GAPS 14.1(i), Synopsis 14.1; Rubin, (4.1.3), p. 121;
+Natterer, p. 16. -/
+theorem integrable_radonTransform {f : E → F} (hf : Integrable f) {θ : E} (hθ : ‖θ‖ = 1) :
+    Integrable (radonTransform f θ) := by
+  have h := (integrable_comp_smul_add hf hθ).integral_prod_left
+  convert h using 1
+  funext p
+  exact radonTransform_eq_integral_subtype f θ p
+
+/-- Slicing of integrable functions: `∫_ℝ R f (θ, p) dp = ∫_E f` for `f ∈ L¹(E)` and unit `θ`.
+GAPS 14.1(i), Synopsis 14.1; Rubin, (4.1.3), p. 121; Natterer, p. 16. -/
+theorem integral_radonTransform {f : E → F} (hf : Integrable f) {θ : E} (hθ : ‖θ‖ = 1) :
+    ∫ p, radonTransform f θ p = ∫ x, f x := by
+  simp only [radonTransform_eq_integral_subtype]
+  rw [← integral_prod _ (integrable_comp_smul_add hf hθ),
+    (measurePreserving_smul_add hθ).integral_comp (measurableEmbedding_smul_add hθ)]
 
 /-- Slicing in `L¹` norm: `∫_ℝ ‖R f (θ, p)‖ dp ≤ ∫_E ‖f‖` for unit `θ`. Synopsis 14.1; GAPS
 entry 14.1(i); Natterer, p. 16. -/
 theorem integral_norm_radonTransform_le {f : E → F} (hf : Integrable f) {θ : E}
     (hθ : ‖θ‖ = 1) :
     ∫ p, ‖radonTransform f θ p‖ ≤ ∫ x, ‖f x‖ := by
-  have h := (integrable_radonTransform_and_integral_eq hf.norm hθ).2.2
-  rw [← h]
+  rw [← integral_radonTransform hf.norm hθ]
   refine integral_mono_of_nonneg (Filter.Eventually.of_forall fun _ ↦ norm_nonneg _)
-    (integrable_radonTransform_and_integral_eq hf.norm hθ).2.1
+    (integrable_radonTransform hf.norm hθ)
     (Filter.Eventually.of_forall fun p ↦ ?_)
   simp only [radonTransform_def]
   exact norm_integral_le_integral_norm _

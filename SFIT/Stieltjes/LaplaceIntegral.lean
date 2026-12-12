@@ -7,7 +7,7 @@ module
 
 public import SFIT.Stieltjes.Basic
 public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
-import Mathlib.Analysis.Calculus.ParametricIntegral
+import TauCeti.Analysis.SpecialFunctions.Gamma.IntegralComplexRate
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
 import Mathlib.Analysis.SpecialFunctions.Gamma.Beta
 import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
@@ -21,9 +21,17 @@ import Mathlib.MeasureTheory.Integral.Prod
 
 Absolute-convergence estimates and the identity
 `S_ρ f(s) = Γ(ρ)⁻¹ ∫₀^∞ x^{ρ-1} e^{-sx} (∫₀^∞ e^{-xt} f(t) dt) dx`
-for `Re s > 0`. The proofs were moved unchanged from `SFIT.Stieltjes.Analytic`.
+for `Re s > 0` and `f(t) = O(t^a)`, `a < ρ - 1`. The Gamma integral with a complex rate,
+`∫₀^∞ x^{ρ-1} e^{-zx} dx = Γ(ρ) z^{-ρ}`, is TauCeti's
+`Complex.integral_cpow_mul_exp_neg_mul_Ioi_of_re_pos`.
 
-GAPS.md, entry 9.2 (synopsis 9.2): Zayed, (8.4), pp. 180–181.
+## Main results
+
+* `integrableOn_neg_cpow_smul_of_isBigO`: absolute convergence of `S_ρ f(s)`.
+* `integrable_stieltjes_laplace_kernel`: integrability of the double-integral kernel.
+* `integral_neg_cpow_smul_eq_iterated_laplace`: the iterated Laplace representation.
+
+GAPS 9.2, Synopsis 9.2; Zayed, (8.4), pp. 180–181.
 -/
 
 public section
@@ -99,158 +107,24 @@ theorem integrableOn_neg_cpow_smul_of_isBigO {ρ a : ℝ} (hρ : 0 < ρ) {f : �
       (norm_nonneg _)
   exact (hloc.integrableOn_of_isBigO_atTop hOker
     ⟨Ioi 0, Ioi_mem_atTop 0, hdom⟩).mono Ioi_subset_Ici_self le_rfl
-/-- GAPS entry 9.2. For `ρ > 0` and `r > 0`,
-`(r : ℂ)^{-ρ} = Γ(ρ)⁻¹ ∫_0^∞ x^{ρ-1} exp(-(r x)) dx`. Synopsis 9.2. -/
-theorem ofReal_cpow_neg_eq_gamma_inv_integral {ρ r : ℝ} (hρ : 0 < ρ) (hr : 0 < r) :
-    (r : ℂ) ^ (-ρ : ℂ) = (Complex.Gamma ρ)⁻¹ *
-      ∫ x in Ioi (0 : ℝ), (x : ℂ) ^ ((ρ : ℂ) - 1) * cexp (-(r * x : ℂ)) := by
-  have hΓ : Complex.Gamma ρ ≠ 0 := Gamma_ne_zero_of_re_pos (by simpa using hρ)
-  have hint := integral_cpow_mul_exp_neg_mul_Ioi (a := (ρ : ℂ)) (by simpa using hρ) hr
-  have hpow : (1 / (r : ℂ)) ^ (ρ : ℂ) = (r : ℂ) ^ (-ρ : ℂ) := by
-    rw [one_div, inv_cpow _ _ (by rw [arg_ofReal_of_nonneg hr.le]; exact Real.pi_ne_zero.symm),
-      ← cpow_neg]
-  rw [← hpow, hint, mul_comm ((1 / (r : ℂ)) ^ (ρ : ℂ)) (Complex.Gamma ρ), ← mul_assoc,
-    inv_mul_cancel₀ hΓ, one_mul]
-/-- GAPS entry 9.2. The map `x ↦ x^{ρ-1} exp(-z x)` is continuous on `(0, ∞)`. Synopsis 9.2. -/
-theorem continuousOn_cpow_mul_cexp_neg {ρ : ℝ} (z : ℂ) :
-    ContinuousOn (fun x : ℝ => (x : ℂ) ^ ((ρ : ℂ) - 1) * cexp (-z * x)) (Ioi 0) := by
-  intro x hx
-  exact ((continuous_ofReal.continuousAt.cpow continuousAt_const
-      (mem_slitPlane_iff.mpr (Or.inl (by rw [ofReal_re]; exact hx)))).mul
-    (Complex.continuous_exp.continuousAt.comp
-      ((continuousAt_const (y := -z)).mul continuous_ofReal.continuousAt))).continuousWithinAt
-/-- GAPS entry 9.2. For `ρ > 0` and `Re z > 0`, `x ↦ x^{ρ-1} exp(-z x)` is integrable on
-`(0, ∞)`. Synopsis 9.2. -/
-theorem integrableOn_cpow_mul_cexp_neg {ρ : ℝ} (hρ : 0 < ρ) {z : ℂ} (hz : 0 < z.re) :
+/-- The Gamma integral with a complex rate, in the form used here: for `ρ > 0` and `Re z > 0`,
+`x ↦ x^{ρ-1} exp(-z x)` is integrable on `(0, ∞)`. This is TauCeti's
+`Complex.integrableOn_cpow_mul_exp_neg_mul_Ioi`. GAPS 9.2, Synopsis 9.2. -/
+private theorem integrableOn_cpow_mul_cexp_neg {ρ : ℝ} (hρ : 0 < ρ) {z : ℂ} (hz : 0 < z.re) :
     IntegrableOn (fun x : ℝ => (x : ℂ) ^ ((ρ : ℂ) - 1) * cexp (-z * x)) (Ioi 0) := by
-  have hreal : IntegrableOn (fun x : ℝ => x ^ (ρ - 1) * Real.exp (-(z.re * x))) (Ioi 0) := by
-    have h := integrableOn_rpow_mul_exp_neg_mul_rpow (s := ρ - 1) (p := 1) (b := z.re)
-      (by linarith) one_pos hz
-    refine h.congr_fun (fun x _hx => ?_) measurableSet_Ioi
-    dsimp
-    rw [Real.rpow_one, ← neg_mul]
-  refine (integrable_norm_iff
-    ((continuousOn_cpow_mul_cexp_neg z).aestronglyMeasurable measurableSet_Ioi)).1 ?_
-  refine hreal.congr ?_
-  filter_upwards [ae_restrict_mem measurableSet_Ioi] with x hx
-  have hre : (-z * (x : ℂ)).re = -(z.re * x) := by
-    rw [mul_re, ofReal_re, ofReal_im, mul_zero, sub_zero, neg_re, neg_mul]
-  rw [norm_mul, norm_cpow_eq_rpow_re_of_pos hx, Complex.norm_exp, hre, sub_re, ofReal_re, one_re]
-/-- GAPS entry 9.2. On a ball inside the right half-plane, the differentiated kernel
-`x^{ρ-1} exp(-w x) (-x)` is dominated by an integrable function of `x`. Synopsis 9.2. -/
-theorem norm_cpow_cexp_deriv_le {ρ : ℝ} {z w : ℂ} {x : ℝ} (hx : 0 < x)
-    (hw : ‖w - z‖ < z.re / 2) :
-    ‖(x : ℂ) ^ ((ρ : ℂ) - 1) * (cexp (-w * x) * (-x))‖ ≤
-      x ^ ρ * Real.exp (-((z.re / 2) * x)) := by
-  have habs : |w.re - z.re| ≤ ‖w - z‖ := by
-    simpa [sub_re] using abs_re_le_norm (w - z)
-  have hlt : |w.re - z.re| < z.re / 2 := lt_of_le_of_lt habs hw
-  have hre : z.re / 2 ≤ w.re := by linarith [(abs_lt.mp hlt).1]
-  have hexp : (-w * (x : ℂ)).re = -(w.re * x) := by
-    rw [mul_re, ofReal_re, ofReal_im, mul_zero, sub_zero, neg_re, neg_mul]
-  have hpow : x ^ (ρ - 1) * x = x ^ ρ := by
-    conv_lhs => arg 2; rw [← Real.rpow_one x]
-    rw [← Real.rpow_add hx]; exact congrArg (fun e => x ^ e) (by ring)
-  rw [norm_mul, norm_mul, norm_cpow_eq_rpow_re_of_pos hx, Complex.norm_exp, norm_neg,
-    Complex.norm_real, Real.norm_of_nonneg hx.le, sub_re, ofReal_re, one_re, hexp]
-  calc
-    x ^ (ρ - 1) * (Real.exp (-(w.re * x)) * x)
-        = x ^ (ρ - 1) * x * Real.exp (-(w.re * x)) := by ring
-    _ = x ^ ρ * Real.exp (-(w.re * x)) := by rw [hpow]
-    _ ≤ x ^ ρ * Real.exp (-((z.re / 2) * x)) := by
-        refine mul_le_mul_of_nonneg_left (Real.exp_le_exp.mpr ?_) (Real.rpow_nonneg hx.le _)
-        nlinarith [hre, hx.le]
-/-- GAPS entry 9.2. Differentiation under the integral for `z ↦ ∫_0^∞ x^{ρ-1} exp(-z x) dx` on
-the right half-plane. Synopsis 9.2. -/
-theorem hasDerivAt_integral_cpow_mul_cexp_neg {ρ : ℝ} (hρ : 0 < ρ) {z : ℂ} (hz : 0 < z.re) :
-    HasDerivAt (fun w : ℂ => ∫ x in Ioi (0 : ℝ), (x : ℂ) ^ ((ρ : ℂ) - 1) * cexp (-w * x))
-      (∫ x in Ioi (0 : ℝ), (x : ℂ) ^ ((ρ : ℂ) - 1) * (cexp (-z * x) * (-x))) z := by
-  let μ := volume.restrict (Ioi (0 : ℝ))
-  let δ : ℝ := z.re / 2
-  have hδ : 0 < δ := by positivity
-  let F : ℂ → ℝ → ℂ := fun w x => (x : ℂ) ^ ((ρ : ℂ) - 1) * cexp (-w * x)
-  let F' : ℂ → ℝ → ℂ := fun w x => (x : ℂ) ^ ((ρ : ℂ) - 1) * (cexp (-w * x) * (-x))
-  let bound : ℝ → ℝ := fun x => x ^ ρ * Real.exp (-(δ * x))
-  have hball : Metric.ball z δ ⊆ {w : ℂ | 0 < w.re} := by
-    intro w hw
-    have hnorm : ‖w - z‖ < z.re / 2 := by
-      rw [mem_ball_iff_norm] at hw; simpa [δ] using hw
-    have hre : |w.re - z.re| ≤ ‖w - z‖ := by
-      simpa [sub_re] using abs_re_le_norm (w - z)
-    have hab : -(z.re / 2) < w.re - z.re :=
-      (abs_lt.mp (lt_of_le_of_lt hre hnorm)).1
-    rw [mem_ofPred_eq]; linarith
-  have hmeas (w : ℂ) (_hw : 0 < w.re) : AEStronglyMeasurable (F w) μ :=
-    (continuousOn_cpow_mul_cexp_neg w).aestronglyMeasurable measurableSet_Ioi
-  have hbound : Integrable bound μ := by
-    have h := integrableOn_rpow_mul_exp_neg_mul_rpow (s := ρ) (p := 1) (b := δ)
-      (by linarith) one_pos hδ
-    refine h.congr_fun (fun x _hx => ?_) measurableSet_Ioi
-    dsimp [bound]
-    rw [Real.rpow_one, ← neg_mul]
-  have hderiv : AEStronglyMeasurable (F' z) μ := by
-    have hmul : F' z = fun x => F z x * -(x : ℂ) := by
-      funext x
-      dsimp [F, F']
-      ring
-    rw [hmul]; exact (hmeas z hz).mul continuous_ofReal.neg.aestronglyMeasurable
-  have hint : Integrable (F z) μ := integrableOn_cpow_mul_cexp_neg hρ hz
-  have hbd : ∀ᵐ x ∂μ, ∀ w ∈ Metric.ball z δ, ‖F' w x‖ ≤ bound x := by
-    filter_upwards [ae_restrict_mem measurableSet_Ioi] with x hx w hw
-    simpa [F', bound, δ] using norm_cpow_cexp_deriv_le hx (mem_ball_iff_norm.mp hw)
-  have hdiff : ∀ᵐ x ∂μ, ∀ w ∈ Metric.ball z δ, HasDerivAt (F · x) (F' w x) w := by
-    filter_upwards [ae_restrict_mem measurableSet_Ioi] with x _hx w _hw
-    have hlin : HasDerivAt (fun y : ℂ => -y * (x : ℂ)) (-(x : ℂ)) w := by
-      refine HasDerivAt.congr_of_eventuallyEq
-        (((hasDerivAt_id' w).mul_const (-(x : ℂ))).congr_deriv (by ring)) ?_
-      filter_upwards with y
-      ring
-    exact hlin.cexp.const_mul ((x : ℂ) ^ ((ρ : ℂ) - 1))
-  have key := hasDerivAt_integral_of_dominated_loc_of_deriv_le (s := Metric.ball z δ)
-    (F := F) (F' := F') (bound := bound) (μ := μ) (Metric.ball_mem_nhds z hδ)
-    (by filter_upwards [Metric.ball_mem_nhds z hδ] with w hw using hmeas w (hball hw))
-    hint hderiv hbd hbound hdiff
-  simpa [F, F', μ] using key.2
-/-- GAPS entry 9.2. For `ρ > 0` and `Re z > 0`,
-`z^{-ρ} = Γ(ρ)⁻¹ ∫_0^∞ x^{ρ-1} exp(-z x) dx`. Synopsis 9.2. -/
-theorem cpow_neg_eq_gamma_inv_integral {ρ : ℝ} (hρ : 0 < ρ) {z : ℂ} (hz : 0 < z.re) :
+  simpa only [neg_mul] using
+    Complex.integrableOn_cpow_mul_exp_neg_mul_Ioi (s := (ρ : ℂ)) (by simpa using hρ) hz
+
+/-- For `ρ > 0` and `Re z > 0`, `z^{-ρ} = Γ(ρ)⁻¹ ∫_0^∞ x^{ρ-1} exp(-z x) dx`; a restatement of
+TauCeti's `Complex.integral_cpow_mul_exp_neg_mul_Ioi_of_re_pos`. GAPS 9.2, Synopsis 9.2. -/
+private theorem cpow_neg_eq_Gamma_inv_integral {ρ : ℝ} (hρ : 0 < ρ) {z : ℂ} (hz : 0 < z.re) :
     z ^ (-ρ : ℂ) = (Complex.Gamma ρ)⁻¹ *
       ∫ x in Ioi (0 : ℝ), (x : ℂ) ^ ((ρ : ℂ) - 1) * cexp (-z * x) := by
-  let U : Set ℂ := {w | 0 < w.re}
-  have hUopen : IsOpen U := isOpen_lt continuous_const continuous_re
-  have hUconn : IsPreconnected U := (convex_halfSpace_re_gt (0 : ℝ)).isPreconnected
-  let left : ℂ → ℂ := fun w => w ^ (-ρ : ℂ)
-  let right : ℂ → ℂ := fun w => (Complex.Gamma ρ)⁻¹ *
-    ∫ x in Ioi (0 : ℝ), (x : ℂ) ^ ((ρ : ℂ) - 1) * cexp (-w * x)
-  have hleft : DifferentiableOn ℂ left U :=
-    differentiableOn_id.cpow_const fun w hw => mem_slitPlane_iff.mpr (Or.inl hw)
-  have hint : DifferentiableOn ℂ
-      (fun w => ∫ x in Ioi (0 : ℝ), (x : ℂ) ^ ((ρ : ℂ) - 1) * cexp (-w * x)) U :=
-    fun w hw =>
-      (hasDerivAt_integral_cpow_mul_cexp_neg hρ hw).differentiableAt.differentiableWithinAt
-  have hright : DifferentiableOn ℂ right U := hint.const_mul (Complex.Gamma ρ)⁻¹
-  have hfreq : ∃ᶠ w in 𝓝[≠] (1 : ℂ), left w = right w := by
-    rw [frequently_iff]
-    intro u hu
-    obtain ⟨ε, hε, hsub⟩ := Metric.mem_nhdsWithin_iff.mp hu
-    refine ⟨((1 + ε / 2 : ℝ) : ℂ), hsub ⟨?_, ?_⟩, ?_⟩
-    · rw [Metric.mem_ball, dist_eq_norm, ofReal_add, ofReal_one, add_sub_cancel_left,
-        Complex.norm_real, Real.norm_of_nonneg (by linarith : 0 ≤ ε / 2)]
-      linarith
-    · intro heq
-      have hre := congrArg Complex.re heq; rw [ofReal_re, one_re] at hre
-      linarith
-    · unfold left right
-      rw [ofReal_cpow_neg_eq_gamma_inv_integral hρ (by linarith : 0 < (1 : ℝ) + ε / 2)]
-      refine congrArg (fun I => (Complex.Gamma ρ)⁻¹ * I) ?_
-      refine setIntegral_congr_fun measurableSet_Ioi fun x _hx => ?_
-      congr 1
-      congr 1
-      ring
-  have h1U : (1 : ℂ) ∈ U := by
-    rw [mem_ofPred_eq, one_re]; exact one_pos
-  exact ((hleft.analyticOnNhd hUopen).eqOn_of_preconnected_of_frequently_eq
-    (hright.analyticOnNhd hUopen) hUconn h1U hfreq) hz
+  have hρ' : 0 < (ρ : ℂ).re := by simpa using hρ
+  have h := Complex.integral_cpow_mul_exp_neg_mul_Ioi_of_re_pos hρ' hz
+  simp only [← neg_mul] at h
+  rw [h, ← mul_assoc, inv_mul_cancel₀ (Gamma_ne_zero_of_re_pos hρ'), one_mul]
+
 /-- GAPS entry 9.2. If `f(t) = O(t^a)` at infinity, then `t ↦ exp(-x t) f(t)` is integrable on
 `(0, ∞)` for every `x > 0`. Synopsis 9.2. -/
 theorem integrableOn_cexp_neg_mul_of_isBigO {a : ℝ} {f : ℝ → ℂ}
@@ -337,7 +211,7 @@ theorem integral_neg_cpow_smul_eq_iterated_laplace {ρ a : ℝ} (hρ : 0 < ρ) {
           have hz : 0 < (s + t).re := by
             rw [mem_Ioi] at ht; rw [add_re, ofReal_re]
             linarith
-          rw [smul_eq_mul, cpow_neg_eq_gamma_inv_integral hρ hz, mul_assoc]
+          rw [smul_eq_mul, cpow_neg_eq_Gamma_inv_integral hρ hz, mul_assoc]
     _ = (Complex.Gamma ρ)⁻¹ * ∫ t, ∫ x, Φ (t, x) ∂μ ∂μ := by
           rw [integral_const_mul]; congr 1
           apply integral_congr_ae

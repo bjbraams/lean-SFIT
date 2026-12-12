@@ -25,6 +25,15 @@ plane. `HasStieltjesTransform.exists_of_mem_slitPlane` propagates convergence th
 `stieltjesTransform_eq_integral_laplace` relates the transform to two Laplace integrals.
 
 The finite Hilbert transform uses the kernel `1/(π(x-y))` on `(-1,1)`. The null vector
-`(1-y²)^(-1/2)` gives `not_injective_finiteHilbertTransform` for `p < 2`.
-GAPS entries 9.1–9.4 and 9.12–9.15, Synopsis 9.1–9.4 and 9.12–9.15.
+`(1-y²)^(-1/2)` gives `exists_ne_zero_hasHilbertTransformAt_indicator_eq_zero` for `p < 2`.
+
+Area umbrella: imports the foundational layer `SFIT.Stieltjes.Basic` and the theorem-layer
+files `SFIT.Stieltjes.LaplaceIntegral` (Gamma-integral representation of the kernel),
+`SFIT.Stieltjes.Convergence` (convergence and its propagation), `SFIT.Stieltjes.Analytic`
+(holomorphy, derivatives, Laplace representations), `SFIT.Stieltjes.Relations` (relations
+with the Hilbert and Mellin transforms), `SFIT.Stieltjes.Inversion` (inversion, Abelian and
+Tauberian theorems, asymptotics),
+`SFIT.Stieltjes.Pairs` (transform pairs), `SFIT.Stieltjes.FiniteHilbert` (finite Hilbert
+transform pairs) and `SFIT.Stieltjes.WeightedHilbert` (weighted `Lᵖ` theory, airfoil equation).
+GAPS 9.1–9.15, Synopsis 9.1–9.15.
 -/

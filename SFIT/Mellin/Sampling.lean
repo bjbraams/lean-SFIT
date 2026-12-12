@@ -23,15 +23,18 @@ formula `∑_k f(e^{k/T}) e^{kc/T} = T ∑_k 𝓜f(c + 2πiTk)` and the exponent
 `lin_c(x) = x^{-c} sinc(π log x)` (`SFIT.Mellin.mellinSinc`). The interpolation property
 `lin_c(e^k) = δ_{k0}` is `SFIT.Mellin.mellinSinc_exp_intCast` (proved, foundational layer).
 
-GAPS.md, entry 6.16 (synopsis 6.16): BBMS, Theorem 6.1, p. 199, Definition 8.1, p. 207, and
-Theorem 8.3 (exponential sampling), pp. 208–210.
+GAPS.md, entry 6.16 (synopsis 6.16): BBMS, Theorem 6.98, p. 193, Corollary 6.100,
+p. 195, Definition 8.1, p. 217, Lemma 12.2, p. 321, and Theorem 12.4 (exponential sampling),
+pp. 322–323.
 
 ## Main results
 
-* `SFIT.Mellin.tsum_mellin_poisson`: Mellin–Poisson summation (admitted).
-* `SFIT.Mellin.mellinSinc_memLp`: `lin_c` lies in `X²_c` (proved).
+* `SFIT.Mellin.summable_mellin_poisson`, `SFIT.Mellin.tsum_mellin_poisson`: Mellin–Poisson
+  summation (admitted).
+* `SFIT.Mellin.memLp_mellinSinc`: `lin_c` lies in `X²_c` (proved).
 * `SFIT.Mellin.mellin_mellinSinc_eq`: the Mellin transform of `lin_c` (admitted).
-* `SFIT.Mellin.hasSum_exponential_sampling`: exponential sampling (admitted).
+* `SFIT.Mellin.summable_norm_exponential_sampling`, `SFIT.Mellin.hasSum_exponential_sampling`:
+  exponential sampling (admitted).
 * `SFIT.Mellin.tendstoUniformlyOn_exponential_sampling`: uniform convergence of the weighted
   symmetric partial sums (admitted).
 -/
@@ -42,8 +45,8 @@ open Set MeasureTheory Complex Filter Topology
 
 namespace SFIT.Mellin
 
-/-- `sinc(πu)² ≤ 2(1 + u²)⁻¹` on `ℝ` (GAPS and Synopsis 6.16). -/
-lemma sq_sinc_pi_le (u : ℝ) :
+/-- `sinc(πu)² ≤ 2(1 + u²)⁻¹` on `ℝ`. GAPS 6.16, Synopsis 6.16. -/
+private lemma sq_sinc_pi_le (u : ℝ) :
     (Real.sinc (Real.pi * u)) ^ 2 ≤ 2 * (1 + u ^ 2)⁻¹ := by
   have hsq : (Real.sinc (Real.pi * u)) ^ 2 ≤ 1 := by
     rw [← sq_abs]
@@ -82,8 +85,8 @@ lemma sq_sinc_pi_le (u : ℝ) :
         (by linarith : (0 : ℝ) < |u| + 1)]
     linarith
 
-/-- `u ↦ sinc(πu)²` is integrable on `ℝ` (GAPS and Synopsis 6.16). -/
-lemma integrable_sq_sinc_pi :
+/-- `u ↦ sinc(πu)²` is integrable on `ℝ`. GAPS 6.16, Synopsis 6.16. -/
+private lemma integrable_sq_sinc_pi :
     Integrable fun u : ℝ => (Real.sinc (Real.pi * u)) ^ 2 := by
   refine Integrable.mono' (integrable_inv_one_add_sq.const_mul 2)
     ((Real.continuous_sinc.comp (continuous_const_mul Real.pi)).pow
@@ -92,9 +95,9 @@ lemma integrable_sq_sinc_pi :
   rw [Real.norm_eq_abs, abs_of_nonneg (sq_nonneg _)]
   exact sq_sinc_pi_le u
 
-/-- On `(0, ∞)`, the weighted square norm of `lin_c` is `sinc(π log x)² / x`
-(GAPS and Synopsis 6.16). -/
-lemma norm_sq_mellinSinc_mul_rpow {c x : ℝ} (hx : 0 < x) :
+/-- On `(0, ∞)`, the weighted square norm of `lin_c` is `sinc(π log x)² / x`. GAPS 6.16,
+Synopsis 6.16. -/
+private lemma norm_sq_mellinSinc_mul_rpow {c x : ℝ} (hx : 0 < x) :
     ‖(mellinSinc c x : ℂ)‖ ^ 2 * x ^ (2 * c - 1) =
       x⁻¹ * (Real.sinc (Real.pi * Real.log x)) ^ 2 := by
   have hnn : 0 ≤ x ^ (-c) := Real.rpow_nonneg hx.le _
@@ -109,22 +112,29 @@ lemma norm_sq_mellinSinc_mul_rpow {c x : ℝ} (hx : 0 < x) :
     ring
   rw [hpow, mul_assoc, mul_left_comm, hadd, Real.rpow_neg_one, mul_comm]
 
-/-- Mellin–Poisson summation (GAPS entry 6.16 (i); synopsis 6.16): let `T > 0`,
-`f ∈ W¹_c` (`MemMellinSobolev 1 c f`) and `∑_k |𝓜f(c + 2πiTk)| < ∞`. Then
-`∑_k f(e^{k/T}) e^{kc/T}` converges absolutely and equals `T ∑_k 𝓜f(c + 2πiTk)`. BBMS,
-Theorem 6.1, p. 199. -/
-theorem tsum_mellin_poisson {f : ℝ → ℂ} {c T : ℝ} (hT : 0 < T)
+/-- Mellin–Poisson summation, convergence: let `T > 0`, `f ∈ W¹_c` (`MemMellinSobolev 1 c f`)
+and `∑_k |𝓜f(c + 2πiTk)| < ∞`. Then `∑_k f(e^{k/T}) e^{kc/T}` converges absolutely.
+GAPS 6.16 (i), Synopsis 6.16; BBMS, Corollary 6.100, p. 195. -/
+theorem summable_mellin_poisson {f : ℝ → ℂ} {c T : ℝ} (hT : 0 < T)
     (hf : MemMellinSobolev 1 c f)
     (hsum : Summable fun k : ℤ => ‖mellin f (c + 2 * Real.pi * T * k * I)‖) :
-    Summable (fun k : ℤ => ‖f (Real.exp (k / T)) * Real.exp (k * c / T)‖) ∧
-      ∑' k : ℤ, f (Real.exp (k / T)) * Real.exp (k * c / T) =
-        T * ∑' k : ℤ, mellin f (c + 2 * Real.pi * T * k * I) := by
+    Summable (fun k : ℤ => ‖f (Real.exp (k / T)) * Real.exp (k * c / T)‖) := by
   -- BLOCKED: `MemMellinSobolev` gives no `|G(u)| ≤ C(1+|u|)^{-1-δ}` for `G u = e^{cu} f(e^u)`.
   sorry
 
-/-- The Mellin sinc lies in `X²_c` (GAPS entry 6.16 (ii); synopsis 6.16). BBMS, Lemma 8.2,
-p. 208. -/
-theorem mellinSinc_memLp (c : ℝ) :
+/-- Mellin–Poisson summation: let `T > 0`, `f ∈ W¹_c` (`MemMellinSobolev 1 c f`) and
+`∑_k |𝓜f(c + 2πiTk)| < ∞`. Then `∑_k f(e^{k/T}) e^{kc/T} = T ∑_k 𝓜f(c + 2πiTk)`.
+GAPS 6.16 (i), Synopsis 6.16; BBMS, Corollary 6.100, p. 195. -/
+theorem tsum_mellin_poisson {f : ℝ → ℂ} {c T : ℝ} (hT : 0 < T)
+    (hf : MemMellinSobolev 1 c f)
+    (hsum : Summable fun k : ℤ => ‖mellin f (c + 2 * Real.pi * T * k * I)‖) :
+    ∑' k : ℤ, f (Real.exp (k / T)) * Real.exp (k * c / T) =
+      T * ∑' k : ℤ, mellin f (c + 2 * Real.pi * T * k * I) := by
+  -- BLOCKED: `MemMellinSobolev` gives no `|G(u)| ≤ C(1+|u|)^{-1-δ}` for `G u = e^{cu} f(e^u)`.
+  sorry
+
+/-- The Mellin sinc lies in `X²_c`. GAPS 6.16 (ii), Synopsis 6.16; BBMS, Lemma 12.2, p. 321. -/
+theorem memLp_mellinSinc (c : ℝ) :
     MemLp (fun x => (mellinSinc c x : ℂ)) 2 (mellinL2Measure c) := by
   set f : ℝ → ℂ := fun x => (mellinSinc c x : ℂ)
   have hcont : ContinuousOn f (Ioi 0) := by
@@ -150,39 +160,48 @@ theorem mellinSinc_memLp (c : ℝ) :
     ← norm_sq_mellinSinc_mul_rpow hx]
   exact mul_comm _ _
 
-/-- The Mellin transform of the Mellin sinc (GAPS entry 6.16 (ii); synopsis 6.16): the
-`L²` transform `𝓜_c[lin_c]` (`SFIT.Mellin.existsUnique_mellinL2`) is
-`(2π)^{-1/2} 1_{[-π, π]}`. Stated as: every linear isometric equivalence `U` with the
-characterizing property of `𝓜_c` maps `lin_c` to `(2π)^{-1/2} 1_{[-π, π]}`. BBMS, Lemma 8.2,
-p. 208. -/
+/-- The Mellin transform of the Mellin sinc: the `L²` transform `𝓜_c[lin_c]`
+(`SFIT.Mellin.existsUnique_mellinL2`) is `(2π)^{-1/2} 1_{[-π, π]}`. Stated as: every linear
+isometric equivalence `U` with the characterizing property of `𝓜_c` maps `lin_c` to
+`(2π)^{-1/2} 1_{[-π, π]}`. GAPS 6.16 (ii), Synopsis 6.16; BBMS, Lemma 12.2, p. 321. -/
 theorem mellin_mellinSinc_eq (c : ℝ)
     (U : Lp ℂ 2 (mellinL2Measure c) ≃ₗᵢ[ℂ] Lp ℂ 2 (volume : Measure ℝ))
     (hU : ∀ (f : ℝ → ℂ), MellinConvergent f c → ∀ hf₂ : MemLp f 2 (mellinL2Measure c),
       (U (hf₂.toLp f) : ℝ → ℂ) =ᵐ[volume]
         fun τ => ((2 * Real.pi) ^ (-(1 / 2 : ℝ)) : ℝ) * mellin f (c + τ * I)) :
-    (U ((mellinSinc_memLp c).toLp _) : ℝ → ℂ) =ᵐ[volume]
+    (U ((memLp_mellinSinc c).toLp _) : ℝ → ℂ) =ᵐ[volume]
       (Icc (-Real.pi) Real.pi).indicator fun _ => (((2 * Real.pi) ^ (-(1 / 2 : ℝ)) : ℝ) : ℂ) := by
   -- BLOCKED: `sinc ∉ L¹`, so `lin_c` is not `MellinConvergent`; needs density of `X_c ∩ X²_c`.
   sorry
 
-/-- Exponential sampling (GAPS entry 6.16 (iii); synopsis 6.16): let `T > 0` and
-`f ∈ X_c` continuous on `(0, ∞)` with `𝓜f(c + iτ) = 0` for `|τ| > πT`. Then for every `x > 0`,
-`f(x) = ∑_k f(e^{k/T}) lin_{c/T}(e^{-k} x^T)`, with absolute convergence. BBMS, Theorem 8.3,
-p. 208. -/
-theorem hasSum_exponential_sampling {f : ℝ → ℂ} {c T : ℝ} (hT : 0 < T)
+/-- Exponential sampling, absolute convergence: let `T > 0` and `f ∈ X_c` continuous on
+`(0, ∞)` with `𝓜f(c + iτ) = 0` for `|τ| > πT`. Then for every `x > 0` the sampling series
+`∑_k f(e^{k/T}) lin_{c/T}(e^{-k} x^T)` converges absolutely. GAPS 6.16 (iii), Synopsis 6.16;
+BBMS, Theorem 12.4, pp. 322–323. -/
+theorem summable_norm_exponential_sampling {f : ℝ → ℂ} {c T : ℝ} (hT : 0 < T)
     (hf : MellinConvergent f c) (hfc : ContinuousOn f (Ioi 0))
     (hband : ∀ τ : ℝ, Real.pi * T < |τ| → mellin f (c + τ * I) = 0) {x : ℝ} (hx : 0 < x) :
     Summable (fun k : ℤ =>
-        ‖f (Real.exp (k / T)) * mellinSinc (c / T) (Real.exp (-k) * x ^ T)‖) ∧
-      HasSum (fun k : ℤ =>
-        f (Real.exp (k / T)) * mellinSinc (c / T) (Real.exp (-k) * x ^ T)) (f x) := by
+      ‖f (Real.exp (k / T)) * mellinSinc (c / T) (Real.exp (-k) * x ^ T)‖) := by
   -- BLOCKED: no Shannon theorem in Mathlib or TauCeti; needs bandlimited Poisson summation.
   sorry
 
-/-- Uniform convergence in exponential sampling (GAPS entry 6.16 (iii); synopsis 6.16): under
-the hypotheses of `hasSum_exponential_sampling`, `x^c ∑_{|k| ≤ N} f(e^{k/T})
-lin_{c/T}(e^{-k} x^T) → x^c f(x)` uniformly on `(0, ∞)` as `N → ∞`. BBMS, Theorem 8.3,
-p. 208. -/
+/-- Exponential sampling: let `T > 0` and `f ∈ X_c` continuous on `(0, ∞)` with
+`𝓜f(c + iτ) = 0` for `|τ| > πT`. Then for every `x > 0`,
+`f(x) = ∑_k f(e^{k/T}) lin_{c/T}(e^{-k} x^T)`. GAPS 6.16 (iii), Synopsis 6.16; BBMS,
+Theorem 12.4, pp. 322–323. -/
+theorem hasSum_exponential_sampling {f : ℝ → ℂ} {c T : ℝ} (hT : 0 < T)
+    (hf : MellinConvergent f c) (hfc : ContinuousOn f (Ioi 0))
+    (hband : ∀ τ : ℝ, Real.pi * T < |τ| → mellin f (c + τ * I) = 0) {x : ℝ} (hx : 0 < x) :
+    HasSum (fun k : ℤ =>
+      f (Real.exp (k / T)) * mellinSinc (c / T) (Real.exp (-k) * x ^ T)) (f x) := by
+  -- BLOCKED: no Shannon theorem in Mathlib or TauCeti; needs bandlimited Poisson summation.
+  sorry
+
+/-- Uniform convergence in exponential sampling: under the hypotheses of
+`hasSum_exponential_sampling`, `x^c ∑_{|k| ≤ N} f(e^{k/T}) lin_{c/T}(e^{-k} x^T) → x^c
+f(x)` uniformly on `(0, ∞)` as `N → ∞`. GAPS 6.16 (iii), Synopsis 6.16; BBMS, Theorem 12.4,
+pp. 322–323. -/
 theorem tendstoUniformlyOn_exponential_sampling {f : ℝ → ℂ} {c T : ℝ} (hT : 0 < T)
     (hf : MellinConvergent f c) (hfc : ContinuousOn f (Ioi 0))
     (hband : ∀ τ : ℝ, Real.pi * T < |τ| → mellin f (c + τ * I) = 0) :

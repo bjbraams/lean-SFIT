@@ -6,6 +6,7 @@ Authors: Bastiaan J Braams
 module
 
 public import Mathlib.Analysis.Convolution
+public import SFIT.Laplace.Basic.HeatKernel
 public import Mathlib.Analysis.Calculus.Deriv.Basic
 public import Mathlib.Analysis.Complex.Basic
 public import Mathlib.Analysis.SpecialFunctions.Pow.Real
@@ -22,6 +23,10 @@ For positive parameters and positive time, `posConvolution_heatKernel` gives
 The substitution `v = 1/(1+x²)` reduces the integral to completed Gaussians.
 
 Synopsis 5.15, GAPS entry 5.13. Doetsch, pp. 56–57.
+
+## Main results
+
+* `SFIT.Laplace.posConvolution_heatKernel`: `heatKernel a * heatKernel b = heatKernel (a + b)`.
 -/
 
 public noncomputable section
@@ -33,7 +38,7 @@ namespace SFIT.Laplace
 
 section HeatKernel
 
-/-- `exp(-(a x - b/x)²/(4t))` is the completed Gaussian. Synopsis 5.15; `GAPS.md` entry 5.13. -/
+/-- `exp(-(a x - b/x)²/(4t))` is the completed Gaussian. GAPS 5.13, Synopsis 5.15. -/
 lemma exp_linear_phase_eq {a b t x : ℝ} (ht : 0 < t) (hx : 0 < x) :
     Real.exp (-((a * x - b / x) ^ 2 / (4 * t))) =
       Real.exp (a * b / (2 * t)) * Real.exp
@@ -55,7 +60,7 @@ lemma exp_linear_phase_eq {a b t x : ℝ} (ht : 0 < t) (hx : 0 < x) :
   rw [hβ, hγ, hsq]
   ring
 
-/-- The linear heat phase is integrable on `(0, ∞)`. Synopsis 5.15; `GAPS.md` entry 5.13. -/
+/-- The linear heat phase is integrable on `(0, ∞)`. GAPS 5.13, Synopsis 5.15. -/
 lemma integrableOn_exp_linear_phase {a b t : ℝ} (ha : 0 < a) (ht : 0 < t) :
     IntegrableOn (fun x : ℝ ↦ Real.exp (-((a * x - b / x) ^ 2 / (4 * t)))) (Ioi 0) := by
   have hβ : 0 < a / (2 * Real.sqrt t) :=
@@ -65,8 +70,7 @@ lemma integrableOn_exp_linear_phase {a b t : ℝ} (ha : 0 < a) (ht : 0 < t) :
       (Real.exp (a * b / (2 * t))))
     (fun x hx ↦ (exp_linear_phase_eq ht hx).symm) measurableSet_Ioi
 
-/-- `exp(-(β² x² + γ²/x²)) / x²` is integrable on `(0, ∞)`. Synopsis 5.15; `GAPS.md`
-entry 5.13. -/
+/-- `exp(-(β² x² + γ²/x²)) / x²` is integrable on `(0, ∞)`. GAPS 5.13, Synopsis 5.15. -/
 lemma integrableOn_exp_neg_mul_sq_div_sq {β γ : ℝ} (hβ : 0 < β) (hγ : 0 < γ) :
     IntegrableOn (fun x : ℝ ↦
       Real.exp (-(β ^ 2 * x ^ 2 + γ ^ 2 / x ^ 2)) / x ^ 2) (Ioi 0) := by
@@ -93,8 +97,7 @@ lemma integrableOn_exp_neg_mul_sq_div_sq {β γ : ℝ} (hβ : 0 < β) (hγ : 0 <
           mul_le_mul_of_nonneg_left (div_sq_mul_exp_neg_div_sq_le hγ hx) (Real.exp_nonneg _)
     _ = 1 / (γ ^ 2 * Real.exp 1) * Real.exp (-(β ^ 2 * x ^ 2)) := by ring
 
-/-- `exp(-(a x - b/x)²/(4t)) / x²` is integrable on `(0, ∞)`. Synopsis 5.15; `GAPS.md`
-entry 5.13. -/
+/-- `exp(-(a x - b/x)²/(4t)) / x²` is integrable on `(0, ∞)`. GAPS 5.13, Synopsis 5.15. -/
 lemma integrableOn_exp_linear_phase_div {a b t : ℝ} (ha : 0 < a) (hb : 0 < b) (ht : 0 < t) :
     IntegrableOn (fun x : ℝ ↦
       Real.exp (-((a * x - b / x) ^ 2 / (4 * t))) / x ^ 2) (Ioi 0) := by
@@ -108,7 +111,7 @@ lemma integrableOn_exp_linear_phase_div {a b t : ℝ} (ha : 0 < a) (hb : 0 < b) 
   symm
   rw [exp_linear_phase_eq ht hx, mul_div_assoc]
 
-/-- `∫₀^∞ exp(-(a x - b/x)²/(4t)) dx = √(π t) / a`. Synopsis 5.15; `GAPS.md` entry 5.13. -/
+/-- `∫₀^∞ exp(-(a x - b/x)²/(4t)) dx = √(π t) / a`. GAPS 5.13, Synopsis 5.15. -/
 lemma integral_exp_linear_phase {a b t : ℝ} (ha : 0 < a) (hb : 0 < b) (ht : 0 < t) :
     ∫ x in Ioi (0 : ℝ), Real.exp (-((a * x - b / x) ^ 2 / (4 * t))) =
       Real.sqrt (π * t) / a := by
@@ -143,8 +146,7 @@ lemma integral_exp_linear_phase {a b t : ℝ} (ha : 0 < a) (hb : 0 < b) (ht : 0 
           rw [← Real.exp_add, hprod, add_neg_cancel, Real.exp_zero, mul_one]
     _ = Real.sqrt (π * t) / a := hcoef
 
-/-- `∫₀^∞ exp(-(a x - b/x)²/(4t)) / x² dx = √(π t) / b`. Synopsis 5.15; `GAPS.md`
-entry 5.13. -/
+/-- `∫₀^∞ exp(-(a x - b/x)²/(4t)) / x² dx = √(π t) / b`. GAPS 5.13, Synopsis 5.15. -/
 lemma integral_exp_linear_phase_div {a b t : ℝ} (ha : 0 < a) (hb : 0 < b) (ht : 0 < t) :
     ∫ x in Ioi (0 : ℝ), Real.exp (-((a * x - b / x) ^ 2 / (4 * t))) / x ^ 2 =
       Real.sqrt (π * t) / b := by
@@ -180,7 +182,7 @@ lemma integral_exp_linear_phase_div {a b t : ℝ} (ha : 0 < a) (hb : 0 < b) (ht 
           rw [← Real.exp_add, hprod, add_neg_cancel, Real.exp_zero, mul_one]
     _ = Real.sqrt (π * t) / b := hcoef
 
-/-- The derivative of `x ↦ (1 + x²)⁻¹` on all of ℝ. Synopsis 5.15, GAPS entry 5.13. -/
+/-- The derivative of `x ↦ (1 + x²)⁻¹` on all of ℝ. GAPS 5.13, Synopsis 5.15. -/
 lemma hasDerivAt_inv_one_add_sq (x : ℝ) :
     HasDerivAt (fun u : ℝ ↦ (1 + u ^ 2)⁻¹) (-(2 * x) / (1 + x ^ 2) ^ 2) x := by
   have hadd : HasDerivAt (fun u : ℝ ↦ 1 + u ^ 2) (2 * x) x := by
@@ -188,7 +190,7 @@ lemma hasDerivAt_inv_one_add_sq (x : ℝ) :
       (hasDerivAt_const x (1 : ℝ)).add (hasDerivAt_pow 2 x)
   exact hadd.inv (by positivity : 1 + x ^ 2 ≠ 0)
 
-/-- `(1 + x²)⁻¹` sends `(0, ∞)` onto `(0, 1)`. Synopsis 5.15; `GAPS.md` entry 5.13. -/
+/-- `(1 + x²)⁻¹` sends `(0, ∞)` onto `(0, 1)`. GAPS 5.13, Synopsis 5.15. -/
 lemma image_inv_one_add_sq :
     (fun x : ℝ ↦ (1 + x ^ 2)⁻¹) '' Ioi (0 : ℝ) = Ioo 0 1 := by
   ext y
@@ -208,7 +210,7 @@ lemma image_inv_one_add_sq :
     field_simp [hy0.ne']
     ring
 
-/-- The substituted heat exponent. Synopsis 5.15; `GAPS.md` entry 5.13. -/
+/-- The substituted heat exponent. GAPS 5.13, Synopsis 5.15. -/
 lemma heat_exponent_subst {a b t x : ℝ} (ht : 0 < t) (hx : 0 < x) :
     a ^ 2 / (4 * t * (1 + x ^ 2)⁻¹) + b ^ 2 / (4 * t * (1 - (1 + x ^ 2)⁻¹)) =
       (a + b) ^ 2 / (4 * t) + (a * x - b / x) ^ 2 / (4 * t) := by
@@ -223,8 +225,7 @@ lemma heat_exponent_subst {a b t x : ℝ} (ht : 0 < t) (hx : 0 < x) :
   field_simp [hx0, ht0, h1, h1v]
   ring
 
-/-- Absolute derivative times `(v (1 - v))^{-3/2}` at `v = (1 + x²)⁻¹`. Synopsis 5.15;
-`GAPS.md` entry 5.13. -/
+/-- Absolute derivative times `(v (1 - v))^{-3/2}` at `v = (1 + x²)⁻¹`. GAPS 5.13, Synopsis 5.15. -/
 lemma rpow_abs_deriv_inv_sq {x : ℝ} (hx : 0 < x) :
     |-(2 * x) / (1 + x ^ 2) ^ 2| *
         (((1 + x ^ 2)⁻¹ * (1 - (1 + x ^ 2)⁻¹)) ^ (-(3 / 2 : ℝ))) =
@@ -253,7 +254,7 @@ lemma rpow_abs_deriv_inv_sq {x : ℝ} (hx : 0 < x) :
   field_simp [hx0]
   ring
 
-/-- The heat integrand after `v = (1 + x²)⁻¹`. Synopsis 5.15; `GAPS.md` entry 5.13. -/
+/-- The heat integrand after `v = (1 + x²)⁻¹`. GAPS 5.13, Synopsis 5.15. -/
 lemma subst_heat_integrand {a b t x : ℝ} (ht : 0 < t) (hx : 0 < x) :
     |-(2 * x) / (1 + x ^ 2) ^ 2| *
         (((1 + x ^ 2)⁻¹ * (1 - (1 + x ^ 2)⁻¹)) ^ (-(3 / 2 : ℝ)) *
@@ -277,8 +278,7 @@ lemma subst_heat_integrand {a b t x : ℝ} (ht : 0 < t) (hx : 0 < x) :
           (Real.exp (-((a + b) ^ 2 / (4 * t))) *
             Real.exp (-((a * x - b / x) ^ 2 / (4 * t)))) := by rw [hr]
 
-/-- `∫₀¹ (v (1 - v))^{-3/2} exp(-(a²/(4 t v) + b²/(4 t (1 - v)))) dv`. Synopsis 5.15;
-`GAPS.md` entry 5.13. -/
+/-- `∫₀¹ (v (1 - v))^{-3/2} exp(-(a²/(4 t v) + b²/(4 t (1 - v)))) dv`. GAPS 5.13, Synopsis 5.15. -/
 lemma integral_rpow_exp_heat_Ioo {a b t : ℝ} (ha : 0 < a) (hb : 0 < b) (ht : 0 < t) :
     ∫ v in Ioo (0 : ℝ) 1,
         (v * (1 - v)) ^ (-(3 / 2 : ℝ)) *
@@ -328,7 +328,7 @@ lemma integral_rpow_exp_heat_Ioo {a b t : ℝ} (ha : 0 < a) (hb : 0 < b) (ht : 0
   field_simp [ha.ne', hb.ne']
   ring
 
-/-- Scaled product of two heat kernels on `(0, 1)`. Synopsis 5.15; `GAPS.md` entry 5.13. -/
+/-- Scaled product of two heat kernels on `(0, 1)`. GAPS 5.13, Synopsis 5.15. -/
 lemma heatKernel_mul_scaled {a b t v : ℝ} (ht : 0 < t) (hv : 0 < v) (hv1 : v < 1) :
     t * ((a / (2 * Real.sqrt π) * (t * v) ^ (-(3 / 2 : ℝ)) *
           Real.exp (-(a ^ 2 / (4 * (t * v))))) *
@@ -338,56 +338,16 @@ lemma heatKernel_mul_scaled {a b t v : ℝ} (ht : 0 < t) (hv : 0 < v) (hv1 : v <
         ((v * (1 - v)) ^ (-(3 / 2 : ℝ)) *
           Real.exp (-(a ^ 2 / (4 * t * v) + b ^ 2 / (4 * t * (1 - v))))) := by
   have hv1' : 0 < 1 - v := sub_pos.2 hv1
-  have hpowv : (t * v) ^ (-(3 / 2 : ℝ)) =
-      t ^ (-(3 / 2 : ℝ)) * v ^ (-(3 / 2 : ℝ)) := Real.mul_rpow ht.le hv.le
-  have hpow1 : (t * (1 - v)) ^ (-(3 / 2 : ℝ)) =
-      t ^ (-(3 / 2 : ℝ)) * (1 - v) ^ (-(3 / 2 : ℝ)) := Real.mul_rpow ht.le hv1'.le
-  have htpow : t ^ (-(3 / 2 : ℝ)) * t ^ (-(3 / 2 : ℝ)) = t ^ (-(3 : ℝ)) := by
-    rw [← Real.rpow_add ht]
+  have ht2 : t ^ (-(2 : ℝ)) = t * (t ^ (-(3 / 2 : ℝ)) * t ^ (-(3 / 2 : ℝ))) := by
+    rw [← Real.rpow_add ht, ← Real.rpow_one_add' ht.le (by norm_num)]
     norm_num
-  have hvpow : v ^ (-(3 / 2 : ℝ)) * (1 - v) ^ (-(3 / 2 : ℝ)) =
-      (v * (1 - v)) ^ (-(3 / 2 : ℝ)) := (Real.mul_rpow hv.le hv1'.le).symm
-  have ht2 : t * t ^ (-(3 : ℝ)) = t ^ (-(2 : ℝ)) := by
-    have h := (Real.rpow_add ht (1 : ℝ) (-(3 : ℝ))).symm
-    rw [Real.rpow_one] at h
-    rw [h]
-    norm_num
-  have hexp : -(a ^ 2 / (4 * (t * v))) + -(b ^ 2 / (4 * (t * (1 - v)))) =
-      -(a ^ 2 / (4 * t * v) + b ^ 2 / (4 * t * (1 - v))) := by ring
-  have hπ : (2 * Real.sqrt π) * (2 * Real.sqrt π) = 4 * π := by
-    calc
-      (2 * Real.sqrt π) * (2 * Real.sqrt π) = (2 * 2) * (Real.sqrt π * Real.sqrt π) := by ring
-      _ = 4 * π := by rw [Real.mul_self_sqrt Real.pi_nonneg]; norm_num
-  calc
-    t * ((a / (2 * Real.sqrt π) * (t * v) ^ (-(3 / 2 : ℝ)) *
-            Real.exp (-(a ^ 2 / (4 * (t * v))))) *
-          (b / (2 * Real.sqrt π) * (t * (1 - v)) ^ (-(3 / 2 : ℝ)) *
-            Real.exp (-(b ^ 2 / (4 * (t * (1 - v)))))))
-        = t * (a / (2 * Real.sqrt π)) * (b / (2 * Real.sqrt π)) *
-            ((t * v) ^ (-(3 / 2 : ℝ)) * (t * (1 - v)) ^ (-(3 / 2 : ℝ))) *
-            (Real.exp (-(a ^ 2 / (4 * (t * v)))) *
-              Real.exp (-(b ^ 2 / (4 * (t * (1 - v)))))) := by ring
-    _ = t * (a * b) / ((2 * Real.sqrt π) * (2 * Real.sqrt π)) *
-          (t ^ (-(3 : ℝ)) * (v * (1 - v)) ^ (-(3 / 2 : ℝ))) *
-          Real.exp (-(a ^ 2 / (4 * t * v) + b ^ 2 / (4 * t * (1 - v)))) := by
-        rw [hpowv, hpow1]
-        have hre : t ^ (-(3 / 2 : ℝ)) * v ^ (-(3 / 2 : ℝ)) *
-              (t ^ (-(3 / 2 : ℝ)) * (1 - v) ^ (-(3 / 2 : ℝ))) =
-            (t ^ (-(3 / 2 : ℝ)) * t ^ (-(3 / 2 : ℝ))) *
-              (v ^ (-(3 / 2 : ℝ)) * (1 - v) ^ (-(3 / 2 : ℝ))) := by ring
-        rw [hre, htpow, hvpow, ← Real.exp_add, hexp]
-        ring
-    _ = a * b / (4 * π) * (t * t ^ (-(3 : ℝ))) *
-          ((v * (1 - v)) ^ (-(3 / 2 : ℝ)) *
-            Real.exp (-(a ^ 2 / (4 * t * v) + b ^ 2 / (4 * t * (1 - v))))) := by
-        rw [hπ]
-        ring
-    _ = a * b / (4 * π) * t ^ (-(2 : ℝ)) *
-          ((v * (1 - v)) ^ (-(3 / 2 : ℝ)) *
-            Real.exp (-(a ^ 2 / (4 * t * v) + b ^ 2 / (4 * t * (1 - v))))) := by
-        rw [ht2]
+  have hπ : 4 * π = (2 * Real.sqrt π) * (2 * Real.sqrt π) := by
+    nlinarith [Real.mul_self_sqrt Real.pi_nonneg]
+  rw [Real.mul_rpow ht.le hv.le, Real.mul_rpow ht.le hv1'.le, Real.mul_rpow hv.le hv1'.le, ht2,
+    hπ, neg_add, Real.exp_add, mul_assoc 4 t v, mul_assoc 4 t (1 - v)]
+  ring
 
-/-- Prefactor of the scaled heat-kernel convolution. Synopsis 5.15; `GAPS.md` entry 5.13. -/
+/-- Prefactor of the scaled heat-kernel convolution. GAPS 5.13, Synopsis 5.15. -/
 lemma heatKernel_pref_eq {a b t : ℝ} (ha : 0 < a) (hb : 0 < b) (ht : 0 < t) :
     a * b / (4 * π) * t ^ (-(2 : ℝ)) *
         (2 * Real.sqrt (π * t) * (a + b) / (a * b) *
@@ -422,19 +382,13 @@ lemma heatKernel_pref_eq {a b t : ℝ} (ha : 0 < a) (hb : 0 < b) (ht : 0 < t) :
     _ = (a + b) / (2 * Real.sqrt π) * t ^ (-(3 / 2 : ℝ)) *
           Real.exp (-((a + b) ^ 2 / (4 * t))) := by rw [hpow]
 
-/-- **Convolution of heat kernels** (Doetsch, pp. 56–57): `ψ_a * ψ_b = ψ_{a+b}` on `(0, ∞)` for
-`a, b > 0`, with `ψ_a(t) = a/(2√π) t^{-3/2} e^{-a²/(4t)}`. Synopsis 5.15. GAPS 5.13. -/
+/-- **Convolution of heat kernels**: `ψ_a * ψ_b = ψ_{a+b}` on `(0, ∞)` for `a, b > 0`, with
+`ψ_a(t) = a/(2√π) t^{-3/2} e^{-a²/(4t)}`. GAPS 5.13, Synopsis 5.15; Doetsch, pp. 56–57. -/
 theorem posConvolution_heatKernel {a b : ℝ} (ha : 0 < a) (hb : 0 < b) {t : ℝ} (ht : 0 < t) :
-    posConvolution
-      (fun t : ℝ ↦
-        ((a / (2 * Real.sqrt π) * t ^ (-(3 / 2 : ℝ)) * Real.exp (-(a ^ 2 / (4 * t))) : ℝ) : ℂ))
-      (fun t : ℝ ↦
-        ((b / (2 * Real.sqrt π) * t ^ (-(3 / 2 : ℝ)) * Real.exp (-(b ^ 2 / (4 * t))) : ℝ) : ℂ))
-      (ContinuousLinearMap.mul ℝ ℂ) volume t =
-      (((a + b) / (2 * Real.sqrt π) * t ^ (-(3 / 2 : ℝ)) *
-        Real.exp (-((a + b) ^ 2 / (4 * t))) : ℝ) : ℂ) := by
+    posConvolution (fun t : ℝ ↦ (heatKernel a t : ℂ)) (fun t : ℝ ↦ (heatKernel b t : ℂ))
+      (ContinuousLinearMap.mul ℝ ℂ) volume t = (heatKernel (a + b) t : ℂ) := by
   have htI : t ∈ Ioi (0 : ℝ) := mem_Ioi.2 ht
-  simp only [posConvolution, indicator_of_mem htI]
+  simp only [posConvolution, indicator_of_mem htI, heatKernel_def]
   simp_rw [ContinuousLinearMap.mul_apply', ← Complex.ofReal_mul]
   rw [intervalIntegral.integral_ofReal]
   refine congrArg Complex.ofReal ?_

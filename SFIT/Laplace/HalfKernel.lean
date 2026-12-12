@@ -27,6 +27,7 @@ import Mathlib.Analysis.Normed.Algebra.Exponential
 import Mathlib.Analysis.SpecialFunctions.Pow.Continuity
 import TauCeti.Analysis.SpecialFunctions.Gamma.IntegralComplexRate
 import SFIT.Laplace.Pairs
+import SFIT.Laplace.Analyticity
 
 /-!
 # Gaussian completion and the Laplace transform of the half kernel
@@ -37,6 +38,13 @@ import SFIT.Laplace.Pairs
 right half-plane using the principal square root.
 
 Synopsis 5.15, GAPS entry 5.13. Doetsch, table, p. 320, nos. 49–50.
+
+## Main results
+
+* `SFIT.Laplace.integral_exp_neg_mul_sq_sub_div_sq`: the completed Gaussian integral.
+* `SFIT.Laplace.laplaceIntegrable_halfKernel`: absolute convergence on `re s > 0`.
+* `SFIT.Laplace.integral_halfKernel_eq`: the Laplace transform of the half kernel
+  `(π t)^{-1/2} e^{-a²/(4t)}` is `s^{-1/2} e^{-a √s}`.
 -/
 
 public noncomputable section
@@ -48,8 +56,7 @@ namespace SFIT.Laplace
 
 section GaussianCompletion
 
-/-- `x ↦ x⁻² exp(-γ² x⁻²)` is bounded by `e⁻¹ γ⁻²` for `γ > 0`. Synopsis 5.15; `GAPS.md`
-entry 5.13. -/
+/-- `x ↦ x⁻² exp(-γ² x⁻²)` is bounded by `e⁻¹ γ⁻²` for `γ > 0`. GAPS 5.13, Synopsis 5.15. -/
 lemma div_sq_mul_exp_neg_div_sq_le {γ x : ℝ} (hγ : 0 < γ) (hx : 0 < x) :
     x⁻¹ ^ 2 * Real.exp (-(γ ^ 2 * x⁻¹ ^ 2)) ≤ 1 / (γ ^ 2 * Real.exp 1) := by
   have hx0 : x ≠ 0 := hx.ne'
@@ -62,7 +69,7 @@ lemma div_sq_mul_exp_neg_div_sq_le {γ x : ℝ} (hγ : 0 < γ) (hx : 0 < x) :
           mul_le_mul_of_nonneg_left h (inv_nonneg.2 (sq_nonneg γ))
     _ = 1 / (γ ^ 2 * Real.exp 1) := by rw [Real.exp_neg, one_div]; field_simp
 
-/-- `exp(-(β² x² + γ²/x²))` is continuous on `(0, ∞)`. Synopsis 5.15; `GAPS.md` entry 5.13. -/
+/-- `exp(-(β² x² + γ²/x²))` is continuous on `(0, ∞)`. GAPS 5.13, Synopsis 5.15. -/
 lemma continuousOn_exp_neg_mul_sq_sub_div_sq {β γ : ℝ} :
     ContinuousOn (fun x : ℝ ↦ Real.exp (-(β ^ 2 * x ^ 2 + γ ^ 2 / x ^ 2))) (Ioi 0) := by
   have hpow : ContinuousOn (fun x : ℝ ↦ x ^ 2) (Ioi 0) := (continuous_pow 2).continuousOn
@@ -71,7 +78,7 @@ lemma continuousOn_exp_neg_mul_sq_sub_div_sq {β γ : ℝ} :
   exact Real.continuous_exp.comp_continuousOn
     ((continuousOn_const.mul hpow).add hfrac).neg
 
-/-- `exp(-β² x²)` is integrable on `(0, ∞)` for `β > 0`. Synopsis 5.15; `GAPS.md` entry 5.13. -/
+/-- `exp(-β² x²)` is integrable on `(0, ∞)` for `β > 0`. GAPS 5.13, Synopsis 5.15. -/
 lemma integrableOn_exp_neg_sq {β : ℝ} (hβ : 0 < β) :
     IntegrableOn (fun x : ℝ ↦ Real.exp (-(β ^ 2 * x ^ 2))) (Ioi 0) := by
   refine ((integrable_exp_neg_mul_sq (pow_pos hβ 2)).integrableOn).congr_fun
@@ -79,8 +86,8 @@ lemma integrableOn_exp_neg_sq {β : ℝ} (hβ : 0 < β) :
   dsimp
   rw [← neg_mul_eq_neg_mul]
 
-/-- The integrand `exp(-(β² x² + γ²/x²))` is integrable on `(0, ∞)` for `β > 0`.
-Synopsis 5.15; `GAPS.md` entry 5.13. -/
+/-- The integrand `exp(-(β² x² + γ²/x²))` is integrable on `(0, ∞)` for `β > 0`. GAPS 5.13,
+Synopsis 5.15. -/
 lemma integrableOn_exp_neg_mul_sq_sub_div_sq {β γ : ℝ} (hβ : 0 < β) :
     IntegrableOn (fun x : ℝ ↦ Real.exp (-(β ^ 2 * x ^ 2 + γ ^ 2 / x ^ 2))) (Ioi 0) := by
   refine Integrable.mono' (integrableOn_exp_neg_sq hβ)
@@ -92,8 +99,7 @@ lemma integrableOn_exp_neg_mul_sq_sub_div_sq {β γ : ℝ} (hβ : 0 < β) :
   have hnonneg : 0 ≤ γ ^ 2 / x ^ 2 := div_nonneg (sq_nonneg γ) (sq_nonneg x)
   linarith
 
-/-- Half-line Gaussian `∫₀^∞ exp(-β² x²) dx = √π / (2β)` for `β > 0`. Synopsis 5.15;
-`GAPS.md` entry 5.13. -/
+/-- Half-line Gaussian `∫₀^∞ exp(-β² x²) dx = √π / (2β)` for `β > 0`. GAPS 5.13, Synopsis 5.15. -/
 lemma integral_exp_neg_mul_sq_Ioi {β : ℝ} (hβ : 0 < β) :
     ∫ x in Ioi (0 : ℝ), Real.exp (-(β ^ 2 * x ^ 2)) = Real.sqrt π / (2 * β) := by
   have hfun : (fun x : ℝ ↦ Real.exp (-(β ^ 2 * x ^ 2))) =
@@ -102,63 +108,46 @@ lemma integral_exp_neg_mul_sq_Ioi {β : ℝ} (hβ : 0 < β) :
   rw [hfun, integral_gaussian_Ioi (β ^ 2), Real.sqrt_div Real.pi_nonneg, Real.sqrt_sq hβ.le]
   ring
 
-/-- The involution `x ↦ (γ / β) / x` preserves `exp(-(β² x² + γ² / x²))` and gives
-`∫ exp = (γ / β) ∫ exp / x²`. Synopsis 5.15; `GAPS.md` entry 5.13. -/
-lemma integral_exp_neg_mul_sq_sub_div_sq_eq_mul_div_sq {β γ : ℝ} (hβ : 0 < β) (hγ : 0 < γ) :
-    ∫ x in Ioi (0 : ℝ), Real.exp (-(β ^ 2 * x ^ 2 + γ ^ 2 / x ^ 2)) =
-      (γ / β) * ∫ x in Ioi (0 : ℝ),
-        Real.exp (-(β ^ 2 * x ^ 2 + γ ^ 2 / x ^ 2)) / x ^ 2 := by
-  set c : ℝ := γ / β
-  have hc : 0 < c := div_pos hγ hβ
+/-- The substitution `x ↦ c / x` on `(0, ∞)`: `∫ g = ∫ (c / x²) g (c / x)` for `c > 0`.
+GAPS 5.13, Synopsis 5.15. -/
+private lemma integral_Ioi_comp_div {c : ℝ} (hc : 0 < c) (g : ℝ → ℝ) :
+    ∫ x in Ioi (0 : ℝ), c / x ^ 2 * g (c / x) = ∫ x in Ioi (0 : ℝ), g x := by
   have hφ : ∀ x ∈ Ioi (0 : ℝ),
       HasDerivWithinAt (fun u : ℝ ↦ c / u) (-c / x ^ 2) (Ioi 0) x := by
     intro x hx
-    have hx0 : x ≠ 0 := hx.ne'
-    have hd := ((hasDerivAt_inv hx0).const_mul c).hasDerivWithinAt (s := Ioi 0)
-    have hfun : (fun u : ℝ ↦ c * u⁻¹) = fun u ↦ c / u := by
-      ext u; rw [div_eq_mul_inv]
-    have hder : c * -(x ^ 2)⁻¹ = -c / x ^ 2 := by
-      rw [mul_neg, neg_mul_eq_neg_mul, div_eq_mul_inv]
-    rw [hfun] at hd
-    rw [hder] at hd
-    exact hd
-  have hinj : InjOn (fun u : ℝ ↦ c / u) (Ioi 0) := by
-    intro x hx y hy hxy
-    have hx0 : x ≠ 0 := hx.ne'
-    have hy0 : y ≠ 0 := hy.ne'
+    have hd := ((hasDerivAt_inv hx.ne').const_mul c).hasDerivWithinAt (s := Ioi 0)
+    simpa only [div_eq_mul_inv, mul_neg, neg_mul] using hd
+  have hinj : InjOn (fun u : ℝ ↦ c / u) (Ioi 0) := fun x hx y hy hxy ↦ by
+    have := hx.ne'; have := hy.ne'
     field_simp at hxy
     exact hxy.symm
   have him : (fun u : ℝ ↦ c / u) '' Ioi 0 = Ioi 0 := by
     ext y
-    refine ⟨?_, fun hy ↦ ⟨c / y, div_pos hc hy, ?_⟩⟩
-    · rintro ⟨x, hx, rfl⟩
-      exact div_pos hc hx
-    · field_simp
-  set g : ℝ → ℝ := fun x ↦ Real.exp (-(β ^ 2 * x ^ 2 + γ ^ 2 / x ^ 2))
+    refine ⟨fun ⟨x, hx, hxy⟩ ↦ hxy ▸ div_pos hc hx, fun hy ↦ ⟨c / y, div_pos hc hy, ?_⟩⟩
+    have := hy.ne'
+    field_simp
   have hint := integral_image_eq_integral_abs_deriv_smul measurableSet_Ioi hφ hinj g
   rw [him] at hint
-  have hgφ : ∀ x ∈ Ioi (0 : ℝ), g (c / x) = g x := by
-    intro x hx
-    have hx0 : x ≠ 0 := hx.ne'
-    unfold g
-    congr 1
-    have h1 : β ^ 2 * (c / x) ^ 2 = γ ^ 2 / x ^ 2 := by
-      unfold c; field_simp
-    have h2 : γ ^ 2 / (c / x) ^ 2 = β ^ 2 * x ^ 2 := by
-      unfold c; field_simp
-    linarith
   rw [hint]
-  have hcongr : ∀ x ∈ Ioi (0 : ℝ),
-      |-c / x ^ 2| • g (c / x) = c * (g x / x ^ 2) := by
-    intro x hx
-    have hx2 : 0 < x ^ 2 := sq_pos_of_pos hx
-    have hneg : -c / x ^ 2 < 0 := div_neg_of_neg_of_pos (neg_lt_zero.2 hc) hx2
-    rw [abs_of_neg hneg, hgφ x hx, smul_eq_mul]
-    field_simp
-  rw [setIntegral_congr_fun measurableSet_Ioi hcongr, integral_const_mul]
+  refine setIntegral_congr_fun measurableSet_Ioi fun x hx ↦ ?_
+  rw [abs_of_neg (div_neg_of_neg_of_pos (neg_lt_zero.2 hc) (sq_pos_of_pos hx)), neg_div,
+    neg_neg, smul_eq_mul]
 
-/-- Derivative in `γ` of `exp(-(β² x² + γ² / x²))` for `x ≠ 0`. Synopsis 5.15; `GAPS.md`
-entry 5.13. -/
+/-- The involution `x ↦ (γ / β) / x` preserves `exp(-(β² x² + γ² / x²))` and gives
+`∫ exp = (γ / β) ∫ exp / x²`. GAPS 5.13, Synopsis 5.15. -/
+lemma integral_exp_neg_mul_sq_sub_div_sq_eq_mul_div_sq {β γ : ℝ} (hβ : 0 < β) (hγ : 0 < γ) :
+    ∫ x in Ioi (0 : ℝ), Real.exp (-(β ^ 2 * x ^ 2 + γ ^ 2 / x ^ 2)) =
+      (γ / β) * ∫ x in Ioi (0 : ℝ),
+        Real.exp (-(β ^ 2 * x ^ 2 + γ ^ 2 / x ^ 2)) / x ^ 2 := by
+  rw [← integral_Ioi_comp_div (div_pos hγ hβ), ← integral_const_mul]
+  refine setIntegral_congr_fun measurableSet_Ioi fun x (hx : 0 < x) ↦ ?_
+  have := hx.ne'
+  have h1 : β ^ 2 * (γ / β / x) ^ 2 = γ ^ 2 / x ^ 2 := by field_simp
+  have h2 : γ ^ 2 / (γ / β / x) ^ 2 = β ^ 2 * x ^ 2 := by field_simp
+  rw [h1, h2, add_comm (γ ^ 2 / x ^ 2)]
+  ring
+
+/-- Derivative in `γ` of `exp(-(β² x² + γ² / x²))` for `x ≠ 0`. GAPS 5.13, Synopsis 5.15. -/
 lemma hasDerivAt_exp_neg_mul_sq_sub_div_sq {β x γ : ℝ} :
     HasDerivAt (fun γ : ℝ ↦ Real.exp (-(β ^ 2 * x ^ 2 + γ ^ 2 / x ^ 2)))
       (Real.exp (-(β ^ 2 * x ^ 2 + γ ^ 2 / x ^ 2)) * (-(2 * γ / x ^ 2))) γ := by
@@ -169,7 +158,7 @@ lemma hasDerivAt_exp_neg_mul_sq_sub_div_sq {β x γ : ℝ} :
   simpa [mul_comm] using hinner.neg.exp
 
 /-- On a right neighborhood of `γ₀ > 0`, the `γ`-derivative is dominated by a multiple of
-`exp(-β² x²)`. Synopsis 5.15; `GAPS.md` entry 5.13. -/
+`exp(-β² x²)`. GAPS 5.13, Synopsis 5.15. -/
 lemma norm_deriv_exp_neg_mul_sq_sub_div_sq_le {β γ₀ δ x : ℝ} (hγ₀ : 0 < γ₀)
     (hδ : γ₀ / 2 < δ) (hx : 0 < x) :
     ‖Real.exp (-(β ^ 2 * x ^ 2 + δ ^ 2 / x ^ 2)) * (-(2 * δ / x ^ 2))‖ ≤
@@ -202,7 +191,7 @@ lemma norm_deriv_exp_neg_mul_sq_sub_div_sq_le {β γ₀ δ x : ℝ} (hγ₀ : 0 
           rw [← Real.exp_add, neg_add_cancel, Real.exp_zero]
 
 /-- Differentiation under the integral sign for `J(γ) = ∫₀^∞ exp(-(β² x² + γ²/x²)) dx`.
-Synopsis 5.15; `GAPS.md` entry 5.13. -/
+GAPS 5.13, Synopsis 5.15. -/
 lemma hasDerivAt_integral_exp_neg_mul_sq_sub_div_sq {β γ : ℝ} (hβ : 0 < β) (hγ : 0 < γ) :
     HasDerivAt (fun γ : ℝ ↦ ∫ x in Ioi (0 : ℝ),
         Real.exp (-(β ^ 2 * x ^ 2 + γ ^ 2 / x ^ 2)))
@@ -236,7 +225,7 @@ lemma hasDerivAt_integral_exp_neg_mul_sq_sub_div_sq {β γ : ℝ} (hβ : 0 < β)
   exact (hasDerivAt_integral_of_dominated_loc_of_deriv_le (μ := μ) hs hmeas hFint hF'meas
     hbound hboundint hdiff).2
 
-/-- `J'(γ) = -2β J(γ)` for `β, γ > 0`. Synopsis 5.15; `GAPS.md` entry 5.13. -/
+/-- `J'(γ) = -2β J(γ)` for `β, γ > 0`. GAPS 5.13, Synopsis 5.15. -/
 lemma hasDerivAt_integral_exp_neg_mul_sq_sub_div_sq_eq {β γ : ℝ} (hβ : 0 < β) (hγ : 0 < γ) :
     HasDerivAt (fun γ : ℝ ↦ ∫ x in Ioi (0 : ℝ),
         Real.exp (-(β ^ 2 * x ^ 2 + γ ^ 2 / x ^ 2)))
@@ -256,8 +245,7 @@ lemma hasDerivAt_integral_exp_neg_mul_sq_sub_div_sq_eq {β γ : ℝ} (hβ : 0 < 
   convert hraw using 1
   field_simp
 
-/-- `γ ↦ ∫₀^∞ exp(-(β² x² + γ²/x²)) dx` is continuous on `[0, ∞)`. Synopsis 5.15;
-`GAPS.md` entry 5.13. -/
+/-- `γ ↦ ∫₀^∞ exp(-(β² x² + γ²/x²)) dx` is continuous on `[0, ∞)`. GAPS 5.13, Synopsis 5.15. -/
 lemma continuousOn_integral_exp_neg_mul_sq_sub_div_sq {β : ℝ} (hβ : 0 < β) :
     ContinuousOn (fun γ : ℝ ↦ ∫ x in Ioi (0 : ℝ),
       Real.exp (-(β ^ 2 * x ^ 2 + γ ^ 2 / x ^ 2))) (Ici 0) := by
@@ -275,8 +263,8 @@ lemma continuousOn_integral_exp_neg_mul_sq_sub_div_sq {β : ℝ} (hβ : 0 < β) 
     exact Real.continuous_exp.comp_continuousOn
       ((continuousOn_const.add (hpow.mul continuousOn_const)).neg)
 
-/-- `exp(2βγ) ∫₀^∞ exp(-(β² x² + γ²/x²)) dx` is independent of `γ > 0` and equals the
-Gaussian value `√π / (2β)`. Synopsis 5.15; `GAPS.md` entry 5.13. -/
+/-- `exp(2βγ) ∫₀^∞ exp(-(β² x² + γ²/x²)) dx` is independent of `γ > 0` and equals the Gaussian
+value `√π / (2β)`. GAPS 5.13, Synopsis 5.15. -/
 lemma exp_mul_integral_exp_neg_mul_sq_sub_div_sq {β γ : ℝ} (hβ : 0 < β) (hγ : 0 < γ) :
     Real.exp (2 * β * γ) *
         ∫ x in Ioi (0 : ℝ), Real.exp (-(β ^ 2 * x ^ 2 + γ ^ 2 / x ^ 2)) =
@@ -323,8 +311,7 @@ lemma exp_mul_integral_exp_neg_mul_sq_sub_div_sq {β γ : ℝ} (hβ : 0 < β) (h
   exact (tendsto_nhds_unique htendγ htend0).trans hφ0
 
 /-- Gaussian completion: for `β > 0` and `γ ≥ 0`,
-`∫₀^∞ exp(-(β² x² + γ²/x²)) dx = √π / (2β) · exp(-2βγ)`. Synopsis 5.15; `GAPS.md`
-entry 5.13. -/
+`∫₀^∞ exp(-(β² x² + γ²/x²)) dx = √π / (2β) · exp(-2βγ)`. GAPS 5.13, Synopsis 5.15. -/
 lemma integral_exp_neg_mul_sq_sub_div_sq {β γ : ℝ} (hβ : 0 < β) (hγ : 0 ≤ γ) :
     ∫ x in Ioi (0 : ℝ), Real.exp (-(β ^ 2 * x ^ 2 + γ ^ 2 / x ^ 2)) =
       Real.sqrt π / (2 * β) * Real.exp (-(2 * β * γ)) := by
@@ -348,7 +335,7 @@ lemma integral_exp_neg_mul_sq_sub_div_sq {β γ : ℝ} (hβ : 0 < β) (hγ : 0 �
             (A * Real.exp (-(2 * β * γ))) := mul_assoc _ _ _
 
 /-- At `t = x² > 0`, `2 x^{1} (π t)^{-1/2} exp(-σ t - a²/(4t))` is
-`(2/√π) exp(-(σ x² + a²/(4 x²)))`. Synopsis 5.15; `GAPS.md` entry 5.13. -/
+`(2/√π) exp(-(σ x² + a²/(4 x²)))`. GAPS 5.13, Synopsis 5.15. -/
 lemma two_mul_halfKernel_sq {σ a x : ℝ} (hx : 0 < x) :
     (2 * x ^ ((2 : ℝ) - 1)) *
         (Real.exp (-(σ * x ^ 2)) *
@@ -377,9 +364,8 @@ lemma two_mul_halfKernel_sq {σ a x : ℝ} (hx : 0 < x) :
     _ = (2 / Real.sqrt π) *
           Real.exp (-(σ * x ^ 2 + a ^ 2 / (4 * x ^ 2))) := by rw [hsum]
 
-/-- For `σ > 0` and `a ≥ 0`,
-`∫₀^∞ exp(-σ t) (π t)^{-1/2} exp(-a²/(4t)) dt = exp(-a √σ) / √σ`.
-Synopsis 5.15; `GAPS.md` entry 5.13. -/
+/-- For `σ > 0` and `a ≥ 0`, `∫₀^∞ exp(-σ t) (π t)^{-1/2} exp(-a²/(4t)) dt = exp(-a √σ) / √σ`.
+GAPS 5.13, Synopsis 5.15. -/
 lemma integral_exp_mul_pi_rpow_neg_half {σ a : ℝ} (hσ : 0 < σ) (ha : 0 ≤ a) :
     ∫ t in Ioi (0 : ℝ), Real.exp (-(σ * t)) *
         ((π * t) ^ (-(1 / 2 : ℝ)) * Real.exp (-(a ^ 2 / (4 * t)))) =
@@ -415,8 +401,8 @@ lemma integral_exp_mul_pi_rpow_neg_half {σ a : ℝ} (hσ : 0 < σ) (ha : 0 ≤ 
     _ = Real.exp (-(a * Real.sqrt σ)) / Real.sqrt σ := by
           rw [one_div, mul_comm, ← div_eq_mul_inv]
 
-/-- `exp(-σ t) (π t)^{-1/2} exp(-a²/(4t))` is integrable on `(0, ∞)` for `σ > 0`.
-Synopsis 5.15; `GAPS.md` entry 5.13. -/
+/-- `exp(-σ t) (π t)^{-1/2} exp(-a²/(4t))` is integrable on `(0, ∞)` for `σ > 0`. GAPS 5.13,
+Synopsis 5.15. -/
 lemma integrableOn_exp_mul_pi_rpow_neg_half {σ a : ℝ} (hσ : 0 < σ) :
     IntegrableOn (fun t : ℝ ↦ Real.exp (-(σ * t)) *
       ((π * t) ^ (-(1 / 2 : ℝ)) * Real.exp (-(a ^ 2 / (4 * t))))) (Ioi 0) := by
@@ -452,8 +438,8 @@ lemma integrableOn_exp_mul_pi_rpow_neg_half {σ a : ℝ} (hσ : 0 < σ) :
   rw [mul_one, mul_comm (Real.exp (-(σ * t))), mul_assoc, Real.rpow_one,
     neg_mul_eq_neg_mul]
 
-/-- On the positive real axis the half-kernel integral is the principal square root.
-Synopsis 5.15; `GAPS.md` entry 5.13. -/
+/-- On the positive real axis the half-kernel integral is the principal square root. GAPS 5.13,
+Synopsis 5.15. -/
 lemma integral_cexp_halfKernel_real {a σ : ℝ} (ha : 0 ≤ a) (hσ : 0 < σ) :
     ∫ t in Ioi (0 : ℝ), cexp (-((σ : ℂ) * t)) •
         (((π * t) ^ (-(1 / 2 : ℝ)) * Real.exp (-(a ^ 2 / (4 * t))) : ℝ) : ℂ) =
@@ -486,8 +472,7 @@ lemma integral_cexp_halfKernel_real {a σ : ℝ} (ha : 0 ≤ a) (hσ : 0 < σ) :
     ring
   rw [hroot, harg]
 
-/-- The map `s ↦ e^{-a √s} / √s` is holomorphic on `re s > 0`. Synopsis 5.15; `GAPS.md`
-entry 5.13. -/
+/-- The map `s ↦ e^{-a √s} / √s` is holomorphic on `re s > 0`. GAPS 5.13, Synopsis 5.15. -/
 lemma differentiableOn_halfKernel_rhs {a : ℝ} :
     DifferentiableOn ℂ (fun z : ℂ ↦ cexp (-((a : ℂ) * z ^ (1 / 2 : ℂ))) / z ^ (1 / 2 : ℂ))
       {z | 0 < z.re} := by
@@ -502,8 +487,7 @@ end GaussianCompletion
 
 section HalfKernel
 
-/-- `(π t)^{-1/2} exp(-a²/(4t))` is continuous on `(0, ∞)`. Synopsis 5.15; `GAPS.md`
-entry 5.13. -/
+/-- `(π t)^{-1/2} exp(-a²/(4t))` is continuous on `(0, ∞)`. GAPS 5.13, Synopsis 5.15. -/
 lemma continuousOn_halfKernel {a : ℝ} :
     ContinuousOn (fun t : ℝ ↦
       ((π * t) ^ (-(1 / 2 : ℝ)) * Real.exp (-(a ^ 2 / (4 * t))) : ℝ)) (Ioi 0) := by
@@ -515,7 +499,7 @@ lemma continuousOn_halfKernel {a : ℝ} :
       fun t ht ↦ mul_ne_zero (by norm_num) ht.ne'
   exact hr.mul (Real.continuous_exp.comp_continuousOn hdiv.neg)
 
-/-- Norm bound for the half kernel. Synopsis 5.15; `GAPS.md` entry 5.13. -/
+/-- Norm bound for the half kernel. GAPS 5.13, Synopsis 5.15. -/
 lemma norm_halfKernel_le {a t : ℝ} (ht : 0 < t) :
     ‖(((π * t) ^ (-(1 / 2 : ℝ)) * Real.exp (-(a ^ 2 / (4 * t))) : ℝ) : ℂ)‖ ≤
       π ^ (-(1 / 2 : ℝ)) * t ^ (-(1 / 2 : ℝ)) := by
@@ -529,7 +513,7 @@ lemma norm_halfKernel_le {a t : ℝ} (ht : 0 < t) :
     (mul_nonneg (Real.rpow_nonneg Real.pi_nonneg _) (Real.rpow_nonneg ht.le _))).trans (by
     rw [mul_one])
 
-/-- The half kernel is Laplace-integrable for `re s > 0`. Synopsis 5.15; `GAPS.md` entry 5.13. -/
+/-- The half kernel is Laplace-integrable for `re s > 0`. GAPS 5.13, Synopsis 5.15. -/
 lemma laplaceIntegrable_halfKernel {a : ℝ} {s : ℂ} (hs : 0 < s.re) :
     LaplaceIntegrable (fun t : ℝ ↦
       (((π * t) ^ (-(1 / 2 : ℝ)) * Real.exp (-(a ^ 2 / (4 * t))) : ℝ) : ℂ)) s := by
@@ -541,115 +525,15 @@ lemma laplaceIntegrable_halfKernel {a : ℝ} {s : ℂ} (hs : 0 < s.re) :
   rw [norm_real, Real.norm_of_nonneg (mul_nonneg
     (Real.rpow_nonneg (mul_nonneg Real.pi_nonneg ht.le) _) (Real.exp_nonneg _))]
 
-/-- Derivative bound for the half-kernel Laplace integrand. Synopsis 5.15; `GAPS.md` entry 5.13. -/
-lemma norm_halfKernel_param_le {a ε zre t : ℝ} (ht : 0 < t) (hε : ε ≤ zre) :
-    t * Real.exp (-(zre * t)) *
-        ‖(((π * t) ^ (-(1 / 2 : ℝ)) * Real.exp (-(a ^ 2 / (4 * t))) : ℝ) : ℂ)‖ ≤
-      π ^ (-(1 / 2 : ℝ)) * (t ^ (1 / 2 : ℝ) * Real.exp (-(ε * t))) := by
-  have h1 : Real.exp (-(zre * t)) ≤ Real.exp (-(ε * t)) :=
-    Real.exp_le_exp.2 (neg_le_neg (mul_le_mul_of_nonneg_right hε ht.le))
-  have htpow : t * t ^ (-(1 / 2 : ℝ)) = t ^ (1 / 2 : ℝ) := by
-    have h := (Real.rpow_add ht (1 : ℝ) (-(1 / 2 : ℝ))).symm
-    rw [Real.rpow_one] at h
-    rw [h, show (1 : ℝ) + -(1 / 2) = 1 / 2 by norm_num]
-  have heq : t * Real.exp (-(ε * t)) * (π ^ (-(1 / 2 : ℝ)) * t ^ (-(1 / 2 : ℝ))) =
-      π ^ (-(1 / 2 : ℝ)) * (t ^ (1 / 2 : ℝ) * Real.exp (-(ε * t))) := by
-    rw [← htpow]
-    ring
-  exact (mul_le_mul (mul_le_mul_of_nonneg_left h1 ht.le) (norm_halfKernel_le ht) (norm_nonneg _)
-    (mul_nonneg ht.le (Real.exp_nonneg _))).trans_eq heq
-
-/-- The half-kernel integral is holomorphic for `re z > 0`. Synopsis 5.15; `GAPS.md` entry 5.13. -/
-lemma differentiableOn_integral_halfKernel {a : ℝ} :
-    DifferentiableOn ℂ (fun z : ℂ ↦ ∫ t in Ioi (0 : ℝ), cexp (-(z * t)) •
-        (((π * t) ^ (-(1 / 2 : ℝ)) * Real.exp (-(a ^ 2 / (4 * t))) : ℝ) : ℂ))
-      {z | 0 < z.re} := by
-  intro z₀ hz₀
-  have hz₀' : 0 < z₀.re := hz₀
-  set ε : ℝ := z₀.re / 2
-  have hε0 : 0 < ε := by positivity
-  set φ : ℝ → ℂ := fun t ↦
-    (((π * t) ^ (-(1 / 2 : ℝ)) * Real.exp (-(a ^ 2 / (4 * t))) : ℝ) : ℂ)
-  have hball : ∀ z ∈ Metric.ball z₀ ε, ε ≤ z.re := by
-    intro z hz
-    have hdist : ‖z - z₀‖ < ε := by rwa [mem_ball_iff_norm] at hz
-    have hre := (abs_re_le_norm (z - z₀)).trans_lt hdist
-    have habs := abs_lt.mp hre
-    have hlt : ε < z.re := by
-      dsimp [ε] at habs ⊢
-      linarith
-    exact hlt.le
-  have hφm : AEStronglyMeasurable φ (volume.restrict (Ioi 0)) :=
-    (Complex.continuous_ofReal.comp_continuousOn continuousOn_halfKernel).aestronglyMeasurable
-      measurableSet_Ioi
-  have hmeas : ∀ z : ℂ, AEStronglyMeasurable (fun t : ℝ ↦ cexp (-(z * t)) • φ t)
-      (volume.restrict (Ioi 0)) := fun z ↦ (aestronglyMeasurable_cexp_smul_iff z).2 hφm
-  have hbd : IntegrableOn (fun t : ℝ ↦ π ^ (-(1 / 2 : ℝ)) *
-      (t ^ (1 / 2 : ℝ) * Real.exp (-(ε * t)))) (Ioi 0) := by
-    have h := integrableOn_rpow_mul_exp_neg_mul_rpow (s := (1 / 2 : ℝ)) (p := 1)
-      (by norm_num) one_pos hε0
-    refine IntegrableOn.congr_fun (h.const_mul (π ^ (-(1 / 2 : ℝ)))) (fun _ _ ↦ ?_)
-      measurableSet_Ioi
-    rw [Real.rpow_one, neg_mul_eq_neg_mul]
-  have hint : IntegrableOn (fun t : ℝ ↦ cexp (-(z₀ * t)) • φ t) (Ioi 0) :=
-    laplaceIntegrable_halfKernel hz₀'
-  have hcont : Continuous fun t : ℝ ↦ (-(t : ℂ) * cexp (-(z₀ * t))) :=
-    (Complex.continuous_ofReal.neg.comp continuous_id).mul
-      (Complex.continuous_exp.comp ((continuous_const.mul Complex.continuous_ofReal).neg))
-  have hd := hasDerivAt_integral_of_dominated_loc_of_deriv_le
-    (F := fun z : ℂ ↦ fun t : ℝ ↦ cexp (-(z * t)) • φ t)
-    (F' := fun z : ℂ ↦ fun t : ℝ ↦ (-(t : ℂ) * cexp (-(z * t))) • φ t)
-    (bound := fun t : ℝ ↦ π ^ (-(1 / 2 : ℝ)) * (t ^ (1 / 2 : ℝ) * Real.exp (-(ε * t))))
-    (Metric.ball_mem_nhds z₀ hε0) (Eventually.of_forall hmeas) hint
-    (hcont.aestronglyMeasurable.smul hφm) ?_ hbd ?_
-  · exact hd.2.differentiableAt.differentiableWithinAt
-  · filter_upwards [ae_restrict_mem measurableSet_Ioi] with t (ht : 0 < t) z hz
-    rw [norm_smul, norm_mul, norm_neg, norm_real, Real.norm_of_nonneg ht.le, norm_cexp_neg_mul]
-    exact norm_halfKernel_param_le ht (hball z hz)
-  · refine Eventually.of_forall fun t z _ ↦ ?_
-    have hderiv := ((hasDerivAt_id z).mul_const (t : ℂ)).neg.cexp
-    simp only [id, one_mul, Pi.neg_apply] at hderiv
-    convert hderiv.smul_const (φ t) using 2
-    ring
-
-/-- Holomorphic functions on the open right half-plane that agree on the positive
-real axis agree throughout that half-plane. GAPS entry 5.13, Synopsis 5.15. -/
-theorem eqOn_rightHalfPlane_of_ofReal_pos_eq {F G : ℂ → ℂ}
-    (hF : DifferentiableOn ℂ F {z | 0 < z.re}) (hG : DifferentiableOn ℂ G {z | 0 < z.re})
-    (heq : ∀ x : ℝ, 0 < x → F x = G x) : EqOn F G {z | 0 < z.re} := by
-  let U : Set ℂ := {z | 0 < z.re}
-  have hopen : IsOpen U := isOpen_lt continuous_const continuous_re
-  have hpre : IsPreconnected U := (convex_halfSpace_re_gt (r := 0)).isPreconnected
-  have hone : (1 : ℂ) ∈ U := by
-    dsimp [U]
-    norm_num
-  have hfreq : ∃ᶠ z in 𝓝[≠] (1 : ℂ), F z = G z := by
-    rw [frequently_iff_seq_forall]
-    refine ⟨fun n : ℕ ↦ (((1 : ℝ) + 1 / ((n : ℝ) + 1) : ℝ) : ℂ), ?_, fun n ↦ ?_⟩
-    · rw [tendsto_nhdsWithin_iff]
-      constructor
-      · have h1 : Tendsto (fun n : ℕ ↦ (1 : ℝ) + 1 / ((n : ℝ) + 1)) atTop (𝓝 1) := by
-          simpa using (tendsto_one_div_add_atTop_nhds_zero_nat (𝕜 := ℝ)).const_add 1
-        exact (Complex.continuous_ofReal.tendsto 1).comp h1
-      · filter_upwards with n
-        intro h
-        rw [Set.mem_singleton_iff] at h
-        norm_cast at h
-        rw [Nat.cast_add, Nat.cast_one] at h
-        have hpos : 0 < 1 / ((n : ℝ) + 1) := by positivity
-        linarith
-    · exact heq _ (by positivity)
-  exact (hF.analyticOnNhd hopen).eqOn_of_preconnected_of_frequently_eq
-    (hG.analyticOnNhd hopen) hpre hone hfreq
-
-/-- The half-kernel integral equals `e^{-a √s} / √s` for `re s > 0`. Synopsis 5.15;
-`GAPS.md` entry 5.13. -/
+/-- The half-kernel integral equals `e^{-a √s} / √s` for `re s > 0`. GAPS 5.13, Synopsis 5.15. -/
 lemma integral_halfKernel_eq {a : ℝ} (ha : 0 ≤ a) {s : ℂ} (hs : 0 < s.re) :
     ∫ t in Ioi (0 : ℝ), cexp (-(s * t)) •
         (((π * t) ^ (-(1 / 2 : ℝ)) * Real.exp (-(a ^ 2 / (4 * t))) : ℝ) : ℂ) =
       cexp (-((a : ℂ) * s ^ (1 / 2 : ℂ))) / s ^ (1 / 2 : ℂ) := by
   exact eqOn_rightHalfPlane_of_ofReal_pos_eq
-    (differentiableOn_integral_halfKernel (a := a)) (differentiableOn_halfKernel_rhs (a := a))
+    (differentiableOn_integral_cexp_smul_of_laplaceIntegrable fun x hx ↦
+      laplaceIntegrable_halfKernel (by simpa using hx))
+    (differentiableOn_halfKernel_rhs (a := a))
     (fun _ hx ↦ integral_cexp_halfKernel_real ha hx) hs
 
 end HalfKernel

@@ -15,9 +15,20 @@ import TauCeti.Analysis.Fourier.ChangeOfVariables
 /-!
 # Heisenberg's uncertainty inequality
 
-`sq_integral_norm_sq_le` compares the second moments about arbitrary position and frequency
-centers for Schwartz functions on a nontrivial Euclidean space. The equality case on the line
-is stated separately. Synopsis 2.4, GAPS.md entry 2.4. Stein–Shakarchi, Theorem 4.1, p. 158.
+Heisenberg's inequality for Schwartz functions `f ∈ 𝓢(V, ℂ)` on a nontrivial finite-dimensional
+real inner product space `V`, `n = dim V`, with the Fourier transform `𝓕` normalized by
+`e^{-2πi⟪x, ξ⟫}`. The proof integrates by parts along each vector of an orthonormal basis,
+applies Cauchy–Schwarz and Plancherel, sums over the basis, and moves the centres by
+translation and modulation. Synopsis 2.4, GAPS.md entry 2.4. Stein–Shakarchi, Theorem 4.1,
+p. 158.
+
+## Main results
+
+* `SFIT.Fourier.integral_norm_sq_eq_neg_two_re_inner_lineDeriv`: integration by parts on a line.
+* `SFIT.Fourier.integral_norm_sq_le_mul_sqrt`: the one-direction inequality.
+* `SFIT.Fourier.sq_integral_norm_sq_le_of_center_zero`: the inequality centred at the origin.
+* `SFIT.Fourier.sq_integral_norm_sq_le`: the inequality with arbitrary centres `y` and `z`.
+* `SFIT.Fourier.sq_integral_norm_sq_eq_iff`: the equality case on `ℝ` (admitted).
 -/
 
 public noncomputable section
@@ -39,14 +50,14 @@ open scoped LineDeriv ComplexConjugate RealInnerProductSpace
 
 omit [FiniteDimensional ℝ V] [MeasurableSpace V] [BorelSpace V] in
 /-- The coefficient `y ↦ ↑⟪y, v⟫` has temperate growth. GAPS.md entry 2.4, Synopsis 2.4. -/
-theorem inner_coe_hasTemperateGrowth (v : V) :
+theorem hasTemperateGrowth_ofReal_inner (v : V) :
     (fun y : V => (⟪y, v⟫ : ℂ)).HasTemperateGrowth :=
   Complex.hasTemperateGrowth_ofReal.comp (Function.hasTemperateGrowth_inner_left v)
 
 omit [FiniteDimensional ℝ V] [MeasurableSpace V] [BorelSpace V] in
 /-- Multiplication by the character `𝐞 ⟪·, c⟫` has temperate growth.
 GAPS.md entry 2.4, Synopsis 2.4. -/
-theorem fourierChar_inner_hasTemperateGrowth (c : V) :
+theorem hasTemperateGrowth_fourierChar_inner (c : V) :
     (fun x : V => (𝐞 ⟪x, c⟫ : ℂ)).HasTemperateGrowth := by
   have hlin : (fun x : V => 2 * π * ⟪x, c⟫).HasTemperateGrowth :=
     (Function.HasTemperateGrowth.const (2 * π)).mul
@@ -59,11 +70,11 @@ theorem fourierChar_inner_hasTemperateGrowth (c : V) :
 omit [FiniteDimensional ℝ V] [MeasurableSpace V] [BorelSpace V] in
 /-- Directional derivative of `x ↦ ↑⟪x, v⟫ * star (f x)`.
 GAPS.md entry 2.4, Synopsis 2.4. -/
-theorem lineDerivOp_inner_mul_conj_apply (f : 𝓢(V, ℂ)) (v x : V) :
+private theorem lineDerivOp_inner_mul_conj_apply (f : 𝓢(V, ℂ)) (v x : V) :
     ∂_{v} (smulLeftCLM ℂ (fun y : V => (⟪y, v⟫ : ℂ)) (conjCLM f)) x =
       (‖v‖ ^ 2 : ℂ) * star (f x) + (⟪x, v⟫ : ℂ) * star (∂_{v} f x) := by
   have hg : (fun y : V => (⟪y, v⟫ : ℂ)).HasTemperateGrowth :=
-    inner_coe_hasTemperateGrowth v
+    hasTemperateGrowth_ofReal_inner v
   set u := smulLeftCLM ℂ (fun y : V => (⟪y, v⟫ : ℂ)) (conjCLM f)
   let c : V → ℂ := fun y => (⟪y, v⟫ : ℂ)
   let d : V → ℂ := fun y => star (f y)
@@ -91,7 +102,7 @@ theorem lineDerivOp_inner_mul_conj_apply (f : 𝓢(V, ℂ)) (v x : V) :
 omit [FiniteDimensional ℝ V] [MeasurableSpace V] [BorelSpace V] in
 /-- For a unit direction, the differentiated weight times `f` is the mass density plus the
 conjugate of the uncertainty integrand. GAPS.md entry 2.4, Synopsis 2.4. -/
-theorem lineDeriv_inner_mul_conj_mul_apply (f : 𝓢(V, ℂ)) {v : V} (hv : ‖v‖ = 1) (x : V) :
+private theorem lineDeriv_inner_mul_conj_mul_apply (f : 𝓢(V, ℂ)) {v : V} (hv : ‖v‖ = 1) (x : V) :
     ∂_{v} (smulLeftCLM ℂ (fun y : V => (⟪y, v⟫ : ℂ)) (conjCLM f)) x * f x =
       (‖f x‖ ^ 2 : ℂ) + conj ((⟪x, v⟫ : ℂ) * ∂_{v} f x * star (f x)) := by
   rw [lineDerivOp_inner_mul_conj_apply, hv]
@@ -109,12 +120,12 @@ theorem lineDeriv_inner_mul_conj_mul_apply (f : 𝓢(V, ℂ)) {v : V} (hv : ‖v
 
 /-- Twice the real part of the weighted derivative pairing is the negative `L²` mass.
 GAPS.md entry 2.4, Synopsis 2.4. -/
-theorem integral_inner_lineDeriv_add_conj (f : 𝓢(V, ℂ)) {v : V} (hv : ‖v‖ = 1) :
+private theorem integral_inner_lineDeriv_add_conj (f : 𝓢(V, ℂ)) {v : V} (hv : ‖v‖ = 1) :
     (∫ x, (⟪x, v⟫ : ℂ) * ∂_{v} f x * star (f x)) +
         conj (∫ x, (⟪x, v⟫ : ℂ) * ∂_{v} f x * star (f x)) =
       -((∫ x, ‖f x‖ ^ 2 : ℝ) : ℂ) := by
   have hg : (fun y : V => (⟪y, v⟫ : ℂ)).HasTemperateGrowth :=
-    inner_coe_hasTemperateGrowth v
+    hasTemperateGrowth_ofReal_inner v
   set u := smulLeftCLM ℂ (fun y : V => (⟪y, v⟫ : ℂ)) (conjCLM f)
   set z : V → ℂ := fun x => (⟪x, v⟫ : ℂ) * ∂_{v} f x * star (f x)
   have hz : (fun x => u x * ∂_{v} f x) = z := by
@@ -173,7 +184,7 @@ theorem integral_norm_sq_eq_neg_two_re_inner_lineDeriv (f : 𝓢(V, ℂ)) {v : V
 
 /-- The `L²` norm is the square root of the integral of the squared norm.
 GAPS.md entry 2.4, Synopsis 2.4. -/
-theorem norm_memLp_toLp_two (g : V → ℂ) (hg : MemLp g 2 (volume : Measure V)) :
+private theorem norm_memLp_toLp_two (g : V → ℂ) (hg : MemLp g 2 (volume : Measure V)) :
     ‖hg.toLp g‖ = Real.sqrt (∫ x, ‖g x‖ ^ 2) := by
   rw [Lp.norm_def, eLpNorm_congr_ae hg.coeFn_toLp,
     hg.eLpNorm_eq_integral_rpow_norm two_ne_zero ENNReal.ofNat_ne_top,
@@ -186,7 +197,7 @@ theorem norm_memLp_toLp_two (g : V → ℂ) (hg : MemLp g 2 (volume : Measure V)
   exact (Real.sqrt_eq_rpow _).symm
 
 /-- `x ↦ ↑(|⟪x, v⟫| ‖f x‖)` lies in `L²`. GAPS.md entry 2.4, Synopsis 2.4. -/
-theorem memLp_abs_inner_norm (f : 𝓢(V, ℂ)) (v : V) :
+private theorem memLp_abs_inner_norm (f : 𝓢(V, ℂ)) (v : V) :
     MemLp (fun x => (|⟪x, v⟫| * ‖f x‖ : ℂ)) 2 (volume : Measure V) := by
   have hcont : Continuous fun x : V => |⟪v, x⟫| * ‖f x‖ :=
     ((innerSL ℝ v).continuous.abs).mul f.continuous.norm
@@ -214,7 +225,7 @@ theorem memLp_abs_inner_norm (f : 𝓢(V, ℂ)) (v : V) :
     _ = ‖v‖ ^ 2 * (‖x‖ ^ 2 * ‖f x‖ ^ 2) := by ring
 
 /-- `x ↦ ↑‖∂_v f x‖` lies in `L²`. GAPS.md entry 2.4, Synopsis 2.4. -/
-theorem memLp_lineDeriv_norm (f : 𝓢(V, ℂ)) (v : V) :
+private theorem memLp_lineDeriv_norm (f : 𝓢(V, ℂ)) (v : V) :
     MemLp (fun x => (‖∂_{v} f x‖ : ℂ)) 2 (volume : Measure V) := by
   have hmeas : AEStronglyMeasurable (fun x => (‖∂_{v} f x‖ : ℂ)) volume := by
     refine ((Complex.ofRealCLM.continuous.comp
@@ -231,7 +242,7 @@ theorem memLp_lineDeriv_norm (f : 𝓢(V, ℂ)) (v : V) :
 
 /-- The squared norm of `|⟪·, v⟫| ‖f‖` is the weighted mass along `v`.
 GAPS.md entry 2.4, Synopsis 2.4. -/
-theorem integral_norm_sq_abs_inner (f : 𝓢(V, ℂ)) (v : V) :
+private theorem integral_norm_sq_abs_inner (f : 𝓢(V, ℂ)) (v : V) :
     ∫ x, ‖(|⟪x, v⟫| * ‖f x‖ : ℂ)‖ ^ 2 = ∫ x, ⟪x, v⟫ ^ 2 * ‖f x‖ ^ 2 := by
   refine integral_congr_ae (ae_of_all volume fun x => ?_)
   simp only [Complex.norm_mul, Complex.norm_real, Real.norm_eq_abs,
@@ -239,14 +250,14 @@ theorem integral_norm_sq_abs_inner (f : 𝓢(V, ℂ)) (v : V) :
 
 /-- The squared norm of `↑‖∂_v f‖` is the squared norm of the derivative.
 GAPS.md entry 2.4, Synopsis 2.4. -/
-theorem integral_norm_sq_lineDeriv_norm (f : 𝓢(V, ℂ)) (v : V) :
+private theorem integral_norm_sq_lineDeriv_norm (f : 𝓢(V, ℂ)) (v : V) :
     ∫ x, ‖(‖∂_{v} f x‖ : ℂ)‖ ^ 2 = ∫ x, ‖∂_{v} f x‖ ^ 2 := by
   refine integral_congr_ae (ae_of_all volume fun x => ?_)
   simp only [Complex.norm_real, Real.norm_eq_abs, abs_of_nonneg (norm_nonneg _)]
 
 /-- Cauchy–Schwarz bounds the weighted derivative pairing by the two quadratic weights.
 GAPS.md entry 2.4, Synopsis 2.4. -/
-theorem norm_integral_inner_lineDeriv_le (f : 𝓢(V, ℂ)) (v : V) :
+private theorem norm_integral_inner_lineDeriv_le (f : 𝓢(V, ℂ)) (v : V) :
     ‖∫ x, (⟪x, v⟫ : ℂ) * ∂_{v} f x * star (f x)‖ ≤
       Real.sqrt (∫ x, ⟪x, v⟫ ^ 2 * ‖f x‖ ^ 2) *
         Real.sqrt (∫ x, ‖∂_{v} f x‖ ^ 2) := by
@@ -403,7 +414,7 @@ theorem sum_coord_integral_norm_sq_le (f : 𝓢(V, ℂ)) :
     _ = 4 * π * Real.sqrt A * Real.sqrt D := by rw [hAi, hDi]; ring
 
 /-- Heisenberg's inequality centred at the origin. GAPS.md entry 2.4, Synopsis 2.4. -/
-theorem sq_integral_norm_sq_le_zero [Nontrivial V] (f : 𝓢(V, ℂ)) :
+theorem sq_integral_norm_sq_le_of_center_zero [Nontrivial V] (f : 𝓢(V, ℂ)) :
     (∫ x, ‖f x‖ ^ 2) ^ 2 ≤ (4 * π / finrank ℝ V) ^ 2 *
       (∫ x, ‖x‖ ^ 2 * ‖f x‖ ^ 2) * (∫ ξ, ‖ξ‖ ^ 2 * ‖𝓕 f ξ‖ ^ 2) := by
   set n : ℕ := finrank ℝ V
@@ -423,17 +434,32 @@ theorem sq_integral_norm_sq_le_zero [Nontrivial V] (f : 𝓢(V, ℂ)) :
     Real.sq_sqrt (integral_nonneg fun _ => mul_nonneg (sq_nonneg _) (sq_nonneg _))] at hsq
   simpa [n, mass, A, D] using hsq
 
+omit [FiniteDimensional ℝ V] [MeasurableSpace V] [BorelSpace V] in
+/-- The translated and modulated function `x ↦ 𝐞 ⟪x, -z⟫ f(x + y)`.
+GAPS.md entry 2.4, Synopsis 2.4. -/
+private theorem smulLeftCLM_fourierChar_compSubConstCLM_apply (f : 𝓢(V, ℂ)) (y z x : V) :
+    smulLeftCLM ℂ (fun t : V => (𝐞 ⟪t, -z⟫ : ℂ)) (f.compSubConstCLM ℂ (-y)) x =
+      𝐞 ⟪x, -z⟫ • f (x + y) := by
+  rw [smulLeftCLM_apply_apply (hasTemperateGrowth_fourierChar_inner (-z)),
+    compSubConstCLM_apply, sub_neg_eq_add, ← Circle.smul_def]
+
+omit [FiniteDimensional ℝ V] [MeasurableSpace V] [BorelSpace V] in
+/-- Modulation does not change the pointwise norm of a translate.
+GAPS.md entry 2.4, Synopsis 2.4. -/
+private theorem norm_smulLeftCLM_fourierChar_compSubConstCLM_apply (f : 𝓢(V, ℂ))
+    (y z x : V) :
+    ‖smulLeftCLM ℂ (fun t : V => (𝐞 ⟪t, -z⟫ : ℂ)) (f.compSubConstCLM ℂ (-y)) x‖ =
+      ‖f (x + y)‖ := by
+  rw [smulLeftCLM_fourierChar_compSubConstCLM_apply, Circle.norm_smul]
+
 /-- Translation in space and modulation move the quadratic frequency weight.
 GAPS.md entry 2.4, Synopsis 2.4. -/
 theorem norm_fourier_translate_modulate (f : 𝓢(V, ℂ)) (y z ξ : V) :
     ‖𝓕 (smulLeftCLM ℂ (fun x : V => (𝐞 ⟪x, -z⟫ : ℂ)) (f.compSubConstCLM ℂ (-y))) ξ‖ =
       ‖𝓕 f (ξ + z)‖ := by
-  have hchar := fourierChar_inner_hasTemperateGrowth (-z)
-  set g := smulLeftCLM ℂ (fun x : V => (𝐞 ⟪x, -z⟫ : ℂ)) (f.compSubConstCLM ℂ (-y))
-  have hg : (g : V → ℂ) = fun x => 𝐞 ⟪x, -z⟫ • f (x + y) := by
-    ext x
-    erw [smulLeftCLM_apply_apply hchar, compSubConstCLM_apply, sub_neg_eq_add,
-      ← Circle.smul_def]
+  have hg : (smulLeftCLM ℂ (fun x : V => (𝐞 ⟪x, -z⟫ : ℂ)) (f.compSubConstCLM ℂ (-y)) :
+      V → ℂ) = fun x => 𝐞 ⟪x, -z⟫ • f (x + y) :=
+    funext (smulLeftCLM_fourierChar_compSubConstCLM_apply f y z)
   rw [SchwartzMap.fourier_coe, hg, TauCeti.fourier_fourierChar_smul, sub_neg_eq_add]
   have htr : (fun x => f (x + y)) = fun x => (f.compSubConstCLM ℂ (-y) : V → ℂ) x := by
     ext x
@@ -446,14 +472,9 @@ GAPS.md entry 2.4, Synopsis 2.4. -/
 theorem integral_norm_sq_translate_modulate (f : 𝓢(V, ℂ)) (y z : V) :
     ∫ x, ‖smulLeftCLM ℂ (fun t : V => (𝐞 ⟪t, -z⟫ : ℂ))
         (f.compSubConstCLM ℂ (-y)) x‖ ^ 2 = ∫ x, ‖f x‖ ^ 2 := by
-  have hpt : ∀ x, ‖smulLeftCLM ℂ (fun t : V => (𝐞 ⟪t, -z⟫ : ℂ))
-      (f.compSubConstCLM ℂ (-y)) x‖ = ‖f (x + y)‖ := by
-    intro x
-    erw [smulLeftCLM_apply_apply (fourierChar_inner_hasTemperateGrowth (-z)),
-      compSubConstCLM_apply, sub_neg_eq_add, norm_smul, Circle.norm_coe, one_mul]
   rw [← integral_add_right_eq_self (fun u => ‖f u‖ ^ 2) y]
   refine integral_congr_ae (ae_of_all volume fun x => ?_)
-  exact congrArg (fun t => t ^ 2) (hpt x)
+  exact congrArg (· ^ 2) (norm_smulLeftCLM_fourierChar_compSubConstCLM_apply f y z x)
 
 /-- Translation and modulation move the spatial quadratic weight to `y`.
 GAPS.md entry 2.4, Synopsis 2.4. -/
@@ -464,12 +485,7 @@ theorem integral_sq_norm_translate_modulate (f : 𝓢(V, ℂ)) (y z : V) :
   have hpt : ∀ x, ‖x‖ ^ 2 * ‖smulLeftCLM ℂ (fun t : V => (𝐞 ⟪t, -z⟫ : ℂ))
       (f.compSubConstCLM ℂ (-y)) x‖ ^ 2 = ‖(x + y) - y‖ ^ 2 * ‖f (x + y)‖ ^ 2 := by
     intro x
-    have hnorm : ‖smulLeftCLM ℂ (fun t : V => (𝐞 ⟪t, -z⟫ : ℂ))
-        (f.compSubConstCLM ℂ (-y)) x‖ = ‖f (x + y)‖ := by
-      erw [smulLeftCLM_apply_apply (fourierChar_inner_hasTemperateGrowth (-z)),
-        compSubConstCLM_apply, sub_neg_eq_add, norm_smul, Circle.norm_coe, one_mul]
-    have hshift : ‖x‖ = ‖(x + y) - y‖ := by rw [add_sub_cancel_right]
-    rw [hshift, hnorm]
+    rw [add_sub_cancel_right, norm_smulLeftCLM_fourierChar_compSubConstCLM_apply]
   rw [← integral_add_right_eq_self (fun u => ‖u - y‖ ^ 2 * ‖f u‖ ^ 2) y]
   exact integral_congr_ae (ae_of_all volume hpt)
 
@@ -483,8 +499,7 @@ theorem integral_sq_freq_translate_modulate (f : 𝓢(V, ℂ)) (y z : V) :
       (f.compSubConstCLM ℂ (-y))) ξ‖ ^ 2 =
       ‖(ξ + z) - z‖ ^ 2 * ‖𝓕 f (ξ + z)‖ ^ 2 := by
     intro ξ
-    have hshift : ‖ξ‖ = ‖(ξ + z) - z‖ := by rw [add_sub_cancel_right]
-    rw [hshift, norm_fourier_translate_modulate]
+    rw [add_sub_cancel_right, norm_fourier_translate_modulate]
   rw [← integral_add_right_eq_self (fun η => ‖η - z‖ ^ 2 * ‖𝓕 f η‖ ^ 2) z]
   exact integral_congr_ae (ae_of_all volume hpt)
 
@@ -497,16 +512,17 @@ theorem sq_integral_norm_sq_le [Nontrivial V] (f : 𝓢(V, ℂ)) (y z : V) :
     (∫ x, ‖f x‖ ^ 2) ^ 2 ≤ (4 * π / finrank ℝ V) ^ 2 *
       (∫ x, ‖x - y‖ ^ 2 * ‖f x‖ ^ 2) * (∫ ξ, ‖ξ - z‖ ^ 2 * ‖𝓕 f ξ‖ ^ 2) := by
   set g := smulLeftCLM ℂ (fun t : V => (𝐞 ⟪t, -z⟫ : ℂ)) (f.compSubConstCLM ℂ (-y))
-  have hzero := sq_integral_norm_sq_le_zero g
+  have hzero := sq_integral_norm_sq_le_of_center_zero g
   rw [← integral_norm_sq_translate_modulate f y z,
     ← integral_sq_norm_translate_modulate f y z,
     ← integral_sq_freq_translate_modulate f y z]
   exact hzero
 
 /-- **The equality case of Heisenberg's inequality** (Synopsis 2.4; `GAPS.md` entry 2.4): for
-nonzero `f ∈ 𝓢(ℝ)`, equality `‖f‖₂⁴ = 16π² ∫ x²|f|² ∫ ξ²|𝓕 f|²` holds iff `f` is a Gaussian
-`A e^{-Bx²}` with `B > 0`. Stein–Shakarchi, *Fourier Analysis*, Theorem 4.1, p. 158. -/
-theorem sq_integral_norm_sq_eq_iff (f : 𝓢(ℝ, ℂ)) (hf : f ≠ 0) :
+`f ∈ 𝓢(ℝ)`, equality `‖f‖₂⁴ = 16π² ∫ x²|f|² ∫ ξ²|𝓕 f|²` holds iff `f` is a Gaussian
+`A e^{-Bx²}` with `B > 0`. The case `f = 0` is covered by `A = 0`.
+Stein–Shakarchi, *Fourier Analysis*, Theorem 4.1, p. 158. -/
+theorem sq_integral_norm_sq_eq_iff (f : 𝓢(ℝ, ℂ)) :
     (∫ x, ‖f x‖ ^ 2) ^ 2 = (4 * π) ^ 2 *
         (∫ x, x ^ 2 * ‖f x‖ ^ 2) * (∫ ξ, ξ ^ 2 * ‖𝓕 f ξ‖ ^ 2) ↔
       ∃ (A : ℂ) (B : ℝ), 0 < B ∧ ∀ x, f x = A * Real.exp (-(B * x ^ 2)) := by

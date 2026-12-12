@@ -33,6 +33,13 @@ the lattice `ℤ`, the decay form is `hasSum_poisson_int_of_decay`, reduced to M
 defined. The periodization statements are proved from the fundamental domain of `L`. The decay
 form on a general lattice remains admitted: the pointwise bound is strictly weaker than Schwartz.
 
+## Main results
+
+* `SFIT.Fourier.hasSum_poisson_int_of_decay`, `SFIT.Fourier.hasSum_poisson_of_decay` (the
+  latter admitted).
+* `SFIT.Fourier.integral_periodization_mul_exp`, `SFIT.Fourier.ae_summable_periodization`,
+  `SFIT.Fourier.integral_norm_periodization_le`.
+
 `GAPS.md` entry 3.11. Grafakos, *Classical Fourier Analysis*, Theorem 3.2.8, pp. 187–188;
 Stein–Shakarchi, *Fourier Analysis*, Theorem 3.1, p. 154; Debnath–Bhatta, *Integral Transforms
 and Their Applications*, Theorem 2.6.1, pp. 46–47.
@@ -49,23 +56,27 @@ variable {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V]
   [FiniteDimensional ℝ V] [MeasurableSpace V] [BorelSpace V]
   (L : Submodule ℤ V) [DiscreteTopology L] [IsZLattice ℝ L]
 
-/-- `exp(-2πi k) = 1` for `k ∈ ℤ`. `GAPS.md` entry 3.11. Synopsis 3.11. -/
-lemma exp_neg_two_pi_I_int (k : ℤ) :
+/-- On a lattice, `ℓ +ᵥ ·` is a measurable translation. `GAPS.md` entry 3.11. -/
+local instance : MeasurableConstVAdd L V :=
+  inferInstanceAs (MeasurableConstVAdd L.toAddSubgroup V)
+
+/-- Lebesgue measure is invariant under lattice translations. `GAPS.md` entry 3.11. -/
+local instance : VAddInvariantMeasure L V volume :=
+  inferInstanceAs (VAddInvariantMeasure L.toAddSubgroup V volume)
+
+/-- `exp(-2πi k) = 1` for `k ∈ ℤ`: Mathlib's `Complex.exp_int_mul_two_pi_mul_I`.
+`GAPS.md` entry 3.11. Synopsis 3.11. -/
+private lemma exp_neg_two_pi_I_int (k : ℤ) :
     Complex.exp (-(2 * π * Complex.I * (k : ℂ))) = 1 := by
-  calc
-    Complex.exp (-(2 * π * Complex.I * (k : ℂ)))
-        = Complex.exp (k * -(2 * π * Complex.I)) := by
-          congr 1
-          ring
-    _ = Complex.exp (-(2 * π * Complex.I)) ^ k := by rw [Complex.exp_int_mul]
-    _ = (Complex.exp (2 * π * Complex.I))⁻¹ ^ k := by rw [Complex.exp_neg]
-    _ = 1 := by rw [Complex.exp_two_pi_mul_I]; simp
+  rw [show -(2 * π * Complex.I * (k : ℂ)) = ((-k : ℤ) : ℂ) * (2 * π * Complex.I) by
+    push_cast; ring]
+  exact Complex.exp_int_mul_two_pi_mul_I _
 
 omit [FiniteDimensional ℝ V] [MeasurableSpace V] [BorelSpace V] [DiscreteTopology L]
     [IsZLattice ℝ L] in
 /-- The character `e^{-2πi⟪x, m⟫}` is invariant under translation by `L`.
 `GAPS.md` entry 3.11. Synopsis 3.11. -/
-lemma exp_inner_add_lattice (m : ZLattice.dual L) (ℓ : L) (x : V) :
+private lemma exp_inner_add_lattice (m : ZLattice.dual L) (ℓ : L) (x : V) :
     Complex.exp (-(2 * π * Complex.I * inner ℝ (x + (ℓ : V)) (m : V))) =
       Complex.exp (-(2 * π * Complex.I * inner ℝ x (m : V))) := by
   obtain ⟨k, hk⟩ := (ZLattice.mem_dual.mp m.2) (ℓ : V) ℓ.2
@@ -89,7 +100,7 @@ omit [FiniteDimensional ℝ V] [MeasurableSpace V] [BorelSpace V] [DiscreteTopol
     [IsZLattice ℝ L] [InnerProductSpace ℝ V] in
 /-- Translating the base point by a lattice vector preserves absolute convergence of the
 periodization. `GAPS.md` entry 3.11. Synopsis 3.11. -/
-theorem summable_norm_vadd_lattice {f : V → ℂ} (a : L) (x : V) :
+private theorem summable_norm_vadd_lattice {f : V → ℂ} (a : L) (x : V) :
     (Summable fun ℓ : L => ‖f ((a +ᵥ x) + ℓ)‖) ↔
       (Summable fun ℓ : L => ‖f (x + ℓ)‖) := by
   rw [← (Equiv.addRight a).summable_iff (f := fun ℓ : L => ‖f (x + (ℓ : V))‖)]
@@ -97,23 +108,13 @@ theorem summable_norm_vadd_lattice {f : V → ℂ} (a : L) (x : V) :
   refine congrArg (fun y => ‖f y‖) ?_
   rw [congrFun (Equiv.coe_addRight a) ℓ, Submodule.coe_add, Submodule.vadd_def,
     vadd_eq_add]
-  calc
-    ((a : V) + x) + (ℓ : V) = (a : V) + (x + (ℓ : V)) := by rw [add_assoc]
-    _ = (a : V) + ((ℓ : V) + x) := by rw [add_comm x (ℓ : V)]
-    _ = ((a : V) + (ℓ : V)) + x := by rw [← add_assoc]
-    _ = ((ℓ : V) + (a : V)) + x := by rw [add_comm (a : V)]
-    _ = x + ((ℓ : V) + (a : V)) := by rw [add_comm]
-    _ = x + ((ℓ + a : L) : V) := by rw [← Submodule.coe_add]
+  abel
 
 /-- The integral over a fundamental domain of the periodized extended norm equals `∫⁻ ‖f‖ₑ`.
 `GAPS.md` entry 3.11. Synopsis 3.11. -/
-theorem lintegral_eNorm_periodization {f : V → ℂ} (hf : Integrable f) {D : Set V}
+private theorem lintegral_eNorm_periodization {f : V → ℂ} (hf : Integrable f) {D : Set V}
     (hD : IsAddFundamentalDomain L D volume) :
     ∫⁻ x in D, ∑' ℓ : L, ‖f (x + (ℓ : V))‖ₑ = ∫⁻ x, ‖f x‖ₑ := by
-  have : MeasurableConstVAdd L V :=
-    inferInstanceAs (MeasurableConstVAdd L.toAddSubgroup V)
-  have : VAddInvariantMeasure L V volume :=
-    inferInstanceAs (VAddInvariantMeasure L.toAddSubgroup V volume)
   have hpt (ℓ : L) (x : V) : ℓ +ᵥ x = x + (ℓ : V) := by
     rw [Submodule.vadd_def, vadd_eq_add, add_comm]
   have hmeas (ℓ : L) :
@@ -129,7 +130,7 @@ theorem lintegral_eNorm_periodization {f : V → ℂ} (hf : Integrable f) {D : S
 
 /-- Multiplication by `e^{-2πi⟪x, w⟫}` preserves integrability. `GAPS.md` entry 3.11.
 Synopsis 3.11. -/
-theorem integrable_mul_exp_inner {f : V → ℂ} (hf : Integrable f) (w : V) :
+private theorem integrable_mul_exp_inner {f : V → ℂ} (hf : Integrable f) (w : V) :
     Integrable fun x =>
       f x * Complex.exp (-(2 * π * Complex.I * inner ℝ x w)) := by
   refine ((Real.fourierIntegral_convergent_iff (f := f) w).2 hf).congr
@@ -141,18 +142,17 @@ theorem integrable_mul_exp_inner {f : V → ℂ} (hf : Integrable f) (w : V) :
   push_cast
   ring
 
-/-- `‖e^{-2πi θ}‖ = 1`. `GAPS.md` entry 3.11. Synopsis 3.11. -/
-lemma norm_exp_neg_two_pi_I_mul (θ : ℝ) :
+/-- `‖e^{-2πi θ}‖ = 1`: Mathlib's `Complex.norm_exp_ofReal_mul_I`. `GAPS.md` entry 3.11.
+Synopsis 3.11. -/
+private lemma norm_exp_neg_two_pi_I_mul (θ : ℝ) :
     ‖Complex.exp (-(2 * π * Complex.I * (θ : ℂ)))‖ = 1 := by
-  have hre : 2 * π * Complex.I * (θ : ℂ) = ((2 * π * θ : ℝ) : ℂ) * Complex.I := by
-    push_cast
-    ring
-  rw [Complex.norm_exp, Real.exp_eq_one_iff, Complex.neg_re, hre, Complex.mul_I_re,
-    Complex.ofReal_im, neg_neg]
+  rw [show -(2 * π * Complex.I * (θ : ℂ)) = ((-(2 * π * θ) : ℝ) : ℂ) * Complex.I by
+    push_cast; ring]
+  exact Complex.norm_exp_ofReal_mul_I _
 
 /-- The Fourier transform at `w` is the integral against `e^{-2πi⟪x, w⟫}`.
 `GAPS.md` entry 3.11. Synopsis 3.11. -/
-theorem integral_mul_exp_eq_fourier (f : V → ℂ) (w : V) :
+private theorem integral_mul_exp_eq_fourier (f : V → ℂ) (w : V) :
     ∫ x, f x * Complex.exp (-(2 * π * Complex.I * inner ℝ x w)) = 𝓕 f w := by
   rw [Real.fourier_eq']
   refine integral_congr_ae (ae_of_all _ fun x => ?_)
@@ -164,7 +164,8 @@ theorem integral_mul_exp_eq_fourier (f : V → ℂ) (w : V) :
 
 /-- Translation and multiplication by a character preserve a.e. strong measurability.
 `GAPS.md` entry 3.11. Synopsis 3.11. -/
-theorem aestronglyMeasurable_add_mul_exp {f : V → ℂ} (hf : AEStronglyMeasurable f volume)
+private theorem aestronglyMeasurable_add_mul_exp {f : V → ℂ}
+    (hf : AEStronglyMeasurable f volume)
     (w y : V) : AEStronglyMeasurable (fun x => f (x + y) *
       Complex.exp (-(2 * π * Complex.I * inner ℝ x w))) volume := by
   refine (hf.comp_quasiMeasurePreserving
@@ -178,7 +179,7 @@ theorem aestronglyMeasurable_add_mul_exp {f : V → ℂ} (hf : AEStronglyMeasura
 
 /-- A pointwise bound by `(1 + ‖x‖)^{-b}` is a cocompact bound by `|x|^{-b}`.
 `GAPS.md` entry 3.11. Synopsis 3.11. -/
-lemma isBigO_cocompact_one_add_rpow {f : ℝ → ℂ} {C b : ℝ} (hC : 0 ≤ C) (hb : 0 < b)
+private lemma isBigO_cocompact_one_add_rpow {f : ℝ → ℂ} {C b : ℝ} (hC : 0 ≤ C) (hb : 0 < b)
     (hf : ∀ x, ‖f x‖ ≤ C * (1 + ‖x‖) ^ (-b)) :
     Asymptotics.IsBigO (Filter.cocompact ℝ) f fun x => |x| ^ (-b) := by
   refine Asymptotics.IsBigO.of_bound C ?_
@@ -195,7 +196,7 @@ lemma isBigO_cocompact_one_add_rpow {f : ℝ → ℂ} {C b : ℝ} (hC : 0 ≤ C)
 
 /-- Shifting a polynomially decaying function keeps the same decay for large `|x|`.
 `GAPS.md` entry 3.11. Synopsis 3.11. -/
-lemma norm_add_le_rpow_large {f : ℝ → ℂ} {C b : ℝ} (hC : 0 ≤ C) (hb : 0 < b)
+private lemma norm_add_le_rpow_large {f : ℝ → ℂ} {C b : ℝ} (hC : 0 ≤ C) (hb : 0 < b)
     (hf : ∀ x, ‖f x‖ ≤ C * (1 + ‖x‖) ^ (-b)) {v x : ℝ}
     (hx : max 1 (2 * |v|) ≤ |x|) :
     ‖f (v + x)‖ ≤ C * 2 ^ b * |x| ^ (-b) := by
@@ -292,10 +293,6 @@ theorem integral_periodization_mul_exp {f : V → ℂ} (hf : Integrable f) {D : 
     (hD : IsAddFundamentalDomain L D volume) (m : ZLattice.dual L) :
     ∫ x in D, (∑' ℓ : L, f (x + ℓ)) * Complex.exp (-(2 * π * Complex.I * inner ℝ x (m : V)))
       = 𝓕 f m := by
-  have : MeasurableConstVAdd L V :=
-    inferInstanceAs (MeasurableConstVAdd L.toAddSubgroup V)
-  have : VAddInvariantMeasure L V volume :=
-    inferInstanceAs (VAddInvariantMeasure L.toAddSubgroup V volume)
   let χ : V → ℂ := fun x =>
     Complex.exp (-(2 * π * Complex.I * inner ℝ x (m : V)))
   have hint : Integrable fun x => f x * χ x := integrable_mul_exp_inner hf (m : V)
@@ -330,16 +327,12 @@ theorem integral_periodization_mul_exp {f : V → ℂ} (hf : Integrable f) {D : 
     _ = 𝓕 f m := integral_mul_exp_eq_fourier f (m : V)
 
 /-- **Absolute convergence of the periodization** (Synopsis 3.11(b); `GAPS.md` entry 3.11): for
-`f ∈ L¹(V)` the series `∑_{ℓ ∈ L} f(x + ℓ)` converges absolutely for almost every `x`, and
-`∫_D |∑_ℓ f(x + ℓ)| dx ≤ ‖f‖₁` over a fundamental domain `D`. Grafakos, *Classical Fourier
+`f ∈ L¹(V)` the series `∑_{ℓ ∈ L} f(x + ℓ)` converges absolutely for almost every `x`. The `L¹`
+bound over a fundamental domain is `integral_norm_periodization_le`. Grafakos, *Classical Fourier
 Analysis*, proof of Theorem 3.2.8, pp. 187–188. -/
 theorem ae_summable_periodization {f : V → ℂ} (hf : Integrable f) :
     ∀ᵐ x ∂volume, Summable fun ℓ : L => ‖f (x + ℓ)‖ := by
   obtain ⟨D, _, hD⟩ := exists_measurable_isAddFundamentalDomain L
-  have : MeasurableConstVAdd L V :=
-    inferInstanceAs (MeasurableConstVAdd L.toAddSubgroup V)
-  have : VAddInvariantMeasure L V volume :=
-    inferInstanceAs (VAddInvariantMeasure L.toAddSubgroup V volume)
   have hlin := lintegral_eNorm_periodization L hf hD
   have hmeas : AEMeasurable (fun x => ∑' ℓ : L, ‖f (x + (ℓ : V))‖ₑ)
       (volume.restrict D) :=

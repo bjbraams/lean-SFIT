@@ -16,6 +16,7 @@ Definitions and their basic API for this area, all fully proved:
 * `SFIT.Stieltjes.Basic.Transform`: the generalized Stieltjes transform `S_ρ` as an improper
   integral (`HasStieltjesTransform`, `stieltjesTransform`), its measure version, and the bridge
   to lean-DLMF's Stieltjes transform.
-* `SFIT.Stieltjes.Basic.FiniteHilbert`: the finite Hilbert transform, the Legendre polynomials
-  `legendreP` and the airfoil solution formula.
+* `SFIT.Stieltjes.Basic.FiniteHilbert`: the finite Hilbert transform, special values of
+  lean-DLMF's Legendre polynomials `DLMF.Legendre.legendrePolynomial`, and the airfoil solution
+  formula.
 -/

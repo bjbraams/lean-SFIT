@@ -12,10 +12,12 @@ public import Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 public import Mathlib.MeasureTheory.Measure.Prod
 public import SFIT.Mellin.TrigLimits
+import SFIT.Mellin.OscillatoryLimits
 import Mathlib.Analysis.SpecialFunctions.Integrals.Basic
 import Mathlib.Analysis.SpecialFunctions.Pow.Complex
 import Mathlib.MeasureTheory.Integral.DominatedConvergence
 import Mathlib.MeasureTheory.Integral.Prod
+import Mathlib.Analysis.SpecialFunctions.Gamma.Deriv
 import TauCeti.Analysis.MellinTransform
 import TauCeti.Analysis.MellinTransform.Convolution
 import TauCeti.Analysis.SpecialFunctions.Gamma.MellinBarnes
@@ -52,17 +54,16 @@ open Set MeasureTheory Complex Filter Topology
 namespace SFIT.Mellin
 
 /-- Euler's integral as a Mellin pair: `𝓜[e^{-x}](s) = Γ(s)` for `Re s > 0`, with absolute
-convergence (PK, (3.3.1), p. 89). GAPS and Synopsis 6.11. -/
+convergence. The value is Mathlib's `Complex.GammaIntegral_eq_mellin`. GAPS 6.11,
+Synopsis 6.11; PK, (3.3.1), p. 89. -/
 theorem hasMellin_exp_neg {s : ℂ} (hs : 0 < s.re) :
     HasMellin (fun t : ℝ => (Real.exp (-t) : ℂ)) s (Gamma s) := by
   refine ⟨(GammaIntegral_convergent hs).congr_fun (fun t _ => by simp [mul_comm])
     measurableSet_Ioi, ?_⟩
-  rw [Gamma_eq_integral hs, GammaIntegral, mellin]
-  refine setIntegral_congr_fun measurableSet_Ioi fun t _ => ?_
-  simp [mul_comm]
+  rw [Gamma_eq_integral hs, GammaIntegral_eq_mellin]
 
-/-- GAPS and Synopsis 6.11. `t⁻¹ (y / t)^{s-1} = t^{-s} y^{s-1}` for `t > 0` and `y ≥ 0`. -/
-lemma inv_mul_div_cpow_eq {s : ℂ} {t y : ℝ} (ht : 0 < t) (hy : 0 ≤ y) :
+/-- `t⁻¹ (y / t)^{s-1} = t^{-s} y^{s-1}` for `t > 0` and `y ≥ 0`. GAPS 6.11, Synopsis 6.11. -/
+private lemma inv_mul_div_cpow_eq {s : ℂ} {t y : ℝ} (ht : 0 < t) (hy : 0 ≤ y) :
     (t : ℂ)⁻¹ * ((y / t : ℝ) : ℂ) ^ (s - 1) =
       (t : ℂ) ^ (-s) * (y : ℂ) ^ (s - 1) := by
   have htC : (t : ℂ) ≠ 0 := ofReal_ne_zero.mpr ht.ne'
@@ -85,9 +86,9 @@ lemma inv_mul_div_cpow_eq {s : ℂ} {t y : ℝ} (ht : 0 < t) (hy : 0 ≤ y) :
     _ = (y : ℂ) ^ (s - 1) * ((t : ℂ) ^ s)⁻¹ := by rw [hpow]
     _ = (t : ℂ) ^ (-s) * (y : ℂ) ^ (s - 1) := by rw [cpow_neg, mul_comm]
 
-/-- GAPS and Synopsis 6.11. Scaling a partial Mellin integral: for `t > 0` and `R ≥ 0`,
-`∫₀^R x^{s-1} h(x t) dx = t^{-s} ∫₀^{R t} y^{s-1} h(y) dy`. -/
-lemma intervalIntegral_cpow_mul_comp_mul {h : ℝ → ℂ} {s : ℂ} {t R : ℝ} (ht : 0 < t)
+/-- Scaling a partial Mellin integral: for `t > 0` and `R ≥ 0`, `∫₀^R x^{s-1} h(x t) dx = t^{-s}
+∫₀^{R t} y^{s-1} h(y) dy`. GAPS 6.11, Synopsis 6.11. -/
+private lemma intervalIntegral_cpow_mul_comp_mul {h : ℝ → ℂ} {s : ℂ} {t R : ℝ} (ht : 0 < t)
     (hR : 0 ≤ R) :
     ∫ x in (0 : ℝ)..R, (x : ℂ) ^ (s - 1) * h (x * t) =
       (t : ℂ) ^ (-s) * ∫ y in (0 : ℝ)..(R * t), (y : ℂ) ^ (s - 1) * h y := by
@@ -113,9 +114,9 @@ lemma intervalIntegral_cpow_mul_comp_mul {h : ℝ → ℂ} {s : ℂ} {t R : ℝ}
       (((t⁻¹ : ℝ) : ℂ) * ((y / t : ℝ) : ℂ) ^ (s - 1)) * h y := (mul_assoc _ _ _).symm
   exact (hassoc.trans (congr_arg (· * h y) hpow')).trans (mul_assoc _ _ _)
 
-/-- GAPS entry 6.11. `(x, t) ↦ h(x t)` is a.e.-strongly measurable on `(0, R] × (0, ∞)` when `h`
-is a.e.-strongly measurable on `(0, ∞)`. Synopsis 6.11. -/
-lemma aestronglyMeasurable_comp_mul_Ioc {h : ℝ → ℂ} {R : ℝ}
+/-- `(x, t) ↦ h(x t)` is a.e.-strongly measurable on `(0, R] × (0, ∞)` when `h` is a.e.-strongly
+measurable on `(0, ∞)`. GAPS 6.11, Synopsis 6.11. -/
+private lemma aestronglyMeasurable_comp_mul_Ioc {h : ℝ → ℂ} {R : ℝ}
     (hh : AEStronglyMeasurable h (volume.restrict (Ioi 0))) :
     AEStronglyMeasurable (fun p : ℝ × ℝ => h (p.1 * p.2))
       ((volume.restrict (Ioc 0 R)).prod (volume.restrict (Ioi 0))) := by
@@ -159,9 +160,9 @@ lemma aestronglyMeasurable_comp_mul_Ioc {h : ℝ → ℂ} {R : ℝ}
   intro p hp
   exact hsub ⟨fun heq => hp.1 heq.symm, hp.2⟩
 
-/-- GAPS entry 6.11. The complex kernel is product-integrable on `(0, R] × (0, ∞)` when its norm
-is. Synopsis 6.11. -/
-lemma integrable_cpow_mul_h_f {h f : ℝ → ℂ} {s : ℂ} {R : ℝ}
+/-- The complex kernel is product-integrable on `(0, R] × (0, ∞)` when its norm is. GAPS 6.11,
+Synopsis 6.11. -/
+private lemma integrable_uncurry_cpow_mul_kernel_mul {h f : ℝ → ℂ} {s : ℂ} {R : ℝ}
     (hh : LocallyIntegrableOn h (Ioi 0))
     (hf : AEStronglyMeasurable f (volume.restrict (Ioi 0)))
     (hdouble : Integrable (Function.uncurry fun x t : ℝ =>
@@ -194,9 +195,21 @@ lemma integrable_cpow_mul_h_f {h f : ℝ → ℂ} {s : ℂ} {R : ℝ}
     abs_of_nonneg (mul_nonneg (Real.rpow_nonneg hx0.le _) (norm_nonneg _)),
     norm_mul, norm_mul, norm_mul, norm_cpow_eq_rpow_re_of_pos hx0, sub_re, one_re]
 
-/-- GAPS entry 6.11. Fubini and the scaling substitution write the partial Mellin integral as
-`∫ t^{-s} f(t) (∫₀^{R t} y^{s-1} h(y) dy) dt`. Synopsis 6.11. -/
-lemma intervalIntegral_kernel_mul_eq {h f : ℝ → ℂ} {s : ℂ} {R : ℝ} (hR : 0 < R)
+/-- Pulling the constant factor `f t` out of a scaled partial Mellin integral. GAPS 6.11,
+Synopsis 6.11. -/
+private lemma intervalIntegral_cpow_mul_kernel_mul_eq {h f : ℝ → ℂ} {s : ℂ} {t R : ℝ}
+    (ht : 0 < t) (hR : 0 ≤ R) :
+    ∫ x in (0 : ℝ)..R, (x : ℂ) ^ (s - 1) * (h (x * t) * f t) =
+      (t : ℂ) ^ (-s) * f t * ∫ y in (0 : ℝ)..(R * t), (y : ℂ) ^ (s - 1) * h y := by
+  have hassoc : ∫ x in (0 : ℝ)..R, (x : ℂ) ^ (s - 1) * (h (x * t) * f t) =
+      ∫ x in (0 : ℝ)..R, ((x : ℂ) ^ (s - 1) * h (x * t)) * f t :=
+    intervalIntegral.integral_congr fun _ _ => (mul_assoc _ _ _).symm
+  rw [hassoc, intervalIntegral.integral_mul_const, intervalIntegral_cpow_mul_comp_mul ht hR,
+    mul_assoc, mul_comm (∫ y in (0 : ℝ)..(R * t), (y : ℂ) ^ (s - 1) * h y) (f t), ← mul_assoc]
+
+/-- Fubini and the scaling substitution write the partial Mellin integral as `∫ t^{-s} f(t) (∫₀^{R
+t} y^{s-1} h(y) dy) dt`. GAPS 6.11, Synopsis 6.11. -/
+private lemma intervalIntegral_kernel_mul_eq {h f : ℝ → ℂ} {s : ℂ} {R : ℝ} (hR : 0 < R)
     (hh : LocallyIntegrableOn h (Ioi 0)) (hf : MellinConvergent f (1 - s))
     (hdouble : Integrable (Function.uncurry fun x t : ℝ =>
       x ^ (s.re - 1) * ‖h (x * t) * f t‖)
@@ -204,7 +217,8 @@ lemma intervalIntegral_kernel_mul_eq {h f : ℝ → ℂ} {s : ℂ} {R : ℝ} (hR
     ∫ x in (0 : ℝ)..R, (x : ℂ) ^ (s - 1) * ∫ t in Ioi (0 : ℝ), h (x * t) * f t =
       ∫ t in Ioi (0 : ℝ), (t : ℂ) ^ (-s) * f t *
         ∫ y in (0 : ℝ)..(R * t), (y : ℂ) ^ (s - 1) * h y := by
-  have hint := integrable_cpow_mul_h_f hh (aestronglyMeasurable_of_mellinConvergent hf) hdouble
+  have hint := integrable_uncurry_cpow_mul_kernel_mul hh
+    (aestronglyMeasurable_of_mellinConvergent hf) hdouble
   have hint' : Integrable (Function.uncurry fun x t : ℝ =>
       (x : ℂ) ^ (s - 1) * (h (x * t) * f t))
       ((volume.restrict (uIoc (0 : ℝ) R)).prod (volume.restrict (Ioi 0))) := by
@@ -216,17 +230,13 @@ lemma intervalIntegral_kernel_mul_eq {h f : ℝ → ℂ} {s : ℂ} {R : ℝ} (hR
     refine intervalIntegral.integral_congr fun _ _ => ?_
     rw [← integral_const_mul]
   rw [hL, intervalIntegral_integral_swap hint']
-  refine setIntegral_congr_fun measurableSet_Ioi fun t ht => ?_
-  have hassoc : ∫ x in (0 : ℝ)..R, (x : ℂ) ^ (s - 1) * (h (x * t) * f t) =
-      ∫ x in (0 : ℝ)..R, ((x : ℂ) ^ (s - 1) * h (x * t)) * f t :=
-    intervalIntegral.integral_congr fun _ _ => (mul_assoc _ _ _).symm
-  rw [hassoc, intervalIntegral.integral_mul_const,
-    intervalIntegral_cpow_mul_comp_mul ht (le_of_lt hR), mul_assoc,
-    mul_comm (∫ y in (0 : ℝ)..(R * t), (y : ℂ) ^ (s - 1) * h y) (f t), ← mul_assoc]
+  exact setIntegral_congr_fun measurableSet_Ioi fun t ht =>
+    intervalIntegral_cpow_mul_kernel_mul_eq ht hR.le
 
-/-- GAPS entry 6.11. The scaled partial integrand is a.e.-strongly measurable on `(0, ∞)`.
+/-- The scaled partial integrand is a.e.-strongly measurable on `(0, ∞)`. GAPS 6.11,
 Synopsis 6.11. -/
-lemma aestronglyMeasurable_scaled_partial {h f : ℝ → ℂ} {s : ℂ} {R : ℝ} (hR : 0 < R)
+private lemma aestronglyMeasurable_cpow_mul_mul_partialIntegral {h f : ℝ → ℂ} {s : ℂ} {R : ℝ}
+    (hR : 0 < R)
     (hh : LocallyIntegrableOn h (Ioi 0))
     (hf : AEStronglyMeasurable f (volume.restrict (Ioi 0)))
     (hdouble : Integrable (Function.uncurry fun x t : ℝ =>
@@ -235,22 +245,15 @@ lemma aestronglyMeasurable_scaled_partial {h f : ℝ → ℂ} {s : ℂ} {R : ℝ
     AEStronglyMeasurable (fun t : ℝ => (t : ℂ) ^ (-s) * f t *
         ∫ y in (0 : ℝ)..(R * t), (y : ℂ) ^ (s - 1) * h y)
       (volume.restrict (Ioi (0 : ℝ))) := by
-  have hint := integrable_cpow_mul_h_f hh hf hdouble
+  have hint := integrable_uncurry_cpow_mul_kernel_mul hh hf hdouble
   refine hint.integral_prod_right.aestronglyMeasurable.congr ?_
   filter_upwards [ae_restrict_mem measurableSet_Ioi] with t ht
-  rw [← intervalIntegral.integral_of_le (le_of_lt hR)]
-  refine Eq.trans (intervalIntegral.integral_congr
-      (g := fun x : ℝ => (x : ℂ) ^ (s - 1) * (h (x * t) * f t)) fun _ _ => rfl) ?_
-  · have hassoc : ∫ x in (0 : ℝ)..R, (x : ℂ) ^ (s - 1) * (h (x * t) * f t) =
-        ∫ x in (0 : ℝ)..R, ((x : ℂ) ^ (s - 1) * h (x * t)) * f t :=
-      intervalIntegral.integral_congr fun _ _ => (mul_assoc _ _ _).symm
-    rw [hassoc, intervalIntegral.integral_mul_const,
-      intervalIntegral_cpow_mul_comp_mul ht (le_of_lt hR), mul_assoc,
-      mul_comm (∫ y in (0 : ℝ)..(R * t), (y : ℂ) ^ (s - 1) * h y) (f t), ← mul_assoc]
+  rw [← intervalIntegral.integral_of_le hR.le]
+  exact intervalIntegral_cpow_mul_kernel_mul_eq ht hR.le
 
-/-- GAPS entry 6.11. `t ↦ C t^{-Re s} ‖f t‖` is integrable on `(0, ∞)` when `f ∈ X_{1-Re s}`.
+/-- `t ↦ C t^{-Re s} ‖f t‖` is integrable on `(0, ∞)` when `f ∈ X_{1-Re s}`. GAPS 6.11,
 Synopsis 6.11. -/
-lemma integrable_mellin_weight_norm {f : ℝ → ℂ} {s : ℂ} (hf : MellinConvergent f (1 - s))
+private lemma integrable_mellin_weight_norm {f : ℝ → ℂ} {s : ℂ} (hf : MellinConvergent f (1 - s))
     (C : ℝ) :
     Integrable (fun t : ℝ => C * t ^ (-s.re) * ‖f t‖) (volume.restrict (Ioi 0)) := by
   have hmeas := aestronglyMeasurable_of_mellinConvergent hf
@@ -266,9 +269,9 @@ lemma integrable_mellin_weight_norm {f : ℝ → ℂ} {s : ℂ} (hf : MellinConv
   filter_upwards with _
   ring
 
-/-- GAPS entry 6.11. Dominated convergence passes `R → ∞` under the integral against `f`, using the
-Mellin weight of `𝓜f(1-s)`. Synopsis 6.11. -/
-lemma tendsto_integral_scaled_partial {h f : ℝ → ℂ} {H s : ℂ}
+/-- Dominated convergence passes `R → ∞` under the integral against `f`, using the Mellin weight of
+`𝓜f(1-s)`. GAPS 6.11, Synopsis 6.11. -/
+private lemma tendsto_integral_cpow_mul_mul_partialIntegral {h f : ℝ → ℂ} {H s : ℂ}
     (hh : LocallyIntegrableOn h (Ioi 0))
     (hbdd : ∃ C, ∀ R > 0, ‖∫ y in (0 : ℝ)..R, (y : ℂ) ^ (s - 1) * h y‖ ≤ C)
     (hH : Tendsto (fun R : ℝ => ∫ y in (0 : ℝ)..R, (y : ℂ) ^ (s - 1) * h y) atTop (𝓝 H))
@@ -293,7 +296,7 @@ lemma tendsto_integral_scaled_partial {h f : ℝ → ℂ} {H s : ℂ}
   refine tendsto_integral_filter_of_dominated_convergence
     (fun t => C * t ^ (-s.re) * ‖f t‖) ?_ ?_ hdom ?_
   · filter_upwards [eventually_gt_atTop (0 : ℝ)] with R hR
-    exact aestronglyMeasurable_scaled_partial hR hh hmeas (hdouble R hR)
+    exact aestronglyMeasurable_cpow_mul_mul_partialIntegral hR hh hmeas (hdouble R hR)
   · filter_upwards [eventually_gt_atTop (0 : ℝ)] with R hR
     filter_upwards [ae_restrict_mem measurableSet_Ioi] with t ht
     calc
@@ -310,12 +313,11 @@ lemma tendsto_integral_scaled_partial {h f : ℝ → ℂ} {H s : ℂ}
     exact tendsto_const_nhds.mul (hH.comp
       ((tendsto_mul_const_atTop_of_pos ht).mpr tendsto_id))
 
-/-- Improper product kernels (GAPS entry 6.11 (i); synopsis 6.11): let `h` be locally integrable
-on `(0, ∞)` with bounded partial Mellin integrals
-`∫₀^R y^{s-1} h(y) dy → H` as `R → ∞`, let `f ∈ X_{1-Re s}`, and let
-`x^{Re s - 1} |h(xt) f(t)|` be integrable on `(0, R] × (0, ∞)` for every `R`. Then
-`∫₀^R x^{s-1} ∫₀^∞ h(xt) f(t) dt dx → H 𝓜f(1-s)` as `R → ∞`. BMS, Appendix I, item 1,
-p. 557. -/
+/-- Improper product kernels: let `h` be locally integrable on `(0, ∞)` with bounded partial Mellin
+integrals `∫₀^R y^{s-1} h(y) dy → H` as `R → ∞`, let `f ∈ X_{1-Re s}`, and let
+`x^{Re s - 1} |h(xt) f(t)|` be integrable on `(0, R] × (0, ∞)` for every `R`. Then `∫₀^R x^{s-1}
+∫₀^∞ h(xt) f(t) dt dx → H 𝓜f(1-s)` as `R → ∞`. GAPS 6.11 (i), Synopsis 6.11; BMS, Appendix I, item
+1, p. 557. -/
 theorem tendsto_mellin_integral_kernel_mul {h f : ℝ → ℂ} {H s : ℂ}
     (hh : LocallyIntegrableOn h (Ioi 0))
     (hbdd : ∃ C, ∀ R > 0, ‖∫ y in (0 : ℝ)..R, (y : ℂ) ^ (s - 1) * h y‖ ≤ C)
@@ -327,13 +329,13 @@ theorem tendsto_mellin_integral_kernel_mul {h f : ℝ → ℂ} {H s : ℂ}
     Tendsto (fun R : ℝ => ∫ x in (0 : ℝ)..R,
         (x : ℂ) ^ (s - 1) * ∫ t in Ioi 0, h (x * t) * f t) atTop
       (𝓝 (H * mellin f (1 - s))) := by
-  refine (tendsto_integral_scaled_partial hh hbdd hH hf hdouble).congr' ?_
+  refine (tendsto_integral_cpow_mul_mul_partialIntegral hh hbdd hH hf hdouble).congr' ?_
   filter_upwards [eventually_gt_atTop (0 : ℝ)] with R hR
   exact (intervalIntegral_kernel_mul_eq hR hh hf (hdouble R hR)).symm
 
-/-- GAPS and Synopsis 6.11. On `(0, R]` with `R ≤ 1` and `|g| ≤ 1`, `∫ x^{s-1} g(x) dx` is at most
-`1 / Re s`. -/
-lemma norm_integral_cpow_mul_head {g : ℝ → ℝ} {s : ℂ} {R : ℝ} (hs : 0 < s.re) (hR : 0 < R)
+/-- On `(0, R]` with `R ≤ 1` and `|g| ≤ 1`, `∫ x^{s-1} g(x) dx` is at most `1 / Re s`. GAPS 6.11,
+Synopsis 6.11. -/
+private lemma norm_integral_cpow_mul_head {g : ℝ → ℝ} {s : ℂ} {R : ℝ} (hs : 0 < s.re) (hR : 0 < R)
     (hR1 : R ≤ 1) (hg : ∀ x, |g x| ≤ 1) :
     ‖∫ x in (0 : ℝ)..R, (x : ℂ) ^ (s - 1) * (g x : ℂ)‖ ≤ 1 / s.re := by
   have hr : -1 < s.re - 1 := by linarith
@@ -347,9 +349,9 @@ lemma norm_integral_cpow_mul_head {g : ℝ → ℝ} {s : ℂ} {R : ℝ} (hs : 0 
     rw [hexp, Real.zero_rpow (ne_of_gt hs), sub_zero]
     exact div_le_div_of_nonneg_right (Real.rpow_le_one (le_of_lt hR) hR1 hs.le) hs.le
 
-/-- GAPS entry 6.11. `x^{s-1} g(x)` is interval integrable on `[0, R]` when `|g| ≤ 1`, `g` is
-continuous and `0 < Re s`. Synopsis 6.11. -/
-lemma intervalIntegrable_cpow_mul_of_abs_le_one {g : ℝ → ℝ} {s : ℂ} {R : ℝ} (hs : 0 < s.re)
+/-- `x^{s-1} g(x)` is interval integrable on `[0, R]` when `|g| ≤ 1`, `g` is continuous and
+`0 < Re s`. GAPS 6.11, Synopsis 6.11. -/
+private lemma intervalIntegrable_cpow_mul_of_abs_le_one {g : ℝ → ℝ} {s : ℂ} {R : ℝ} (hs : 0 < s.re)
     (hR : 0 ≤ R) (hg : ∀ x, |g x| ≤ 1) (hcont : Continuous g) :
     IntervalIntegrable (fun x : ℝ => (x : ℂ) ^ (s - 1) * (g x : ℂ)) volume 0 R := by
   rw [intervalIntegrable_iff_integrableOn_Ioc_of_le hR]
@@ -366,9 +368,9 @@ lemma intervalIntegrable_cpow_mul_of_abs_le_one {g : ℝ → ℝ} {s : ℂ} {R :
     norm_cpow_eq_rpow_re_of_pos hx.1, norm_real, Real.norm_eq_abs, sub_re, one_re]
   exact mul_le_of_le_one_right (Real.rpow_nonneg hx.1.le _) (hg x)
 
-/-- GAPS and Synopsis 6.11. On `[1, R]`, each damped factor `∫ x^{s-1} e^{∓ i x} dx` is at most
-`2 + ‖s-1‖ / (1 - Re s)`. -/
-lemma norm_integral_cpow_mul_cexp_I_tail {s θ : ℂ} {R : ℝ} (hR : 1 ≤ R) (hs : s.re < 1)
+/-- On `[1, R]`, each damped factor `∫ x^{s-1} e^{∓ i x} dx` is at most `2 + ‖s-1‖ / (1 - Re s)`.
+GAPS 6.11, Synopsis 6.11. -/
+private lemma norm_integral_cpow_mul_cexp_I_tail {s θ : ℂ} {R : ℝ} (hR : 1 ≤ R) (hs : s.re < 1)
     (hθ : θ = I ∨ θ = -I) :
     ‖∫ x in (1 : ℝ)..R, (x : ℂ) ^ (s - 1) * cexp (-(θ * x))‖ ≤
       2 + ‖s - 1‖ / (1 - s.re) := by
@@ -385,8 +387,8 @@ lemma norm_integral_cpow_mul_cexp_I_tail {s θ : ℂ} {R : ℝ} (hR : 1 ≤ R) (
     _ ≤ 1 + ‖s - 1‖ / (1 - s.re) + 1 := add_le_add_right hRp _
     _ = 2 + ‖s - 1‖ / (1 - s.re) := by ring
 
-/-- GAPS and Synopsis 6.11. `x^{s-1} e^{∓ i x}` is interval integrable on `[1, R]`. -/
-lemma intervalIntegrable_cpow_mul_cexp_on_Icc {s θ : ℂ} {R : ℝ} (hR : 1 ≤ R) :
+/-- `x^{s-1} e^{∓ i x}` is interval integrable on `[1, R]`. GAPS 6.11, Synopsis 6.11. -/
+private lemma intervalIntegrable_cpow_mul_cexp_on_Icc {s θ : ℂ} {R : ℝ} (hR : 1 ≤ R) :
     IntervalIntegrable (fun x : ℝ => (x : ℂ) ^ (s - 1) * cexp (-(θ * x))) volume 1 R := by
   refine ContinuousOn.intervalIntegrable_of_Icc hR fun x hx => ?_
   have hx0 : x ≠ 0 := (one_pos.trans_le hx.1).ne'
@@ -394,83 +396,62 @@ lemma intervalIntegrable_cpow_mul_cexp_on_Icc {s θ : ℂ} {R : ℝ} (hR : 1 ≤
     ((continuous_exp.comp (((continuous_const : Continuous (fun _ : ℝ => θ)).mul
       continuous_ofReal).neg)).continuousAt)).continuousWithinAt
 
-/-- GAPS entry 6.11. On `[1, R]`, `∫ x^{s-1} cos x dx` is at most `2 + ‖s-1‖ / (1 - Re s)`.
+/-- On `[1, R]`, `∫ x^{s-1} (a e^{-ix} + b e^{ix}) dx` is at most `2 + ‖s-1‖ / (1 - Re s)` when
+`‖a‖ + ‖b‖ ≤ 1`. GAPS 6.11, Synopsis 6.11. -/
+private lemma norm_integral_cpow_mul_cexp_combination_le {s a b : ℂ} {R : ℝ} (hR : 1 ≤ R)
+    (hs : s.re < 1) (hab : ‖a‖ + ‖b‖ ≤ 1) :
+    ‖∫ x in (1 : ℝ)..R, (x : ℂ) ^ (s - 1) * (a * cexp (-(I * x)) + b * cexp (-((-I) * x)))‖ ≤
+      2 + ‖s - 1‖ / (1 - s.re) := by
+  have hB : 0 ≤ 2 + ‖s - 1‖ / (1 - s.re) := by
+    have : 0 ≤ ‖s - 1‖ / (1 - s.re) := div_nonneg (norm_nonneg _) (by linarith)
+    linarith
+  have hI := (intervalIntegrable_cpow_mul_cexp_on_Icc (s := s) (θ := I) hR).const_mul a
+  have hJ := (intervalIntegrable_cpow_mul_cexp_on_Icc (s := s) (θ := -I) hR).const_mul b
+  have heq : ∫ x in (1 : ℝ)..R, (x : ℂ) ^ (s - 1) * (a * cexp (-(I * x)) +
+      b * cexp (-((-I) * x))) = a * (∫ x in (1 : ℝ)..R, (x : ℂ) ^ (s - 1) * cexp (-(I * x))) +
+        b * ∫ x in (1 : ℝ)..R, (x : ℂ) ^ (s - 1) * cexp (-((-I) * x)) := by
+    rw [← intervalIntegral.integral_const_mul, ← intervalIntegral.integral_const_mul,
+      ← intervalIntegral.integral_add hI hJ]
+    exact intervalIntegral.integral_congr fun x _ => by ring
+  rw [heq]
+  refine (norm_add_le _ _).trans ?_
+  rw [norm_mul, norm_mul]
+  calc ‖a‖ * ‖∫ x in (1 : ℝ)..R, (x : ℂ) ^ (s - 1) * cexp (-(I * x))‖ +
+        ‖b‖ * ‖∫ x in (1 : ℝ)..R, (x : ℂ) ^ (s - 1) * cexp (-((-I) * x))‖
+      ≤ ‖a‖ * (2 + ‖s - 1‖ / (1 - s.re)) + ‖b‖ * (2 + ‖s - 1‖ / (1 - s.re)) :=
+        add_le_add
+          (mul_le_mul_of_nonneg_left (norm_integral_cpow_mul_cexp_I_tail hR hs (Or.inl rfl))
+            (norm_nonneg _))
+          (mul_le_mul_of_nonneg_left (norm_integral_cpow_mul_cexp_I_tail hR hs (Or.inr rfl))
+            (norm_nonneg _))
+    _ = (‖a‖ + ‖b‖) * (2 + ‖s - 1‖ / (1 - s.re)) := by ring
+    _ ≤ 2 + ‖s - 1‖ / (1 - s.re) := mul_le_of_le_one_left hB hab
+
+/-- On `[1, R]`, `∫ x^{s-1} cos x dx` is at most `2 + ‖s-1‖ / (1 - Re s)`. GAPS 6.11,
 Synopsis 6.11. -/
-lemma norm_integral_cpow_mul_cos_tail {s : ℂ} {R : ℝ} (hR : 1 ≤ R) (hs : s.re < 1) :
+private lemma norm_integral_cpow_mul_cos_tail {s : ℂ} {R : ℝ} (hR : 1 ≤ R) (hs : s.re < 1) :
     ‖∫ x in (1 : ℝ)..R, (x : ℂ) ^ (s - 1) * (Real.cos x : ℂ)‖ ≤
       2 + ‖s - 1‖ / (1 - s.re) := by
-  let B := 2 + ‖s - 1‖ / (1 - s.re)
-  have hI := intervalIntegrable_cpow_mul_cexp_on_Icc (s := s) (θ := -I) hR
-  have hJ := intervalIntegrable_cpow_mul_cexp_on_Icc (s := s) (θ := I) hR
-  have hBI := norm_integral_cpow_mul_cexp_I_tail hR hs (Or.inr rfl)
-  have hBJ := norm_integral_cpow_mul_cexp_I_tail hR hs (Or.inl rfl)
-  have heq : ∫ x in (1 : ℝ)..R, (x : ℂ) ^ (s - 1) * (Real.cos x : ℂ) =
-      (2 : ℂ)⁻¹ * ((∫ x in (1 : ℝ)..R, (x : ℂ) ^ (s - 1) * cexp (-((-I) * x))) +
-        ∫ x in (1 : ℝ)..R, (x : ℂ) ^ (s - 1) * cexp (-(I * x))) := by
-    rw [← intervalIntegral.integral_add hI hJ, ← intervalIntegral.integral_const_mul]
-    refine intervalIntegral.integral_congr fun x _ => ?_
-    rw [ofReal_cos, Complex.cos]
-    have hpos : (x : ℂ) * I = -((-I) * (x : ℂ)) := by ring
-    have hneg : (-(x : ℂ)) * I = -(I * (x : ℂ)) := by ring
-    rw [hpos, hneg]
-    ring
-  rw [heq]
-  have hhalf : ‖(2 : ℂ)⁻¹‖ = (2 : ℝ)⁻¹ := by
-    rw [norm_inv]
-    norm_num
-  calc
-    ‖(2 : ℂ)⁻¹ * ((∫ x in (1 : ℝ)..R, (x : ℂ) ^ (s - 1) * cexp (-((-I) * x))) +
-        ∫ x in (1 : ℝ)..R, (x : ℂ) ^ (s - 1) * cexp (-(I * x)))‖
-      ≤ ‖(2 : ℂ)⁻¹‖ * ‖(∫ x in (1 : ℝ)..R, (x : ℂ) ^ (s - 1) * cexp (-((-I) * x))) +
-          ∫ x in (1 : ℝ)..R, (x : ℂ) ^ (s - 1) * cexp (-(I * x))‖ := norm_mul_le _ _
-    _ ≤ (2 : ℝ)⁻¹ * (‖∫ x in (1 : ℝ)..R, (x : ℂ) ^ (s - 1) * cexp (-((-I) * x))‖ +
-        ‖∫ x in (1 : ℝ)..R, (x : ℂ) ^ (s - 1) * cexp (-(I * x))‖) := by
-          rw [hhalf]
-          exact mul_le_mul_of_nonneg_left (norm_add_le _ _) (by positivity)
-    _ ≤ (2 : ℝ)⁻¹ * (B + B) :=
-          mul_le_mul_of_nonneg_left (add_le_add hBI hBJ) (by positivity)
-    _ = B := by ring
+  have h := norm_integral_cpow_mul_cexp_combination_le (a := 2⁻¹) (b := 2⁻¹) hR hs
+    (by norm_num)
+  refine (le_of_eq (congrArg norm (intervalIntegral.integral_congr fun x _ => ?_))).trans h
+  rw [ofReal_cos, Complex.cos]
+  ring_nf
 
-/-- GAPS entry 6.11. On `[1, R]`, `∫ x^{s-1} sin x dx` is at most `2 + ‖s-1‖ / (1 - Re s)`.
+/-- On `[1, R]`, `∫ x^{s-1} sin x dx` is at most `2 + ‖s-1‖ / (1 - Re s)`. GAPS 6.11,
 Synopsis 6.11. -/
-lemma norm_integral_cpow_mul_sin_tail {s : ℂ} {R : ℝ} (hR : 1 ≤ R) (hs : s.re < 1) :
+private lemma norm_integral_cpow_mul_sin_tail {s : ℂ} {R : ℝ} (hR : 1 ≤ R) (hs : s.re < 1) :
     ‖∫ x in (1 : ℝ)..R, (x : ℂ) ^ (s - 1) * (Real.sin x : ℂ)‖ ≤
       2 + ‖s - 1‖ / (1 - s.re) := by
-  let B := 2 + ‖s - 1‖ / (1 - s.re)
-  have hI := intervalIntegrable_cpow_mul_cexp_on_Icc (s := s) (θ := I) hR
-  have hJ := intervalIntegrable_cpow_mul_cexp_on_Icc (s := s) (θ := -I) hR
-  have hBI := norm_integral_cpow_mul_cexp_I_tail hR hs (Or.inl rfl)
-  have hBJ := norm_integral_cpow_mul_cexp_I_tail hR hs (Or.inr rfl)
-  have heq : ∫ x in (1 : ℝ)..R, (x : ℂ) ^ (s - 1) * (Real.sin x : ℂ) =
-      (I / 2) * ((∫ x in (1 : ℝ)..R, (x : ℂ) ^ (s - 1) * cexp (-(I * x))) -
-        ∫ x in (1 : ℝ)..R, (x : ℂ) ^ (s - 1) * cexp (-((-I) * x))) := by
-    rw [← intervalIntegral.integral_sub hI hJ, ← intervalIntegral.integral_const_mul]
-    refine intervalIntegral.integral_congr fun x _ => ?_
-    rw [ofReal_sin, Complex.sin]
-    have hneg : (-(x : ℂ)) * I = -(I * (x : ℂ)) := by ring
-    have hpos : (x : ℂ) * I = -((-I) * (x : ℂ)) := by ring
-    rw [hneg, hpos]
-    ring
-  rw [heq]
-  have hhalf : ‖I / 2‖ = (2 : ℝ)⁻¹ := by
-    rw [norm_div, norm_I]
-    norm_num
-  calc
-    ‖(I / 2) * ((∫ x in (1 : ℝ)..R, (x : ℂ) ^ (s - 1) * cexp (-(I * x))) -
-        ∫ x in (1 : ℝ)..R, (x : ℂ) ^ (s - 1) * cexp (-((-I) * x)))‖
-      ≤ ‖I / 2‖ * ‖(∫ x in (1 : ℝ)..R, (x : ℂ) ^ (s - 1) * cexp (-(I * x))) -
-          ∫ x in (1 : ℝ)..R, (x : ℂ) ^ (s - 1) * cexp (-((-I) * x))‖ := norm_mul_le _ _
-    _ ≤ (2 : ℝ)⁻¹ * (‖∫ x in (1 : ℝ)..R, (x : ℂ) ^ (s - 1) * cexp (-(I * x))‖ +
-        ‖∫ x in (1 : ℝ)..R, (x : ℂ) ^ (s - 1) * cexp (-((-I) * x))‖) := by
-          rw [hhalf]
-          exact mul_le_mul_of_nonneg_left (norm_sub_le _ _) (by positivity)
-    _ ≤ (2 : ℝ)⁻¹ * (B + B) :=
-          mul_le_mul_of_nonneg_left (add_le_add hBI hBJ) (by positivity)
-    _ = B := by ring
+  have h := norm_integral_cpow_mul_cexp_combination_le (a := I / 2) (b := -(I / 2)) hR hs
+    (by rw [norm_neg, norm_div, norm_I]; norm_num)
+  refine (le_of_eq (congrArg norm (intervalIntegral.integral_congr fun x _ => ?_))).trans h
+  rw [ofReal_sin, Complex.sin]
+  ring_nf
 
-/-- GAPS entry 6.11. Partial integrals of `x^{s-1} g(x)` stay bounded for `0 < Re s < 1` when
-`|g| ≤ 1` and the tail on `[1, R]` obeys the exponential bound. Synopsis 6.11. -/
-lemma exists_bound_integral_cpow_mul_bounded {g : ℝ → ℝ} {s : ℂ} (hs₀ : 0 < s.re)
+/-- Partial integrals of `x^{s-1} g(x)` stay bounded for `0 < Re s < 1` when `|g| ≤ 1` and the tail
+on `[1, R]` obeys the exponential bound. GAPS 6.11, Synopsis 6.11. -/
+private lemma exists_bound_integral_cpow_mul_bounded {g : ℝ → ℝ} {s : ℂ} (hs₀ : 0 < s.re)
     (hs₁ : s.re < 1) (hg : ∀ x, |g x| ≤ 1) (hcont : Continuous g)
     (htail : ∀ {R : ℝ}, 1 ≤ R → ‖∫ x in (1 : ℝ)..R, (x : ℂ) ^ (s - 1) * (g x : ℂ)‖ ≤
       2 + ‖s - 1‖ / (1 - s.re)) :
@@ -503,9 +484,9 @@ lemma exists_bound_integral_cpow_mul_bounded {g : ℝ → ℝ} {s : ℂ} (hs₀ 
           add_le_add (norm_integral_cpow_mul_head hs₀ one_pos le_rfl hg) (htail hRle)
       _ = C := by ring
 
-/-- GAPS and Synopsis 6.11. `x^{Re s - 1} |g(x t) f(t)|` is integrable on `(0, R] × (0, ∞)` when
-`|g| ≤ 1`, `g` is continuous and `f ∈ X_1`. -/
-lemma integrable_cpow_mul_norm_ofReal {f : ℝ → ℂ} {g : ℝ → ℝ} {s : ℂ} {R : ℝ}
+/-- `x^{Re s - 1} |g(x t) f(t)|` is integrable on `(0, R] × (0, ∞)` when `|g| ≤ 1`, `g` is
+continuous and `f ∈ X_1`. GAPS 6.11, Synopsis 6.11. -/
+private lemma integrable_cpow_mul_norm_ofReal {f : ℝ → ℂ} {g : ℝ → ℝ} {s : ℂ} {R : ℝ}
     (hs : 0 < s.re) (hf : MellinConvergent f 1) (hg : ∀ x, |g x| ≤ 1)
     (hcont : Continuous g) :
     Integrable (Function.uncurry fun x t : ℝ =>
@@ -546,10 +527,9 @@ lemma integrable_cpow_mul_norm_ofReal {f : ℝ → ℂ} {g : ℝ → ℝ} {s : �
     (mul_le_of_le_one_left (norm_nonneg _) (hg (p.1 * p.2)))
     (Real.rpow_nonneg hx0.le _)
 
-/-- The cosine relation (GAPS entry 6.11 (i); synopsis 6.11): for `0 < Re s < 1` and
-`f ∈ X_{1-Re s} ∩ X_1`,
-`∫₀^R x^{s-1} ∫₀^∞ cos(xt) f(t) dt dx → Γ(s) cos(πs/2) 𝓜f(1-s)` as `R → ∞`. BMS, Appendix I,
-item 2, p. 557. -/
+/-- The cosine relation: for `0 < Re s < 1` and `f ∈ X_{1-Re s} ∩ X_1`, `∫₀^R x^{s-1} ∫₀^∞ cos(xt)
+f(t) dt dx → Γ(s) cos(πs/2) 𝓜f(1-s)` as `R → ∞`. GAPS 6.11 (i), Synopsis 6.11; BMS, Appendix I, item
+2, p. 557. -/
 theorem tendsto_mellin_cosTransform {f : ℝ → ℂ} {s : ℂ} (hs₀ : 0 < s.re) (hs₁ : s.re < 1)
     (hf : MellinConvergent f (1 - s)) (hf₁ : MellinConvergent f 1) :
     Tendsto (fun R : ℝ => ∫ x in (0 : ℝ)..R,
@@ -563,11 +543,9 @@ theorem tendsto_mellin_cosTransform {f : ℝ → ℂ} {s : ℂ} (hs₀ : 0 < s.r
     (fun R _ => integrable_cpow_mul_norm_ofReal (R := R) hs₀ hf₁
       (fun x => Real.abs_cos_le_one x) Real.continuous_cos)
 
-/-- The sine relation (GAPS entry 6.11 (i); synopsis 6.11): for `0 < Re s < 1` and
-`f ∈ X_{1-Re s} ∩ X_1`,
-`∫₀^R x^{s-1} ∫₀^∞ sin(xt) f(t) dt dx → π / (2 Γ(1-s) cos(πs/2)) 𝓜f(1-s)` as `R → ∞`. The
-multiplier is `Γ(s) sin(πs/2)` written without the Gamma pole. BMS, Appendix I, item 3,
-p. 557. -/
+/-- The sine relation: for `0 < Re s < 1` and `f ∈ X_{1-Re s} ∩ X_1`, `∫₀^R x^{s-1} ∫₀^∞ sin(xt)
+f(t) dt dx → π / (2 Γ(1-s) cos(πs/2)) 𝓜f(1-s)` as `R → ∞`. The multiplier is `Γ(s) sin(πs/2)`
+written without the Gamma pole. GAPS 6.11 (i), Synopsis 6.11; BMS, Appendix I, item 3, p. 557. -/
 theorem tendsto_mellin_sinTransform {f : ℝ → ℂ} {s : ℂ} (hs₀ : 0 < s.re) (hs₁ : s.re < 1)
     (hf : MellinConvergent f (1 - s)) (hf₁ : MellinConvergent f 1) :
     Tendsto (fun R : ℝ => ∫ x in (0 : ℝ)..R,
@@ -581,11 +559,10 @@ theorem tendsto_mellin_sinTransform {f : ℝ → ℂ} {s : ℂ} (hs₀ : 0 < s.r
     (fun R _ => integrable_cpow_mul_norm_ofReal (R := R) hs₀ hf₁
       (fun x => Real.abs_sin_le_one x) Real.continuous_sin)
 
-/-- The Hankel relation (GAPS entry 6.11 (i); synopsis 6.11): for `-Re ν - 1/2 < Re s < 1`,
-`f ∈ X_{1-Re s}` and `x^{Re s - 1} |√(xt) J_ν(xt) f(t)|` integrable on `(0, R] × (0, ∞)` for
-every `R`, `∫₀^R x^{s-1} ∫₀^∞ √(xt) J_ν(xt) f(t) dt dx →
-2^{s-1/2} Γ((2ν+2s+1)/4) / Γ((2ν-2s+3)/4) 𝓜f(1-s)`. Here `J_ν` is Mathlib's `Complex.besselJ`.
-BMS, Appendix I, item 4, p. 557. -/
+/-- The Hankel relation: for `-Re ν - 1/2 < Re s < 1`, `f ∈ X_{1-Re s}` and
+`x^{Re s - 1} |√(xt) J_ν(xt) f(t)|` integrable on `(0, R] × (0, ∞)` for every `R`, `∫₀^R x^{s-1}
+∫₀^∞ √(xt) J_ν(xt) f(t) dt dx → 2^{s-1/2} Γ((2ν+2s+1)/4) / Γ((2ν-2s+3)/4) 𝓜f(1-s)`. Here `J_ν` is
+Mathlib's `Complex.besselJ`. GAPS 6.11 (i), Synopsis 6.11; BMS, Appendix I, item 4, p. 557. -/
 theorem tendsto_mellin_hankelTransform {f : ℝ → ℂ} {ν s : ℂ} (hs₀ : -ν.re - 1 / 2 < s.re)
     (hs₁ : s.re < 1) (hf : MellinConvergent f (1 - s))
     (hdouble : ∀ R > 0, Integrable (Function.uncurry fun x t : ℝ =>
@@ -598,10 +575,10 @@ theorem tendsto_mellin_hankelTransform {f : ℝ → ℂ} {ν s : ℂ} (hs₀ : -
   -- BLOCKED: needs the kernel lemma and Weber's integral for `√(xt) J_ν(xt)`.
   sorry
 
-/-- The Laplace relation (GAPS entry 6.11 (iii); synopsis 6.11): for `Re s > 0` and
-`f ∈ X_{1-Re s}`, the Mellin transform of `x ↦ ∫₀^∞ e^{-xt} f(t) dt` converges absolutely at `s`
-and equals `Γ(s) 𝓜f(1-s)`. BMS, Appendix I, item 9, p. 558. From TauCeti's
-`TauCeti.hasMellin_integral_mul_comp_mul`. -/
+/-- The Laplace relation: for `Re s > 0` and `f ∈ X_{1-Re s}`, the Mellin transform of
+`x ↦ ∫₀^∞ e^{-xt} f(t) dt` converges absolutely at `s` and equals `Γ(s) 𝓜f(1-s)`. BMS, Appendix I,
+item 9, p. 558. From TauCeti's `TauCeti.hasMellin_integral_mul_comp_mul`. GAPS 6.11 (iii),
+Synopsis 6.11. -/
 theorem hasMellin_integral_exp_neg_mul {f : ℝ → ℂ} {s : ℂ} (hs : 0 < s.re)
     (hf : MellinConvergent f (1 - s)) :
     HasMellin (fun x : ℝ => ∫ t in Ioi 0, (Real.exp (-(x * t)) : ℂ) * f t) s
@@ -612,11 +589,11 @@ theorem hasMellin_integral_exp_neg_mul {f : ℝ → ℂ} {s : ℂ} (hs : 0 < s.r
   refine setIntegral_congr_fun measurableSet_Ioi fun t _ => ?_
   ring
 
-/-- The Stieltjes relation (GAPS entry 6.11 (iii); synopsis 6.11): for `0 < Re s < Re ρ` and
-`f ∈ X_{Re s - Re ρ + 1}`, the Mellin transform of `x ↦ ∫₀^∞ (x+t)^{-ρ} f(t) dt` converges
-absolutely at `s` and equals `Γ(s) Γ(ρ-s) / Γ(ρ) · 𝓜f(s-ρ+1)`. BMS, Appendix I, item 8,
-p. 558. From TauCeti's `TauCeti.hasMellin_integral_mul_div` and
-`Complex.hasMellin_one_add_cpow_neg`. -/
+/-- The Stieltjes relation: for `0 < Re s < Re ρ` and `f ∈ X_{Re s - Re ρ + 1}`, the Mellin
+transform of `x ↦ ∫₀^∞ (x+t)^{-ρ} f(t) dt` converges absolutely at `s` and equals
+`Γ(s) Γ(ρ-s) / Γ(ρ) · 𝓜f(s-ρ+1)`. BMS, Appendix I, item 8, p. 558. From TauCeti's
+`TauCeti.hasMellin_integral_mul_div` and `Complex.hasMellin_one_add_cpow_neg`. GAPS 6.11 (iii),
+Synopsis 6.11. -/
 theorem hasMellin_integral_add_cpow_neg {f : ℝ → ℂ} {ρ s : ℂ} (hs₀ : 0 < s.re)
     (hs₁ : s.re < ρ.re) (hf : MellinConvergent f (s - ρ + 1)) :
     HasMellin (fun x : ℝ => ∫ t in Ioi 0, ((x + t : ℝ) : ℂ) ^ (-ρ) * f t) s

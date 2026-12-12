@@ -6,6 +6,7 @@ Authors: Bastiaan J Braams
 module
 
 public import SFIT.FractionalIntegral.Basic
+public import SFIT.FractionalIntegral.Semigroup
 public import Mathlib.Analysis.Calculus.ContDiff.Defs
 public import Mathlib.Analysis.Complex.Basic
 
@@ -25,12 +26,13 @@ For `0 < re α`, `η ∈ ℂ` and `f` on `(0, ∞)`:
   13.9(ii));
 * `erdelyiKoberIntegral_erdelyiKoberIntegral` and
   `erdelyiKoberIntegralRight_erdelyiKoberIntegralRight`: the semigroup laws
-  `I^β_{η+α} I^α_η = I^{α+β}_η` and `K^α_η K^β_{η+α} = K^{α+β}_η` on smooth
+  `I^β_{η+α} I^α_η = I^{α+β}_η` and `K^α_η K^β_{η+α} = K^{α+β}_η` on continuous
   functions with compact support in `(0, ∞)` (13.9(ii)), proved by conjugating
   to the quadratic semigroups;
 * `exists_differentiable_erdelyiKoberIntegral`: the entire continuation in `α` with value `f` at
   `α = 0` (13.9(i)), admitted;
-* `riemannLiouvilleIntegralSq_eq`, `weylIntegralSq_eq`: `I^α_{±,2} f (t) = I^α_± (f ∘ √) (t²)`
+* `riemannLiouvilleIntegralSq_eq_riemannLiouvilleIntegral_comp_sqrt`,
+  `weylIntegralSq_eq_weylIntegral_comp_sqrt`: `I^α_{±,2} f (t) = I^α_± (f ∘ √) (t²)`
   (13.9(iii));
 * `riemannLiouvilleIntegralSq_riemannLiouvilleIntegralSq`, `weylIntegralSq_weylIntegralSq`: the
   semigroup laws of `I_{±,2}` under absolute convergence of the right-hand side (13.9(iii)).
@@ -138,22 +140,8 @@ Synopsis 13.9. -/
 private theorem integral_weyl_sq_shift (α : ℂ) (t : ℝ) (f : ℝ → E) :
     ∫ s in Ioi 0, ((s : ℝ) : ℂ) ^ (α - 1) • f (Real.sqrt ((t ^ 2) + s)) =
       ∫ u in Ioi (t ^ 2), ((u - t ^ 2 : ℝ) : ℂ) ^ (α - 1) • f (Real.sqrt u) := by
-  have himg : (fun s : ℝ ↦ (t ^ 2) + s) '' Ioi 0 = Ioi (t ^ 2) := by
-    ext u
-    constructor
-    · rintro ⟨s, hs, rfl⟩
-      rw [mem_Ioi] at hs ⊢
-      linarith
-    · intro hu
-      rw [mem_Ioi] at hu
-      exact ⟨u - t ^ 2, by rw [mem_Ioi]; linarith, add_sub_cancel (t ^ 2) u⟩
-  have hinj : InjOn (fun s : ℝ ↦ (t ^ 2) + s) (Ioi 0) := fun _ _ _ _ h => add_left_cancel h
-  rw [← himg, integral_image_eq_integral_abs_deriv_smul (f := fun s : ℝ ↦ (t ^ 2) + s)
-      (f' := fun _ ↦ (1 : ℝ)) measurableSet_Ioi
-      (fun s _ ↦ ((hasDerivAt_id s).const_add (t ^ 2)).hasDerivWithinAt (s := Ioi 0)) hinj]
-  refine setIntegral_congr_fun measurableSet_Ioi fun s _ ↦ ?_
-  have hsub : (t ^ 2) + s - t ^ 2 = s := add_sub_cancel_left (t ^ 2) s
-  rw [abs_one, hsub, one_smul]
+  rw [← setIntegral_Ioi_comp_add (t ^ 2)]
+  simp only [add_sub_cancel_left]
 
 omit [CompleteSpace E] in
 /-- `(√u) ^ μ = u ^ (μ / 2)` for `u > 0`, on the principal branch. GAPS and Synopsis 13.9(ii). -/
@@ -226,8 +214,8 @@ omit [CompleteSpace E] in
 /-- The quadratic Riemann–Liouville operator is conjugate to `I^α_{0+}` by `A f (t) = f (√t)`:
 for any `α` and `t > 0`, `I^α_{+,2} f (t) = I^α_{0+} (f ∘ √) (t²)`, both sides as Bochner
 integrals. Synopsis 13.9; GAPS entry 13.9(iii); Rubin, (2.6.9), p. 65. -/
-theorem riemannLiouvilleIntegralSq_eq (α : ℂ) (f : ℝ → E) {t : ℝ}
-    (ht : 0 < t) :
+theorem riemannLiouvilleIntegralSq_eq_riemannLiouvilleIntegral_comp_sqrt (α : ℂ) (f : ℝ → E)
+    {t : ℝ} (ht : 0 < t) :
     riemannLiouvilleIntegralSq α f t =
       riemannLiouvilleIntegral α 0 (fun u ↦ f (Real.sqrt u)) (t ^ 2) := by
   rw [riemannLiouvilleIntegralSq_def, riemannLiouvilleIntegral_def,
@@ -245,7 +233,8 @@ theorem erdelyiKoberIntegral_cpow {α η lam : ℂ} (hα : 0 < α.re) (hηl : -1
       Complex.Gamma (η + lam / 2 + 1) / Complex.Gamma (η + lam / 2 + 1 + α) *
         ((t : ℝ) : ℂ) ^ lam := by
   rw [erdelyiKoberIntegral_eq_smul_sq t,
-    riemannLiouvilleIntegralSq_eq (f := fun r ↦ ((r : ℝ) : ℂ) ^ (2 * η + lam)) α ht]
+    riemannLiouvilleIntegralSq_eq_riemannLiouvilleIntegral_comp_sqrt
+      (f := fun r ↦ ((r : ℝ) : ℂ) ^ (2 * η + lam)) α ht]
   set β : ℂ := η + lam / 2 + 1 with hβeq
   have hβ : 0 < β.re := by
     rw [hβeq, Complex.add_re, Complex.one_re]
@@ -369,7 +358,6 @@ private theorem integrableOn_Ioo_sqDiff_pow_smul {σ : ℝ} (hσ : -1 < σ) {μ 
     have hk : 0 ≤ (t ^ 2 - r ^ 2) ^ σ :=
       Real.rpow_nonneg (sub_nonneg.mpr ((sq_le_sq₀ hr.1.le ht.le).mpr hr.2.le)) σ
     rw [Real.norm_of_nonneg (mul_nonneg (mul_nonneg hk hr.1.le) (norm_nonneg _))]
-    change (t ^ 2 - r ^ 2) ^ σ * r * ‖g r‖ ≤ (t * C) * (t ^ 2 - r ^ 2) ^ σ
     calc
       (t ^ 2 - r ^ 2) ^ σ * r * ‖g r‖ = (t ^ 2 - r ^ 2) ^ σ * (r * ‖g r‖) := by ring
       _ ≤ (t ^ 2 - r ^ 2) ^ σ * (t * C) := by
@@ -423,10 +411,9 @@ private theorem integrableOn_Ioi_sqDiff_pow_smul {σ : ℝ} (hσ : -1 < σ) {μ 
   obtain ⟨R, hR0, hR⟩ := hgc.exists_pos_le_norm
   by_cases hRt : R ≤ t
   · refine integrableOn_zero.congr_fun (fun r hr ↦ ?_) measurableSet_Ioi
-    have hrg : g r = 0 := hR r <| by
+    have hrg : ((r : ℝ) : ℂ) ^ μ • f r = 0 := hR r <| by
       rw [Real.norm_eq_abs, abs_of_pos (ht.trans (mem_Ioi.mp hr))]
       exact hRt.trans (mem_Ioi.mp hr).le
-    change (0 : ℝ) = (r ^ 2 - t ^ 2) ^ σ * r * ‖g r‖
     rw [hrg, norm_zero, mul_zero]
   · push Not at hRt
     set B : ℝ := max ((2 * t) ^ σ) ((R + t) ^ σ)
@@ -546,7 +533,7 @@ omit [CompleteSpace E] in
 /-- The quadratic Weyl operator is conjugate to `I^α_-` by `A f (t) = f (√t)` for any `α`
 and `t > 0`, `I^α_{-,2} f (t) = I^α_- (f ∘ √) (t²)`, both sides as Bochner integrals.
 Synopsis 13.9; GAPS entry 13.9(iii); Rubin, (2.6.9), p. 65. -/
-theorem weylIntegralSq_eq (α : ℂ) (f : ℝ → E) {t : ℝ} (ht : 0 < t) :
+theorem weylIntegralSq_eq_weylIntegral_comp_sqrt (α : ℂ) (f : ℝ → E) {t : ℝ} (ht : 0 < t) :
     weylIntegralSq α f t = weylIntegral α (fun u ↦ f (Real.sqrt u)) (t ^ 2) := by
   rw [weylIntegralSq_def, weylIntegral_def, integral_weyl_sq_shift α t f,
     integral_cpow_sq_Ioi α ht, smul_smul]
@@ -596,7 +583,8 @@ private theorem riemannLiouvilleIntegralSq_comp_sqrt (β : ℂ) (f : ℝ → E)
     {u : ℝ} (hu : 0 < u) :
     riemannLiouvilleIntegralSq β f (Real.sqrt u) =
       riemannLiouvilleIntegral β 0 (fun v ↦ f (Real.sqrt v)) u := by
-  rw [riemannLiouvilleIntegralSq_eq (f := f) β (t := Real.sqrt u) (Real.sqrt_pos.mpr hu),
+  rw [riemannLiouvilleIntegralSq_eq_riemannLiouvilleIntegral_comp_sqrt (f := f) β
+      (t := Real.sqrt u) (Real.sqrt_pos.mpr hu),
     Real.sq_sqrt hu.le]
 
 omit [CompleteSpace E] in
@@ -605,7 +593,8 @@ private theorem weylIntegralSq_comp_sqrt (β : ℂ) (f : ℝ → E) {t u : ℝ}
     (ht : 0 < t) (hu : t ^ 2 < u) :
     weylIntegralSq β f (Real.sqrt u) = weylIntegral β (fun v ↦ f (Real.sqrt v)) u := by
   have hu0 : 0 < u := (sq_pos_of_pos ht).trans hu
-  rw [weylIntegralSq_eq (f := f) β (t := Real.sqrt u) (Real.sqrt_pos.mpr hu0),
+  rw [weylIntegralSq_eq_weylIntegral_comp_sqrt (f := f) β (t := Real.sqrt u)
+      (Real.sqrt_pos.mpr hu0),
     Real.sq_sqrt hu0.le]
 
 omit [CompleteSpace E] [NormedSpace ℂ E] in
@@ -649,12 +638,7 @@ private theorem integrableOn_sqWeight_Ioi {γ : ℝ} {t : ℝ} (ht : 0 < t) (f :
       (fun r _ ↦ hasDerivWithinAt_pow 2 r (s := Ioi t)) hinj _).mpr hpulled
   have htrans : InjOn (fun s : ℝ ↦ t ^ 2 + s) (Ioi 0) := fun _ _ _ _ h ↦ add_left_cancel h
   have himg : (fun s : ℝ ↦ t ^ 2 + s) '' Ioi 0 = Ioi (t ^ 2) := by
-    ext u
-    constructor
-    · rintro ⟨s, hs, rfl⟩
-      exact lt_add_of_pos_right (t ^ 2) hs
-    · intro hu
-      exact ⟨u - t ^ 2, sub_pos.mpr hu, add_sub_cancel (t ^ 2) u⟩
+    rw [image_const_add_Ioi, add_zero]
   rw [← himg] at hmid
   have hdom : IntegrableOn (fun s ↦ |(1 : ℝ)| •
       ((t ^ 2 + s - t ^ 2) ^ γ * ‖f (Real.sqrt (t ^ 2 + s))‖)) (Ioi 0) :=
@@ -684,11 +668,13 @@ theorem riemannLiouvilleIntegralSq_riemannLiouvilleIntegralSq {α β : ℂ} (hα
       volume.restrict (Ioo 0 (t ^ 2))] fun u ↦ riemannLiouvilleIntegral β 0 g u := by
     filter_upwards [ae_restrict_mem measurableSet_Ioo] with u hu
     simpa [g] using riemannLiouvilleIntegralSq_comp_sqrt β f hu.1
-  rw [riemannLiouvilleIntegralSq_eq (f := riemannLiouvilleIntegralSq β f) α ht,
+  rw [riemannLiouvilleIntegralSq_eq_riemannLiouvilleIntegral_comp_sqrt
+      (f := riemannLiouvilleIntegralSq β f) α ht,
     riemannLiouvilleIntegral_congr_ae hagree ⟨sq_nonneg t, le_rfl⟩,
     riemannLiouvilleIntegral_riemannLiouvilleIntegral_of_integrableOn hα hβ (sq_nonneg t)
       hm_g hweight]
-  simpa [g] using (riemannLiouvilleIntegralSq_eq (f := f) (α + β) ht).symm
+  simpa [g] using
+    (riemannLiouvilleIntegralSq_eq_riemannLiouvilleIntegral_comp_sqrt (f := f) (α + β) ht).symm
 
 /-- The semigroup law of `I_{-,2}`: for `0 < re α`, `0 < re β`, `t > 0` and an a.e. strongly
 measurable `f` such that `r ↦ (r² - t²)^{re (α+β) - 1} r ‖f(r)‖` is integrable on `(t, ∞)`,
@@ -707,21 +693,20 @@ theorem weylIntegralSq_weylIntegralSq {α β : ℂ} (hα : 0 < α.re) (hβ : 0 <
     refine congrArg (fun z : E ↦ (Complex.Gamma α)⁻¹ • z) ?_
     refine setIntegral_congr_fun measurableSet_Ioi fun s hs ↦ ?_
     rw [weylIntegralSq_comp_sqrt β f ht (lt_add_of_pos_right _ (mem_Ioi.mp hs))]
-  rw [weylIntegralSq_eq (f := weylIntegralSq β f) α ht, hint,
+  rw [weylIntegralSq_eq_weylIntegral_comp_sqrt (f := weylIntegralSq β f) α ht, hint,
     weylIntegral_weylIntegral hα hβ
       (by simpa [g] using aestronglyMeasurable_comp_sqrt hm) hweight]
-  simpa [g] using (weylIntegralSq_eq (f := f) (α + β) ht).symm
+  simpa [g] using (weylIntegralSq_eq_weylIntegral_comp_sqrt (f := f) (α + β) ht).symm
 
 /-- The semigroup law of the Erdélyi–Kober operators: for `0 < re α`, `0 < re β`, any `η`, a
-smooth `f` with compact support in `(0, ∞)` and `t > 0`,
+continuous `f` with compact support in `(0, ∞)` and `t > 0`,
 `I^β_{η+α} I^α_η f (t) = I^{α+β}_η f (t)`. Synopsis 13.9; GAPS entry 13.9(ii); Rubin, (2.6.4),
 p. 64. -/
 theorem erdelyiKoberIntegral_erdelyiKoberIntegral {α β η : ℂ} (hα : 0 < α.re)
-    (hβ : 0 < β.re) {f : ℝ → E} (hf : ContDiff ℝ ∞ f) (hc : HasCompactSupport f)
+    (hβ : 0 < β.re) {f : ℝ → E} (hfC : Continuous f) (hc : HasCompactSupport f)
     (hs : tsupport f ⊆ Ioi 0) {t : ℝ} (ht : 0 < t) :
     erdelyiKoberIntegral β (η + α) (erdelyiKoberIntegral α η f) t =
       erdelyiKoberIntegral (α + β) η f t := by
-  have hfC : Continuous f := hf.continuous
   set h : ℝ → E := fun s ↦ ((s : ℝ) : ℂ) ^ (2 * η) • f s
   have hsq : riemannLiouvilleIntegralSq β
       (fun r ↦ ((r : ℝ) : ℂ) ^ (2 * (η + α)) • erdelyiKoberIntegral α η f r) t =
@@ -745,15 +730,14 @@ theorem erdelyiKoberIntegral_erdelyiKoberIntegral {α β η : ℂ} (hα : 0 < α
   ring
 
 /-- The semigroup law of the right-sided Erdélyi–Kober operators: for `0 < re α`, `0 < re β`,
-any `η`, a smooth `f` with compact support in `(0, ∞)` and `t > 0`,
+any `η`, a continuous `f` with compact support in `(0, ∞)` and `t > 0`,
 `K^α_η K^β_{η+α} f (t) = K^{α+β}_η f (t)`. Synopsis 13.9; GAPS entry 13.9(ii); Rubin, §2.6.1,
 p. 64. -/
 theorem erdelyiKoberIntegralRight_erdelyiKoberIntegralRight {α β η : ℂ} (hα : 0 < α.re)
-    (hβ : 0 < β.re) {f : ℝ → E} (hf : ContDiff ℝ ∞ f) (hc : HasCompactSupport f)
+    (hβ : 0 < β.re) {f : ℝ → E} (hfC : Continuous f) (hc : HasCompactSupport f)
     (hs : tsupport f ⊆ Ioi 0) {t : ℝ} (ht : 0 < t) :
     erdelyiKoberIntegralRight α η (erdelyiKoberIntegralRight β (η + α) f) t =
       erdelyiKoberIntegralRight (α + β) η f t := by
-  have hfC : Continuous f := hf.continuous
   set h : ℝ → E := fun s ↦ ((s : ℝ) : ℂ) ^ (-2 * (α + β) - 2 * η) • f s
   have hsq : weylIntegralSq α (fun r ↦ ((r : ℝ) : ℂ) ^ (-2 * α - 2 * η) •
       erdelyiKoberIntegralRight β (η + α) f r) t =

@@ -6,8 +6,9 @@ Authors: Bastiaan J Braams
 module
 
 public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
-public import Mathlib.Analysis.Calculus.IteratedDeriv.Defs
+public import Mathlib.Analysis.Calculus.IteratedDeriv.Lemmas
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
+public import Mathlib.MeasureTheory.Group.Measure
 public import DLMF.AlgebraicAnalytic.Summability.Basic
 
 /-!
@@ -38,6 +39,13 @@ pp. 35–36, definitions (2.1.5)–(2.1.10), p. 37, and (2.2.1)–(2.2.2), p. 40
 * `riemannLiouvilleIntegral_one`: order `1` is ordinary integration.
 * `riemannLiouvilleIntegral_congr_ae`: the value at `x ∈ [a, b]` depends only on the class of
   `f` on `(a, b)`.
+* `riemannLiouvilleDeriv_congr_ae`: the same for `D^α_{a+}` at `x ∈ (a, b)`.
+* `riemannLiouvilleIntegral_smul`: linearity in scalar multiples.
+* `riemannLiouvilleKernel`, `abelSolution`: the kernel `1_{y < x} (x - y) ^ (α - 1)` and the
+  explicit solution of the Abel equation (GAPS entry 13.6).
+* `setIntegral_Ioi_comp_add`, `setLIntegral_Ioi_comp_add`, `weylIntegral_eq_integral_Ioi`: the
+  translation `t ↦ x + t` of `(0, ∞)` onto `(x, ∞)` and the Weyl integral as an integral over
+  `(x, ∞)`.
 * Bridges to lean-DLMF for `E = ℂ`: `riemannLiouvilleIntegral_eq_dlmf`,
   `riemannLiouvilleIntegralRight_eq_dlmf`, `weylIntegral_eq_dlmf`,
   `riemannLiouvilleDeriv_zero_eq_dlmf` (to `DLMF.AlgebraicAnalytic.riemannLiouvilleIntegralFrom`,
@@ -116,6 +124,22 @@ theorem riemannLiouvilleDeriv_def (α : ℂ) (a : ℝ) (f : ℝ → E) :
       iteratedDeriv (⌊α.re⌋₊ + 1) (riemannLiouvilleIntegral ((⌊α.re⌋₊ + 1 : ℕ) - α) a f) :=
   rfl
 
+/-- The explicit solution of the Abel equation `I^α_{a+} f = φ`,
+`abelSolution α a φ x = Γ(1-α)⁻¹ ((x - a)^{-α} φ(a) + ∫_a^x (x - y)^{-α} φ'(y) dy)`, meant for
+`0 < re α < 1`, `a < x` and `φ` absolutely continuous; `φ'` is the global `deriv`, so the value is
+a junk value where these conditions fail. GAPS 13.6(iv), Synopsis 13.6; Rubin, Theorem 2.7,
+p. 39. -/
+@[expose]
+def abelSolution (α : ℂ) (a : ℝ) (φ : ℝ → ℂ) (x : ℝ) : ℂ :=
+  (Complex.Gamma (1 - α))⁻¹ *
+    (((x - a : ℝ) : ℂ) ^ (-α) * φ a + ∫ y in a..x, ((x - y : ℝ) : ℂ) ^ (-α) * deriv φ y)
+
+/-- The defining formula of `abelSolution`. GAPS 13.6, Synopsis 13.6. -/
+theorem abelSolution_def (α : ℂ) (a : ℝ) (φ : ℝ → ℂ) (x : ℝ) :
+    abelSolution α a φ x = (Complex.Gamma (1 - α))⁻¹ *
+      (((x - a : ℝ) : ℂ) ^ (-α) * φ a + ∫ y in a..x, ((x - y : ℝ) : ℂ) ^ (-α) * deriv φ y) :=
+  rfl
+
 /-- The fractional integral vanishes at its lower limit. GAPS and Synopsis 13.1. -/
 @[simp]
 theorem riemannLiouvilleIntegral_self (α : ℂ) (a : ℝ) (f : ℝ → E) :
@@ -190,6 +214,76 @@ theorem riemannLiouvilleIntegral_congr_ae {α : ℂ} {a b x : ℝ} {f g : ℝ �
   filter_upwards [(ae_restrict_iff' measurableSet_Ioc).mp h'] with y hy hyI
   rw [hy hyI]
 
+/-- The value of `D^α_{a+} f` at `x ∈ (a, b)` depends only on the class of `f` on `(a, b)`.
+GAPS 13.2, Synopsis 13.2. -/
+theorem riemannLiouvilleDeriv_congr_ae {α : ℂ} {a b x : ℝ} {f g : ℝ → E}
+    (h : f =ᵐ[volume.restrict (Ioo a b)] g) (hx : x ∈ Ioo a b) :
+    riemannLiouvilleDeriv α a f x = riemannLiouvilleDeriv α a g x := by
+  rw [riemannLiouvilleDeriv_def, riemannLiouvilleDeriv_def]
+  refine Filter.EventuallyEq.iteratedDeriv_eq _ ?_
+  filter_upwards [isOpen_Ioo.mem_nhds hx] with z hz
+  exact riemannLiouvilleIntegral_congr_ae h ⟨hz.1.le, hz.2.le⟩
+
+/-- The fractional derivative of the zero function is zero. GAPS 13.2, Synopsis 13.2. -/
+@[simp]
+theorem riemannLiouvilleDeriv_zero_right (α : ℂ) (a : ℝ) :
+    riemannLiouvilleDeriv α a (0 : ℝ → E) = 0 := by
+  have h : riemannLiouvilleIntegral ((⌊α.re⌋₊ + 1 : ℕ) - α) a (0 : ℝ → E) = 0 :=
+    funext fun x ↦ riemannLiouvilleIntegral_zero _ a x
+  rw [riemannLiouvilleDeriv_def, h]
+  funext x
+  simp [Pi.zero_def]
+
+/-- `I^α_{a+} (c • f) = c • I^α_{a+} f` everywhere. GAPS 13.6, Synopsis 13.6. -/
+theorem riemannLiouvilleIntegral_smul (α c : ℂ) (a : ℝ) (f : ℝ → E) (x : ℝ) :
+    riemannLiouvilleIntegral α a (c • f) x = c • riemannLiouvilleIntegral α a f x := by
+  simp only [riemannLiouvilleIntegral_def, Pi.smul_apply, smul_comm _ c,
+    intervalIntegral.integral_smul]
+
+/-- The Riemann–Liouville kernel `1_{y < x} (x - y) ^ (α - 1)` on `ℝ × ℝ`, as a function of
+`p = (x, y)`. GAPS 13.1, Synopsis 13.1. -/
+@[expose]
+def riemannLiouvilleKernel (α : ℂ) (p : ℝ × ℝ) : ℂ :=
+  if p.2 < p.1 then ((p.1 - p.2 : ℝ) : ℂ) ^ (α - 1) else 0
+
+/-- The defining formula of `riemannLiouvilleKernel`. GAPS 13.1, Synopsis 13.1. -/
+theorem riemannLiouvilleKernel_def (α : ℂ) (p : ℝ × ℝ) :
+    riemannLiouvilleKernel α p = if p.2 < p.1 then ((p.1 - p.2 : ℝ) : ℂ) ^ (α - 1) else 0 :=
+  rfl
+
+/-- The one-sided power kernel is jointly measurable for every complex order.
+GAPS 13.1(i), Synopsis 13.1. -/
+theorem measurable_riemannLiouvilleKernel (α : ℂ) : Measurable (riemannLiouvilleKernel α) := by
+  unfold riemannLiouvilleKernel
+  apply Measurable.ite (measurableSet_lt measurable_snd measurable_fst) ?_ measurable_const
+  fun_prop
+
+/-- Translation `t ↦ x + t` sends integrals over `(0, ∞)` to integrals over `(x, ∞)`.
+GAPS 13.4, Synopsis 13.4. -/
+theorem setIntegral_Ioi_comp_add {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F] (x : ℝ)
+    (g : ℝ → F) : ∫ t in Ioi 0, g (x + t) = ∫ y in Ioi x, g y := by
+  have h := (measurePreserving_add_left (volume : Measure ℝ) x).setIntegral_preimage_emb
+    (measurableEmbedding_addLeft x) g (Ioi x)
+  have hpre : (fun t ↦ x + t) ⁻¹' Ioi x = Ioi 0 := by ext t; simp
+  rwa [hpre] at h
+
+/-- Translation `t ↦ x + t` sends lower integrals over `(0, ∞)` to lower integrals over
+`(x, ∞)`. GAPS 13.4, Synopsis 13.4. -/
+theorem setLIntegral_Ioi_comp_add (x : ℝ) (g : ℝ → ENNReal) :
+    ∫⁻ t in Ioi 0, g (x + t) = ∫⁻ y in Ioi x, g y := by
+  have h := (measurePreserving_add_left (volume : Measure ℝ) x).setLIntegral_comp_preimage_emb
+    (measurableEmbedding_addLeft x) g (Ioi x)
+  have hpre : (fun t ↦ x + t) ⁻¹' Ioi x = Ioi 0 := by ext t; simp
+  rwa [hpre] at h
+
+/-- The Weyl integral as an integral over `(x, ∞)`:
+`I^α_- f (x) = Γ(α)⁻¹ • ∫ y in Ioi x, (y - x) ^ (α - 1) • f y`. GAPS 13.4, Synopsis 13.4. -/
+theorem weylIntegral_eq_integral_Ioi (α : ℂ) (f : ℝ → E) (x : ℝ) :
+    weylIntegral α f x =
+      (Complex.Gamma α)⁻¹ • ∫ y in Ioi x, ((y - x : ℝ) : ℂ) ^ (α - 1) • f y := by
+  rw [weylIntegral_def, ← setIntegral_Ioi_comp_add x]
+  simp only [add_sub_cancel_left]
+
 /-- Bridge to lean-DLMF: for `E = ℂ`, `I^α_{a+}` is
 `DLMF.AlgebraicAnalytic.riemannLiouvilleIntegralFrom a α`. GAPS and Synopsis 13.1. -/
 theorem riemannLiouvilleIntegral_eq_dlmf (α : ℂ) (a : ℝ) (f : ℝ → ℂ) (x : ℝ) :
@@ -225,18 +319,8 @@ theorem riemannLiouvilleDeriv_zero_eq_dlmf (α : ℂ) (f : ℝ → ℂ) :
 GAPS and Synopsis 13.4. -/
 theorem weylIntegral_eq_dlmf (α : ℂ) (f : ℝ → ℂ) (x : ℝ) :
     weylIntegral α f x = DLMF.AlgebraicAnalytic.weylFractionalIntegral α f x := by
-  rw [weylIntegral_def, DLMF.AlgebraicAnalytic.weylFractionalIntegral_def, smul_eq_mul]
-  congr 1
-  rw [← integral_indicator measurableSet_Ioi, ← integral_indicator measurableSet_Ioi]
-  conv_rhs => rw [← integral_add_right_eq_self _ x]
-  congr 1
-  funext t
-  by_cases ht : 0 < t
-  · have ht' : x < t + x := by linarith
-    rw [indicator_of_mem (mem_Ioi.mpr ht), indicator_of_mem (mem_Ioi.mpr ht')]
-    simp [add_comm]
-  · have ht' : ¬ x < t + x := by linarith
-    rw [indicator_of_notMem (show t ∉ Ioi 0 from ht),
-      indicator_of_notMem (show t + x ∉ Ioi x from ht')]
+  rw [weylIntegral_eq_integral_Ioi, DLMF.AlgebraicAnalytic.weylFractionalIntegral_def,
+    smul_eq_mul]
+  simp only [smul_eq_mul]
 
 end SFIT.FractionalIntegral

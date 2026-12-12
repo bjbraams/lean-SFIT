@@ -37,6 +37,15 @@ inversion theorem and the pairs are lean-DLMF's proved DLMF 1.14.11–1.14.12 an
 
 `GAPS.md` entries 2.12 and 2.15. Debnath–Bhatta, *Integral Transforms and Their Applications*,
 (2.2.8)–(2.2.9), p. 18, Theorem 2.14.2, pp. 101–102, and Example 2.13.1, pp. 98–99.
+## Main results
+
+* `SFIT.Fourier.norm_fourierCos_le`, `SFIT.Fourier.continuous_fourierCos`,
+  `SFIT.Fourier.tendsto_fourierCos_cocompact` and their sine analogues.
+* `SFIT.Fourier.tendsto_fourierCos_inversion`, `SFIT.Fourier.tendsto_fourierSin_inversion`.
+* `SFIT.Fourier.integrableOn_cosineConvolution`, `SFIT.Fourier.fourierCos_cosineConvolution`.
+* `SFIT.Fourier.fourierCos_exp_neg`, `SFIT.Fourier.fourierSin_exp_neg`,
+  `SFIT.Fourier.fourierCos_inv_sq_add_sq`, `SFIT.Fourier.tendsto_sin_div_sq_add_sq`,
+  `SFIT.Fourier.fourierCos_gaussian`, `SFIT.Fourier.fourierSin_mul_gaussian`.
 -/
 
 public noncomputable section
@@ -110,13 +119,9 @@ end General
 
 /-! ### Inversion at points of bounded variation -/
 
-/-- `√(2π) · √(2/π) = 2`. GAPS and Synopsis 2.12. -/
-theorem sqrt_two_mul_pi_mul_sqrt_two_div_pi : Real.sqrt (2 * π) * Real.sqrt (2 / π) = 2 := by
-  rw [← Real.sqrt_mul (by positivity), show 2 * π * (2 / π) = 2 ^ 2 by field_simp,
-    Real.sqrt_sq zero_le_two]
-
 /-- `√(2π) · √(π/2) = π`. GAPS and Synopsis 2.12. -/
-theorem sqrt_two_mul_pi_mul_sqrt_pi_div_two : Real.sqrt (2 * π) * Real.sqrt (π / 2) = π := by
+private theorem sqrt_two_mul_pi_mul_sqrt_pi_div_two :
+    Real.sqrt (2 * π) * Real.sqrt (π / 2) = π := by
   rw [← Real.sqrt_mul (by positivity), show 2 * π * (π / 2) = π ^ 2 by field_simp,
     Real.sqrt_sq Real.pi_pos.le]
 
@@ -208,7 +213,7 @@ theorem tendsto_fourierSin_inversion {f : ℝ → ℂ} (hf : IntegrableOn f (Ioi
 
 /-- The kernel identity behind the cosine convolution:
 `g |x - y| + g |x + y| = g (|x| + y) + g ||x| - y|` for `y ≥ 0`. GAPS and Synopsis 2.12. -/
-theorem add_comp_abs_sub_comp_abs_add {E : Type*} [AddCommMagma E] (g : ℝ → E) (x : ℝ)
+private theorem add_comp_abs_sub_comp_abs_add {E : Type*} [AddCommMagma E] (g : ℝ → E) (x : ℝ)
     {y : ℝ} (hy : 0 ≤ y) : g |x - y| + g |x + y| = g (|x| + y) + g (abs (|x| - y)) := by
   rcases le_total 0 x with hx | hx
   · rw [abs_of_nonneg hx, abs_of_nonneg (by linarith : 0 ≤ x + y), add_comm]
@@ -257,7 +262,8 @@ theorem fourierCos_cosineConvolution {f g : ℝ → ℂ} (hf : IntegrableOn f (I
 /-! ### Cosine and sine pairs -/
 
 /-- For `Re a > 0` and real `ξ`, `a² + ξ² ≠ 0`. GAPS and Synopsis 2.15. -/
-theorem sq_add_ofReal_sq_ne_zero {a : ℂ} (ha : 0 < a.re) (ξ : ℝ) : a ^ 2 + (ξ : ℂ) ^ 2 ≠ 0 := by
+private theorem sq_add_ofReal_sq_ne_zero {a : ℂ} (ha : 0 < a.re) (ξ : ℝ) :
+    a ^ 2 + (ξ : ℂ) ^ 2 ≠ 0 := by
   intro h
   have him := congrArg Complex.im h
   have hre := congrArg Complex.re h
@@ -269,21 +275,33 @@ theorem sq_add_ofReal_sq_ne_zero {a : ℂ} (ha : 0 < a.re) (ξ : ℝ) : a ^ 2 + 
   nlinarith [sq_nonneg ξ]
 
 /-- `(√(2π) : ℂ) · √(2/π) = 2`. GAPS and Synopsis 2.15. -/
-theorem ofReal_sqrt_two_mul_pi_mul_sqrt_two_div_pi :
+private theorem ofReal_sqrt_two_mul_pi_mul_sqrt_two_div_pi :
     (Real.sqrt (2 * π) : ℂ) * (Real.sqrt (2 / π) : ℂ) = 2 := by
   rw [← Complex.ofReal_mul, sqrt_two_mul_pi_mul_sqrt_two_div_pi, Complex.ofReal_ofNat]
 
 /-- `(√(2π) : ℂ) · √(π/2) = π`. GAPS and Synopsis 2.15. -/
-theorem ofReal_sqrt_two_mul_pi_mul_sqrt_pi_div_two :
+private theorem ofReal_sqrt_two_mul_pi_mul_sqrt_pi_div_two :
     (Real.sqrt (2 * π) : ℂ) * (Real.sqrt (π / 2) : ℂ) = π := by
   rw [← Complex.ofReal_mul, sqrt_two_mul_pi_mul_sqrt_pi_div_two]
 
 /-- Multiplication by `2π` preserves the open right half-plane.
 Synopsis 2.15, GAPS.md entry 2.15. Debnath–Bhatta, Example 2.13.1, pp. 98–99. -/
-theorem re_two_pi_mul_pos {a : ℂ} (ha : 0 < a.re) : 0 < (2 * π * a).re := by
+private theorem re_two_pi_mul_pos {a : ℂ} (ha : 0 < a.re) : 0 < (2 * π * a).re := by
   have : (2 * π * a).re = 2 * π * a.re := by simp
   rw [this]
   positivity
+
+/-- The exponential `e^{-2πax}` in the form used by lean-DLMF. GAPS and Synopsis 2.15. -/
+private theorem exp_neg_two_pi_mul_eq (a : ℂ) : (fun x : ℝ => Complex.exp (-(2 * π * a * x))) =
+    fun t : ℝ => Complex.exp (-(2 * π * a) * t) := by
+  funext t
+  ring_nf
+
+/-- Scaling the denominator `(2πa)² + (2πξ)²`. GAPS and Synopsis 2.15. -/
+private theorem two_pi_mul_sq_add_sq (a : ℂ) (ξ : ℝ) :
+    (2 * π * a) ^ 2 + ((2 * π * ξ : ℝ) : ℂ) ^ 2 = (2 * π) ^ 2 * (a ^ 2 + ξ ^ 2) := by
+  push_cast
+  ring
 
 /-- **Cosine transform of the exponential** (Synopsis 2.15; `GAPS.md` entry 2.15): for
 `Re a > 0`, `𝓕_c(e^{-2πax})(ξ) = a/(π(a² + ξ²))`. Debnath–Bhatta, *Integral Transforms and
@@ -291,17 +309,12 @@ Their Applications*, Example 2.13.1, pp. 98–99; lean-DLMF's
 `DLMF.AlgebraicAnalytic.fourierCosTransform_exp_neg`. -/
 theorem fourierCos_exp_neg {a : ℂ} (ha : 0 < a.re) (ξ : ℝ) :
     fourierCos (fun x : ℝ => Complex.exp (-(2 * π * a * x))) ξ = a / (π * (a ^ 2 + ξ ^ 2)) := by
-  have hfun : (fun x : ℝ => Complex.exp (-(2 * π * a * x))) =
-      fun t : ℝ => Complex.exp (-(2 * π * a) * t) := by
-    funext t
-    ring_nf
-  rw [fourierCos_eq_fourierCosTransform, hfun,
+  rw [fourierCos_eq_fourierCosTransform, exp_neg_two_pi_mul_eq,
     DLMF.AlgebraicAnalytic.fourierCosTransform_exp_neg (re_two_pi_mul_pos ha), ← mul_assoc,
     ofReal_sqrt_two_mul_pi_mul_sqrt_two_div_pi]
   have hne := sq_add_ofReal_sq_ne_zero ha ξ
   have hπ : (π : ℂ) ≠ 0 := Complex.ofReal_ne_zero.2 Real.pi_ne_zero
-  rw [show (2 * π * a) ^ 2 + ((2 * π * ξ : ℝ) : ℂ) ^ 2 = (2 * π) ^ 2 * (a ^ 2 + ξ ^ 2) by
-    push_cast; ring]
+  rw [two_pi_mul_sq_add_sq]
   field_simp
 
 /-- **Sine transform of the exponential** (Synopsis 2.15; `GAPS.md` entry 2.15): for
@@ -310,17 +323,12 @@ Their Applications*, Example 2.13.1, pp. 98–99; lean-DLMF's
 `DLMF.AlgebraicAnalytic.fourierSinTransform_exp_neg`. -/
 theorem fourierSin_exp_neg {a : ℂ} (ha : 0 < a.re) (ξ : ℝ) :
     fourierSin (fun x : ℝ => Complex.exp (-(2 * π * a * x))) ξ = ξ / (π * (a ^ 2 + ξ ^ 2)) := by
-  have hfun : (fun x : ℝ => Complex.exp (-(2 * π * a * x))) =
-      fun t : ℝ => Complex.exp (-(2 * π * a) * t) := by
-    funext t
-    ring_nf
-  rw [fourierSin_eq_fourierSinTransform, hfun,
+  rw [fourierSin_eq_fourierSinTransform, exp_neg_two_pi_mul_eq,
     DLMF.AlgebraicAnalytic.fourierSinTransform_exp_neg (re_two_pi_mul_pos ha), ← mul_assoc,
     ofReal_sqrt_two_mul_pi_mul_sqrt_two_div_pi]
   have hne := sq_add_ofReal_sq_ne_zero ha ξ
   have hπ : (π : ℂ) ≠ 0 := Complex.ofReal_ne_zero.2 Real.pi_ne_zero
-  rw [show (2 * π * a) ^ 2 + ((2 * π * ξ : ℝ) : ℂ) ^ 2 = (2 * π) ^ 2 * (a ^ 2 + ξ ^ 2) by
-    push_cast; ring]
+  rw [two_pi_mul_sq_add_sq]
   field_simp
   push_cast
   ring
@@ -364,7 +372,7 @@ theorem tendsto_sin_div_sq_add_sq {a : ℂ} (ha : 0 < a.re) {ξ : ℝ} (hξ : 0 
 
 /-- `(√(2π) : ℂ) · (2π)^s = (2π)^{s + 1/2}` as complex powers of the positive real `2π`.
 GAPS and Synopsis 2.15. -/
-theorem ofReal_sqrt_two_mul_pi_mul_cpow (s : ℝ) :
+private theorem ofReal_sqrt_two_mul_pi_mul_cpow (s : ℝ) :
     (Real.sqrt (2 * π) : ℂ) * (2 * π : ℂ) ^ (s : ℂ) = ((2 * π) ^ (s + 1 / 2) : ℝ) := by
   have h2π : (0 : ℝ) ≤ 2 * π := by positivity
   rw [show (2 * π : ℂ) = ((2 * π : ℝ) : ℂ) by push_cast; ring, ← Complex.ofReal_cpow h2π,
@@ -385,8 +393,9 @@ theorem fourierCos_gaussian (ξ : ℝ) :
     show (-(1 / 2 : ℂ)) = ((-(1 / 2) : ℝ) : ℂ) by push_cast; ring,
     ofReal_sqrt_two_mul_pi_mul_cpow]
   have hπ0 : (π : ℂ) ≠ 0 := Complex.ofReal_ne_zero.2 Real.pi_ne_zero
-  norm_num
+  rw [show (-(1 / 2) + 1 / 2 : ℝ) = 0 by norm_num, Real.rpow_zero, Complex.ofReal_one, one_mul]
   congr 1
+  push_cast
   field_simp
   ring
 
@@ -406,9 +415,8 @@ theorem fourierSin_mul_gaussian (ξ : ℝ) :
     show (-(3 / 2 : ℂ)) = ((-(3 / 2) : ℝ) : ℂ) by push_cast; ring,
     ofReal_sqrt_two_mul_pi_mul_cpow]
   have hπ0 : (π : ℂ) ≠ 0 := Complex.ofReal_ne_zero.2 Real.pi_ne_zero
-  norm_num
-  rw [Real.rpow_neg_one,
-    show -(2 * (π : ℂ) * ξ) ^ 2 / (4 * π) = -(π * ξ ^ 2) by field_simp; ring]
+  rw [show (-(3 / 2) + 1 / 2 : ℝ) = -1 by norm_num, Real.rpow_neg_one,
+    show -(((2 * π * ξ : ℝ) : ℂ)) ^ 2 / (4 * π) = -(π * ξ ^ 2) by push_cast; field_simp; ring]
   push_cast
   field_simp
 

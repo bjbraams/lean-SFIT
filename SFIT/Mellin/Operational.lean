@@ -6,6 +6,7 @@ Authors: Bastiaan J Braams
 module
 
 public import SFIT.Mellin.Basic.MellinDeriv
+import SFIT.Mellin.Basic.WeightedNorm
 public import Mathlib.Analysis.MellinTransform
 public import Mathlib.Order.Filter.AtTopBot.Defs
 public import Mathlib.Topology.Order.Basic
@@ -39,8 +40,9 @@ Debnath–Bhatta, §8.3, (8.3.1)–(8.3.16), pp. 371–374.
 * `SFIT.Mellin.mellin_iteratedDeriv`: `𝓜[f^{(n)}](s) = (-1)^n (s-1)⋯(s-n) 𝓜f(s-n)` (proved).
 * `SFIT.Mellin.hasMellin_integral_zero_left`: the integral rule (proved).
 * `SFIT.Mellin.mellin_cpow_smul_comp_mul_left`: Mellin translation (proved).
-* `SFIT.Mellin.mellin_iterate_mellinDeriv`, `SFIT.Mellin.mellin_iterate_mellinDeriv_of_mem_Ioo`:
-  the Mellin derivative on `W^{r,1}_c` (admitted).
+* `SFIT.Mellin.mellinConvergent_iterate_mellinDeriv`, `SFIT.Mellin.mellin_iterate_mellinDeriv`,
+  `SFIT.Mellin.mellin_iterate_mellinDeriv_of_mem_Ioo`: the Mellin derivative on `W^{r,1}_c`
+  (admitted).
 -/
 
 public section
@@ -52,8 +54,8 @@ namespace SFIT.Mellin
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
 
-/-- `x^s f(x) → 0` when `x^{Re s} ‖f x‖ → 0` along positive reals (GAPS and Synopsis 6.4). -/
-lemma tendsto_cpow_mul_of_tendsto_rpow_norm {f : ℝ → ℂ} {s : ℂ} {l : Filter ℝ}
+/-- `x^s f(x) → 0` when `x^{Re s} ‖f x‖ → 0` along positive reals. GAPS 6.4, Synopsis 6.4. -/
+private lemma tendsto_cpow_mul_of_tendsto_rpow_norm {f : ℝ → ℂ} {s : ℂ} {l : Filter ℝ}
     (hpos : ∀ᶠ x in l, 0 < x) (h : Tendsto (fun x : ℝ => x ^ s.re * ‖f x‖) l (𝓝 0)) :
     Tendsto (fun x : ℝ => (x : ℂ) ^ s * f x) l (𝓝 0) := by
   rw [tendsto_zero_iff_norm_tendsto_zero]
@@ -61,8 +63,8 @@ lemma tendsto_cpow_mul_of_tendsto_rpow_norm {f : ℝ → ℂ} {s : ℂ} {l : Fil
   dsimp
   rw [norm_mul, norm_cpow_eq_rpow_re_of_pos hx]
 
-/-- `y ↦ y ^ s` is real-differentiable at every nonzero real (GAPS and Synopsis 6.4). -/
-lemma hasDerivAt_ofReal_cpow {s : ℂ} {x : ℝ} (hx : x ≠ 0) :
+/-- `y ↦ y ^ s` is real-differentiable at every nonzero real. GAPS 6.4, Synopsis 6.4. -/
+private lemma hasDerivAt_ofReal_cpow {s : ℂ} {x : ℝ} (hx : x ≠ 0) :
     HasDerivAt (fun y : ℝ => (y : ℂ) ^ s) (s * (x : ℂ) ^ (s - 1)) x := by
   rcases eq_or_ne s 0 with rfl | hs
   · have h1 : (fun y : ℝ => (y : ℂ) ^ (0 : ℂ)) =ᶠ[𝓝 x] fun _ => (1 : ℂ) := by
@@ -73,7 +75,8 @@ lemma hasDerivAt_ofReal_cpow {s : ℂ} {x : ℝ} (hx : x ≠ 0) :
 
 /-- `y ↦ y ^ s` is absolutely continuous on a compact subinterval of `(0, ∞)` (GAPS entry 6.4).
 Synopsis 6.4. -/
-lemma absolutelyContinuousOnInterval_ofReal_cpow {s : ℂ} {a b : ℝ} (ha : 0 < a) (hab : a ≤ b) :
+private lemma absolutelyContinuousOnInterval_ofReal_cpow {s : ℂ} {a b : ℝ} (ha : 0 < a)
+    (hab : a ≤ b) :
     AbsolutelyContinuousOnInterval (fun x : ℝ => (x : ℂ) ^ s) a b := by
   have hdu : ContinuousOn (fun x : ℝ => s * (x : ℂ) ^ (s - 1)) (Icc a b) := by
     intro x hx
@@ -91,8 +94,8 @@ lemma absolutelyContinuousOnInterval_ofReal_cpow {s : ℂ} {a b : ℝ} (ha : 0 <
   exact hlip.absolutelyContinuousOnInterval
 
 /-- Integration by parts of `x^s` against an absolutely continuous map on a compact subinterval of
-`(0, ∞)` (GAPS and Synopsis 6.4). -/
-lemma integral_cpow_mul_deriv_eq {f : ℝ → ℂ} {s : ℂ} {a b : ℝ} (ha : 0 < a) (hab : a ≤ b)
+`(0, ∞)`. GAPS 6.4, Synopsis 6.4. -/
+private lemma integral_cpow_mul_deriv_eq {f : ℝ → ℂ} {s : ℂ} {a b : ℝ} (ha : 0 < a) (hab : a ≤ b)
     (hf : AbsolutelyContinuousOnInterval f a b) :
     ∫ x in a..b, (x : ℂ) ^ s * deriv f x =
       (b : ℂ) ^ s * f b - (a : ℂ) ^ s * f a -
@@ -107,9 +110,9 @@ lemma integral_cpow_mul_deriv_eq {f : ℝ → ℂ} {s : ℂ} {a b : ℝ} (ha : 0
   · filter_upwards [hf.boundedVariationOn.ae_differentiableAt_of_mem_uIcc] with x hx hmem
     exact (hx (uIoc_subset_uIcc hmem)).hasDerivAt
 
-/-- As the lower endpoint tends to `0`, integrals over `(a, ∞)` tend to the integral over `(0, ∞)`
-(GAPS and Synopsis 6.4). -/
-lemma tendsto_integral_Ioi_nhdsWithin_zero {φ : ℝ → ℂ} (hφ : IntegrableOn φ (Ioi 0)) :
+/-- As the lower endpoint tends to `0`, integrals over `(a, ∞)` tend to the integral over `(0, ∞)`.
+GAPS 6.4, Synopsis 6.4. -/
+private lemma tendsto_integral_Ioi_nhdsWithin_zero {φ : ℝ → ℂ} (hφ : IntegrableOn φ (Ioi 0)) :
     Tendsto (fun a : ℝ => ∫ x in Ioi a, φ x) (𝓝[>] 0) (𝓝 (∫ x in Ioi 0, φ x)) := by
   have hint : Integrable ((Ioi (0 : ℝ)).indicator φ) :=
     hφ.integrable_indicator measurableSet_Ioi
@@ -136,8 +139,8 @@ lemma tendsto_integral_Ioi_nhdsWithin_zero {φ : ℝ → ℂ} (hφ : IntegrableO
   exact (eq_sub_of_add_eq' hsum.symm).symm
 
 /-- Pass from a compact integration-by-parts identity to the half-line, using a vanishing boundary
-term at infinity (GAPS and Synopsis 6.4). -/
-lemma integral_Ioi_eq_sub_of_interval {φ ψ : ℝ → ℂ} {s : ℂ} {a : ℝ}
+term at infinity. GAPS 6.4, Synopsis 6.4. -/
+private lemma integral_Ioi_eq_of_tendsto_boundary {φ ψ : ℝ → ℂ} {s : ℂ} {a : ℝ}
     (hφ : IntegrableOn φ (Ioi a)) (hψ : IntegrableOn ψ (Ioi a)) (boundary : ℝ → ℂ)
     (hpart : ∀ b, a ≤ b → ∫ x in a..b, φ x =
       boundary b - boundary a - s * ∫ x in a..b, ψ x)
@@ -156,10 +159,10 @@ lemma integral_Ioi_eq_sub_of_interval {φ ψ : ℝ → ℂ} {s : ℂ} {a : ℝ}
   rw [zero_sub] at hEq
   exact hEq
 
-/-- The derivative rule (GAPS entry 6.4 (i); synopsis 6.4): let `f ∈ X_{Re s}` be locally
-absolutely continuous on `(0, ∞)` with `x f'(x) ∈ X_{Re s}` and `x^{Re s} f(x) → 0` as
-`x → 0⁺` and as `x → ∞`. Then `𝓜[x f'](s) = -s 𝓜f(s)`. PK, (3.1.7), p. 81; BBMS,
-Proposition 6.8, p. 129. -/
+/-- The derivative rule: let `f ∈ X_{Re s}` be locally absolutely continuous on `(0, ∞)` with
+`x f'(x) ∈ X_{Re s}` and `x^{Re s} f(x) → 0` as `x → 0⁺` and as `x → ∞`. Then
+`𝓜[x f'](s) = -s 𝓜f(s)`. GAPS 6.4 (i), Synopsis 6.4; PK, (3.1.7), p. 81; BBMS, Proposition 6.8,
+p. 129. -/
 theorem mellin_mul_deriv {f : ℝ → ℂ} {s : ℂ} (hf : MellinConvergent f s)
     (hf' : MellinConvergent (fun x => (x : ℂ) * deriv f x) s)
     (hac : ∀ a b : ℝ, 0 < a → a ≤ b → AbsolutelyContinuousOnInterval f a b)
@@ -195,7 +198,7 @@ theorem mellin_mul_deriv {f : ℝ → ℂ} {s : ℂ} (hf : MellinConvergent f s)
   have htail : ∀ a : ℝ, 0 < a → ∫ x in Ioi a, φ x =
       -((a : ℂ) ^ s * f a) - s * ∫ x in Ioi a, ψ x := by
     intro a ha
-    exact integral_Ioi_eq_sub_of_interval (hφ.mono_set (Ioi_subset_Ioi ha.le))
+    exact integral_Ioi_eq_of_tendsto_boundary (hφ.mono_set (Ioi_subset_Ioi ha.le))
       (hψ.mono_set (Ioi_subset_Ioi ha.le)) (fun b => (b : ℂ) ^ s * f b)
       (fun b hb => hpart ha hb) hbnd
   have hzero : Tendsto (fun a : ℝ => (a : ℂ) ^ s * f a) (𝓝[>] 0) (𝓝 0) :=
@@ -211,9 +214,9 @@ theorem mellin_mul_deriv {f : ℝ → ℂ} {s : ℂ} (hf : MellinConvergent f s)
   rw [zero_sub, ← neg_mul] at hfin
   simpa [mellin, smul_eq_mul, φ, ψ] using hfin
 
-/-- The iterated derivative rule for `x d/dx` (GAPS entry 6.4 (ii); synopsis 6.4): if every
-iterate `g_k = (x d/dx)^k f = Θ_0^k f`, `k < n`, satisfies the hypotheses of `mellin_mul_deriv`
-at `s`, and `g_n ∈ X_{Re s}`, then `𝓜[(x d/dx)^n f](s) = (-s)^n 𝓜f(s)`. PK, (3.1.9), p. 82. -/
+/-- The iterated derivative rule for `x d/dx`: if every iterate `g_k = (x d/dx)^k f = Θ_0^k f`,
+`k < n`, satisfies the hypotheses of `mellin_mul_deriv` at `s`, and `g_n ∈ X_{Re s}`, then
+`𝓜[(x d/dx)^n f](s) = (-s)^n 𝓜f(s)`. GAPS 6.4 (ii), Synopsis 6.4; PK, (3.1.9), p. 82. -/
 theorem mellin_iterate_mul_deriv {f : ℝ → ℂ} {s : ℂ} (n : ℕ)
     (hconv : ∀ k ≤ n, MellinConvergent ((mellinDeriv 0)^[k] f) s)
     (hac : ∀ k < n, ∀ a b : ℝ, 0 < a → a ≤ b →
@@ -236,7 +239,7 @@ theorem mellin_iterate_mul_deriv {f : ℝ → ℂ} {s : ℂ} (n : ℕ)
 
 /-- One integration by parts for `deriv`, shifting the Mellin line by `1` (GAPS entry 6.4).
 Synopsis 6.4. -/
-lemma mellin_deriv_eq_sub_mul {g : ℝ → ℂ} {s : ℂ} (hg : MellinConvergent g (s - 1))
+private lemma mellin_deriv_eq_sub_mul {g : ℝ → ℂ} {s : ℂ} (hg : MellinConvergent g (s - 1))
     (hg' : MellinConvergent (deriv g) s)
     (hac : ∀ a b : ℝ, 0 < a → a ≤ b → AbsolutelyContinuousOnInterval g a b)
     (h0 : Tendsto (fun x : ℝ => x ^ (s.re - 1) * ‖g x‖) (𝓝[>] 0) (𝓝 0))
@@ -257,9 +260,9 @@ lemma mellin_deriv_eq_sub_mul {g : ℝ → ℂ} {s : ℂ} (hg : MellinConvergent
       (mellin_cpow_smul (deriv g) (s - 1) (1 : ℂ)).symm
   rw [hshift, hmul]
 
-/-- `C^{n+1}` on `(0, ∞)` makes `f^{(n)}` absolutely continuous on compact subintervals
-(GAPS and Synopsis 6.4). -/
-lemma absolutelyContinuousOnInterval_iteratedDeriv_of_contDiffOn {f : ℝ → ℂ} {n : ℕ}
+/-- `C^{n+1}` on `(0, ∞)` makes `f^{(n)}` absolutely continuous on compact subintervals. GAPS 6.4,
+Synopsis 6.4. -/
+private lemma absolutelyContinuousOnInterval_iteratedDeriv_of_contDiffOn {f : ℝ → ℂ} {n : ℕ}
     (hf : ContDiffOn ℝ ((n + 1 : ℕ) : ℕ∞) f (Ioi 0)) {a b : ℝ} (ha : 0 < a) (hab : a ≤ b) :
     AbsolutelyContinuousOnInterval (iteratedDeriv n f) a b := by
   have hI : UniqueDiffOn ℝ (Ioi (0 : ℝ)) := uniqueDiffOn_Ioi 0
@@ -275,8 +278,8 @@ lemma absolutelyContinuousOnInterval_iteratedDeriv_of_contDiffOn {f : ℝ → �
     exact (iteratedDerivWithin_eq_iteratedDeriv hI hcd (hsub hx)).symm
   exact h1.absolutelyContinuousOnInterval
 
-/-- The Pochhammer product in the derivative rule factors off `s - 1` (GAPS and Synopsis 6.4). -/
-lemma prod_range_mellin_deriv {s : ℂ} (n : ℕ) :
+/-- The Pochhammer product in the derivative rule factors off `s - 1`. GAPS 6.4, Synopsis 6.4. -/
+private lemma prod_range_sub_succ_eq_mul {s : ℂ} (n : ℕ) :
     ∏ j ∈ Finset.range (n + 1), (s - (j + 1)) =
       (s - 1) * ∏ j ∈ Finset.range n, ((s - 1) - (j + 1)) := by
   rw [Finset.prod_range_succ' (fun j : ℕ => s - (j + 1)) n, mul_comm, Nat.cast_zero, zero_add]
@@ -285,8 +288,8 @@ lemma prod_range_mellin_deriv {s : ℂ} (n : ℕ) :
   push_cast
   ring
 
-/-- Boundary vanishing at order `n` passes to the shifted line `s - 1` (GAPS and Synopsis 6.4). -/
-lemma tendsto_iteratedDeriv_boundary_shift {f : ℝ → ℂ} {n k : ℕ} {s : ℂ} {l : Filter ℝ}
+/-- Boundary vanishing at order `n` passes to the shifted line `s - 1`. GAPS 6.4, Synopsis 6.4. -/
+private lemma tendsto_iteratedDeriv_boundary_shift {f : ℝ → ℂ} {n k : ℕ} {s : ℂ} {l : Filter ℝ}
     (h : Tendsto (fun x : ℝ => x ^ (s.re - ↑(k + 1) - 1) *
       ‖iteratedDeriv ((n + 1) - (k + 1) - 1) f x‖) l (𝓝 0)) :
     Tendsto (fun x : ℝ => x ^ ((s - 1).re - ↑k - 1) *
@@ -303,12 +306,68 @@ lemma tendsto_iteratedDeriv_boundary_shift {f : ℝ → ℂ} {n k : ℕ} {s : �
   rw [hfun]
   exact h
 
-/-- The derivative rule of order `n` (GAPS entry 6.4 (ii); synopsis 6.4): let `n ≥ 1`, let `f` be
-`C^{n-1}` on `(0, ∞)` with `f^{(n-1)}` locally absolutely continuous, `f^{(k)} ∈ X_{Re s - n + k}`
-for `0 ≤ k ≤ n`, and `x^{Re s - k - 1} f^{(n-k-1)}(x) → 0` at `0⁺` and at `∞` for `k < n`. Then
-`𝓜[f^{(n)}](s) = (-1)^n (s-1)(s-2)⋯(s-n) 𝓜f(s-n)`. PK, (3.1.8), p. 81; Debnath–Bhatta,
-(8.3.5), p. 372. -/
-theorem mellin_iteratedDeriv {f : ℝ → ℂ} {n : ℕ} (hn : 1 ≤ n) {s : ℂ}
+/-- The hypotheses and conclusion of the derivative rule of order `n` at `s`. -/
+private def IteratedDerivRule (f : ℝ → ℂ) (n : ℕ) (s : ℂ) : Prop :=
+  ContDiffOn ℝ (n - 1 : ℕ) f (Ioi 0) →
+    (∀ a b : ℝ, 0 < a → a ≤ b → AbsolutelyContinuousOnInterval (iteratedDeriv (n - 1) f) a b) →
+    (∀ k ≤ n, MellinConvergent (iteratedDeriv k f) (s - n + k)) →
+    (∀ k < n, Tendsto (fun x : ℝ => x ^ (s.re - k - 1) * ‖iteratedDeriv (n - k - 1) f x‖)
+      (𝓝[>] 0) (𝓝 0)) →
+    (∀ k < n, Tendsto (fun x : ℝ => x ^ (s.re - k - 1) * ‖iteratedDeriv (n - k - 1) f x‖)
+      atTop (𝓝 0)) →
+    mellin (iteratedDeriv n f) s =
+      (-1) ^ n * (∏ j ∈ Finset.range n, (s - (j + 1))) * mellin f (s - n)
+
+/-- The derivative rule of order `1`. GAPS 6.4, Synopsis 6.4. -/
+private lemma iteratedDerivRule_one (f : ℝ → ℂ) (s : ℂ) : IteratedDerivRule f 1 s := by
+  intro _ hac hconv h0 hinf
+  have hder := mellin_deriv_eq_sub_mul (g := f)
+    (by simpa [iteratedDeriv_zero, add_zero] using hconv 0 (by omega))
+    (by simpa [iteratedDeriv_one, sub_add_cancel] using hconv 1 le_rfl)
+    (by simpa [iteratedDeriv_zero] using hac)
+    (by simpa [iteratedDeriv_zero, sub_zero] using h0 0 (by omega))
+    (by simpa [iteratedDeriv_zero, sub_zero] using hinf 0 (by omega))
+  rw [iteratedDeriv_one, hder, Finset.prod_range_one, pow_one, Nat.cast_zero, zero_add,
+    Nat.cast_one]
+  ring
+
+/-- The induction step of the derivative rule, from order `n ≥ 1` to `n + 1`.
+GAPS 6.4, Synopsis 6.4. -/
+private lemma iteratedDerivRule_succ {f : ℝ → ℂ} {n : ℕ} (hn : 1 ≤ n)
+    (ih : ∀ s, IteratedDerivRule f n s) (s : ℂ) : IteratedDerivRule f (n + 1) s := by
+  intro hf hac hconv h0 hinf
+  have hfn : ContDiffOn ℝ n f (Ioi 0) := by simpa [Nat.add_sub_cancel] using hf
+  have hgac : ∀ a b : ℝ, 0 < a → a ≤ b →
+      AbsolutelyContinuousOnInterval (iteratedDeriv n f) a b := by
+    simpa [Nat.add_sub_cancel] using hac
+  have hexp : s - (n + 1) + n = s - 1 := by ring
+  have hidx0 : (n + 1) - 0 - 1 = n := by omega
+  have hstep := mellin_deriv_eq_sub_mul (g := iteratedDeriv n f)
+    (by simpa [hexp] using hconv n (Nat.le_succ n))
+    (by simpa [iteratedDeriv_succ, sub_add_cancel] using hconv (n + 1) le_rfl)
+    hgac
+    (by simpa [hidx0, sub_zero] using h0 0 (Nat.succ_pos n))
+    (by simpa [hidx0, sub_zero] using hinf 0 (Nat.succ_pos n))
+  have hih := ih (s - 1) (hfn.of_le (by exact_mod_cast Nat.sub_le n 1))
+    (fun a b ha hab => absolutelyContinuousOnInterval_iteratedDeriv_of_contDiffOn (n := n - 1)
+      (by simpa [Nat.sub_add_cancel hn] using hfn) ha hab)
+    (fun k hk => by
+      have hexp' : (s - 1) - n + k = s - (n + 1) + k := by ring
+      simpa [hexp'] using hconv k (hk.trans (Nat.le_succ n)))
+    (fun k hk => tendsto_iteratedDeriv_boundary_shift (h0 (k + 1) (Nat.succ_lt_succ hk)))
+    (fun k hk => tendsto_iteratedDeriv_boundary_shift (hinf (k + 1) (Nat.succ_lt_succ hk)))
+  rw [iteratedDeriv_succ, hstep, hih]
+  have hsub : s - 1 - n = s - ↑(n + 1) := by
+    rw [sub_sub]; congr 1; rw [add_comm]; simp [Nat.cast_add, Nat.cast_one]
+  rw [hsub, prod_range_sub_succ_eq_mul n, pow_succ]
+  ring
+
+/-- The derivative rule of order `n`: let `f` be `C^{n-1}` on `(0, ∞)` with `f^{(n-1)}` locally
+absolutely continuous, `f^{(k)} ∈ X_{Re s - n + k}` for `0 ≤ k ≤ n`, and
+`x^{Re s - k - 1} f^{(n-k-1)}(x) → 0` at `0⁺` and at `∞` for `k < n`. Then `𝓜[f^{(n)}](s) = (-1)^n
+(s-1)(s-2)⋯(s-n) 𝓜f(s-n)`. For `n = 0` both sides are `𝓜f(s)`. GAPS 6.4 (ii), Synopsis 6.4; PK,
+(3.1.8), p. 81; Debnath–Bhatta, (8.3.5), p. 372. -/
+theorem mellin_iteratedDeriv {f : ℝ → ℂ} {n : ℕ} {s : ℂ}
     (hf : ContDiffOn ℝ (n - 1 : ℕ) f (Ioi 0))
     (hac : ∀ a b : ℝ, 0 < a → a ≤ b → AbsolutelyContinuousOnInterval (iteratedDeriv (n - 1) f) a b)
     (hconv : ∀ k ≤ n, MellinConvergent (iteratedDeriv k f) (s - n + k))
@@ -318,57 +377,16 @@ theorem mellin_iteratedDeriv {f : ℝ → ℂ} {n : ℕ} (hn : 1 ≤ n) {s : ℂ
       atTop (𝓝 0)) :
     mellin (iteratedDeriv n f) s =
       (-1) ^ n * (∏ j ∈ Finset.range n, (s - (j + 1))) * mellin f (s - n) := by
-  revert hinf h0 hconv hac hf s
-  induction n, hn using Nat.le_induction with
-  | base =>
-    intro s _ hac hconv h0 hinf
-    have hder := mellin_deriv_eq_sub_mul (g := f)
-      (by simpa [iteratedDeriv_zero, add_zero] using hconv 0 (by omega))
-      (by simpa [iteratedDeriv_one, sub_add_cancel] using hconv 1 le_rfl)
-      (by simpa [iteratedDeriv_zero] using hac)
-      (by simpa [iteratedDeriv_zero, sub_zero] using h0 0 (by omega))
-      (by simpa [iteratedDeriv_zero, sub_zero] using hinf 0 (by omega))
-    rw [iteratedDeriv_one, hder, Finset.prod_range_one, pow_one, Nat.cast_zero, zero_add,
-      Nat.cast_one]
-    ring
-  | succ n hn ih =>
-    intro s hf hac hconv h0 hinf
-    have hfn : ContDiffOn ℝ n f (Ioi 0) := by simpa [Nat.add_sub_cancel] using hf
-    have hgac : ∀ a b : ℝ, 0 < a → a ≤ b →
-        AbsolutelyContinuousOnInterval (iteratedDeriv n f) a b := by
-      simpa [Nat.add_sub_cancel] using hac
-    have hexp : s - (n + 1) + n = s - 1 := by ring
-    have hidx0 : (n + 1) - 0 - 1 = n := by omega
-    have hstep := mellin_deriv_eq_sub_mul (g := iteratedDeriv n f)
-      (by simpa [hexp] using hconv n (Nat.le_succ n))
-      (by simpa [iteratedDeriv_succ, sub_add_cancel] using hconv (n + 1) le_rfl)
-      hgac
-      (by simpa [hidx0, sub_zero] using h0 0 (Nat.succ_pos n))
-      (by simpa [hidx0, sub_zero] using hinf 0 (Nat.succ_pos n))
-    have hlow : ContDiffOn ℝ (n - 1 : ℕ) f (Ioi 0) :=
-      hfn.of_le (by exact_mod_cast Nat.sub_le n 1)
-    have haclow : ∀ a b : ℝ, 0 < a → a ≤ b →
-        AbsolutelyContinuousOnInterval (iteratedDeriv (n - 1) f) a b :=
-      fun a b ha hab => absolutelyContinuousOnInterval_iteratedDeriv_of_contDiffOn (n := n - 1)
-        (by simpa [Nat.sub_add_cancel hn] using hfn) ha hab
-    have hconvI : ∀ k ≤ n, MellinConvergent (iteratedDeriv k f) ((s - 1) - n + k) := by
-      intro k hk
-      have hexp' : (s - 1) - n + k = s - (n + 1) + k := by ring
-      simpa [hexp'] using hconv k (hk.trans (Nat.le_succ n))
-    have h0I : ∀ k < n, Tendsto (fun x : ℝ => x ^ ((s - 1).re - k - 1) *
-        ‖iteratedDeriv (n - k - 1) f x‖) (𝓝[>] 0) (𝓝 0) :=
-      fun k hk => tendsto_iteratedDeriv_boundary_shift (h0 (k + 1) (Nat.succ_lt_succ hk))
-    have hinfI : ∀ k < n, Tendsto (fun x : ℝ => x ^ ((s - 1).re - k - 1) *
-        ‖iteratedDeriv (n - k - 1) f x‖) atTop (𝓝 0) :=
-      fun k hk => tendsto_iteratedDeriv_boundary_shift (hinf (k + 1) (Nat.succ_lt_succ hk))
-    have hih := ih (s := s - 1) hlow haclow hconvI h0I hinfI
-    rw [iteratedDeriv_succ, hstep, hih]
-    have hsub : s - 1 - n = s - ↑(n + 1) := by
-      rw [sub_sub]; congr 1; rw [add_comm]; simp [Nat.cast_add, Nat.cast_one]
-    rw [hsub, prod_range_mellin_deriv n, pow_succ]
-    ring
+  rcases Nat.eq_zero_or_pos n with rfl | hn
+  · simp
+  have key : ∀ m, 1 ≤ m → ∀ s, IteratedDerivRule f m s := by
+    intro m hm
+    induction m, hm using Nat.le_induction with
+    | base => exact iteratedDerivRule_one f
+    | succ m hm ih => exact iteratedDerivRule_succ hm ih
+  exact key n hn s hf hac hconv h0 hinf
 
-/-- GAPS and Synopsis 6.4. The triangle kernel `1_{t < x} x^{s-1} f(t)`. -/
+/-- The triangle kernel `1_{t < x} x^{s-1} f(t)`. GAPS 6.4, Synopsis 6.4. -/
 private noncomputable def integralKernel (f : ℝ → ℂ) (s : ℂ) (p : ℝ × ℝ) : ℂ :=
   if p.2 < p.1 then (p.1 : ℂ) ^ (s - 1) * f p.2 else 0
 
@@ -377,7 +395,7 @@ GAPS 6.4, Synopsis 6.4. -/
 @[simp] private lemma integralKernel_apply (f : ℝ → ℂ) (s : ℂ) (x t : ℝ) :
     integralKernel f s (x, t) = if t < x then (x : ℂ) ^ (s - 1) * f t else 0 := rfl
 
-/-- GAPS and Synopsis 6.4. The kernel in `x`, for fixed `t`, is an indicator on `(t, ∞)`. -/
+/-- The kernel in `x`, for fixed `t`, is an indicator on `(t, ∞)`. GAPS 6.4, Synopsis 6.4. -/
 private lemma integralKernel_eq_indicator_x (f : ℝ → ℂ) (s : ℂ) (t : ℝ) :
     (fun x : ℝ => integralKernel f s (x, t)) =
       (Ioi t).indicator (fun x => (x : ℂ) ^ (s - 1) * f t) := by
@@ -387,7 +405,7 @@ private lemma integralKernel_eq_indicator_x (f : ℝ → ℂ) (s : ℂ) (t : ℝ
   · rw [Set.indicator_apply, ite_eq_right hx, integralKernel_apply,
       ite_eq_right (fun h => hx (mem_Ioi.mpr h))]
 
-/-- GAPS and Synopsis 6.4. The kernel in `t`, for fixed `x`, is an indicator on `(-∞, x)`. -/
+/-- The kernel in `t`, for fixed `x`, is an indicator on `(-∞, x)`. GAPS 6.4, Synopsis 6.4. -/
 private lemma integralKernel_eq_indicator_t (f : ℝ → ℂ) (s : ℂ) (x : ℝ) :
     (fun t : ℝ => integralKernel f s (x, t)) =
       (Iio x).indicator (fun t => (x : ℂ) ^ (s - 1) * f t) := by
@@ -397,29 +415,7 @@ private lemma integralKernel_eq_indicator_t (f : ℝ → ℂ) (s : ℂ) (x : ℝ
   · rw [Set.indicator_apply, ite_eq_right ht, integralKernel_apply,
       ite_eq_right (fun h => ht (mem_Iio.mpr h))]
 
-/-- GAPS and Synopsis 6.4. Mellin convergence at `s + 1` makes `f` a.e. measurable on `(0, ∞)`. -/
-private lemma aestronglyMeasurable_of_mellinConvergent {f : ℝ → ℂ} {s : ℂ} (hs : s.re < 0)
-    (hf : MellinConvergent f (s + 1)) :
-    AEStronglyMeasurable f (volume.restrict (Ioi 0)) := by
-  have hs0 : s ≠ 0 := by
-    intro h
-    rw [h, zero_re] at hs
-    exact lt_irrefl _ hs
-  have hw : AEStronglyMeasurable (fun t : ℝ => (t : ℂ) ^ s * f t)
-      (volume.restrict (Ioi 0)) := by
-    simpa [MellinConvergent, add_sub_cancel_right, smul_eq_mul] using hf.aestronglyMeasurable
-  have hinv : AEStronglyMeasurable (fun t : ℝ => ((t : ℂ) ^ s)⁻¹)
-      (volume.restrict (Ioi 0)) :=
-    ContinuousOn.aestronglyMeasurable (fun t ht =>
-      ((continuousAt_ofReal_cpow_const t s (Or.inr ht.ne')).inv₀
-        ((cpow_ne_zero_iff_of_exponent_ne_zero hs0).mpr
-          (ofReal_ne_zero.mpr ht.ne'))).continuousWithinAt) measurableSet_Ioi
-  refine (hinv.mul hw).congr ?_
-  filter_upwards [ae_restrict_mem measurableSet_Ioi] with t ht
-  rw [Pi.mul_apply, ← mul_assoc, inv_mul_cancel₀
-    ((cpow_ne_zero_iff_of_exponent_ne_zero hs0).mpr (ofReal_ne_zero.mpr ht.ne')), one_mul]
-
-/-- GAPS and Synopsis 6.4. `∫_t^∞ x^{s-1} dx = -t^s / s` when `Re s < 0`. -/
+/-- `∫_t^∞ x^{s-1} dx = -t^s / s` when `Re s < 0`. GAPS 6.4, Synopsis 6.4. -/
 private lemma integral_Ioi_cpow_sub_one {s : ℂ} (hs : s.re < 0) {t : ℝ} (ht : 0 < t) :
     ∫ x in Ioi t, (x : ℂ) ^ (s - 1) = -((t : ℂ) ^ s) / s := by
   have hre : (s - 1).re < -1 := by
@@ -427,7 +423,7 @@ private lemma integral_Ioi_cpow_sub_one {s : ℂ} (hs : s.re < 0) {t : ℝ} (ht 
     linarith
   rw [integral_Ioi_cpow_of_lt hre ht, sub_add_cancel]
 
-/-- GAPS and Synopsis 6.4. Norm of a constant times `x^{s-1}` on `(t, ∞)`. -/
+/-- Norm of a constant times `x^{s-1}` on `(t, ∞)`. GAPS 6.4, Synopsis 6.4. -/
 private lemma integral_norm_cpow_mul {s : ℂ} (hs : s.re < 0) {t : ℝ} (ht : 0 < t) (c : ℂ) :
     ∫ x in Ioi t, ‖(x : ℂ) ^ (s - 1) * c‖ = ‖(t : ℂ) ^ s * c‖ * (-s.re)⁻¹ := by
   have hre : s.re - 1 < -1 := by linarith
@@ -450,7 +446,7 @@ private lemma integral_norm_cpow_mul {s : ℂ} (hs : s.re < 0) {t : ℝ} (ht : 0
     (-u / s.re) * n = (u * (-s.re)⁻¹) * n := by rw [← hsign]
     _ = u * n * (-s.re)⁻¹ := by rw [mul_assoc, mul_comm ((-s.re)⁻¹) n, ← mul_assoc]
 
-/-- GAPS and Synopsis 6.4. Each vertical section of the triangle kernel is integrable. -/
+/-- Each vertical section of the triangle kernel is integrable. GAPS 6.4, Synopsis 6.4. -/
 private lemma integrable_integralKernel_section {f : ℝ → ℂ} {s : ℂ} (hs : s.re < 0) {t : ℝ}
     (ht : 0 < t) :
     Integrable (fun x : ℝ => integralKernel f s (x, t)) (volume.restrict (Ioi 0)) := by
@@ -466,7 +462,7 @@ private lemma integrable_integralKernel_section {f : ℝ → ℂ} {s : ℂ} (hs 
   exact ((hmulOn.integrable_indicator measurableSet_Ioi).mono_measure
     Measure.restrict_le_self)
 
-/-- GAPS and Synopsis 6.4. The norm of a vertical section integrates to `‖t^s f(t)‖ / |Re s|`. -/
+/-- The norm of a vertical section integrates to `‖t^s f(t)‖ / |Re s|`. GAPS 6.4, Synopsis 6.4. -/
 private lemma integral_norm_integralKernel {f : ℝ → ℂ} {s : ℂ} (hs : s.re < 0) {t : ℝ}
     (ht : 0 < t) :
     ∫ x, ‖integralKernel f s (x, t)‖ ∂(volume.restrict (Ioi 0)) =
@@ -482,13 +478,13 @@ private lemma integral_norm_integralKernel {f : ℝ → ℂ} {s : ℂ} (hs : s.r
   rw [hfun, integral_indicator measurableSet_Ioi, Measure.restrict_restrict measurableSet_Ioi,
     hcap, integral_norm_cpow_mul hs ht (f t)]
 
-/-- GAPS and Synopsis 6.4. The triangle kernel is integrable on `(0, ∞)²`. -/
+/-- The triangle kernel is integrable on `(0, ∞)²`. GAPS 6.4, Synopsis 6.4. -/
 private lemma integrable_integralKernel {f : ℝ → ℂ} {s : ℂ} (hs : s.re < 0)
     (hf : MellinConvergent f (s + 1)) :
     Integrable (integralKernel f s)
       ((volume.restrict (Ioi 0)).prod (volume.restrict (Ioi 0))) := by
   set μ := volume.restrict (Ioi (0 : ℝ))
-  have hfμ : AEStronglyMeasurable f μ := aestronglyMeasurable_of_mellinConvergent hs hf
+  have hfμ : AEStronglyMeasurable f μ := aestronglyMeasurable_of_mellinConvergent hf
   have hcpow : AEStronglyMeasurable (fun x : ℝ => (x : ℂ) ^ (s - 1)) μ :=
     ContinuousOn.aestronglyMeasurable (fun x hx =>
       (continuousAt_ofReal_cpow_const x (s - 1) (Or.inr hx.ne')).continuousWithinAt)
@@ -514,7 +510,7 @@ private lemma integrable_integralKernel {f : ℝ → ℂ} {s : ℂ} (hs : s.re <
     filter_upwards [ae_restrict_mem measurableSet_Ioi] with t ht
     simpa [μ] using (integral_norm_integralKernel hs ht).symm
 
-/-- GAPS and Synopsis 6.4. Integrating the kernel in `t` recovers `x^{s-1} ∫₀ˣ f`. -/
+/-- Integrating the kernel in `t` recovers `x^{s-1} ∫₀ˣ f`. GAPS 6.4, Synopsis 6.4. -/
 private lemma integral_integralKernel_fst {f : ℝ → ℂ} {s : ℂ} {x : ℝ} (hx : 0 < x) :
     ∫ t, integralKernel f s (x, t) ∂(volume.restrict (Ioi 0)) =
       (x : ℂ) ^ (s - 1) * ∫ t in (0 : ℝ)..x, f t := by
@@ -525,7 +521,7 @@ private lemma integral_integralKernel_fst {f : ℝ → ℂ} {s : ℂ} {x : ℝ} 
     Measure.restrict_restrict measurableSet_Iio, hcap, integral_const_mul,
     ← integral_Ioc_eq_integral_Ioo, ← intervalIntegral.integral_of_le hx.le]
 
-/-- GAPS and Synopsis 6.4. Integrating the kernel in `x` recovers `-t^s f(t) / s`. -/
+/-- Integrating the kernel in `x` recovers `-t^s f(t) / s`. GAPS 6.4, Synopsis 6.4. -/
 private lemma integral_integralKernel_snd {f : ℝ → ℂ} {s : ℂ} (hs : s.re < 0) {t : ℝ}
     (ht : 0 < t) :
     ∫ x, integralKernel f s (x, t) ∂(volume.restrict (Ioi 0)) =
@@ -537,9 +533,9 @@ private lemma integral_integralKernel_snd {f : ℝ → ℂ} {s : ℂ} (hs : s.re
     Measure.restrict_restrict measurableSet_Ioi, hcap, integral_mul_const,
     integral_Ioi_cpow_sub_one hs ht, div_mul_eq_mul_div₀, ← neg_mul]
 
-/-- The integral rule (GAPS entry 6.4 (iii); synopsis 6.4): if `Re s < 0` and `f ∈ X_{Re s + 1}`,
-then `x ↦ ∫₀ˣ f` lies in `X_{Re s}` and `𝓜[∫₀ˣ f](s) = -𝓜f(s+1)/s`. PK, (3.1.9), p. 82;
-Debnath–Bhatta, (8.3.10), p. 373. -/
+/-- The integral rule: if `Re s < 0` and `f ∈ X_{Re s + 1}`, then `x ↦ ∫₀ˣ f` lies in `X_{Re s}` and
+`𝓜[∫₀ˣ f](s) = -𝓜f(s+1)/s`. GAPS 6.4 (iii), Synopsis 6.4; PK, (3.1.9), p. 82; Debnath–Bhatta,
+(8.3.10), p. 373. -/
 theorem hasMellin_integral_zero_left {f : ℝ → ℂ} {s : ℂ} (hs : s.re < 0)
     (hf : MellinConvergent f (s + 1)) :
     HasMellin (fun x => ∫ t in (0 : ℝ)..x, f t) s (-mellin f (s + 1) / s) := by
@@ -574,9 +570,9 @@ theorem hasMellin_integral_zero_left {f : ℝ → ℂ} {s : ℂ} (hs : s.re < 0)
     simp [mellin, μ, smul_eq_mul, add_sub_cancel_right, neg_div]
   rw [← hL, hswap, hR]
 
-/-- Mellin translation (GAPS entry 6.4 (iv); synopsis 6.4): for `h > 0`,
-`𝓜[h^c f(h·)](c + iτ) = h^{-iτ} 𝓜f(c + iτ)`. No convergence hypothesis is needed (both sides are
-`0` off `X_c`). BBMS, Proposition 6.8 (ii), p. 129. -/
+/-- Mellin translation: for `h > 0`, `𝓜[h^c f(h·)](c + iτ) = h^{-iτ} 𝓜f(c + iτ)`. No convergence
+hypothesis is needed (both sides are `0` off `X_c`). GAPS 6.4 (iv), Synopsis 6.4; BBMS, Proposition
+6.8 (ii), p. 129. -/
 theorem mellin_cpow_smul_comp_mul_left (f : ℝ → E) {h : ℝ} (hh : 0 < h) (c τ : ℝ) :
     mellin (fun x => (h : ℂ) ^ (c : ℂ) • f (h * x)) (c + τ * I) =
       (h : ℂ) ^ (-(τ * I)) • mellin f (c + τ * I) := by
@@ -585,21 +581,29 @@ theorem mellin_cpow_smul_comp_mul_left (f : ℝ → E) {h : ℝ} (hh : 0 < h) (c
   congr 2
   ring
 
-/-- The Mellin derivative on `W^{r,1}_c` (GAPS entry 6.4 (v); synopsis 6.5): if
-`g ∈ W^{r,1}_c`, then `Θ_c^k g ∈ X_c` for `k ≤ r` and
-`𝓜[Θ_c^r g](c + iτ) = (-iτ)^r 𝓜g(c + iτ)` for every real `τ`. BBMS, Theorem 6.10, p. 130, and
-Theorems 6.14–6.15, pp. 132–133. -/
-theorem mellin_iterate_mellinDeriv {r : ℕ} {c : ℝ} {g : ℝ → ℂ} (hg : MemMellinSobolev r c g)
-    (τ : ℝ) :
-    (∀ k ≤ r, MellinConvergent ((mellinDeriv c)^[k] g) c) ∧
-      mellin ((mellinDeriv c)^[r] g) (c + τ * I) = (-(τ * I)) ^ r * mellin g (c + τ * I) := by
-  -- BLOCKED: `MemMellinSobolev` gives only `g` and `Θ_c^r g` in `X_c`. Intermediate
-  -- `Θ_c^k g ∈ X_c` and the boundary `x^c ‖Θ_c^k g x‖ → 0` are not in the basic API.
+/-- The intermediate Mellin derivatives on `W^{r,1}_c`: if `g ∈ W^{r,1}_c`, then `Θ_c^k g ∈ X_c` for
+every `k ≤ r`. GAPS 6.4 (v), Synopsis 6.5; BBMS, Theorem 6.10, p. 130, and Theorems 6.14–6.15,
+pp. 132–133. -/
+theorem mellinConvergent_iterate_mellinDeriv {r : ℕ} {c : ℝ} {g : ℝ → ℂ}
+    (hg : MemMellinSobolev r c g) {k : ℕ} (hk : k ≤ r) :
+    MellinConvergent ((mellinDeriv c)^[k] g) c := by
+  -- BLOCKED: `MemMellinSobolev` gives only `g` and `Θ_c^r g` in `X_c`; the intermediate
+  -- orders need an interpolation estimate that is not in the basic API.
   sorry
 
-/-- The Mellin derivative off its own line (GAPS entry 6.4 (v); synopsis 6.5): if
-`g ∈ W^{r,1}_{c'}` for every `c' ∈ [a, b]`, then for `a < c, ν < b`,
-`𝓜[Θ_c^r g](ν + iτ) = (c - ν - iτ)^r 𝓜g(ν + iτ)`. BBMS, Theorem 6.15, p. 133. -/
+/-- The Mellin derivative on `W^{r,1}_c`: if `g ∈ W^{r,1}_c`, then `𝓜[Θ_c^r g](c + iτ) = (-iτ)^r
+𝓜g(c + iτ)` for every real `τ`. GAPS 6.4 (v), Synopsis 6.5; BBMS, Theorem 6.10, p. 130, and Theorems
+6.14–6.15, pp. 132–133. -/
+theorem mellin_iterate_mellinDeriv {r : ℕ} {c : ℝ} {g : ℝ → ℂ} (hg : MemMellinSobolev r c g)
+    (τ : ℝ) :
+    mellin ((mellinDeriv c)^[r] g) (c + τ * I) = (-(τ * I)) ^ r * mellin g (c + τ * I) := by
+  -- BLOCKED: needs `mellinConvergent_iterate_mellinDeriv` and the boundary limits
+  -- `x^c ‖Θ_c^k g x‖ → 0`, which are not in the basic API.
+  sorry
+
+/-- The Mellin derivative off its own line: if `g ∈ W^{r,1}_{c'}` for every `c' ∈ [a, b]`, then for
+`a < c, ν < b`, `𝓜[Θ_c^r g](ν + iτ) = (c - ν - iτ)^r 𝓜g(ν + iτ)`. GAPS 6.4 (v), Synopsis 6.5; BBMS,
+Theorem 6.15, p. 133. -/
 theorem mellin_iterate_mellinDeriv_of_mem_Ioo {r : ℕ} {a b c ν : ℝ} {g : ℝ → ℂ}
     (hg : ∀ c' ∈ Icc a b, MemMellinSobolev r c' g) (hc : c ∈ Ioo a b) (hν : ν ∈ Ioo a b)
     (τ : ℝ) :

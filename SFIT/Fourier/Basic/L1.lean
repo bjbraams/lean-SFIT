@@ -111,24 +111,24 @@ theorem toBCF_fourierL1ToC0 (f : Lp E 1 (volume : Measure V)) :
   rfl
 
 /-- The pointwise bound `‖𝓕 f (w)‖ ≤ ‖f‖₁` for an `L¹` class. GAPS and Synopsis 1.2. -/
-theorem norm_fourierL1ToC0_apply_le (f : Lp E 1 (volume : Measure V)) (w : V) :
+theorem norm_fourierL1ToC0_apply_apply_le (f : Lp E 1 (volume : Measure V)) (w : V) :
     ‖fourierL1ToC0 V E f w‖ ≤ ‖f‖ := by
   rw [fourierL1ToC0_apply, L1.norm_eq_integral_norm]
   exact Real.norm_fourier_le_integral_norm _ _
 
 /-- `‖𝓕 f‖_{C₀} ≤ ‖f‖₁` (Synopsis 1.2). GAPS 1.2. -/
-theorem norm_fourierL1ToC0_apply_le_norm (f : Lp E 1 (volume : Measure V)) :
+theorem norm_fourierL1ToC0_apply_le (f : Lp E 1 (volume : Measure V)) :
     ‖fourierL1ToC0 V E f‖ ≤ ‖f‖ := by
   rw [← ZeroAtInftyContinuousMap.norm_toBCF_eq_norm,
     BoundedContinuousFunction.norm_le (norm_nonneg _)]
-  exact norm_fourierL1ToC0_apply_le f
+  exact norm_fourierL1ToC0_apply_apply_le f
 
 /-- **The Fourier transform `L¹ → C₀` has norm at most one** (Synopsis 1.2; `GAPS.md`
 entry 1.2). Grafakos, *Classical Fourier Analysis*, Proposition 2.2.17, p. 114. -/
 theorem norm_fourierL1ToC0_le : ‖fourierL1ToC0 V E‖ ≤ 1 :=
   (fourierL1ToC0 V E).opNorm_le_bound zero_le_one fun f => by
     rw [one_mul]
-    exact norm_fourierL1ToC0_apply_le_norm f
+    exact norm_fourierL1ToC0_apply_le f
 
 /-- **Uniform continuity of the Fourier transform** (Synopsis 1.1; `GAPS.md` entry 1.2). For
 integrable `f : V → E`, the Fourier transform `𝓕 f` is uniformly continuous: it is a continuous

@@ -24,7 +24,15 @@ the logarithmic coordinate and TauCeti’s Mellin substitution identify the inte
 `isBigO_mellin_of_differentiableOn_sector_atTop` and its counterpart at the lower end
 give exponential decay on closed vertical substrips.
 
-GAPS 6.3, Synopsis 6.3.
+GAPS 6.3, Synopsis 6.3; PK, Lemma 3.2, pp. 85–86.
+
+## Main results
+
+* `SFIT.Mellin.mellin_eq_integral_argRay`: the Mellin integral along a rotated ray.
+* `SFIT.Mellin.norm_mellin_le_argRay`: the resulting bound `e^{-τη} ∫ e^{-σu} ‖F‖ du`.
+* `SFIT.Mellin.isBigO_mellin_of_differentiableOn_sector_atTop`,
+  `SFIT.Mellin.isBigO_mellin_of_differentiableOn_sector_atBot`: sectorial decay
+  `𝓜f(σ + iτ) = O(e^{-(β-ε)τ})` as `τ → ∞` and `O(e^{(α-ε)τ})` as `τ → -∞`.
 -/
 
 public section
@@ -34,7 +42,7 @@ open scoped Interval
 
 namespace SFIT.Mellin
 
-/-- The punctured open sector `-α < arg z < β` is open when `α, β ≤ π`. GAPS and Synopsis 6.3. -/
+/-- The punctured open sector `-α < arg z < β` is open when `α, β ≤ π`. GAPS 6.3, Synopsis 6.3. -/
 theorem isOpen_argSector {α β : ℝ} (hα : α ≤ Real.pi) (hβ : β ≤ Real.pi) :
     IsOpen {z : ℂ | z ≠ 0 ∧ -α < z.arg ∧ z.arg < β} := by
   refine isOpen_iff_eventually.2 fun z0 hz0 => ?_
@@ -46,8 +54,8 @@ theorem isOpen_argSector {α β : ℝ} (hα : α ≤ Real.pi) (hβ : β ≤ Real
     eventually_ne_nhds hz0.1] with z hlo hhi hne
   exact ⟨hne, hlo, hhi⟩
 
-/-- `arg (exp (x + y I)) = y` for `y ∈ (-π, π]`. GAPS and Synopsis 6.3. -/
-theorem arg_exp_ofReal_add_mul_I {x y : ℝ} (hy : y ∈ Ioc (-Real.pi) Real.pi) :
+/-- `arg (exp (x + y I)) = y` for `y ∈ (-π, π]`. GAPS 6.3, Synopsis 6.3. -/
+private theorem arg_exp_ofReal_add_mul_I {x y : ℝ} (hy : y ∈ Ioc (-Real.pi) Real.pi) :
     arg (exp (↑x + ↑y * I)) = y := by
   rw [arg_exp]
   have him : (↑x + ↑y * I).im = y := by simp
@@ -55,8 +63,8 @@ theorem arg_exp_ofReal_add_mul_I {x y : ℝ} (hy : y ∈ Ioc (-Real.pi) Real.pi)
   rw [show -Real.pi + 2 * Real.pi = Real.pi by ring]
   exact hy
 
-/-- Modulus of `exp(-s (u - η I))`. GAPS and Synopsis 6.3. -/
-theorem norm_exp_neg_mul_sub_I (s : ℂ) (u η : ℝ) :
+/-- Modulus of `exp(-s (u - η I))`. GAPS 6.3, Synopsis 6.3. -/
+private theorem norm_exp_neg_mul_sub_I (s : ℂ) (u η : ℝ) :
     ‖exp (-s * (↑u - η * I))‖ = Real.exp (-s.re * u - s.im * η) := by
   rw [norm_exp]
   congr 1
@@ -66,9 +74,9 @@ theorem norm_exp_neg_mul_sub_I (s : ℂ) (u η : ℝ) :
     mul_zero, mul_one, add_zero, zero_add]
   ring
 
-/-- On a closed subsector, an `O(|z| ^ p)` bound as `z → 0` holds on a punctured ball.
-GAPS and Synopsis 6.3. -/
-theorem exists_forall_norm_le_of_isBigO_argSector_nhds {F : ℂ → ℂ} {p α' β' : ℝ}
+/-- On a closed subsector, an `O(|z| ^ p)` bound as `z → 0` holds on a punctured ball. GAPS 6.3,
+Synopsis 6.3. -/
+private theorem exists_forall_norm_le_of_isBigO_argSector_nhds {F : ℂ → ℂ} {p α' β' : ℝ}
     (hO : F =O[𝓝[≠] 0 ⊓ 𝓟 {z : ℂ | -α' ≤ z.arg ∧ z.arg ≤ β'}] fun z => ‖z‖ ^ p) :
     ∃ C, 0 ≤ C ∧ ∃ ε > 0, ∀ z, z ≠ 0 → ‖z‖ < ε → -α' ≤ z.arg → z.arg ≤ β' →
       ‖F z‖ ≤ C * ‖z‖ ^ p := by
@@ -82,9 +90,9 @@ theorem exists_forall_norm_le_of_isBigO_argSector_nhds {F : ℂ → ℂ} {p α' 
   rw [Real.norm_rpow_of_nonneg (norm_nonneg z), Real.norm_of_nonneg (norm_nonneg z)] at hle
   exact hle.trans (mul_le_mul_of_nonneg_right (le_max_left _ _) hr)
 
-/-- On a closed subsector, an `O(|z| ^ p)` bound as `z → ∞` holds outside a ball.
-GAPS and Synopsis 6.3. -/
-theorem exists_forall_norm_le_of_isBigO_argSector_cobounded {F : ℂ → ℂ} {p α' β' : ℝ}
+/-- On a closed subsector, an `O(|z| ^ p)` bound as `z → ∞` holds outside a ball. GAPS 6.3,
+Synopsis 6.3. -/
+private theorem exists_forall_norm_le_of_isBigO_argSector_cobounded {F : ℂ → ℂ} {p α' β' : ℝ}
     (hO : F =O[Bornology.cobounded ℂ ⊓ 𝓟 {z : ℂ | -α' ≤ z.arg ∧ z.arg ≤ β'}]
       fun z => ‖z‖ ^ p) :
     ∃ C, 0 ≤ C ∧ ∃ R : ℝ, ∀ z, R ≤ ‖z‖ → -α' ≤ z.arg → z.arg ≤ β' →
@@ -100,7 +108,7 @@ theorem exists_forall_norm_le_of_isBigO_argSector_cobounded {F : ℂ → ℂ} {p
 
 /-- An angle strictly above `β - ε` and strictly inside `(0, β) ⊆ (0, π]`. GAPS entry 6.3.
 Synopsis 6.3. -/
-theorem exists_angle_Ioo_of_pos {β ε : ℝ} (hβ : 0 < β) (hβπ : β ≤ Real.pi) (hε : 0 < ε) :
+private theorem exists_angle_Ioo_of_pos {β ε : ℝ} (hβ : 0 < β) (hβπ : β ≤ Real.pi) (hε : 0 < ε) :
     ∃ θ : ℝ, β - ε < θ ∧ 0 < θ ∧ θ < β ∧ θ < Real.pi := by
   refine ⟨(β + max (β - ε) 0) / 2, ?_, ?_, ?_, ?_⟩
   · by_cases h : β - ε ≤ 0
@@ -116,9 +124,9 @@ theorem exists_angle_Ioo_of_pos {β ε : ℝ} (hβ : 0 < β) (hβπ : β ≤ Rea
       · rw [max_eq_left (not_le.mp h).le]; linarith
     exact lt_of_lt_of_le hθβ hβπ
 
-/-- Closed bounds on the arguments between `0` and `η`, strictly inside `(-α, β)`.
-GAPS and Synopsis 6.3. -/
-theorem exists_argBounds_Icc_zero {α β η : ℝ} (hα : 0 < α) (hβ : 0 < β) (hηα : -α < η)
+/-- Closed bounds on the arguments between `0` and `η`, strictly inside `(-α, β)`. GAPS 6.3,
+Synopsis 6.3. -/
+private theorem exists_argBounds_Icc_zero {α β η : ℝ} (hα : 0 < α) (hβ : 0 < β) (hηα : -α < η)
     (hηβ : η < β) :
     ∃ α' β', α' < α ∧ β' < β ∧
       ∀ y ∈ Icc (min 0 η) (max 0 η), -α' ≤ y ∧ y ≤ β' := by
@@ -134,7 +142,7 @@ theorem exists_argBounds_Icc_zero {α β η : ℝ} (hα : 0 < α) (hβ : 0 < β)
 
 /-- A real strictly between `0` and `-η` has absolute value at most `|η|`. GAPS entry 6.3.
 Synopsis 6.3. -/
-theorem abs_le_abs_of_mem_Ι_zero {η y : ℝ} (hy : y ∈ Ι (0 : ℝ) (-η)) : |y| ≤ |η| := by
+private theorem abs_le_abs_of_mem_Ι_zero {η y : ℝ} (hy : y ∈ Ι (0 : ℝ) (-η)) : |y| ≤ |η| := by
   simp only [uIoc, mem_Ioc] at hy
   rw [abs_le]
   refine ⟨?_, ?_⟩
@@ -143,7 +151,7 @@ theorem abs_le_abs_of_mem_Ι_zero {η y : ℝ} (hy : y ∈ Ι (0 : ℝ) (-η)) :
 
 /-- Negating the vertical side lands in the argument interval from `0` to `η`. GAPS entry 6.3.
 Synopsis 6.3. -/
-theorem neg_mem_Icc_zero_of_mem_uIcc {η y : ℝ} (hy : y ∈ [[(0 : ℝ), -η]]) :
+private theorem neg_mem_Icc_zero_of_mem_uIcc {η y : ℝ} (hy : y ∈ [[(0 : ℝ), -η]]) :
     -y ∈ Icc (min 0 η) (max 0 η) := by
   simp only [uIcc, mem_Icc] at hy ⊢
   refine ⟨?_, ?_⟩
@@ -158,7 +166,7 @@ theorem neg_mem_Icc_zero_of_mem_uIcc {η y : ℝ} (hy : y ∈ [[(0 : ℝ), -η]]
 
 /-- `u ↦ F(exp(-u + η I))` is continuous when the ray lies in the open sector. GAPS entry 6.3.
 Synopsis 6.3. -/
-theorem continuous_F_exp_argRay {F : ℂ → ℂ} {α β η : ℝ} (hαπ : α ≤ Real.pi)
+private theorem continuous_comp_exp_neg_add_mul_I {F : ℂ → ℂ} {α β η : ℝ} (hαπ : α ≤ Real.pi)
     (hβπ : β ≤ Real.pi)
     (hF : DifferentiableOn ℂ F {z | z ≠ 0 ∧ -α < z.arg ∧ z.arg < β})
     (hηα : -α < η) (hηβ : η < β) :
@@ -173,41 +181,41 @@ theorem continuous_F_exp_argRay {F : ℂ → ℂ} {α β η : ℝ} (hαπ : α �
     exact arg_exp_ofReal_add_mul_I ⟨hηπ₁, hηπ₂.le⟩
   exact ⟨exp_ne_zero _, harg.symm ▸ hηα, harg.symm ▸ hηβ⟩
 
-/-- `exp(-u) ^ p = exp(-u p)`. GAPS and Synopsis 6.3. -/
-theorem exp_neg_rpow (u p : ℝ) : Real.exp (-u) ^ p = Real.exp (-u * p) := by
+/-- `exp(-u) ^ p = exp(-u p)`. GAPS 6.3, Synopsis 6.3. -/
+private theorem exp_neg_rpow (u p : ℝ) : Real.exp (-u) ^ p = Real.exp (-u * p) := by
   rw [← Real.exp_mul]
 
-/-- Factor `exp(A) (C exp(B))` once the exponents add. GAPS and Synopsis 6.3. -/
-theorem mul_exp_linear {C A B X Y : ℝ} (h : A + B = X + Y) :
+/-- Factor `exp(A) (C exp(B))` once the exponents add. GAPS 6.3, Synopsis 6.3. -/
+private theorem mul_exp_linear {C A B X Y : ℝ} (h : A + B = X + Y) :
     Real.exp A * (C * Real.exp B) = C * Real.exp X * Real.exp Y := by
   calc Real.exp A * (C * Real.exp B)
       = C * Real.exp (A + B) := by rw [mul_left_comm, ← Real.exp_add]
     _ = C * Real.exp (X + Y) := by rw [h]
     _ = C * Real.exp X * Real.exp Y := by rw [Real.exp_add, ← mul_assoc]
 
-/-- Modulus of a point on the ray of argument `η`. GAPS and Synopsis 6.3. -/
-theorem norm_exp_neg_add_mul_I (u η : ℝ) : ‖exp (-↑u + η * I)‖ = Real.exp (-u) := by
+/-- Modulus of a point on the ray of argument `η`. GAPS 6.3, Synopsis 6.3. -/
+private theorem norm_exp_neg_add_mul_I (u η : ℝ) : ‖exp (-↑u + η * I)‖ = Real.exp (-u) := by
   rw [norm_exp]
   congr 1
   simp [Complex.add_re, Complex.ofReal_re, Complex.mul_re, Complex.neg_re, I_re, I_im]
 
-/-- Modulus of `exp(-(u + y I))`. GAPS and Synopsis 6.3. -/
-theorem norm_exp_neg_ofReal_add_I (u y : ℝ) :
+/-- Modulus of `exp(-(u + y I))`. GAPS 6.3, Synopsis 6.3. -/
+private theorem norm_exp_neg_ofReal_add_I (u y : ℝ) :
     ‖exp (-(↑u + y * I))‖ = Real.exp (-u) := by
   rw [norm_exp]
   congr 1
   simp
 
-/-- `arg(exp(-(u + y I))) = -y` for `-y ∈ (-π, π]`. GAPS and Synopsis 6.3. -/
-theorem arg_exp_neg_ofReal_add_I {u y : ℝ} (hy : -y ∈ Ioc (-Real.pi) Real.pi) :
+/-- `arg(exp(-(u + y I))) = -y` for `-y ∈ (-π, π]`. GAPS 6.3, Synopsis 6.3. -/
+private theorem arg_exp_neg_ofReal_add_I {u y : ℝ} (hy : -y ∈ Ioc (-Real.pi) Real.pi) :
     arg (exp (-(↑u + y * I))) = -y := by
   have hEq : -(↑u + y * I) = ↑(-u) + ↑(-y) * I := by
     apply Complex.ext <;> simp
   rw [hEq]
   exact arg_exp_ofReal_add_mul_I hy
 
-/-- Modulus of `exp(-s (u + y I))`. GAPS and Synopsis 6.3. -/
-theorem norm_exp_neg_mul_add_I (s : ℂ) (u y : ℝ) :
+/-- Modulus of `exp(-s (u + y I))`. GAPS 6.3, Synopsis 6.3. -/
+private theorem norm_exp_neg_mul_add_I (s : ℂ) (u y : ℝ) :
     ‖exp (-s * (↑u + y * I))‖ = Real.exp (-s.re * u + s.im * y) := by
   rw [norm_exp]
   congr 1
@@ -216,16 +224,16 @@ theorem norm_exp_neg_mul_add_I (s : ℂ) (u y : ℝ) :
     Complex.ofReal_re, Complex.ofReal_im, I_re, I_im, neg_re, mul_zero, mul_one, zero_add]
   ring
 
-/-- A vertical parameter between `0` and `-η` has argument in `(-π, π]`. GAPS and Synopsis 6.3. -/
-theorem mem_Ioc_neg_of_mem_Ι_zero {η y : ℝ} (hη₁ : -Real.pi < η) (hη₂ : η < Real.pi)
+/-- A vertical parameter between `0` and `-η` has argument in `(-π, π]`. GAPS 6.3, Synopsis 6.3. -/
+private theorem mem_Ioc_neg_of_mem_Ι_zero {η y : ℝ} (hη₁ : -Real.pi < η) (hη₂ : η < Real.pi)
     (hy : y ∈ Ι (0 : ℝ) (-η)) : -y ∈ Ioc (-Real.pi) Real.pi := by
   have habs : |y| < Real.pi :=
     lt_of_le_of_lt (abs_le_abs_of_mem_Ι_zero hy) (abs_lt.mpr ⟨hη₁, hη₂⟩)
   rw [abs_lt] at habs
   exact ⟨by linarith, by linarith⟩
 
-/-- Norm of the shifted Mellin integrand. GAPS and Synopsis 6.3. -/
-theorem norm_integrand_argRay (s : ℂ) (u η : ℝ) (F : ℂ → ℂ) :
+/-- Norm of the shifted Mellin integrand. GAPS 6.3, Synopsis 6.3. -/
+private theorem norm_integrand_argRay (s : ℂ) (u η : ℝ) (F : ℂ → ℂ) :
     ‖exp (-s * (↑u - η * I)) * F (exp (-(↑u - η * I)))‖ =
       Real.exp (-s.im * η) *
         (Real.exp (-s.re * u) * ‖F (exp (-↑u + η * I))‖) := by
@@ -235,8 +243,8 @@ theorem norm_integrand_argRay (s : ℂ) (u η : ℝ) (F : ℂ → ℂ) :
   have hsplit : -s.re * u - s.im * η = -s.im * η + (-s.re * u) := by ring
   rw [norm_mul, norm_exp_neg_mul_sub_I, hE, hsplit, Real.exp_add, mul_assoc]
 
-/-- The near-zero tail on a sectorial ray is integrable. GAPS and Synopsis 6.3. -/
-theorem integrableOn_exp_mul_norm_argRay_Ioi {F : ℂ → ℂ} {a α β σ η δ : ℝ}
+/-- The near-zero tail on a sectorial ray is integrable. GAPS 6.3, Synopsis 6.3. -/
+private theorem integrableOn_exp_mul_norm_argRay_Ioi {F : ℂ → ℂ} {a α β σ η δ : ℝ}
     (hα : 0 < α) (hαπ : α ≤ Real.pi) (hβ : 0 < β) (hβπ : β ≤ Real.pi)
     (hF : DifferentiableOn ℂ F {z | z ≠ 0 ∧ -α < z.arg ∧ z.arg < β})
     (hηα : -α < η) (hηβ : η < β) (hδ : 0 < δ) (hσ : a + δ < σ)
@@ -250,7 +258,7 @@ theorem integrableOn_exp_mul_norm_argRay_Ioi {F : ℂ → ℂ} {a α β σ η δ
     exists_forall_norm_le_of_isBigO_argSector_nhds (h0 α' hα' β' hβ' δ hδ)
   have hε1 : 0 < min ε 1 := lt_min hε one_pos
   set t := -Real.log (min ε 1)
-  have hcont := continuous_F_exp_argRay hαπ hβπ hF hηα hηβ
+  have hcont := continuous_comp_exp_neg_add_mul_I hαπ hβπ hF hηα hηβ
   set φ : ℝ → ℝ := fun u => Real.exp (-σ * u) * ‖F (exp (-↑u + η * I))‖
   have hφ : Continuous φ :=
     (by fun_prop : Continuous fun u : ℝ => Real.exp (-σ * u)).mul (continuous_norm.comp hcont)
@@ -285,8 +293,8 @@ theorem integrableOn_exp_mul_norm_argRay_Ioi {F : ℂ → ℂ} {a α β σ η δ
   rw [Real.norm_eq_abs, abs_of_nonneg (mul_nonneg (Real.exp_nonneg _) (norm_nonneg _))]
   exact hpt u hu
 
-/-- The large-`|z|` tail on a sectorial ray is integrable. GAPS and Synopsis 6.3. -/
-theorem integrableOn_exp_mul_norm_argRay_Iic {F : ℂ → ℂ} {b α β σ η δ : ℝ}
+/-- The large-`|z|` tail on a sectorial ray is integrable. GAPS 6.3, Synopsis 6.3. -/
+private theorem integrableOn_exp_mul_norm_argRay_Iic {F : ℂ → ℂ} {b α β σ η δ : ℝ}
     (hα : 0 < α) (hαπ : α ≤ Real.pi) (hβ : 0 < β) (hβπ : β ≤ Real.pi)
     (hF : DifferentiableOn ℂ F {z | z ≠ 0 ∧ -α < z.arg ∧ z.arg < β})
     (hηα : -α < η) (hηβ : η < β) (hδ : 0 < δ) (hσ : σ < b - δ)
@@ -301,7 +309,7 @@ theorem integrableOn_exp_mul_norm_argRay_Iic {F : ℂ → ℂ} {b α β σ η δ
     exists_forall_norm_le_of_isBigO_argSector_cobounded (hinf α' hα' β' hβ' δ hδ)
   have hR1 : 0 < max R 1 := lt_of_lt_of_le zero_lt_one (le_max_right _ _)
   set t := -Real.log (max R 1)
-  have hcont := continuous_F_exp_argRay hαπ hβπ hF hηα hηβ
+  have hcont := continuous_comp_exp_neg_add_mul_I hαπ hβπ hF hηα hηβ
   set φ : ℝ → ℝ := fun u => Real.exp (-σ * u) * ‖F (exp (-↑u + η * I))‖
   have hφ : Continuous φ :=
     (by fun_prop : Continuous fun u : ℝ => Real.exp (-σ * u)).mul (continuous_norm.comp hcont)
@@ -335,8 +343,8 @@ theorem integrableOn_exp_mul_norm_argRay_Iic {F : ℂ → ℂ} {b α β σ η δ
   rw [Real.norm_eq_abs, abs_of_nonneg (mul_nonneg (Real.exp_nonneg _) (norm_nonneg _))]
   exact hpt u hu
 
-/-- `u ↦ exp(-σ u) ‖F(exp(-u + η I))‖` is integrable on `ℝ`. GAPS and Synopsis 6.3. -/
-theorem integrable_exp_mul_norm_argRay {F : ℂ → ℂ} {a b α β σ η δ : ℝ}
+/-- `u ↦ exp(-σ u) ‖F(exp(-u + η I))‖` is integrable on `ℝ`. GAPS 6.3, Synopsis 6.3. -/
+private theorem integrable_exp_mul_norm_argRay {F : ℂ → ℂ} {a b α β σ η δ : ℝ}
     (hα : 0 < α) (hαπ : α ≤ Real.pi) (hβ : 0 < β) (hβπ : β ≤ Real.pi)
     (hF : DifferentiableOn ℂ F {z | z ≠ 0 ∧ -α < z.arg ∧ z.arg < β})
     (hηα : -α < η) (hηβ : η < β) (hδ : 0 < δ) (hσa : a + δ < σ) (hσb : σ < b - δ)
@@ -351,7 +359,7 @@ theorem integrable_exp_mul_norm_argRay {F : ℂ → ℂ} {a b α β σ η δ : �
   set φ : ℝ → ℝ := fun u => Real.exp (-σ * u) * ‖F (exp (-↑u + η * I))‖
   have hcont : Continuous φ :=
     (by fun_prop : Continuous fun u : ℝ => Real.exp (-σ * u)).mul
-      (continuous_norm.comp (continuous_F_exp_argRay hαπ hβπ hF hηα hηβ))
+      (continuous_norm.comp (continuous_comp_exp_neg_add_mul_I hαπ hβπ hF hηα hηβ))
   set uL := min tL tR
   set uR := max tL tR
   have hleft : IntegrableOn φ (Iic uL) :=
@@ -365,7 +373,7 @@ theorem integrable_exp_mul_norm_argRay {F : ℂ → ℂ} {a b α β σ η δ : �
   rw [← integrableOn_univ, ← Iic_union_Ioi (a := uR)]
   exact hIic.union hright
 
-/-- The complex integrand on a sectorial ray is integrable. GAPS and Synopsis 6.3. -/
+/-- The complex integrand on a sectorial ray is integrable. GAPS 6.3, Synopsis 6.3. -/
 theorem integrable_mellin_argRay {F : ℂ → ℂ} {a b α β η δ : ℝ} {s : ℂ}
     (hα : 0 < α) (hαπ : α ≤ Real.pi) (hβ : 0 < β) (hβπ : β ≤ Real.pi)
     (hF : DifferentiableOn ℂ F {z | z ≠ 0 ∧ -α < z.arg ∧ z.arg < β})
@@ -380,7 +388,7 @@ theorem integrable_mellin_argRay {F : ℂ → ℂ} {a b α β η δ : ℝ} {s : 
   have hcont : Continuous (fun u : ℝ =>
       exp (-s * (↑u - η * I)) * F (exp (-(↑u - η * I)))) := by
     have hFc : Continuous (fun u : ℝ => F (exp (-(↑u - η * I)))) := by
-      refine (continuous_F_exp_argRay hαπ hβπ hF hηα hηβ).congr fun u => ?_
+      refine (continuous_comp_exp_neg_add_mul_I hαπ hβπ hF hηα hηβ).congr fun u => ?_
       have hEq : -(↑u - η * I) = -↑u + η * I := by apply Complex.ext <;> simp
       simp [hEq]
     exact (by fun_prop : Continuous fun u : ℝ => exp (-s * (↑u - η * I))).mul hFc
@@ -389,8 +397,8 @@ theorem integrable_mellin_argRay {F : ℂ → ℂ} {a b α β η δ : ℝ} {s : 
   rw [Real.norm_eq_abs, abs_of_nonneg (mul_nonneg (Real.exp_nonneg _)
     (mul_nonneg (Real.exp_nonneg _) (norm_nonneg _))), norm_integrand_argRay]
 
-/-- Pointwise bound on the vertical side that approaches `0`. GAPS and Synopsis 6.3. -/
-theorem exists_norm_le_vertical_nearZero {F : ℂ → ℂ} {a α β η δ : ℝ} {s : ℂ}
+/-- Pointwise bound on the vertical side that approaches `0`. GAPS 6.3, Synopsis 6.3. -/
+private theorem exists_norm_le_vertical_nearZero {F : ℂ → ℂ} {a α β η δ : ℝ} {s : ℂ}
     (hα : 0 < α) (hαπ : α ≤ Real.pi) (hβ : 0 < β) (hβπ : β ≤ Real.pi)
     (hηα : -α < η) (hηβ : η < β) (hδ : 0 < δ)
     (h0 : ∀ α' < α, ∀ β' < β, ∀ δ > 0,
@@ -433,8 +441,8 @@ theorem exists_norm_le_vertical_nearZero {F : ℂ → ℂ} {a α β η δ : ℝ}
     _ = C0 * Real.exp (|s.im| * |η|) * Real.exp (-(s.re - a - δ) * T) := by
         rw [hpow]; exact mul_exp_linear (by ring)
 
-/-- Pointwise bound on the vertical side that approaches infinity. GAPS and Synopsis 6.3. -/
-theorem exists_norm_le_vertical_far {F : ℂ → ℂ} {b α β η δ : ℝ} {s : ℂ}
+/-- Pointwise bound on the vertical side that approaches infinity. GAPS 6.3, Synopsis 6.3. -/
+private theorem exists_norm_le_vertical_far {F : ℂ → ℂ} {b α β η δ : ℝ} {s : ℂ}
     (hα : 0 < α) (hαπ : α ≤ Real.pi) (hβ : 0 < β) (hβπ : β ≤ Real.pi)
     (hηα : -α < η) (hηβ : η < β) (hδ : 0 < δ)
     (hinf : ∀ α' < α, ∀ β' < β, ∀ δ > 0,
@@ -478,8 +486,8 @@ theorem exists_norm_le_vertical_far {F : ℂ → ℂ} {b α β η δ : ℝ} {s :
     _ = C0 * Real.exp (|s.im| * |η|) * Real.exp (-(b - δ - s.re) * T) := by
         rw [hpow]; exact mul_exp_linear (by ring)
 
-/-- The vertical side at real part `T` tends to `0` as `T → +∞`. GAPS and Synopsis 6.3. -/
-theorem tendsto_vertical_nearZero {F : ℂ → ℂ} {a α β η δ : ℝ} {s : ℂ}
+/-- The vertical side at real part `T` tends to `0` as `T → +∞`. GAPS 6.3, Synopsis 6.3. -/
+private theorem tendsto_vertical_nearZero {F : ℂ → ℂ} {a α β η δ : ℝ} {s : ℂ}
     (hα : 0 < α) (hαπ : α ≤ Real.pi) (hβ : 0 < β) (hβπ : β ≤ Real.pi)
     (hηα : -α < η) (hηβ : η < β) (hδ : 0 < δ) (hσ : a + δ < s.re)
     (h0 : ∀ α' < α, ∀ β' < β, ∀ δ > 0,
@@ -507,8 +515,8 @@ theorem tendsto_vertical_nearZero {F : ℂ → ℂ} {a α β η δ : ℝ} {s : �
     _ = (|η| * C) * Real.exp (-((s.re - a - δ) * T)) := by
       rw [sub_zero, abs_neg, mul_comm, ← mul_assoc, ← neg_mul (s.re - a - δ) T]
 
-/-- The vertical side at real part `-T` tends to `0` as `T → +∞`. GAPS and Synopsis 6.3. -/
-theorem tendsto_vertical_far {F : ℂ → ℂ} {b α β η δ : ℝ} {s : ℂ}
+/-- The vertical side at real part `-T` tends to `0` as `T → +∞`. GAPS 6.3, Synopsis 6.3. -/
+private theorem tendsto_vertical_far {F : ℂ → ℂ} {b α β η δ : ℝ} {s : ℂ}
     (hα : 0 < α) (hαπ : α ≤ Real.pi) (hβ : 0 < β) (hβπ : β ≤ Real.pi)
     (hηα : -α < η) (hηβ : η < β) (hδ : 0 < δ) (hσ : s.re < b - δ)
     (hinf : ∀ α' < α, ∀ β' < β, ∀ δ > 0,
@@ -537,9 +545,9 @@ theorem tendsto_vertical_far {F : ℂ → ℂ} {b α β η δ : ℝ} {s : ℂ}
     _ = (|η| * C) * Real.exp (-((b - δ - s.re) * T)) := by
       rw [sub_zero, abs_neg, mul_comm, ← mul_assoc, ← neg_mul (b - δ - s.re) T]
 
-/-- The logarithmic Mellin integrand is holomorphic on the rectangle from the real axis to the
-ray of argument `η`. GAPS and Synopsis 6.3. -/
-theorem differentiableOn_mellinSector_integrand {F : ℂ → ℂ} {α β η T : ℝ} {s : ℂ}
+/-- The logarithmic Mellin integrand is holomorphic on the rectangle from the real axis to the ray
+of argument `η`. GAPS 6.3, Synopsis 6.3. -/
+private theorem differentiableOn_mellinSector_integrand {F : ℂ → ℂ} {α β η T : ℝ} {s : ℂ}
     (hαπ : α ≤ Real.pi) (hβπ : β ≤ Real.pi) (hα : 0 < α) (hβ : 0 < β)
     (hF : DifferentiableOn ℂ F {z | z ≠ 0 ∧ -α < z.arg ∧ z.arg < β})
     (hηα : -α < η) (hηβ : η < β) :
@@ -567,7 +575,7 @@ theorem differentiableOn_mellinSector_integrand {F : ℂ → ℂ} {α β η T : 
 
 /-- Cauchy on the rectangle between the real axis and the ray of argument `η`. GAPS entry 6.3.
 Synopsis 6.3. -/
-theorem integral_rect_mellinSector {F : ℂ → ℂ} {α β η T : ℝ} {s : ℂ}
+private theorem integral_rect_mellinSector {F : ℂ → ℂ} {α β η T : ℝ} {s : ℂ}
     (hα : 0 < α) (hαπ : α ≤ Real.pi) (hβ : 0 < β) (hβπ : β ≤ Real.pi)
     (hF : DifferentiableOn ℂ F {z | z ≠ 0 ∧ -α < z.arg ∧ z.arg < β})
     (hηα : -α < η) (hηβ : η < β) :
@@ -583,9 +591,10 @@ theorem integral_rect_mellinSector {F : ℂ → ℂ} {α β η T : ℝ} {s : ℂ
     (fun w => exp (-s * w) * F (exp (-w))) (-↑T) (↑T - η * I) (by simpa using hdiff)
   simpa [smul_eq_mul, sub_eq_add_neg] using H
 
-/-- Rotating the Mellin ray inside the sector does not change the integral. GAPS entry 6.3.
-Synopsis 6.3. -/
-theorem mellin_eq_integral_argRay {f : ℝ → ℂ} {F : ℂ → ℂ} {a b α β η δ : ℝ} {s : ℂ}
+/-- Rotating the Mellin ray, with a margin `δ` between `Re s` and the growth exponents.
+GAPS 6.3, Synopsis 6.3. -/
+private theorem mellin_eq_integral_argRay_of_margin {f : ℝ → ℂ} {F : ℂ → ℂ} {a b α β η δ : ℝ}
+    {s : ℂ}
     (hα : 0 < α) (hαπ : α ≤ Real.pi) (hβ : 0 < β) (hβπ : β ≤ Real.pi)
     (hF : DifferentiableOn ℂ F {z | z ≠ 0 ∧ -α < z.arg ∧ z.arg < β})
     (hfF : ∀ x : ℝ, 0 < x → f x = F x)
@@ -637,7 +646,28 @@ theorem mellin_eq_integral_argRay {f : ℝ → ℂ} {F : ℂ → ℂ} {a b α β
   refine integral_congr_ae (ae_of_all _ fun u => ?_)
   simp [Gre, smul_eq_mul, hfF _ (Real.exp_pos _), ofReal_exp, ofReal_neg]
 
-/-- Norm bound after rotating the Mellin ray. GAPS and Synopsis 6.3. -/
+/-- Rotating the Mellin ray inside the sector does not change the integral: for
+`a < Re s < b` and `-α < η < β`, `𝓜f(s) = ∫ e^{-s(u - iη)} F(e^{-(u - iη)}) du`. GAPS 6.3,
+Synopsis 6.3. -/
+theorem mellin_eq_integral_argRay {f : ℝ → ℂ} {F : ℂ → ℂ} {a b α β η : ℝ} {s : ℂ}
+    (hα : 0 < α) (hαπ : α ≤ Real.pi) (hβ : 0 < β) (hβπ : β ≤ Real.pi)
+    (hF : DifferentiableOn ℂ F {z | z ≠ 0 ∧ -α < z.arg ∧ z.arg < β})
+    (hfF : ∀ x : ℝ, 0 < x → f x = F x)
+    (h0 : ∀ α' < α, ∀ β' < β, ∀ δ > 0,
+      F =O[𝓝[≠] 0 ⊓ 𝓟 {z | -α' ≤ z.arg ∧ z.arg ≤ β'}] fun z => ‖z‖ ^ (-a - δ))
+    (hinf : ∀ α' < α, ∀ β' < β, ∀ δ > 0,
+      F =O[Bornology.cobounded ℂ ⊓ 𝓟 {z | -α' ≤ z.arg ∧ z.arg ≤ β'}]
+        fun z => ‖z‖ ^ (-b + δ))
+    (hηα : -α < η) (hηβ : η < β) (hσa : a < s.re) (hσb : s.re < b) :
+    mellin f s =
+      ∫ (u : ℝ), exp (-s * (↑u - η * I)) * F (exp (-(↑u - η * I))) := by
+  have hδa := min_le_left ((s.re - a) / 2) ((b - s.re) / 2)
+  have hδb := min_le_right ((s.re - a) / 2) ((b - s.re) / 2)
+  have hδ : 0 < min ((s.re - a) / 2) ((b - s.re) / 2) := lt_min (by linarith) (by linarith)
+  exact mellin_eq_integral_argRay_of_margin hα hαπ hβ hβπ hF hfF h0 hinf hηα hηβ hδ
+    (by linarith) (by linarith)
+
+/-- Norm bound after rotating the Mellin ray. GAPS 6.3, Synopsis 6.3. -/
 theorem norm_mellin_le_argRay {f : ℝ → ℂ} {F : ℂ → ℂ} {a b α β η : ℝ} {s : ℂ}
     (hα : 0 < α) (hαπ : α ≤ Real.pi) (hβ : 0 < β) (hβπ : β ≤ Real.pi)
     (hF : DifferentiableOn ℂ F {z | z ≠ 0 ∧ -α < z.arg ∧ z.arg < β})
@@ -661,7 +691,7 @@ theorem norm_mellin_le_argRay {f : ℝ → ℂ} {F : ℂ → ℂ} {a b α β η 
   have hσb : s.re < b - δ := by
     have hle := min_le_right (s.re - a) (b - s.re)
     dsimp [δ]; nlinarith [hle, hs.2]
-  rw [mellin_eq_integral_argRay hα hαπ hβ hβπ hF hfF h0 hinf hηα hηβ hδ hσa hσb]
+  rw [mellin_eq_integral_argRay_of_margin hα hαπ hβ hβπ hF hfF h0 hinf hηα hηβ hδ hσa hσb]
   refine (norm_integral_le_integral_norm _).trans ?_
   have hInt := integrable_exp_mul_norm_argRay hα hαπ hβ hβπ hF hηα hηβ hδ hσa hσb h0 hinf
   rw [← integral_const_mul]
@@ -670,8 +700,8 @@ theorem norm_mellin_le_argRay {f : ℝ → ℂ} {F : ℂ → ℂ} {a b α β η 
   filter_upwards with u
   rw [norm_integrand_argRay]
 
-/-- A uniform integrable majorant for `exp(-σ u) ‖F‖` on a compact abscissa interval.
-GAPS and Synopsis 6.3. -/
+/-- A uniform integrable majorant for `exp(-σ u) ‖F‖` on a compact abscissa interval. GAPS 6.3,
+Synopsis 6.3. -/
 theorem exists_integral_bound_argRay {F : ℂ → ℂ} {a b α β σ₁ σ₂ η : ℝ}
     (hα : 0 < α) (hαπ : α ≤ Real.pi) (hβ : 0 < β) (hβπ : β ≤ Real.pi)
     (hF : DifferentiableOn ℂ F {z | z ≠ 0 ∧ -α < z.arg ∧ z.arg < β})
@@ -716,12 +746,52 @@ theorem exists_integral_bound_argRay {F : ℂ → ℂ} {a b α β σ₁ σ₂ η
         mul_le_mul_of_nonneg_right (exp_neg_mul_le_add hσ'.1 hσ'.2) (norm_nonneg _)
     _ = (φ1 + φ2) u := by simp [φ1, φ2, add_mul, Pi.add_apply]
 
-/-- Sectorial decay (GAPS entry 6.3; synopsis 6.3), upper half: let `0 < α, β ≤ π`, let `F` be
-holomorphic on the sector `-α < arg z < β` and equal to `f` on `(0, ∞)`, and suppose that on
-every closed subsector and for every `δ > 0`, `F(z) = O(|z|^{-a-δ})` as `z → 0` and
-`F(z) = O(|z|^{-b+δ})` as `z → ∞`. Then for `ε > 0` and `[σ₁, σ₂] ⊆ (a, b)`,
-`𝓜f(σ + iτ) = O(e^{-(β-ε)τ})` as `τ → +∞`, uniformly in `σ ∈ [σ₁, σ₂]`. PK, Lemma 3.2 and
-the examples following it, pp. 85–86. -/
+/-- On a closed substrip, rotating the Mellin ray to angle `η` gives
+`‖𝓜f(σ + iτ)‖ ≤ M e^{-τη}` uniformly. GAPS 6.3, Synopsis 6.3. -/
+private theorem exists_norm_mellin_le_exp_argRay {f : ℝ → ℂ} {F : ℂ → ℂ}
+    {a b α β σ₁ σ₂ η : ℝ}
+    (hα : 0 < α) (hαπ : α ≤ Real.pi) (hβ : 0 < β) (hβπ : β ≤ Real.pi)
+    (hF : DifferentiableOn ℂ F {z | z ≠ 0 ∧ -α < z.arg ∧ z.arg < β})
+    (hfF : ∀ x : ℝ, 0 < x → f x = F x)
+    (h0 : ∀ α' < α, ∀ β' < β, ∀ δ > 0,
+      F =O[𝓝[≠] 0 ⊓ 𝓟 {z | -α' ≤ z.arg ∧ z.arg ≤ β'}] fun z => ‖z‖ ^ (-a - δ))
+    (hinf : ∀ α' < α, ∀ β' < β, ∀ δ > 0,
+      F =O[Bornology.cobounded ℂ ⊓ 𝓟 {z | -α' ≤ z.arg ∧ z.arg ≤ β'}] fun z => ‖z‖ ^ (-b + δ))
+    (hηα : -α < η) (hηβ : η < β) (hσ : Icc σ₁ σ₂ ⊆ Ioo a b) (hle : σ₁ ≤ σ₂) :
+    ∃ M : ℝ, 0 ≤ M ∧ ∀ σ ∈ Icc σ₁ σ₂, ∀ τ : ℝ,
+      ‖mellin f (σ + τ * I)‖ ≤ M * Real.exp (-τ * η) := by
+  obtain ⟨M, hM0, hM⟩ := exists_integral_bound_argRay hα hαπ hβ hβπ hF h0 hinf hηα hηβ hσ hle
+  refine ⟨M, hM0, fun σ hσ' τ => ?_⟩
+  have hs : ((σ : ℂ) + τ * I).re ∈ Ioo a b := by simpa using hσ hσ'
+  have hN := norm_mellin_le_argRay hα hαπ hβ hβπ hF hfF h0 hinf hηα hηβ hs
+  have hre : ((σ : ℂ) + τ * I).re = σ := by simp
+  have him : ((σ : ℂ) + τ * I).im = τ := by simp
+  calc ‖mellin f (↑σ + ↑τ * I)‖
+      ≤ Real.exp (-τ * η) * ∫ u, Real.exp (-σ * u) * ‖F (exp (-↑u + η * I))‖ := by
+        simpa [hre, him] using hN
+    _ ≤ Real.exp (-τ * η) * M := mul_le_mul_of_nonneg_left (hM σ hσ').2 (Real.exp_nonneg _)
+    _ = M * Real.exp (-τ * η) := mul_comm _ _
+
+/-- A uniform bound `M e^{-τη}` with `-τη ≤ κτ` eventually along `l` gives `O(e^{κτ})`
+uniformly on the substrip. GAPS 6.3, Synopsis 6.3. -/
+private theorem isBigO_mellin_of_norm_le_exp {f : ℝ → ℂ} {σ₁ σ₂ η κ M : ℝ} {l : Filter ℝ}
+    (hM0 : 0 ≤ M)
+    (hM : ∀ σ ∈ Icc σ₁ σ₂, ∀ τ : ℝ, ‖mellin f (σ + τ * I)‖ ≤ M * Real.exp (-τ * η))
+    (hl : ∀ᶠ τ in l, -τ * η ≤ κ * τ) :
+    (fun p : ℝ × ℝ => mellin f (p.1 + p.2 * I))
+      =O[𝓟 (Icc σ₁ σ₂) ×ˢ l] fun p => Real.exp (κ * p.2) := by
+  refine IsBigO.of_bound M ?_
+  rw [eventually_prod_iff]
+  refine ⟨fun σ => σ ∈ Icc σ₁ σ₂, eventually_principal.2 fun _ h => h, _, hl, ?_⟩
+  intro σ hσ τ hτ
+  rw [Real.norm_of_nonneg (Real.exp_nonneg _)]
+  exact (hM σ hσ τ).trans (mul_le_mul_of_nonneg_left (Real.exp_le_exp.2 hτ) hM0)
+
+/-- Sectorial decay, upper half: let `0 < α, β ≤ π`, let `F` be holomorphic on the sector
+`-α < arg z < β` and equal to `f` on `(0, ∞)`, and suppose that on every closed subsector and for
+every `δ > 0`, `F(z) = O(|z|^{-a-δ})` as `z → 0` and `F(z) = O(|z|^{-b+δ})` as `z → ∞`. Then for
+`ε > 0` and `[σ₁, σ₂] ⊆ (a, b)`, `𝓜f(σ + iτ) = O(e^{-(β-ε)τ})` as `τ → +∞`, uniformly in
+`σ ∈ [σ₁, σ₂]`. GAPS 6.3, Synopsis 6.3; PK, Lemma 3.2 and the examples following it, pp. 85–86. -/
 theorem isBigO_mellin_of_differentiableOn_sector_atTop {f : ℝ → ℂ} {F : ℂ → ℂ}
     {a b α β σ₁ σ₂ ε : ℝ} (hα : 0 < α) (hαπ : α ≤ Real.pi) (hβ : 0 < β) (hβπ : β ≤ Real.pi)
     (hF : DifferentiableOn ℂ F {z | z ≠ 0 ∧ -α < z.arg ∧ z.arg < β})
@@ -735,35 +805,18 @@ theorem isBigO_mellin_of_differentiableOn_sector_atTop {f : ℝ → ℂ} {F : �
       =O[𝓟 (Icc σ₁ σ₂) ×ˢ atTop] fun p => Real.exp (-(β - ε) * p.2) := by
   by_cases hle : σ₁ ≤ σ₂
   · obtain ⟨θ, hθε, hθ0, hθβ, _⟩ := exists_angle_Ioo_of_pos hβ hβπ hε
-    have hθα : -α < θ := (neg_lt_zero.mpr hα).trans hθ0
-    obtain ⟨M, hM0, hM⟩ := exists_integral_bound_argRay hα hαπ hβ hβπ hF h0 hinf hθα hθβ
-      hσ hle
-    refine IsBigO.of_bound M ?_
-    rw [eventually_prod_iff]
-    refine ⟨fun σ => σ ∈ Icc σ₁ σ₂, eventually_principal.2 fun _ h => h,
-      fun τ => 0 ≤ τ, eventually_ge_atTop 0, ?_⟩
-    intro σ hσ' τ hτ
-    obtain ⟨_, hleI⟩ := hM σ hσ'
-    have hs : ((σ : ℂ) + τ * I).re ∈ Ioo a b := by simpa using hσ hσ'
-    have hN := norm_mellin_le_argRay hα hαπ hβ hβπ hF hfF h0 hinf hθα hθβ hs
-    have hre : ((σ : ℂ) + τ * I).re = σ := by simp
-    have him : ((σ : ℂ) + τ * I).im = τ := by simp
-    have hfac : Real.exp (-τ * θ) ≤ Real.exp (-(β - ε) * τ) := by
-      rw [Real.exp_le_exp]; nlinarith
-    rw [Real.norm_of_nonneg (Real.exp_nonneg _)]
-    calc ‖mellin f (↑σ + ↑τ * I)‖
-        ≤ Real.exp (-τ * θ) * ∫ u, Real.exp (-σ * u) * ‖F (exp (-↑u + θ * I))‖ := by
-          simpa [hre, him] using hN
-      _ ≤ Real.exp (-τ * θ) * M := mul_le_mul_of_nonneg_left hleI (Real.exp_nonneg _)
-      _ ≤ M * Real.exp (-(β - ε) * τ) := by
-          rw [mul_comm]; exact mul_le_mul_of_nonneg_left hfac hM0
+    obtain ⟨M, hM0, hM⟩ := exists_norm_mellin_le_exp_argRay hα hαπ hβ hβπ hF hfF h0 hinf
+      ((neg_lt_zero.mpr hα).trans hθ0) hθβ hσ hle
+    refine isBigO_mellin_of_norm_le_exp hM0 hM ?_
+    filter_upwards [eventually_ge_atTop 0] with τ hτ
+    nlinarith
   · rw [Icc_eq_empty hle, principal_empty, bot_prod]
     exact isBigO_bot (fun p : ℝ × ℝ => mellin f (p.1 + p.2 * I))
       (fun p => Real.exp (-(β - ε) * p.2))
 
-/-- Sectorial decay (GAPS entry 6.3; synopsis 6.3), lower half: under the hypotheses of
+/-- Sectorial decay, lower half: under the hypotheses of
 `isBigO_mellin_of_differentiableOn_sector_atTop`, `𝓜f(σ + iτ) = O(e^{(α-ε)τ})` as `τ → -∞`,
-uniformly in `σ ∈ [σ₁, σ₂]`. PK, Lemma 3.2, pp. 85–86. -/
+uniformly in `σ ∈ [σ₁, σ₂]`. GAPS 6.3, Synopsis 6.3; PK, Lemma 3.2, pp. 85–86. -/
 theorem isBigO_mellin_of_differentiableOn_sector_atBot {f : ℝ → ℂ} {F : ℂ → ℂ}
     {a b α β σ₁ σ₂ ε : ℝ} (hα : 0 < α) (hαπ : α ≤ Real.pi) (hβ : 0 < β) (hβπ : β ≤ Real.pi)
     (hF : DifferentiableOn ℂ F {z | z ≠ 0 ∧ -α < z.arg ∧ z.arg < β})
@@ -777,33 +830,11 @@ theorem isBigO_mellin_of_differentiableOn_sector_atBot {f : ℝ → ℂ} {F : �
       =O[𝓟 (Icc σ₁ σ₂) ×ˢ atBot] fun p => Real.exp ((α - ε) * p.2) := by
   by_cases hle : σ₁ ≤ σ₂
   · obtain ⟨θ, hθε, hθ0, hθα, _⟩ := exists_angle_Ioo_of_pos hα hαπ hε
-    set η : ℝ := -θ
-    have hηα : -α < η := by dsimp [η]; linarith
-    have hηβ : η < β := by dsimp [η]; linarith
-    obtain ⟨M, hM0, hM⟩ := exists_integral_bound_argRay hα hαπ hβ hβπ hF h0 hinf hηα hηβ
-      hσ hle
-    refine IsBigO.of_bound M ?_
-    rw [eventually_prod_iff]
-    refine ⟨fun σ => σ ∈ Icc σ₁ σ₂, eventually_principal.2 fun _ h => h,
-      fun τ => τ ≤ 0, eventually_le_atBot 0, ?_⟩
-    intro σ hσ' τ hτ
-    obtain ⟨_, hleI⟩ := hM σ hσ'
-    have hs : ((σ : ℂ) + τ * I).re ∈ Ioo a b := by simpa using hσ hσ'
-    have hN := norm_mellin_le_argRay hα hαπ hβ hβπ hF hfF h0 hinf hηα hηβ hs
-    have hre : ((σ : ℂ) + τ * I).re = σ := by simp
-    have him : ((σ : ℂ) + τ * I).im = τ := by simp
-    have hcoe : -τ * η = τ * θ := by dsimp [η]; ring
-    have hfac : Real.exp (τ * θ) ≤ Real.exp ((α - ε) * τ) := by
-      rw [Real.exp_le_exp]; nlinarith
-    rw [Real.norm_of_nonneg (Real.exp_nonneg _)]
-    calc ‖mellin f (↑σ + ↑τ * I)‖
-        ≤ Real.exp (-τ * η) * ∫ u, Real.exp (-σ * u) * ‖F (exp (-↑u + η * I))‖ := by
-          simpa [hre, him] using hN
-      _ = Real.exp (τ * θ) * ∫ u, Real.exp (-σ * u) * ‖F (exp (-↑u + η * I))‖ := by
-          rw [hcoe]
-      _ ≤ Real.exp (τ * θ) * M := mul_le_mul_of_nonneg_left hleI (Real.exp_nonneg _)
-      _ ≤ M * Real.exp ((α - ε) * τ) := by
-          rw [mul_comm]; exact mul_le_mul_of_nonneg_left hfac hM0
+    obtain ⟨M, hM0, hM⟩ := exists_norm_mellin_le_exp_argRay (η := -θ) hα hαπ hβ hβπ hF hfF h0
+      hinf (by linarith) (by linarith) hσ hle
+    refine isBigO_mellin_of_norm_le_exp hM0 hM ?_
+    filter_upwards [eventually_le_atBot 0] with τ hτ
+    nlinarith
   · rw [Icc_eq_empty hle, principal_empty, bot_prod]
     exact isBigO_bot (fun p : ℝ × ℝ => mellin f (p.1 + p.2 * I))
       (fun p => Real.exp ((α - ε) * p.2))

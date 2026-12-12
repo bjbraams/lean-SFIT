@@ -16,17 +16,18 @@ public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 import Mathlib.Analysis.SpecialFunctions.Gamma.Beta
 
 /-!
-# The normalized Bessel function, the Weinstein measure, kernel, transform and operator
+# The Weinstein measure, kernel, transform, operator, translation and convolution
 
 Throughout `E` is a finite-dimensional real inner product space (the variables `x'`, with
-`d - 1 = finrank ℝ E`), and points of `ℝ^d_+` are `x : E × ℝ` with `0 < x.2`.
+`d - 1 = finrank ℝ E`), and points of `ℝ^d_+` are `x : E × ℝ` with `0 < x.2`. The theory is
+meant for real `α > -1/2`; the definitions are total in `α`, with the junk values stated below.
+The normalized Bessel function `𝒥_α (z) = Γ(α+1) ₀F̃₁(; α+1; -z²/4)` is
+`SFIT.Hankel.besselJNormalized`, whose API (evenness, entireness, derivatives, the Bessel
+equation) lives in `SFIT.Hankel.Basic.Convolution`.
 
-* `SFIT.Weinstein.normalizedBesselJ α z = Γ(α+1) ₀F̃₁(; α+1; -z²/4)` (`𝒥_α`), entire in `z`.
-  At negative integral orders the Gamma factor vanishes. The principal branch gives
-  `normalizedBesselJ_eq_besselJ`, `𝒥_α (z) = Γ(α+1) (z/2)^{-α} J_α (z)` for
-  `z ≠ 0`.
 * `SFIT.Weinstein.weinsteinMeasure α = A_α · (volume on E) ⊗ (t^{2α+1} dt on (0, ∞))` with
-  `A_α = (2π)^{-(d-1)/2} / (2^α Γ(α+1))` (`μ_α`).
+  `A_α = (2π)^{-(d-1)/2} / (2^α Γ(α+1))` (`μ_α`). When `Γ(α+1) ≤ 0` the constant is
+  truncated to `0` by `ENNReal.ofReal`, so `μ_α = 0`; this happens only for `α ≤ -1`.
 * `SFIT.Weinstein.weinsteinKernel α x ξ = e^{-i ⟪x', ξ'⟫} 𝒥_α (x_d ξ_d)` (`Λ_α`), real `ξ'`,
   complex `ξ_d`.
 * `SFIT.Weinstein.weinsteinTransform α φ ξ = ∫ Λ_α (x, ξ) φ (x) dμ_α (x)` (`𝓕_α`), a Bochner
@@ -36,7 +37,8 @@ Throughout `E` is a finite-dimensional real inner product space (the variables `
 * `SFIT.Weinstein.weinsteinOperator α φ x = Δ_{x'} φ + ∂²_{x_d} φ + (2α+1)/x_d ∂_{x_d} φ`
   (`Δ_α`); at `x_d = 0` the value `1/0 = 0` gives a junk value on a null set.
 * `SFIT.Weinstein.weinsteinTranslation α x φ y` (`τ_x φ (y)`) and
-  `SFIT.Weinstein.weinsteinConvolution α φ ψ` (`φ *_α ψ`).
+  `SFIT.Weinstein.weinsteinConvolution α φ ψ` (`φ *_α ψ`). At `α = -1/2` the normalizing
+  constant `Γ(α+1)/(√π Γ(α+1/2))` is `0` because `Γ(0) = 0` in Mathlib, so `τ_x φ = 0`.
 
 Synopsis 16.1–16.5, 16.10 and 16.11; GAPS section 16, "Definitions needed". Upadhyay–Sartaj,
 Definition 4.1, p. 29, (4.2)–(4.16), pp. 30–33, Definition 4.2, p. 34, and Definition 4.5,
@@ -50,50 +52,7 @@ open scoped RealInnerProductSpace SchwartzMap Laplacian
 
 namespace SFIT.Weinstein
 
-/-- The normalized Bessel function `𝒥_α (z) = Γ(α+1) ₀F̃₁(; α+1; -z²/4)
-= Γ(α+1) ∑ (-1)^k (z/2)^{2k} / (k! Γ(α+k+1))`, entire in `z`. Synopsis 16.3; Upadhyay–Sartaj,
-(4.15)–(4.16), p. 33. GAPS 16.3. -/
-abbrev normalizedBesselJ := SFIT.Hankel.besselJNormalized
-
-/-- The Hankel argument `-(z/2)²` equals `-z²/4`. GAPS 16.3, Synopsis 16.3. -/
-theorem normalizedBesselJ_def (α z : ℂ) :
-    normalizedBesselJ α z = Gamma (α + 1) * regularizedHGFun 0 {α + 1} (-(z ^ 2 / 4)) := by
-  rw [normalizedBesselJ, Hankel.besselJNormalized_def, show -(z / 2) ^ 2 = -(z ^ 2 / 4) by ring]
-
-/-- `𝒥_α` is even. Synopsis 16.3. GAPS 16.3. -/
-@[simp]
-theorem normalizedBesselJ_neg (α z : ℂ) : normalizedBesselJ α (-z) = normalizedBesselJ α z := by
-  simp [normalizedBesselJ_def]
-
-/-- `𝒥_α (0) = 1` when `Γ(α+1) ≠ 0`, in particular for `re α > -1`. Synopsis 16.3. GAPS 16.3. -/
-theorem normalizedBesselJ_zero_right {α : ℂ} (hα : Gamma (α + 1) ≠ 0) :
-    normalizedBesselJ α 0 = 1 := by
-  exact Hankel.besselJNormalized_zero hα
-
-/-- `𝒥_α (0) = 1` for `re α > -1`. GAPS and Synopsis 16.3. -/
-theorem normalizedBesselJ_zero_right_of_re {α : ℂ} (hα : -1 < α.re) :
-    normalizedBesselJ α 0 = 1 :=
-  normalizedBesselJ_zero_right (Gamma_ne_zero_of_re_pos (by simp; linarith))
-
-/-- `𝒥_α` is entire. Synopsis 16.3. GAPS 16.3. -/
-theorem differentiable_normalizedBesselJ (α : ℂ) : Differentiable ℂ (normalizedBesselJ α) := by
-  intro z
-  have h := (analyticAt_regularizedHGFun_zero (b := {α + 1}) (-(z ^ 2 / 4))).differentiableAt
-  rw [funext (normalizedBesselJ_def α)]
-  exact (h.comp z (by fun_prop)).const_mul _
-
-/-- Bridge to Mathlib's Bessel function: for `z ≠ 0`, `𝒥_α (z) = Γ(α+1) (z/2)^{-α} J_α (z)` with
-the principal branch. Synopsis 16.3. GAPS 16.3. -/
-theorem normalizedBesselJ_eq_besselJ (α : ℂ) {z : ℂ} (hz : z ≠ 0) :
-    normalizedBesselJ α z = Gamma (α + 1) * (z / 2) ^ (-α) * besselJ α z := by
-  have h2 : z / 2 ≠ 0 := div_ne_zero hz two_ne_zero
-  have hne : (z / 2) ^ α ≠ 0 := by
-    rw [Ne, cpow_eq_zero_iff]
-    tauto
-  rw [normalizedBesselJ_def, besselJ_def, mul_assoc, ← mul_assoc ((z / 2) ^ (-α)),
-    cpow_neg, inv_mul_cancel₀ hne, one_mul]
-  congr 2
-  ring
+open SFIT.Hankel
 
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
   [MeasurableSpace E] [BorelSpace E]
@@ -101,6 +60,8 @@ variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDim
 variable (E) in
 /-- The Weinstein measure `dμ_α (x) = A_α x_d^{2α+1} dx` on `E × (0, ∞)`, with
 `A_α = (2π)^{-(d-1)/2} / (2^α Γ(α+1))` and `d - 1 = finrank ℝ E`; it vanishes on `x_d ≤ 0`.
+Junk value: for `Γ(α+1) ≤ 0` (possible only when `α ≤ -1`) the constant is truncated to `0`
+and `μ_α = 0`. The intended range is `α > -1/2`.
 Synopsis 16.1; Upadhyay–Sartaj, (4.2), p. 30. GAPS 16.1. -/
 @[expose]
 def weinsteinMeasure (α : ℝ) : Measure (E × ℝ) :=
@@ -121,19 +82,19 @@ omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
 complex `ξ_d`. Synopsis 16.4; Upadhyay–Sartaj, (4.14), p. 33. GAPS 16.4. -/
 @[expose]
 def weinsteinKernel (α : ℝ) (x : E × ℝ) (ξ : E × ℂ) : ℂ :=
-  exp (-(I * ⟪x.1, ξ.1⟫)) * normalizedBesselJ α (x.2 * ξ.2)
+  exp (-(I * ⟪x.1, ξ.1⟫)) * besselJNormalized α (x.2 * ξ.2)
 
 omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
 /-- The defining formula of `weinsteinKernel`. GAPS and Synopsis 16.4. -/
 theorem weinsteinKernel_def (α : ℝ) (x : E × ℝ) (ξ : E × ℂ) :
-    weinsteinKernel α x ξ = exp (-(I * ⟪x.1, ξ.1⟫)) * normalizedBesselJ α (x.2 * ξ.2) := rfl
+    weinsteinKernel α x ξ = exp (-(I * ⟪x.1, ξ.1⟫)) * besselJNormalized α (x.2 * ξ.2) := rfl
 
 omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
 /-- `Λ_α (0, ξ) = 1` for `α > -1`. Synopsis 16.4. GAPS 16.4. -/
 @[simp]
 theorem weinsteinKernel_zero_left {α : ℝ} (hα : -1 < α) (ξ : E × ℂ) :
     weinsteinKernel α 0 ξ = 1 := by
-  simp [weinsteinKernel_def, normalizedBesselJ_zero_right_of_re (α := α) (by simpa using hα)]
+  simp [weinsteinKernel_def, besselJNormalized_zero_of_re (α := α) (by simpa using hα)]
 
 /-- The Weinstein transform `𝓕_α φ (ξ) = ∫ Λ_α (x, ξ) φ (x) dμ_α (x)` for `ξ ∈ E × ℝ`, a Bochner
 integral (junk value `0` off integrability). Synopsis 16.5; Upadhyay–Sartaj, Definition 4.2,
@@ -189,7 +150,10 @@ theorem weinsteinOperator_def (α : ℝ) (φ : E × ℝ → ℂ) (x : E × ℝ) 
 omit [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
 /-- The Weinstein translation
 `τ_x φ (y) = Γ(α+1) / (√π Γ(α+1/2)) ∫_0^π φ (x' + y', √(x_d² + y_d² + 2 x_d y_d cos ϑ))
-sin^{2α} ϑ dϑ`. Synopsis 16.10; Upadhyay–Sartaj, Definition 4.5, p. 39. GAPS 16.10. -/
+sin^{2α} ϑ dϑ`, a total definition: the inner integral is an interval Bochner integral (junk
+value `0` off integrability), and at `α = -1/2` the constant is `0` since `Γ(0) = 0` in Mathlib.
+The intended range is `α > -1/2`. Synopsis 16.10; Upadhyay–Sartaj, Definition 4.5, p. 39.
+GAPS 16.10. -/
 @[expose]
 def weinsteinTranslation (α : ℝ) (x : E × ℝ) (φ : E × ℝ → ℂ) (y : E × ℝ) : ℂ :=
   ((Real.Gamma (α + 1) / (Real.sqrt Real.pi * Real.Gamma (α + 1 / 2)) : ℝ) : ℂ) *
@@ -206,7 +170,8 @@ theorem weinsteinTranslation_def (α : ℝ) (x : E × ℝ) (φ : E × ℝ → �
           φ (x.1 + y.1, Real.sqrt (x.2 ^ 2 + y.2 ^ 2 + 2 * x.2 * y.2 * Real.cos θ)) *
             ((Real.sin θ ^ (2 * α) : ℝ) : ℂ) := rfl
 
-/-- The Weinstein convolution `φ *_α ψ (x) = ∫ τ_x φ (-y', y_d) ψ (y) dμ_α (y)`. Synopsis 16.11;
+/-- The Weinstein convolution `φ *_α ψ (x) = ∫ τ_x φ (-y', y_d) ψ (y) dμ_α (y)`, a Bochner
+integral with junk value `0` off integrability. Synopsis 16.11;
 Upadhyay–Sartaj, (4.33), p. 39. GAPS 16.10. -/
 @[expose]
 def weinsteinConvolution (α : ℝ) (φ ψ : E × ℝ → ℂ) (x : E × ℝ) : ℂ :=

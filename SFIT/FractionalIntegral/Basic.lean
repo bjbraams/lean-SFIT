@@ -6,17 +6,19 @@ Authors: Bastiaan J Braams
 module -- shake: keep-all
 
 public import SFIT.FractionalIntegral.Basic.RiemannLiouville
-public import SFIT.FractionalIntegral.Basic.Semigroup
-public import SFIT.FractionalIntegral.Basic.Injectivity
-public import SFIT.FractionalIntegral.Basic.HalfLine
+public import SFIT.FractionalIntegral.Basic.ErdelyiKober
+public import SFIT.FractionalIntegral.Basic.AbelTransform
 
 /-!
-# Abel integral equations and fractional integrals (GAPS and Synopsis section 13)
+# Abel integral equations and fractional integrals: foundational layer
 
-Definitions and their basic API for this area: the Riemann–Liouville, Weyl and Erdélyi–Kober
-operators, the Riemann–Liouville derivative and the Abel transform
-(`SFIT.FractionalIntegral.Basic.RiemannLiouville`, `SFIT.FractionalIntegral.Basic.HalfLine`);
-the power rule, the `L¹` bound and the semigroup law (`SFIT.FractionalIntegral.Basic.Semigroup`);
-linearity, injectivity and the complex fundamental theorem of calculus for absolutely continuous
-functions (`SFIT.FractionalIntegral.Basic.Injectivity`).
+Definitions and their basic API for GAPS and Synopsis section 13:
+
+* `SFIT.FractionalIntegral.Basic.RiemannLiouville`: the Riemann–Liouville integrals `I^α_{a+}`
+  and `I^α_{b-}`, the Weyl integral `I^α_-`, the Riemann–Liouville derivative `D^α_{a+}`, the
+  kernel `riemannLiouvilleKernel`, reflection, linearity in scalars, almost-everywhere
+  congruence, and the bridges to lean-DLMF.
+* `SFIT.FractionalIntegral.Basic.ErdelyiKober`: the Erdélyi–Kober operators `I^α_η`, `K^α_η` and
+  the quadratic operators `I^α_{±,2}`.
+* `SFIT.FractionalIntegral.Basic.AbelTransform`: the Abel transform `𝒜`.
 -/

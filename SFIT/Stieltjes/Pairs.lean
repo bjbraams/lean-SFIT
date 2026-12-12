@@ -12,6 +12,7 @@ public import Mathlib.Analysis.SpecialFunctions.Sqrt
 public import TauCeti.Analysis.SpecialFunctions.IncompleteGamma.Upper
 import DLMF.AlgebraicAnalytic.Transforms.StieltjesPower
 import Mathlib.Analysis.Analytic.IsolatedZeros
+import Mathlib.Analysis.Complex.Convex
 import Mathlib.Analysis.Complex.RealDeriv
 import Mathlib.Analysis.Convex.PathConnected
 import Mathlib.Analysis.SpecialFunctions.Complex.LogDeriv
@@ -65,38 +66,10 @@ theorem hasStieltjesTransform_cpow_sub_one {β : ℂ} (h0 : 0 < β.re) (h1 : β.
     (DLMF.AlgebraicAnalytic.integrableOn_cpow_sub_one_div_one_add h0 h1) hz
   have he : (fun t : ℝ => (z + t) ^ (-1 : ℂ) • (t : ℂ) ^ (β - 1)) =
       fun t : ℝ => (t : ℂ) ^ (β - 1) / (z + t) :=
-    funext fun t => cpow_neg_one_smul (fun t : ℝ => (t : ℂ) ^ (β - 1)) z t
+    funext fun t => add_cpow_neg_one_smul (fun t : ℝ => (t : ℂ) ^ (β - 1)) z t
   have h := hasStieltjesTransform_integral (he ▸ hi)
   rw [he] at h
   rwa [DLMF.AlgebraicAnalytic.integral_cpow_sub_one_div_add h0 h1 hz] at h
-
-/-- GAPS entry 9.10. The slit plane is star-convex about `1` (Synopsis 9.10). -/
-theorem starConvex_one_slitPlane : StarConvex ℝ (1 : ℂ) slitPlane := by
-  intro z hz a b ha hb hab
-  rw [mem_slitPlane_iff] at hz ⊢
-  have hre : (a • (1 : ℂ) + b • z).re = a + b * z.re := by
-    simp only [add_re, smul_re, one_re, smul_eq_mul, mul_one]
-  have him : (a • (1 : ℂ) + b • z).im = b * z.im := by
-    simp only [add_im, smul_im, one_im, smul_eq_mul, mul_zero, zero_add]
-  rcases hz with hpos | him0
-  · refine Or.inl ?_
-    rw [hre]
-    rcases eq_or_lt_of_le ha with rfl | ha0
-    · have hb1 : b = 1 := by linarith
-      rw [hb1, one_mul, zero_add]
-      exact hpos
-    · exact lt_add_of_pos_of_le ha0 (mul_nonneg hb hpos.le)
-  · rcases eq_or_lt_of_le hb with rfl | hb0
-    · refine Or.inl ?_
-      rw [hre, zero_mul, add_zero]
-      linarith
-    · refine Or.inr ?_
-      rw [him]
-      exact mul_ne_zero hb0.ne' him0
-
-/-- GAPS entry 9.10. The slit plane is connected (Synopsis 9.10). -/
-theorem isPreconnected_slitPlane : IsPreconnected slitPlane :=
-  (starConvex_one_slitPlane.isPathConnected one_mem_slitPlane).isConnected.isPreconnected
 
 /-- GAPS entry 9.10. For real `x > 0`, the generalized Stieltjes integral of `t^{β-1}` is the
 Beta value `Γ(β) Γ(ρ-β)/Γ(ρ) x^{β-ρ}` (Synopsis 9.10). -/
@@ -186,7 +159,9 @@ theorem hasStieltjesTransform_cpow {β : ℂ} {ρ : ℝ} (h0 : 0 < β.re) (h1 : 
     intro w _
     rw [Pi.smul_apply, smul_eq_mul]
   have heq : EqOn F G slitPlane :=
-    hF.eqOn_of_preconnected_of_frequently_eq hG isPreconnected_slitPlane one_mem_slitPlane
+    hF.eqOn_of_preconnected_of_frequently_eq hG
+      (starConvex_one_slitPlane.isPathConnected one_mem_slitPlane).isConnected.isPreconnected
+      one_mem_slitPlane
       (frequently_eq_stieltjes_cpow h0 h1)
   have hint_s : IntegrableOn
       (fun t : ℝ => (z + t) ^ (-(ρ : ℂ)) • ((t : ℂ) ^ (β - 1))) (Ioi 0) := by
@@ -421,7 +396,7 @@ theorem hasStieltjesTransform_exp_neg {a : ℝ} (ha : 0 < a) {z : ℂ} (hz : z �
   have heq : (fun t : ℝ => (z + t) ^ (-1 : ℂ) • cexp (-(a * t : ℂ))) =
       fun t : ℝ => cexp (-(a * t : ℂ)) / (z + t) := by
     ext t
-    exact cpow_neg_one_smul (fun s : ℝ => cexp (-(a * s : ℂ))) z t
+    exact add_cpow_neg_one_smul (fun s : ℝ => cexp (-(a * s : ℂ))) z t
   have hst := hasStieltjesTransform_integral (heq ▸ integrableOn_exp_neg_div_add ha hz)
   rwa [heq, integral_exp_neg_div_add_Ioi ha hz] at hst
 
@@ -660,7 +635,7 @@ theorem hasStieltjesTransform_inv_sq_add_sq {a : ℝ} (ha : 0 < a) {z : ℂ} (hz
   have heq : (fun t : ℝ => (z + t) ^ (-1 : ℂ) • ((t ^ 2 + a ^ 2 : ℝ) : ℂ)⁻¹) =
       fun t : ℝ => ((t ^ 2 + a ^ 2 : ℝ) : ℂ)⁻¹ / (z + t) := by
     ext t
-    exact cpow_neg_one_smul (fun s : ℝ => ((s ^ 2 + a ^ 2 : ℝ) : ℂ)⁻¹) z t
+    exact add_cpow_neg_one_smul (fun s : ℝ => ((s ^ 2 + a ^ 2 : ℝ) : ℂ)⁻¹) z t
   have hint : IntegrableOn (fun t : ℝ => ((t ^ 2 + a ^ 2 : ℝ) : ℂ)⁻¹ / (z + t)) (Ioi 0) := by
     refine Integrable.congr (Integrable.const_mul (hint1.sub hint2) (2 * I * (a : ℂ))⁻¹) ?_
     filter_upwards [ae_restrict_mem measurableSet_Ioi] with t ht

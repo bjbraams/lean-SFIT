@@ -5,7 +5,7 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import SFIT.FractionalIntegral.Basic
+public import SFIT.FractionalIntegral.Semigroup
 public import Mathlib.MeasureTheory.Function.LpSeminorm.Basic
 
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.LebesgueDifferentiationThm
@@ -53,8 +53,9 @@ theorem eLpNorm_riemannLiouvilleIntegral_le {α : ℂ} (hα : 0 < α.re) {a b : 
     eLpNorm (riemannLiouvilleIntegral α a f) p (volume.restrict (Ioo a b)) ≤
       ENNReal.ofReal ((b - a) ^ α.re / (α.re * ‖Complex.Gamma α‖)) *
         eLpNorm f p (volume.restrict (Ioo a b)) := by
-  -- BLOCKED: the crude Schur bound needs an `eLpNorm` inequality for kernel operators
-  -- that is not in Mathlib; the `p = 1` case is `integral_norm_riemannLiouvilleIntegral_le`.
+  -- TODO: the case `p < ∞` should follow from Minkowski's integral inequality
+  -- `TauCeti.lintegral_Lp_lintegral_le` (TauCeti/MeasureTheory/Integral/MinkowskiIntegral.lean);
+  -- the case `p = 1` is `integral_norm_riemannLiouvilleIntegral_le`.
   sorry
 
 /-- The `Lᵖ(a, b)` bound for the right-sided integral, for `1 ≤ p ≤ ∞` and `0 < re α`:
@@ -65,7 +66,7 @@ theorem eLpNorm_riemannLiouvilleIntegralRight_le {α : ℂ} (hα : 0 < α.re) {a
     eLpNorm (riemannLiouvilleIntegralRight α b f) p (volume.restrict (Ioo a b)) ≤
       ENNReal.ofReal ((b - a) ^ α.re / (α.re * ‖Complex.Gamma α‖)) *
         eLpNorm f p (volume.restrict (Ioo a b)) := by
-  -- BLOCKED: same missing `eLpNorm` kernel bound as the left-sided estimate.
+  -- TODO: as for the left-sided estimate, via `TauCeti.lintegral_Lp_lintegral_le`.
   sorry
 
 omit [CompleteSpace E] in
@@ -97,8 +98,7 @@ theorem riemannLiouvilleIntegralRight_riemannLiouvilleIntegralRight_ae {α β : 
     (hα : 0 < α.re) (hβ : 0 < β.re) {a b : ℝ} {f : ℝ → E} (hf : IntegrableOn f (Ioo a b)) :
     riemannLiouvilleIntegralRight α b (riemannLiouvilleIntegralRight β b f)
       =ᵐ[volume.restrict (Ioo a b)] riemannLiouvilleIntegralRight (α + β) b f := by
-  set c := a + b
-  have hc : c = a + b := rfl
+  set c := a + b with hc
   set φ : ℝ → ℝ := fun y ↦ c - y
   set Af : ℝ → E := f ∘ φ
   have hAf : IntegrableOn Af (Ioo a b) := by
@@ -172,7 +172,8 @@ theorem hasDerivAt_riemannLiouvilleIntegral_natCast_add_one {k : ℕ} (hk : 1 �
       (riemannLiouvilleIntegral k a f y) y := by
   have hc := continuousOn_riemannLiouvilleIntegral_natCast hk hf
   have hI : IntegrableOn (riemannLiouvilleIntegral k a f) (Ioo a b) :=
-    integrableOn_riemannLiouvilleIntegral (by simp; omega) hf
+    integrableOn_riemannLiouvilleIntegral
+    (by rw [Complex.natCast_re]; exact Nat.cast_pos.mpr (by omega)) hf
   have hd := intervalIntegral.integral_hasDerivAt_right (a := a)
     ((intervalIntegrable_iff_integrableOn_Ioo_of_le hy.1.le).2
       (hI.mono_set (Ioo_subset_Ioo_right hy.2.le)))
@@ -212,7 +213,8 @@ theorem riemannLiouvilleDeriv_riemannLiouvilleIntegral {α : ℂ} (hα : 0 < α.
   · simp [Ioo_eq_empty (not_lt.mpr hba), Filter.EventuallyEq]
   set m := ⌊α.re⌋₊
   have hm : α.re < m + 1 := Nat.lt_floor_add_one α.re
-  have hβ : 0 < (((m + 1 : ℕ) : ℂ) - α).re := by simp; linarith
+  have hβ : 0 < (((m + 1 : ℕ) : ℂ) - α).re := by
+    rw [Complex.sub_re, Complex.natCast_re]; push_cast; linarith
   have hEq : EqOn (riemannLiouvilleIntegral (((m + 1 : ℕ) : ℂ) - α) a
       (riemannLiouvilleIntegral α a f)) (riemannLiouvilleIntegral ((m + 1 : ℕ) : ℂ) a f)
       (Ioo a b) := by
@@ -308,56 +310,43 @@ private theorem descPochhammer_eval_eq_zero_of_gamma_eq_zero {α β : ℂ} (hβ 
   rw [hμ]
   exact descPochhammer_eval_natCast_of_lt (by omega)
 
-/-- The power rule for the Riemann–Liouville derivative: for `0 < re α`, `-1 < re β` and
-`a < x`, `D^α_{a+} [(y - a) ^ β] (x) = Γ(β + 1) / Γ(β + 1 - α) · (x - a) ^ (β - α)`. When
-`α = β + k + 1` with `k ∈ ℕ` the right side is `0`, which Lean's `Γ(-k)⁻¹ = 0` reproduces.
-Synopsis 13.2; GAPS entry 13.2(iii); Rubin, Example 2.3, p. 37. -/
-theorem riemannLiouvilleDeriv_sub_cpow {α β : ℂ} (hα : 0 < α.re) (hβ : -1 < β.re) {a x : ℝ}
+/-- The power rule for the Riemann–Liouville derivative: for `-1 < re β` and `a < x`,
+`D^α_{a+} [(y - a) ^ β] (x) = Γ(β + 1) / Γ(β + 1 - α) · (x - a) ^ (β - α)`. The definition is
+meant for `0 < re α`, but the identity holds for every `α` (for `re α ≤ 0` the operator is
+`d/dx I^{1-α}_{a+}`). When `α = β + k + 1` with `k ∈ ℕ` the right side is `0`, which Lean's
+`Γ(-k)⁻¹ = 0` reproduces. GAPS 13.2(iii), Synopsis 13.2; Rubin, Example 2.3, p. 37. -/
+theorem riemannLiouvilleDeriv_sub_cpow {α β : ℂ} (hβ : -1 < β.re) {a x : ℝ}
     (hx : a < x) :
     riemannLiouvilleDeriv α a (fun y ↦ ((y - a : ℝ) : ℂ) ^ β) x =
       Complex.Gamma (β + 1) / Complex.Gamma (β + 1 - α) * ((x - a : ℝ) : ℂ) ^ (β - α) := by
   set m : ℕ := ⌊α.re⌋₊
-  set γ : ℂ := ((m + 1 : ℕ) : ℂ) - α
+  set γ : ℂ := ((m + 1 : ℕ) : ℂ) - α with hγ
   have hγre : 0 < γ.re := by
-    have hlt : α.re < (m : ℝ) + 1 := by
-      simpa [Nat.cast_add, Nat.cast_one] using Nat.lt_floor_add_one α.re
-    have hpos : 0 < α.re := hα
-    rw [show γ = ((m + 1 : ℕ) : ℂ) - α by rfl, Complex.sub_re, Nat.cast_add_one,
-      Complex.add_re, Complex.natCast_re, Complex.one_re]
-    linarith [hlt, hpos]
-  set c : ℂ := Complex.Gamma (β + 1) / Complex.Gamma (γ + β + 1)
-  set μ : ℂ := γ + β
+    have hlt : α.re < (m : ℝ) + 1 := Nat.lt_floor_add_one α.re
+    rw [hγ, Complex.sub_re, Nat.cast_add_one, Complex.add_re, Complex.natCast_re,
+      Complex.one_re]
+    linarith
   have hEq : EqOn (riemannLiouvilleIntegral γ a (fun y ↦ ((y - a : ℝ) : ℂ) ^ β))
-      (fun y ↦ c * ((y - a : ℝ) : ℂ) ^ μ) (Ioi a) := by
+      (fun y ↦ Complex.Gamma (β + 1) / Complex.Gamma (γ + β + 1) * ((y - a : ℝ) : ℂ) ^ (γ + β))
+      (Ioi a) := by
     intro y hy
-    have hβ1 : 0 < (β + 1).re := by rw [Complex.add_re, Complex.one_re]; linarith
-    have h := riemannLiouvilleIntegral_sub_cpow (α := γ) (β := β + 1) hγre hβ1 hy
-    rw [show (β + 1) - 1 = β by ring, show γ + (β + 1) = γ + β + 1 by ring,
-      show γ + β + 1 - 1 = γ + β by ring] at h
-    rw [show c = Complex.Gamma (β + 1) / Complex.Gamma (γ + β + 1) by rfl,
-      show μ = γ + β by rfl]
-    exact h
-  rw [riemannLiouvilleDeriv_def,
-    (hEq.iteratedDeriv_of_isOpen isOpen_Ioi (m + 1)) hx,
-    show (fun y : ℝ ↦ c * ((y - a : ℝ) : ℂ) ^ μ) =
-      (c * (fun y : ℝ ↦ ((y - a : ℝ) : ℂ) ^ μ) ·) by rfl,
-    iteratedDeriv_const_mul_field, iteratedDeriv_sub_cpow (m + 1) hx]
-  have hpow : μ - ↑(m + 1) = β - α := by
-    rw [show μ = γ + β by rfl, show γ = ((m + 1 : ℕ) : ℂ) - α by rfl]; ring
-  have hμ1 : μ + 1 = γ + β + 1 := by rw [show μ = γ + β by rfl]
-  have hden : μ - ↑(m + 1) + 1 = β + 1 - α := by
-    rw [show μ = γ + β by rfl, show γ = ((m + 1 : ℕ) : ℂ) - α by rfl]; ring
+    have h := riemannLiouvilleIntegral_sub_cpow (α := γ) (β := β + 1) hγre
+      (by rw [Complex.add_re, Complex.one_re]; linarith) hy
+    simpa only [add_sub_cancel_right, ← add_assoc] using h
+  rw [riemannLiouvilleDeriv_def, (hEq.iteratedDeriv_of_isOpen isOpen_Ioi (m + 1)) hx,
+    iteratedDeriv_const_mul_field _ (fun y : ℝ ↦ ((y - a : ℝ) : ℂ) ^ (γ + β)),
+    iteratedDeriv_sub_cpow (m + 1) hx]
+  have hpow : γ + β - ↑(m + 1) = β - α := by rw [hγ]; ring
+  have hden : γ + β - ↑(m + 1) + 1 = β + 1 - α := by rw [hγ]; ring
   rw [hpow]
   by_cases hG : Complex.Gamma (β + 1 - α) = 0
-  · rw [descPochhammer_eval_eq_zero_of_gamma_eq_zero hβ hG]
-    simp only [mul_zero, zero_mul, hG, div_zero]
+  · rw [descPochhammer_eval_eq_zero_of_gamma_eq_zero hβ hG, hG]
+    simp only [mul_zero, zero_mul, div_zero]
   · have hne : Complex.Gamma (γ + β + 1) ≠ 0 := Complex.Gamma_ne_zero_of_re_pos <| by
       rw [Complex.add_re, Complex.add_re, Complex.one_re]; linarith [hγre, hβ]
-    have hμk : ∀ k : ℕ, μ - ↑(m + 1) + 1 ≠ -(k : ℂ) := by
+    have hμk : ∀ k : ℕ, γ + β - ↑(m + 1) + 1 ≠ -(k : ℂ) := by
       intro k hkμ
       exact hG (by rw [← hden, hkμ]; exact Complex.Gamma_neg_nat_eq_zero k)
-    rw [descPochhammer_eval_eq_div_Gamma hμk, hμ1, hden, ← mul_assoc,
-      show c = Complex.Gamma (β + 1) / Complex.Gamma (γ + β + 1) by rfl,
-      div_mul_div_cancel₀ hne]
+    rw [descPochhammer_eval_eq_div_Gamma hμk, hden, ← mul_assoc, div_mul_div_cancel₀ hne]
 
 end SFIT.FractionalIntegral

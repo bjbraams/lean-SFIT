@@ -18,13 +18,22 @@ public import SFIT.Hankel.Sonine
 /-!
 # The Hankel transform (synopsis section 10)
 
-The Hankel transform integrates against `J_ν(kr) r dr` on `(0, ∞)`. The finite transform
-restricts the radius to `(0, a)`. Hankel convolution uses the entire normalized Bessel
-function and the power measure `r^{2ν+1} dr / (2^ν Γ(ν+1))`.
+The Hankel transform `𝓗_ν f(k) = ∫₀^∞ f(r) J_ν(kr) r dr` uses Mathlib's principal-branch
+`Complex.besselJ`. The finite transform restricts the radius to `(0, a)`. Hankel convolution
+uses the entire normalized Bessel function and the power measure
+`r^{2ν+1} dr / (2^ν Γ(ν+1))`.
 
-* `hankelTransform_eq_mellin` gives the Mellin representation at exponent two.
-* `hankelTransform_cpow_mul_exp_sq` evaluates the transform of a Gaussian times a power.
-* `cpow_mul_besselJNormalized` relates the normalized kernel to the principal branch of `J_ν`.
+* `SFIT.Hankel.Basic`: definitions and basic API (foundational layer).
+* `SFIT.Hankel.Boundedness`: existence, the `k^{-1/2}` bound and continuity (10.1).
+* `SFIT.Hankel.Inversion`: inversion, Parseval relation and Plancherel theorem (10.2–10.4).
+* `SFIT.Hankel.Operational`: scaling, recurrence, derivative and Bessel-operator rules
+  (10.5–10.6).
+* `SFIT.Hankel.RadialFourier`: Fourier transforms of radial functions (10.7).
+* `SFIT.Hankel.Integrals`: exponential, Gaussian and power kernels (10.8, 10.9, 10.13).
+* `SFIT.Hankel.Sonine`: Sonine's finite and discontinuous integrals and the
+  Weber–Schafheitlin family (10.10–10.12).
+* `SFIT.Hankel.Convolution`: Hankel translation and convolution (10.14).
+* `SFIT.Hankel.FiniteHankel`: the finite Hankel transform (10.15).
 
-GAPS entries 10.1, 10.8, 10.14 and 10.15. Synopsis 10.1, 10.9 and 10.13–10.15.
+GAPS entries 10.1–10.15; Synopsis 10.1–10.15.
 -/

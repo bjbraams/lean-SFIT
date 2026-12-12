@@ -27,6 +27,15 @@ in `hasLaplace_cpow_mul_besselJ_sqrt`. The function is Mathlib's `Complex.bessel
 Synopsis 5.13 and 5.14, GAPS entry 5.13. Doetsch, table, p. 319, nos. 32–34,
 and pp. 56–57. Oberhettinger–Badii, *Tables of Laplace Transforms*, Part I,
 formula 14.1, p. 134. Schiff, *The Laplace Transform: Theory and Applications*, p. 98.
+
+## Main results
+
+* `SFIT.Laplace.hasLaplace_cpow_mul_besselJ_sqrt`: the pair for `t^{ν/2} J_ν(a√t)`.
+
+Admitted: `SFIT.Laplace.hasLaplace_besselJ_mul`, `SFIT.Laplace.hasLaplace_besselJ_mul_div`,
+`SFIT.Laplace.hasLaplace_cpow_mul_besselJ_mul`, `SFIT.Laplace.hasLaplace_besselJ_zero_zero`,
+`SFIT.Laplace.not_laplaceIntegrable_besselJ_zero_zero`,
+`SFIT.Laplace.posConvolution_besselJ_zero`.
 -/
 
 public noncomputable section
@@ -38,22 +47,21 @@ namespace SFIT.Laplace
 
 section Bessel
 
-/-- **Bessel functions of argument `at`** (Doetsch, table, p. 319, no. 34; Oberhettinger–Badii,
-Part I, 14.1, p. 134): for `re ν > -1`, `a > 0`, `re s > 0`,
-`𝓛 [J_ν(at)] (s) = (R - s)^ν / (a^ν R)` with `R = (s² + a²)^{1/2}` principal. Synopsis 5.13.
-GAPS 5.13. -/
+/-- **Bessel functions of argument `at`**: for `re ν > -1`, `a > 0`, `re s > 0`,
+`𝓛 [J_ν(at)] (s) = (R - s)^ν / (a^ν R)` with `R = (s² + a²)^{1/2}` principal. GAPS 5.13,
+Synopsis 5.13; Doetsch, table, p. 319, no. 34; Oberhettinger–Badii, Part I, 14.1, p. 134. -/
 theorem hasLaplace_besselJ_mul {ν s : ℂ} {a : ℝ} (hν : -1 < ν.re) (ha : 0 < a)
     (hs : 0 < s.re) :
     HasLaplace (fun t : ℝ ↦ Complex.besselJ ν (a * t)) s
       (((s ^ 2 + a ^ 2) ^ (1 / 2 : ℂ) - s) ^ ν /
         ((a : ℂ) ^ ν * (s ^ 2 + a ^ 2) ^ (1 / 2 : ℂ))) := by
-  -- BLOCKED: Mathlib's `besselJ` has no Laplace transform; the Weber integral is not in
-  -- Mathlib or TauCeti, and a new DLMF import is forbidden.
+  -- BLOCKED: Mathlib's `besselJ` has no Laplace transform, and the Weber integral is not in
+  -- Mathlib, TauCeti or lean-DLMF.
   sorry
 
-/-- **`J_ν(at)/t`** (Doetsch, table, p. 320, no. 35): for `re ν > 0`, `a > 0`, `re s > 0`,
-`𝓛 [J_ν(at)/t] (s) = (R - s)^ν / (ν a^ν)`, `R = (s² + a²)^{1/2}` principal. Synopsis 5.13.
-GAPS 5.13. -/
+/-- **`J_ν(at)/t`**: for `re ν > 0`, `a > 0`, `re s > 0`,
+`𝓛 [J_ν(at)/t] (s) = (R - s)^ν / (ν a^ν)`, `R = (s² + a²)^{1/2}` principal. GAPS 5.13,
+Synopsis 5.13; Doetsch, table, p. 320, no. 35. -/
 theorem hasLaplace_besselJ_mul_div {ν s : ℂ} {a : ℝ} (hν : 0 < ν.re) (ha : 0 < a)
     (hs : 0 < s.re) :
     HasLaplace (fun t : ℝ ↦ Complex.besselJ ν (a * t) / t) s
@@ -62,9 +70,9 @@ theorem hasLaplace_besselJ_mul_div {ν s : ℂ} {a : ℝ} (hν : 0 < ν.re) (ha 
   -- not available.
   sorry
 
-/-- **`t^ν J_ν(at)`** (Doetsch, table, p. 319, no. 33, solved for the transform): for
-`re ν > -1/2`, `a > 0`, `re s > 0`,
-`𝓛 [t^ν J_ν(at)] (s) = 2^ν a^ν Γ(ν + 1/2) / (√π (s² + a²)^{ν + 1/2})`. Synopsis 5.13. GAPS 5.13. -/
+/-- **`t^ν J_ν(at)`**: for `re ν > -1/2`, `a > 0`, `re s > 0`,
+`𝓛 [t^ν J_ν(at)] (s) = 2^ν a^ν Γ(ν + 1/2) / (√π (s² + a²)^{ν + 1/2})`. GAPS 5.13, Synopsis 5.13;
+Doetsch, table, p. 319, no. 33, solved for the transform. -/
 theorem hasLaplace_cpow_mul_besselJ_mul {ν s : ℂ} {a : ℝ} (hν : -1 / 2 < ν.re) (ha : 0 < a)
     (hs : 0 < s.re) :
     HasLaplace (fun t : ℝ ↦ (t : ℂ) ^ ν * Complex.besselJ ν (a * t)) s
@@ -73,35 +81,36 @@ theorem hasLaplace_cpow_mul_besselJ_mul {ν s : ℂ} {a : ℝ} (hν : -1 / 2 < �
   -- BLOCKED: the discontinuous integral of `t^ν J_ν(at)` is not in Mathlib or TauCeti.
   sorry
 
-/-- **`𝓛 [J₀](0) = 1`** (Schiff, p. 98; Doetsch, p. 56): the Laplace integral of `J₀` converges
-at `s = 0`, to `1`. Synopsis 5.13. GAPS 5.13. -/
+/-- **`𝓛 [J₀](0) = 1`**: the Laplace integral of `J₀` converges at `s = 0`, to `1`. GAPS 5.13,
+Synopsis 5.13; Schiff, p. 98; Doetsch, p. 56. -/
 theorem hasLaplace_besselJ_zero_zero : HasLaplace (fun t : ℝ ↦ Complex.besselJ 0 t) 0 1 := by
   -- BLOCKED: `∫_0^∞ J_0` is not absolutely convergent, so the power series cannot be
   -- integrated termwise; Mathlib has no Dirichlet integral of `J_0`.
   sorry
 
-/-- The Laplace integral of `J₀` does not converge absolutely at `s = 0` (Doetsch, p. 56).
-Synopsis 5.13. GAPS 5.13. -/
+/-- The Laplace integral of `J₀` does not converge absolutely at `s = 0`. GAPS 5.13,
+Synopsis 5.13; Doetsch, p. 56. -/
 theorem not_laplaceIntegrable_besselJ_zero_zero :
     ¬ LaplaceIntegrable (fun t : ℝ ↦ Complex.besselJ 0 t) 0 := by
   -- BLOCKED: absolute divergence needs a lower bound for `|J_0|` on intervals between
-  -- zeros. Mathlib has no such bound, and the DLMF asymptotic is not imported.
+  -- zeros. Mathlib has no such bound; the large-argument asymptotic of `J_0` would come from
+  -- lean-DLMF's Bessel files, which are not yet imported or axiom-checked here.
   sorry
 
-/-- **`J₀ * J₀ = sin`** (Doetsch, p. 56): the one-sided convolution of `J₀` with itself is
-`sin t` for `t > 0`. Synopsis 5.13. GAPS 5.13. -/
+/-- **`J₀ * J₀ = sin`**: the one-sided convolution of `J₀` with itself is `sin t` for `t > 0`.
+GAPS 5.13, Synopsis 5.13; Doetsch, p. 56. -/
 theorem posConvolution_besselJ_zero {t : ℝ} (ht : 0 < t) :
     posConvolution (fun t : ℝ ↦ Complex.besselJ 0 t) (fun t : ℝ ↦ Complex.besselJ 0 t)
       (ContinuousLinearMap.mul ℝ ℂ) volume t = Complex.sin t := by
   -- BLOCKED: `J_0 * J_0 = sin` is the product of the missing Laplace pair `1 / √(s² + 1)`.
   sorry
 
-/-- One summand of `t^{ν/2} J_ν(a √t)`. Synopsis 5.14; `GAPS.md` entry 5.13. -/
+/-- One summand of `t^{ν/2} J_ν(a √t)`. GAPS 5.13, Synopsis 5.14. -/
 def besselSqrtTerm (ν : ℂ) (a : ℝ) (n : ℕ) (t : ℝ) : ℂ :=
   ((a / 2 : ℂ) ^ ν * (-1 : ℂ) ^ n * (a / 2 : ℂ) ^ (2 * n) /
       ((Nat.factorial n : ℂ) * Complex.Gamma (ν + 1 + n))) * (t : ℂ) ^ (ν + n)
 
-/-- Power series of `J_ν`. Synopsis 5.14; `GAPS.md` entry 5.13. -/
+/-- Power series of `J_ν`. GAPS 5.13, Synopsis 5.14. -/
 lemma besselJ_eq_series (ν z : ℂ) :
     Complex.besselJ ν z = (z / 2) ^ ν * ∑' n : ℕ,
       regularizedHGFunCoeff 0 {ν + 1} n * (-(z / 2) ^ 2) ^ n := by
@@ -109,14 +118,13 @@ lemma besselJ_eq_series (ν z : ℂ) :
     FormalMultilinearSeries.sum]
   simp_rw [FormalMultilinearSeries.ofScalars_apply_eq, smul_eq_mul]
 
-/-- Coefficient of the regularized series for `J_ν`. Synopsis 5.14; `GAPS.md` entry 5.13. -/
+/-- Coefficient of the regularized series for `J_ν`. GAPS 5.13, Synopsis 5.14. -/
 lemma regularizedHGFunCoeff_bessel (ν : ℂ) (n : ℕ) :
     regularizedHGFunCoeff 0 {ν + 1} n =
       1 / ((Nat.factorial n : ℂ) * Complex.Gamma (ν + 1 + n)) := by
   simp [regularizedHGFunCoeff]
 
-/-- `‖Γ(z + n)‖` grows at least like the real Pochhammer of `re z`. Synopsis 5.14;
-`GAPS.md` entry 5.13. -/
+/-- `‖Γ(z + n)‖` grows at least like the real Pochhammer of `re z`. GAPS 5.13, Synopsis 5.14. -/
 lemma norm_Gamma_mul_prod_le {z : ℂ} (hz : 0 < z.re) (n : ℕ) :
     ‖Complex.Gamma z‖ * ∏ j ∈ Finset.range n, (z.re + j) ≤ ‖Complex.Gamma (z + n)‖ := by
   induction n with
@@ -146,7 +154,7 @@ lemma norm_Gamma_mul_prod_le {z : ℂ} (hz : 0 < z.re) (n : ℕ) :
           mul_le_mul_of_nonneg_left hre (norm_nonneg _)
       _ = ‖Complex.Gamma (z + ↑(n + 1))‖ := by rw [hnorm, mul_comm]
 
-/-- Algebraic form of one Bessel summand on `t > 0`. Synopsis 5.14; `GAPS.md` entry 5.13. -/
+/-- Algebraic form of one Bessel summand on `t > 0`. GAPS 5.13, Synopsis 5.14. -/
 lemma cpow_sqrt_bessel_term {ν : ℂ} {a t : ℝ} (ha : 0 < a) (ht : 0 < t) (n : ℕ) :
     ((t : ℂ) ^ (ν / 2) * ((↑a * (Real.sqrt t : ℂ) / 2) ^ ν)) *
         (regularizedHGFunCoeff 0 {ν + 1} n *
@@ -186,16 +194,15 @@ lemma cpow_sqrt_bessel_term {ν : ℂ} {a t : ℝ} (ha : 0 < a) (ht : 0 < t) (n 
   conv_rhs => rw [Complex.cpow_add _ _ ht0, Complex.cpow_natCast]
   ring
 
-/-- `t^{ν/2} J_ν(a √t)` as its power series. Synopsis 5.14; `GAPS.md` entry 5.13. -/
+/-- `t^{ν/2} J_ν(a √t)` as its power series. GAPS 5.13, Synopsis 5.14. -/
 lemma cpow_mul_besselJ_sqrt_eq_tsum {ν : ℂ} {a t : ℝ} (ha : 0 < a) (ht : 0 < t) :
     (t : ℂ) ^ (ν / 2) * Complex.besselJ ν (↑a * (Real.sqrt t : ℂ)) =
       ∑' n : ℕ, besselSqrtTerm ν a n t := by
   rw [besselJ_eq_series, ← mul_assoc, ← tsum_mul_left]
   refine tsum_congr fun n ↦ cpow_sqrt_bessel_term ha ht n
 
-/-- The real Pochhammer identity `Γ(x + n) = (x)_n Γ(x)` for `x > 0`. Synopsis 5.14;
-`GAPS.md` entry 5.13. -/
-lemma gamma_eq_prod_mul_gamma {x : ℝ} (hx : 0 < x) (n : ℕ) :
+/-- The real Pochhammer identity `Γ(x + n) = (x)_n Γ(x)` for `x > 0`. GAPS 5.13, Synopsis 5.14. -/
+lemma Gamma_add_natCast_eq_prod_mul_Gamma {x : ℝ} (hx : 0 < x) (n : ℕ) :
     Real.Gamma (x + n) = (∏ j ∈ Finset.range n, (x + j)) * Real.Gamma x := by
   induction n with
   | zero => simp
@@ -205,9 +212,8 @@ lemma gamma_eq_prod_mul_gamma {x : ℝ} (hx : 0 < x) (n : ℕ) :
       show x + ↑(n + 1) = x + ↑n + 1 by push_cast; ring, Real.Gamma_add_one hne, ih]
     ring
 
-/-- `Γ(re z + n) / ‖Γ(z + n)‖` is decreasing in `n` for `re z > 0`. Synopsis 5.14;
-`GAPS.md` entry 5.13. -/
-lemma gamma_ratio_le {z : ℂ} (hz : 0 < z.re) (n : ℕ) :
+/-- `Γ(re z + n) / ‖Γ(z + n)‖` is decreasing in `n` for `re z > 0`. GAPS 5.13, Synopsis 5.14. -/
+lemma Gamma_re_add_natCast_div_norm_Gamma_le {z : ℂ} (hz : 0 < z.re) (n : ℕ) :
     Real.Gamma (z.re + n) / ‖Complex.Gamma (z + n)‖ ≤
       Real.Gamma z.re / ‖Complex.Gamma z‖ := by
   have hGz : 0 < ‖Complex.Gamma z‖ := norm_pos_iff.mpr (Gamma_ne_zero_of_re_pos hz)
@@ -218,12 +224,12 @@ lemma gamma_ratio_le {z : ℂ} (hz : 0 < z.re) (n : ℕ) :
   calc
     Real.Gamma (z.re + n) * ‖Complex.Gamma z‖
         = (∏ j ∈ Finset.range n, (z.re + j)) * Real.Gamma z.re * ‖Complex.Gamma z‖ := by
-          rw [← gamma_eq_prod_mul_gamma hz n]
+          rw [← Gamma_add_natCast_eq_prod_mul_Gamma hz n]
     _ = Real.Gamma z.re * (‖Complex.Gamma z‖ * ∏ j ∈ Finset.range n, (z.re + j)) := by ring
     _ ≤ Real.Gamma z.re * ‖Complex.Gamma (z + n)‖ :=
           mul_le_mul_of_nonneg_left (norm_Gamma_mul_prod_le hz n) hpos.le
 
-/-- Norm of one Bessel summand on `t > 0`. Synopsis 5.14; `GAPS.md` entry 5.13. -/
+/-- Norm of one Bessel summand on `t > 0`. GAPS 5.13, Synopsis 5.14. -/
 lemma norm_besselSqrtTerm {ν : ℂ} {a t : ℝ} (ha : 0 < a) (ht : 0 < t) (n : ℕ) :
     ‖besselSqrtTerm ν a n t‖ =
       (a / 2) ^ ν.re * (a / 2) ^ (2 * n) /
@@ -236,7 +242,7 @@ lemma norm_besselSqrtTerm {ν : ℂ} {a t : ℝ} (ha : 0 < a) (ht : 0 < t) (n : 
     norm_mul, norm_natCast, Complex.norm_real, Real.norm_of_nonneg h2.le]
   ring
 
-/-- Integral of the norm of one weighted Bessel summand. Synopsis 5.14; `GAPS.md` entry 5.13. -/
+/-- Integral of the norm of one weighted Bessel summand. GAPS 5.13, Synopsis 5.14. -/
 lemma integral_norm_cexp_besselSqrtTerm {ν s : ℂ} {a : ℝ} (ha : 0 < a) (hν : -1 < ν.re)
     (hs : 0 < s.re) (n : ℕ) :
     ∫ t in Ioi (0 : ℝ), ‖cexp (-(s * t)) * besselSqrtTerm ν a n t‖ =
@@ -259,15 +265,15 @@ lemma integral_norm_cexp_besselSqrtTerm {ν s : ℂ} {a : ℝ} (ha : 0 < a) (hν
   rw [hpull, show ν.re + n = ν.re + 1 + n - 1 by ring,
     Real.integral_rpow_mul_exp_neg_mul_Ioi hρ hs]
 
-/-- The integrated norms are dominated by an exponential series. Synopsis 5.14;
-`GAPS.md` entry 5.13. -/
+/-- The integrated norms are dominated by an exponential series. GAPS 5.13, Synopsis 5.14. -/
 lemma integral_norm_cexp_besselSqrtTerm_le {ν s : ℂ} {a : ℝ} (ha : 0 < a) (hν : -1 < ν.re)
     (hs : 0 < s.re) (n : ℕ) :
     ∫ t in Ioi (0 : ℝ), ‖cexp (-(s * t)) * besselSqrtTerm ν a n t‖ ≤
       (a / 2) ^ ν.re * Real.Gamma (ν.re + 1) / ‖Complex.Gamma (ν + 1)‖ *
         (1 / s.re) ^ (ν.re + 1) * ((a ^ 2 / (4 * s.re)) ^ n / (Nat.factorial n)) := by
   rw [integral_norm_cexp_besselSqrtTerm ha hν hs n]
-  have hratio := gamma_ratio_le (z := ν + 1) (by simp only [add_re, one_re]; linarith) n
+  have hratio := Gamma_re_add_natCast_div_norm_Gamma_le (z := ν + 1)
+    (by simp only [add_re, one_re]; linarith) n
   simp only [add_re, one_re] at hratio
   have hσ : 0 < (1 : ℝ) / s.re := one_div_pos.2 hs
   have hsplit : (1 / s.re) ^ (ν.re + 1 + n) =
@@ -303,7 +309,7 @@ lemma integral_norm_cexp_besselSqrtTerm_le {ν s : ℂ} {a : ℝ} (ha : 0 < a) (
           (1 / s.re) ^ (ν.re + 1) * ((a ^ 2 / (4 * s.re)) ^ n / (Nat.factorial n)) := by
         field_simp [hG1]
 
-/-- The series of integrated norms converges. Synopsis 5.14; `GAPS.md` entry 5.13. -/
+/-- The series of integrated norms converges. GAPS 5.13, Synopsis 5.14. -/
 lemma summable_integral_norm_cexp_besselSqrtTerm {ν s : ℂ} {a : ℝ} (ha : 0 < a)
     (hν : -1 < ν.re) (hs : 0 < s.re) :
     Summable fun n : ℕ ↦ ∫ t in Ioi (0 : ℝ),
@@ -320,7 +326,7 @@ lemma summable_integral_norm_cexp_besselSqrtTerm {ν s : ℂ} {a : ℝ} (ha : 0 
     (fun n ↦ setIntegral_nonneg measurableSet_Ioi fun _ _ ↦ norm_nonneg _)
     (fun n ↦ by simpa [C, r] using integral_norm_cexp_besselSqrtTerm_le ha hν hs n) hseries
 
-/-- Each weighted Bessel summand is integrable on `(0, ∞)`. Synopsis 5.14; `GAPS.md` entry 5.13. -/
+/-- Each weighted Bessel summand is integrable on `(0, ∞)`. GAPS 5.13, Synopsis 5.14. -/
 lemma integrableOn_cexp_besselSqrtTerm {ν s : ℂ} {a : ℝ} (hν : -1 < ν.re) (hs : 0 < s.re)
     (n : ℕ) :
     IntegrableOn (fun t : ℝ ↦ cexp (-(s * t)) * besselSqrtTerm ν a n t) (Ioi 0) := by
@@ -337,7 +343,7 @@ lemma integrableOn_cexp_besselSqrtTerm {ν s : ℂ} {a : ℝ} (hν : -1 < ν.re)
   unfold besselSqrtTerm
   ring
 
-/-- Laplace transform of one Bessel summand. Synopsis 5.14; `GAPS.md` entry 5.13. -/
+/-- Laplace transform of one Bessel summand. GAPS 5.13, Synopsis 5.14. -/
 lemma integral_cexp_besselSqrtTerm {ν s : ℂ} {a : ℝ} (hν : -1 < ν.re) (hs : 0 < s.re) (n : ℕ) :
     ∫ t in Ioi (0 : ℝ), cexp (-(s * t)) * besselSqrtTerm ν a n t =
       (a / 2 : ℂ) ^ ν * (-1 : ℂ) ^ n * (a / 2 : ℂ) ^ (2 * n) / (Nat.factorial n : ℂ) /
@@ -361,8 +367,7 @@ lemma integral_cexp_besselSqrtTerm {ν s : ℂ} {a : ℝ} (hν : -1 < ν.re) (hs
   simp only [c]
   field_simp [hG]
 
-/-- The series of termwise Laplace transforms sums to the closed form. Synopsis 5.14;
-`GAPS.md` entry 5.13. -/
+/-- The series of termwise Laplace transforms sums to the closed form. GAPS 5.13, Synopsis 5.14. -/
 lemma tsum_cexp_besselSqrtTerm {ν s : ℂ} {a : ℝ} (hs : 0 < s.re) :
     ∑' n : ℕ, (a / 2 : ℂ) ^ ν * (-1 : ℂ) ^ n * (a / 2 : ℂ) ^ (2 * n) / (Nat.factorial n : ℂ) /
         s ^ (ν + 1 + n) =
@@ -392,7 +397,7 @@ lemma tsum_cexp_besselSqrtTerm {ν s : ℂ} {a : ℝ} (hs : 0 < s.re) :
     rw [← congr_fun NormedSpace.exp_eq_tsum_div w, ← congr_fun Complex.exp_eq_exp_ℂ w]
   rw [tsum_congr hterm, tsum_mul_left, hexp, ← mul_div_right_comm]
 
-/-- `t ↦ t^{ν/2} J_ν(a √t)` is continuous on `(0, ∞)`. Synopsis 5.14; `GAPS.md` entry 5.13. -/
+/-- `t ↦ t^{ν/2} J_ν(a √t)` is continuous on `(0, ∞)`. GAPS 5.13, Synopsis 5.14. -/
 lemma continuousOn_cpow_mul_besselJ_sqrt {ν : ℂ} {a : ℝ} (ha : 0 < a) :
     ContinuousOn (fun t : ℝ ↦ (t : ℂ) ^ (ν / 2) * Complex.besselJ ν (a * Real.sqrt t))
       (Ioi 0) := by
@@ -410,7 +415,7 @@ lemma continuousOn_cpow_mul_besselJ_sqrt {ν : ℂ} {a : ℝ} (ha : 0 < a) :
     exact ContinuousAt.comp (f := fun u : ℝ ↦ (a : ℂ) * (Real.sqrt u : ℂ))
       (g := Complex.besselJ ν) (analyticAt_besselJ ν hmem).continuousAt harg
 
-/-- Absolute convergence of `𝓛 [t^{ν/2} J_ν(a √t)]`. Synopsis 5.14; `GAPS.md` entry 5.13. -/
+/-- Absolute convergence of `𝓛 [t^{ν/2} J_ν(a √t)]`. GAPS 5.13, Synopsis 5.14. -/
 lemma laplaceIntegrable_cpow_mul_besselJ_sqrt {ν s : ℂ} {a : ℝ} (hν : -1 < ν.re) (ha : 0 < a)
     (hs : 0 < s.re) :
     LaplaceIntegrable (fun t : ℝ ↦ (t : ℂ) ^ (ν / 2) *
@@ -452,7 +457,7 @@ lemma laplaceIntegrable_cpow_mul_besselJ_sqrt {ν s : ℂ} {a : ℝ} (hν : -1 <
     (fun n ↦ setIntegral_nonneg measurableSet_Ioi fun _ _ ↦ norm_nonneg _) hSn]
   exact ENNReal.ofReal_lt_top
 
-/-- Evaluation of the absolutely convergent integral. Synopsis 5.14; `GAPS.md` entry 5.13. -/
+/-- Evaluation of the absolutely convergent integral. GAPS 5.13, Synopsis 5.14. -/
 lemma integral_cexp_cpow_mul_besselJ_sqrt {ν s : ℂ} {a : ℝ} (hν : -1 < ν.re) (ha : 0 < a)
     (hs : 0 < s.re) :
     ∫ t in Ioi (0 : ℝ), cexp (-(s * t)) •
@@ -473,9 +478,9 @@ lemma integral_cexp_cpow_mul_besselJ_sqrt {ν s : ℂ} {a : ℝ} (hν : -1 < ν.
   rw [← hinter, tsum_congr (fun n ↦ integral_cexp_besselSqrtTerm hν hs n)]
   exact tsum_cexp_besselSqrtTerm (a := a) hs
 
-/-- **`t^{ν/2} J_ν(a√t)`** (Doetsch, table, p. 320, nos. 47 and 48): for `re ν > -1`, `a > 0`,
-`re s > 0`, `𝓛 [t^{ν/2} J_ν(a√t)] (s) = (a/2)^ν e^{-a²/(4s)} / s^{ν+1}`. Synopsis 5.14.
-GAPS 5.13. -/
+/-- **`t^{ν/2} J_ν(a√t)`**: for `re ν > -1`, `a > 0`, `re s > 0`,
+`𝓛 [t^{ν/2} J_ν(a√t)] (s) = (a/2)^ν e^{-a²/(4s)} / s^{ν+1}`. GAPS 5.13, Synopsis 5.14; Doetsch,
+table, p. 320, nos. 47 and 48. -/
 theorem hasLaplace_cpow_mul_besselJ_sqrt {ν s : ℂ} {a : ℝ} (hν : -1 < ν.re)
     (ha : 0 < a) (hs : 0 < s.re) :
     HasLaplace (fun t : ℝ ↦ (t : ℂ) ^ (ν / 2) * Complex.besselJ ν (a * Real.sqrt t)) s
