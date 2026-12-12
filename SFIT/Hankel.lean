@@ -8,6 +8,8 @@ module -- shake: keep-all
 public import SFIT.Hankel.Basic
 public import SFIT.Hankel.Boundedness
 public import SFIT.Hankel.Convolution
+public import SFIT.Hankel.DirichletKernel
+public import SFIT.Hankel.DirichletKernelLocal
 public import SFIT.Hankel.FiniteHankel
 public import SFIT.Hankel.Integrals
 public import SFIT.Hankel.Inversion
@@ -25,7 +27,12 @@ uses the entire normalized Bessel function and the power measure
 
 * `SFIT.Hankel.Basic`: definitions and basic API (foundational layer).
 * `SFIT.Hankel.Boundedness`: existence, the `k^{-1/2}` bound and continuity (10.1).
-* `SFIT.Hankel.Inversion`: inversion, Parseval relation and Plancherel theorem (10.2–10.4).
+* `SFIT.Hankel.DirichletKernel`: the Hankel–Dirichlet kernel, the Fubini step and
+  localization for the inversion theorem (10.2).
+* `SFIT.Hankel.DirichletKernelLocal`: the local Dirichlet–Jordan part of the inversion
+  theorem (10.2).
+* `SFIT.Hankel.Inversion`: the inversion theorem (10.2) and Parseval relation (10.3(i)), proved,
+  and the Plancherel theorem (10.3(ii), 10.4), admitted.
 * `SFIT.Hankel.Operational`: scaling, recurrence, derivative and Bessel-operator rules
   (10.5–10.6).
 * `SFIT.Hankel.RadialFourier`: Fourier transforms of radial functions (10.7).
