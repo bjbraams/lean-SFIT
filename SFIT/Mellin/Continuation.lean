@@ -5,8 +5,7 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import Mathlib.Analysis.MellinTransform
-public import Mathlib.Analysis.Meromorphic.Basic
+public import SFIT.Mellin.Basic.Continuation
 public import Mathlib.Analysis.SpecialFunctions.Log.Basic
 public import TauCeti.Analysis.Asymptotics.AsymptoticExpansion
 import SFIT.Mellin.Analytic
@@ -43,28 +42,17 @@ open scoped Nat
 
 namespace SFIT.Mellin
 
-/-- `G` continues the Mellin transform of `f` to `Re s < b`: `G` is meromorphic there and
-agrees with `𝓜f` on a nonempty fundamental strip `σ₀ < Re s < b`. -/
-@[expose]
-def IsMellinContinuation (f : ℝ → ℂ) (b : ℝ) (G : ℂ → ℂ) : Prop :=
-  MeromorphicOn G {s | s.re < b} ∧
-    ∃ σ₀ < b, ∀ s : ℂ, σ₀ < s.re → s.re < b → MellinConvergent f s ∧ G s = mellin f s
-
-theorem isMellinContinuation_def (f : ℝ → ℂ) (b : ℝ) (G : ℂ → ℂ) :
-    IsMellinContinuation f b G ↔ MeromorphicOn G {s | s.re < b} ∧
-      ∃ σ₀ < b, ∀ s : ℂ, σ₀ < s.re → s.re < b → MellinConvergent f s ∧ G s = mellin f s :=
-  Iff.rfl
-
 /-- Meromorphic continuation from a singular expansion at `0⁺` (GAPS entry 7.12; synopsis
 7.12): let `f` be locally integrable on `(0, ∞)`, `f(x) = O(x^{-b'})` at `∞` for every
 `b' < b`, and `f(x) ∼ ∑ A_k x^{a_k} (log x)^{n_k}` as `x → 0⁺` with `Re a_k` non-decreasing to
-`∞`. Then there is `G`, meromorphic on `Re s < b`, equal to `𝓜f` on `-Re a_0 < Re s < b`,
+`∞`. Assume `-Re a_0 < b`. Then there is `G`, meromorphic on `Re s < b`,
+equal to `𝓜f` on `-Re a_0 < Re s < b`,
 holomorphic off `{-a_k}`, and for every `N`, on `-Re a_N < Re s < b` off the poles,
 `G(s) = 𝓜[1_{(0,1]}(f - ∑_{k<N} A_k x^{a_k} (log x)^{n_k})](s)
   + ∑_{k<N} A_k (-1)^{n_k} n_k! (s + a_k)^{-n_k-1} + 𝓜[1_{(1,∞)} f](s)`,
 which displays the principal parts. PK, (3.1.20), p. 82. -/
 theorem exists_meromorphic_mellin_continuation {f : ℝ → ℂ} {A a : ℕ → ℂ} {n : ℕ → ℕ} {b : ℝ}
-    (hfc : MeasureTheory.LocallyIntegrableOn f (Ioi 0))
+    (hfc : MeasureTheory.LocallyIntegrableOn f (Ioi 0)) (hstrip : -(a 0).re < b)
     (ha : Monotone fun k => (a k).re) (hainf : Tendsto (fun k => (a k).re) atTop atTop)
     (hf : HasAsymptoticExpansion (𝓝[>] 0)
       (fun k (x : ℝ) => (x : ℂ) ^ a k * (Real.log x : ℂ) ^ n k) A f)

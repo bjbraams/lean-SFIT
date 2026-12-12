@@ -6,6 +6,7 @@ Authors: Bastiaan J Braams
 module -- shake: keep-all
 
 public import SFIT.Fourier.Basic.L1
+public import SFIT.Fourier.Basic.FourierLaplace
 public import SFIT.Fourier.Basic.CosineSine
 public import SFIT.Fourier.Basic.Kernels
 public import SFIT.Fourier.Basic.ExponentialType
@@ -14,5 +15,7 @@ public import SFIT.Fourier.Basic.Distribution
 /-!
 # The Fourier transform (synopsis sections 1–3): foundational layer
 
-Definitions and their basic API for this area. The files of this layer are imported below.
+GAPS.md sections 1–3. The continuous L¹ transform, even and odd extensions, cosine and
+sine transforms, complex Fourier–Laplace frequencies, Poisson and Bochner–Riesz kernels,
+exponential type and the affine action on tempered distributions.
 -/

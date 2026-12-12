@@ -37,7 +37,7 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] [CompleteSpace E
 /-- **Lerch's theorem** (Doetsch, Theorem 5.1, p. 21; ABHN, Theorem 1.7.3, p. 40): if the Laplace
 integrals of `f` and `g` converge at the real point `a`, `b > 0`, and
 `𝓛 f (a + nb) = 𝓛 g (a + nb)` for `n = 1, 2, …`, then `f = g` a.e. on `(0, ∞)`. This weakens
-Doetsch's "`a` above both abscissae" to convergence at `a`. Synopsis 4.7. -/
+Doetsch's "`a` above both abscissae" to convergence at `a`. Synopsis 4.7. GAPS 4.7. -/
 theorem ae_eq_of_laplace_eq_arithmetic {f g : ℝ → E} {a b : ℝ} (hb : 0 < b)
     (hf : LaplaceConvergent f a) (hg : LaplaceConvergent g a)
     (h : ∀ n : ℕ, laplace f (a + (n + 1) * b) = laplace g (a + (n + 1) * b)) :
@@ -48,7 +48,7 @@ theorem ae_eq_of_laplace_eq_arithmetic {f g : ℝ → E} {a b : ℝ} (hb : 0 < b
 
 /-- **A Laplace transform is not periodic** (Doetsch, Theorem 5.6, p. 24): if `p ≠ 0` and
 `𝓛 f (s + p) = 𝓛 f (s)` whenever `s` and `s + p` lie in the half-plane of convergence, then
-`𝓛 f = 0` there. Synopsis 4.7. -/
+`𝓛 f = 0` there. Synopsis 4.7. GAPS 4.7. -/
 theorem LaplaceConvergent.eq_zero_of_periodic {f : ℝ → ℂ} {s₀ p : ℂ} (hp : p ≠ 0)
     (hf : LaplaceConvergent f s₀)
     (hper : ∀ s : ℂ, laplaceAbscissaOfConv f < (s.re : EReal) →
@@ -61,7 +61,7 @@ theorem LaplaceConvergent.eq_zero_of_periodic {f : ℝ → ℂ} {s₀ p : ℂ} (
 /-- **Functions vanishing beyond `h`** (Doetsch, Theorem 27.3, p. 181): if the Laplace integral
 of `f` converges somewhere and `h ≥ 0`, then `f = 0` a.e. on `(h, ∞)` if and only if `𝓛 f`
 extends from `re s > σ_c` to an entire function `G` with `‖G(x + iy)‖ ≤ C` and
-`‖G(-x + iy)‖ ≤ C e^{hx}` for `x ≥ 0`. Synopsis 4.14. -/
+`‖G(-x + iy)‖ ≤ C e^{hx}` for `x ≥ 0`. Synopsis 4.14. GAPS 4.14. -/
 theorem ae_eq_zero_Ioi_iff_exists_entire {f : ℝ → E} {s₀ : ℂ} {h : ℝ} (hh : 0 ≤ h)
     (hf : LaplaceConvergent f s₀) :
     (∀ᵐ t ∂(volume.restrict (Ioi h)), f t = 0) ↔

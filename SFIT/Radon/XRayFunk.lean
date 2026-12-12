@@ -91,7 +91,7 @@ lemma fourierChar_inner_add_smul_mem_orthogonal {θ : E} (η : (ℝ ∙ θ)ᗮ)
 /-- The projection-slice theorem for the X-ray transform: for `f ∈ L¹(E)`, unit `θ` and
 `η ∈ θ^⊥`, the Fourier transform of `y ↦ P f (θ, y)` on `θ^⊥` at `η` is `𝓕 f (η)`.
 Synopsis 14.12; GAPS entry 14.12; Natterer, Theorem 1.1, p. 11. -/
-theorem fourier_xrayTransform [CompleteSpace F] {f : E → F} (hf : Integrable f) {θ : E}
+theorem fourier_xrayTransform {f : E → F} (hf : Integrable f) {θ : E}
     (hθ : ‖θ‖ = 1) (η : (ℝ ∙ θ)ᗮ) :
     𝓕 (fun y : (ℝ ∙ θ)ᗮ ↦ xrayTransform f θ y) η = 𝓕 f (η : E) := by
   rw [Real.fourier_eq, Real.fourier_eq]

@@ -51,20 +51,6 @@ theorem tendsto_kontorovichLebedev_inversion {φ : ℝ → ℂ}
       atTop (𝓝 ((φm + φp) / 2)) := by
   sorry
 
-/-- The regularized inverse `(I_ε g)(x) = (2/(π² x^{1-ε})) ∫₀^∞ τ sinh((π-ε)τ) K_{iτ}(x) g(τ) dτ`
-of Yakubovich (2.24), p. 44 (synopsis 11.4), a Bochner integral with the junk value `0` off
-integrability. -/
-@[expose]
-def kontorovichLebedevRegularizedInverse (ε : ℝ) (g : ℝ → ℂ) (x : ℝ) : ℂ :=
-  ((2 / (π ^ 2 * x ^ (1 - ε)) : ℝ) : ℂ) * ∫ τ in Ioi 0,
-    (τ * Real.sinh ((π - ε) * τ) * besselKIndex τ x : ℝ) • g τ
-
-theorem kontorovichLebedevRegularizedInverse_def (ε : ℝ) (g : ℝ → ℂ) (x : ℝ) :
-    kontorovichLebedevRegularizedInverse ε g x =
-      ((2 / (π ^ 2 * x ^ (1 - ε)) : ℝ) : ℂ) * ∫ τ in Ioi 0,
-      (τ * Real.sinh ((π - ε) * τ) * besselKIndex τ x : ℝ) • g τ :=
-  rfl
-
 /-- **Closed form of the regularized inverse** (GAPS 11.4; synopsis 11.4; Yakubovich (2.25),
 p. 44): for `ν < 1`, `1 ≤ p < ∞`, `f ∈ L_{ν,p}`, `0 < ε < π` and `x > 0`,
 `(I_ε 𝓚f)(x) = (x^ε sin ε/π) ∫₀^∞ K_1(R) R^{-1} y f(y) dy`,

@@ -32,6 +32,8 @@ characterization of the abscissa of convergence by the growth of the primitive (
 * `SFIT.Laplace.exists_laplaceAbscissaOfConv_eq_bot_of_abscissaOfAbsConv_eq_top` (admitted):
   Doetsch's function converging everywhere and absolutely nowhere.
 * `SFIT.Laplace.laplaceAbscissaOfConv_eq_expGrowthBound` (admitted): `σ_c(f) = ω(Φ - Φ_∞)`.
+
+GAPS 4.1 and 4.3.
 -/
 
 public noncomputable section
@@ -45,7 +47,7 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] [CompleteSpace E
 section Examples
 
 /-- `(1 + t²)⁻¹` has an absolutely convergent Laplace integral at every point `iy` of the
-imaginary axis (Doetsch, Theorem 3.5 and the examples, p. 17). Synopsis 4.1(iv). -/
+imaginary axis (Doetsch, Theorem 3.5 and the examples, p. 17). Synopsis 4.1(iv). GAPS 4.1. -/
 theorem laplaceIntegrable_inv_one_add_sq_mul_I (y : ℝ) :
     LaplaceIntegrable (fun t : ℝ ↦ ((1 + t ^ 2 : ℝ) : ℂ)⁻¹) (y * I) := by
   rw [laplaceIntegrable_iff_integrableOn_norm]
@@ -55,11 +57,11 @@ theorem laplaceIntegrable_inv_one_add_sq_mul_I (y : ℝ) :
   simp only [mul_re, ofReal_re, I_re, mul_zero, ofReal_im, I_im, mul_one, sub_self, zero_mul,
     neg_zero, Real.exp_zero, one_mul, norm_inv, Complex.norm_real, Real.norm_of_nonneg this.le]
 
-/-- `(↑(1 + t))⁻¹ = ↑((1 + t)⁻¹)`. GAPS.md entry 4.1. -/
+/-- `(↑(1 + t))⁻¹ = ↑((1 + t)⁻¹)`. GAPS.md entry 4.1. Synopsis 4.1. -/
 theorem inv_one_add_ofReal (t : ℝ) : ((1 + t : ℝ) : ℂ)⁻¹ = (((1 + t)⁻¹ : ℝ) : ℂ) :=
   (ofReal_inv _).symm
 
-/-- `(1 + t)⁻¹` is not integrable on `(0, ∞)`. GAPS.md entry 4.1. -/
+/-- `(1 + t)⁻¹` is not integrable on `(0, ∞)`. GAPS.md entry 4.1. Synopsis 4.1. -/
 theorem not_integrableOn_Ioi_inv_one_add :
     ¬ IntegrableOn (fun t : ℝ ↦ (1 + t)⁻¹) (Ioi 0) := by
   have hderiv (t : ℝ) (ht : 0 < t) :
@@ -87,7 +89,7 @@ theorem not_integrableOn_Ioi_inv_one_add :
   exact hIci
 
 /-- For `x > 0`, `(1 + t)⁻¹` has an absolutely convergent Laplace integral at `x`.
-GAPS.md entry 4.1. -/
+GAPS.md entry 4.1. Synopsis 4.1. -/
 theorem laplaceIntegrable_inv_one_add_of_pos {x : ℝ} (hx : 0 < x) :
     LaplaceIntegrable (fun t : ℝ ↦ ((1 + t : ℝ) : ℂ)⁻¹) x := by
   rw [funext inv_one_add_ofReal, laplaceIntegrable_iff_integrableOn_norm, ofReal_re]
@@ -116,7 +118,7 @@ theorem laplaceIntegrable_inv_one_add_of_pos {x : ℝ} (hx : 0 < x) :
         Real.norm_of_nonneg (inv_nonneg.mpr hpos.le)]
       exact mul_le_of_le_one_right (Real.exp_pos _).le hinv
 
-/-- For `x ≤ 0`, `(1 + t)⁻¹` is not Laplace-integrable at `x`. GAPS.md entry 4.1. -/
+/-- For `x ≤ 0`, `(1 + t)⁻¹` is not Laplace-integrable at `x`. GAPS.md entry 4.1. Synopsis 4.1. -/
 theorem not_laplaceIntegrable_inv_one_add_of_nonpos {x : ℝ} (hx : x ≤ 0) :
     ¬ LaplaceIntegrable (fun t : ℝ ↦ ((1 + t : ℝ) : ℂ)⁻¹) x := by
   rw [funext inv_one_add_ofReal, laplaceIntegrable_iff_integrableOn_norm, ofReal_re]
@@ -136,7 +138,7 @@ theorem not_laplaceIntegrable_inv_one_add_of_nonpos {x : ℝ} (hx : x ≤ 0) :
     exact le_mul_of_one_le_left (inv_nonneg.mpr hpos.le) hexp
 
 /-- `(1 + t)⁻¹` has abscissa of convergence `0` (Doetsch, Theorem 3.5 and the examples, p. 17;
-ABHN, Example 1.4.2, p. 28). Synopsis 4.1(iv). -/
+ABHN, Example 1.4.2, p. 28). Synopsis 4.1(iv). GAPS 4.1. -/
 theorem laplaceAbscissaOfConv_inv_one_add :
     laplaceAbscissaOfConv (fun t : ℝ ↦ ((1 + t : ℝ) : ℂ)⁻¹) = 0 := by
   rw [funext inv_one_add_ofReal]
@@ -159,7 +161,7 @@ theorem laplaceAbscissaOfConv_inv_one_add :
     exact EReal.coe_le_coe_iff.mpr hx0
 
 /-- The Laplace integral of `(1 + t)⁻¹` diverges at `s = 0` (Doetsch, p. 17). Synopsis
-4.1(iv). -/
+4.1(iv). GAPS 4.1. -/
 theorem not_laplaceConvergent_inv_one_add_zero :
     ¬ LaplaceConvergent (fun t : ℝ ↦ ((1 + t : ℝ) : ℂ)⁻¹) 0 := by
   intro h
@@ -172,7 +174,7 @@ theorem not_laplaceConvergent_inv_one_add_zero :
   exact not_laplaceIntegrable_inv_one_add_of_nonpos le_rfl hint
 
 omit [NormedAddCommGroup E] [NormedSpace ℂ E] [CompleteSpace E] in
-/-- `(1 + t)⁻²` is integrable on `(0, ∞)`. GAPS.md entry 4.1. -/
+/-- `(1 + t)⁻²` is integrable on `(0, ∞)`. GAPS.md entry 4.1. Synopsis 4.1. -/
 theorem integrableOn_Ioi_inv_one_add_sq :
     IntegrableOn (fun t : ℝ ↦ ((1 + t)⁻¹ : ℝ) ^ 2) (Ioi 0) := by
   have hcont : ContinuousOn (fun t : ℝ ↦ ((1 + t)⁻¹ : ℝ) ^ 2) (Icc (0 : ℝ) 1) :=
@@ -201,7 +203,7 @@ theorem integrableOn_Ioi_inv_one_add_sq :
   exact hhead.union htail
 
 omit [NormedAddCommGroup E] [NormedSpace ℂ E] [CompleteSpace E] in
-/-- Derivative of `t ↦ ((1 + t) : ℂ)⁻¹` for `t > -1`. GAPS.md entry 4.1. -/
+/-- Derivative of `t ↦ ((1 + t) : ℂ)⁻¹` for `t > -1`. GAPS.md entry 4.1. Synopsis 4.1. -/
 theorem hasDerivAt_inv_one_add (t : ℝ) (ht : -1 < t) :
     HasDerivAt (fun x : ℝ ↦ ((1 + x : ℝ) : ℂ)⁻¹) (-((1 + t : ℝ) : ℂ)⁻¹ ^ 2) t := by
   have hne : (1 + t : ℝ) ≠ 0 := by linarith
@@ -214,7 +216,7 @@ theorem hasDerivAt_inv_one_add (t : ℝ) (ht : -1 < t) :
       Complex.ofReal_pow, div_eq_mul_inv, neg_one_mul, ← inv_pow]
 
 omit [NormedAddCommGroup E] [NormedSpace ℂ E] [CompleteSpace E] in
-/-- Derivative of `t ↦ e^{-s t} (-s)⁻¹`, equal to `e^{-s t}`. GAPS.md entry 4.1. -/
+/-- Derivative of `t ↦ e^{-s t} (-s)⁻¹`, equal to `e^{-s t}`. GAPS.md entry 4.1. Synopsis 4.1. -/
 theorem hasDerivAt_cexp_mul_inv_neg (s : ℂ) (hs : s ≠ 0) (t : ℝ) :
     HasDerivAt (fun x : ℝ ↦ cexp (-(s * x)) * (-s)⁻¹) (cexp (-(s * t))) t := by
   have hraw := ((hasDerivAt_id (t : ℂ)).const_mul s).neg
@@ -225,7 +227,7 @@ theorem hasDerivAt_cexp_mul_inv_neg (s : ℂ) (hs : s ≠ 0) (t : ℝ) :
   rw [mul_assoc, mul_inv_cancel₀ (neg_ne_zero.mpr hs), mul_one]
 
 omit [NormedAddCommGroup E] [NormedSpace ℂ E] [CompleteSpace E] in
-/-- Integration by parts for `∫₀^T e^{-i y t} (1 + t)⁻¹`. GAPS.md entry 4.1. -/
+/-- Integration by parts for `∫₀^T e^{-i y t} (1 + t)⁻¹`. GAPS.md entry 4.1. Synopsis 4.1. -/
 theorem intervalIntegral_cexp_smul_inv_one_add {y : ℝ} (hy : y ≠ 0) {T : ℝ} (hT : 0 ≤ T) :
     ∫ t in (0 : ℝ)..T, cexp (-((y * I) * t)) • ((1 + t : ℝ) : ℂ)⁻¹ =
       ((1 + T : ℝ) : ℂ)⁻¹ * (cexp (-((y * I) * T)) * (-(y * I))⁻¹) -
@@ -269,7 +271,7 @@ theorem intervalIntegral_cexp_smul_inv_one_add {y : ℝ} (hy : y ≠ 0) {T : ℝ
 
 omit [NormedAddCommGroup E] [NormedSpace ℂ E] [CompleteSpace E] in
 /-- The integrated term `-(1 + t)⁻² e^{-i y t} (-i y)⁻¹` is integrable on `(0, ∞)`.
-GAPS.md entry 4.1. -/
+GAPS.md entry 4.1. Synopsis 4.1. -/
 theorem integrableOn_inv_one_add_sq_mul_cexp {y : ℝ} :
     IntegrableOn (fun t : ℝ ↦ (-(((1 + t : ℝ) : ℂ)⁻¹ ^ 2)) *
       (cexp (-((y * I) * t)) * (-(y * I))⁻¹)) (Ioi 0) := by
@@ -301,7 +303,7 @@ theorem integrableOn_inv_one_add_sq_mul_cexp {y : ℝ} :
     exact le_abs_self _
 
 omit [NormedAddCommGroup E] [NormedSpace ℂ E] [CompleteSpace E] in
-/-- The boundary term of the integration by parts tends to `0`. GAPS.md entry 4.1. -/
+/-- The boundary term of the integration by parts tends to `0`. GAPS.md entry 4.1. Synopsis 4.1. -/
 theorem tendsto_inv_one_add_mul_cexp_zero {y : ℝ} :
     Tendsto (fun T : ℝ ↦ ((1 + T : ℝ) : ℂ)⁻¹ * (cexp (-((y * I) * T)) * (-(y * I))⁻¹))
       atTop (𝓝 0) := by
@@ -320,7 +322,7 @@ theorem tendsto_inv_one_add_mul_cexp_zero {y : ℝ} :
     Real.norm_of_nonneg (add_nonneg zero_le_one hT), mul_comm]
 
 /-- The Laplace integral of `(1 + t)⁻¹` converges, conditionally, at every point `iy`, `y ≠ 0`,
-of the line of convergence (Doetsch, p. 17). Synopsis 4.1(iv). -/
+of the line of convergence (Doetsch, p. 17). Synopsis 4.1(iv). GAPS 4.1. -/
 theorem laplaceConvergent_inv_one_add_mul_I {y : ℝ} (hy : y ≠ 0) :
     LaplaceConvergent (fun t : ℝ ↦ ((1 + t : ℝ) : ℂ)⁻¹) (y * I) := by
   have hloc : LocallyIntegrableOn (fun t : ℝ ↦ ((1 + t : ℝ) : ℂ)⁻¹) (Ici 0) := by
@@ -345,7 +347,7 @@ theorem laplaceConvergent_inv_one_add_mul_I {y : ℝ} (hy : y ≠ 0) :
 /-- **Doetsch's example**: there is a function whose Laplace integral converges everywhere
 (`σ_c = -∞`) and converges absolutely nowhere (`σ_a = +∞`); for instance
 `f(t) = (-1)^n exp(e^t / 2)` on `[log log n, log log (n + 1))`, `n ≥ 3`, and `f = 0` on
-`[0, log log 3)` (Doetsch, p. 18). Synopsis 4.1(iv). -/
+`[0, log log 3)` (Doetsch, p. 18). Synopsis 4.1(iv). GAPS 4.1. -/
 theorem exists_laplaceAbscissaOfConv_eq_bot_of_abscissaOfAbsConv_eq_top :
     ∃ f : ℝ → ℂ, laplaceAbscissaOfConv f = ⊥ ∧ laplaceAbscissaOfAbsConv f = ⊤ := by
   -- BLOCKED: Doetsch's piecewise `(-1)^n exp(e^t / 2)` on `[log log n, log log (n + 1))`
@@ -360,7 +362,7 @@ section Growth
 /-- **Abscissa of convergence and growth of the primitive** (ABHN, Theorem 1.4.3, p. 29): for
 `f` locally integrable on `[0, ∞)` with primitive `Φ(t) = ∫₀^t f`, `σ_c(f) = ω(Φ - Φ_∞)`, where
 `Φ_∞ = lim_{t → ∞} Φ(t)`. When the limit does not exist the junk value of `limUnder` is
-harmless: then `ω(Φ) ≥ 0` and `ω(Φ - c) = ω(Φ)` for every constant `c`. Synopsis 4.3. -/
+harmless: then `ω(Φ) ≥ 0` and `ω(Φ - c) = ω(Φ)` for every constant `c`. Synopsis 4.3. GAPS 4.3. -/
 theorem laplaceAbscissaOfConv_eq_expGrowthBound {f : ℝ → E}
     (hf : LocallyIntegrableOn f (Ici 0)) :
     laplaceAbscissaOfConv f = expGrowthBound (fun t ↦ (∫ τ in (0 : ℝ)..t, f τ) -

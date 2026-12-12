@@ -8,7 +8,7 @@ module -- shake: keep-all
 public import SFIT.Weinstein.Basic.Kernel
 
 /-!
-# The Weinstein transform (synopsis section 16): foundational layer
+# The Weinstein transform (GAPS and Synopsis section 16)
 
 Definitions and their basic API for this area: the normalized Bessel function, the Weinstein
 measure, kernel, transform, operator, the space `𝒮_*`, the Weinstein translation and convolution

@@ -311,7 +311,7 @@ theorem hasMellin_one_div_exp_add_one {s : ℂ} (hs : 0 < s.re) (hs1 : s ≠ 1) 
   rw [mellin, hfun]
   exact hval.symm
 
-/-- GAPS entry 6.14. For `t > 0` the series `∑ exp(-π (n+1)² t)` converges. -/
+/-- GAPS and Synopsis 6.14. For `t > 0` the series `∑ exp(-π (n+1)² t)` converges. -/
 lemma summable_exp_neg_pi_mul_sq {t : ℝ} (ht : 0 < t) :
     Summable fun n : ℕ => Real.exp (-(Real.pi * (n + 1) ^ 2 * t)) := by
   have hc : -(Real.pi * t) < 0 := by nlinarith [Real.pi_pos, ht]
@@ -324,7 +324,8 @@ lemma summable_exp_neg_pi_mul_sq {t : ℝ} (ht : 0 < t) :
     push_cast
     ring_nf
 
-/-- GAPS entry 6.14. The comparison series for the theta Mellin transform at `Re w > 1/2`. -/
+/-- GAPS entry 6.14. The comparison series for the theta Mellin transform at `Re w > 1/2`.
+Synopsis 6.14. -/
 lemma summable_inv_pi_mul_sq_rpow {w : ℂ} (hw : 1 / 2 < w.re) :
     Summable fun n : ℕ => ‖(1 : ℂ)‖ / (Real.pi * (n + 1) ^ 2) ^ w.re := by
   simp only [norm_one, one_div]
@@ -340,7 +341,7 @@ lemma summable_inv_pi_mul_sq_rpow {w : ℂ} (hw : 1 / 2 < w.re) :
   refine congr_arg (fun t : ℝ => Real.pi ^ (-w.re) * ((n : ℝ) + 1) ^ t) ?_
   ring_nf
 
-/-- GAPS entry 6.14. One summand of `π^{-w} Γ(w) ζ(2w)`. -/
+/-- GAPS and Synopsis 6.14. One summand of `π^{-w} Γ(w) ζ(2w)`. -/
 lemma gamma_div_pi_mul_sq_cpow {w : ℂ} (n : ℕ) :
     Gamma w * (1 : ℂ) / ((Real.pi * (n + 1) ^ 2 : ℝ) : ℂ) ^ w =
       (Real.pi : ℂ) ^ (-w) * Gamma w * (1 / (n + 1 : ℂ) ^ (2 * w)) := by

@@ -41,9 +41,9 @@ namespace SFIT.FractionalIntegral
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] [CompleteSpace E]
 
-/-- Translation `r ↦ u + r` sends `(0, ∞)` onto `(u, ∞)`. GAPS entry 13.3. -/
+/-- Translation `r ↦ u + r` sends `(0, ∞)` onto `(u, ∞)`. GAPS and Synopsis 13.3. -/
 private theorem integral_Ioi_comp_add {F : Type*} [NormedAddCommGroup F] [NormedSpace ℝ F]
-    [CompleteSpace F] (u : ℝ) (g : ℝ → F) :
+    (u : ℝ) (g : ℝ → F) :
     ∫ t in Ioi u, g t = ∫ r in Ioi 0, g (u + r) := by
   have himg : (fun r : ℝ ↦ u + r) '' Ioi 0 = Ioi u := by
     ext t
@@ -62,7 +62,8 @@ private theorem integral_Ioi_comp_add {F : Type*} [NormedAddCommGroup F] [Normed
     (fun r _ ↦ ((hasDerivAt_id r).const_add u).hasDerivWithinAt (s := Ioi 0)) hinj]
   simp only [abs_one, one_smul]
 
-/-- The norm of `e^{-s t} (t - u)^{α - 1}` on `t > u`, and `0` otherwise. GAPS entry 13.3. -/
+/-- The norm of `e^{-s t} (t - u)^{α - 1}` on `t > u`, and `0` otherwise. GAPS entry 13.3.
+Synopsis 13.3. -/
 private theorem norm_exp_mul_kernel (α s : ℂ) (t u : ℝ) :
     ‖Complex.exp (-(s * t)) * riemannLiouvilleKernel α (t, u)‖ =
       (Ioi u).indicator (fun t ↦ Real.exp (-(s.re * t)) * (t - u) ^ (α.re - 1)) t := by
@@ -80,7 +81,7 @@ private theorem norm_exp_mul_kernel (α s : ℂ) (t u : ℝ) :
       indicator_of_notMem (mt mem_Ioi.mp htu)]
 
 /-- Integrating the norm in `t > u` recovers `e^{-(re s) u} Γ(re α) (re s)^{-re α}`.
-GAPS entry 13.3. -/
+GAPS and Synopsis 13.3. -/
 private theorem integral_norm_exp_mul_kernel {α s : ℂ} (hα : 0 < α.re) (hs : 0 < s.re) {u : ℝ}
     (hu : 0 < u) :
     ∫ t in Ioi (0 : ℝ), ‖Complex.exp (-(s * t)) * riemannLiouvilleKernel α (t, u)‖ =
@@ -107,7 +108,7 @@ private theorem integral_norm_exp_mul_kernel {α s : ℂ} (hα : 0 < α.re) (hs 
     mul_assoc, mul_comm (s.re ^ (-α.re)) (Real.Gamma α.re)]
 
 /-- For `0 < re α` and `0 < re s`, the inner Laplace integral is
-`∫_{t > u} e^{-s t} (t - u)^{α - 1} dt = e^{-s u} Γ(α) s^{-α}`. GAPS entry 13.3. -/
+`∫_{t > u} e^{-s t} (t - u)^{α - 1} dt = e^{-s u} Γ(α) s^{-α}`. GAPS and Synopsis 13.3. -/
 private theorem integral_exp_mul_kernel {α s : ℂ} (hα : 0 < α.re) (hs : 0 < s.re) {u : ℝ}
     (hu : 0 < u) :
     ∫ t in Ioi (0 : ℝ), Complex.exp (-(s * t)) * riemannLiouvilleKernel α (t, u) =
@@ -140,7 +141,7 @@ private theorem integral_exp_mul_kernel {α s : ℂ} (hα : 0 < α.re) (hs : 0 <
     Complex.integral_cpow_mul_exp_neg_mul_Ioi_of_re_pos hα hs, mul_assoc]
 
 omit [CompleteSpace E] in
-/-- The weight `e^{-(re s) t} ‖f t‖` is integrable when `σ < re s`. GAPS entry 13.3. -/
+/-- The weight `e^{-(re s) t} ‖f t‖` is integrable when `σ < re s`. GAPS and Synopsis 13.3. -/
 private theorem integrableOn_exp_re_mul_norm {s : ℂ} {σ : ℝ} (hs : σ < s.re) {f : ℝ → E}
     (hf : IntegrableOn (fun t ↦ Real.exp (-(σ * t)) • f t) (Ioi 0)) :
     IntegrableOn (fun t ↦ Real.exp (-(s.re * t)) * ‖f t‖) (Ioi 0) := by
@@ -162,7 +163,8 @@ private theorem integrableOn_exp_re_mul_norm {s : ℂ} {σ : ℝ} (hs : σ < s.r
         (mem_Ioi.mp ht).le))
 
 omit [CompleteSpace E] in
-/-- Absolute convergence of `e^{-s t} (t - u)^{α - 1} • f u` on `(0, ∞)²`. GAPS entry 13.3. -/
+/-- Absolute convergence of `e^{-s t} (t - u)^{α - 1} • f u` on `(0, ∞)²`. GAPS entry 13.3.
+Synopsis 13.3. -/
 private theorem integrable_exp_kernel_smul {α s : ℂ} (hα : 0 < α.re) (hs : 0 < s.re) {f : ℝ → E}
     (hf : IntegrableOn (fun t ↦ Real.exp (-(s.re * t)) * ‖f t‖) (Ioi 0))
     (hm : AEStronglyMeasurable f (volume.restrict (Ioi 0))) :
@@ -188,7 +190,8 @@ private theorem integrable_exp_kernel_smul {α s : ℂ} (hα : 0 < α.re) (hs : 
       simp only [Pi.smul_apply, smul_eq_mul, mul_left_comm, mul_assoc])
 
 omit [CompleteSpace E] in
-/-- On `(0, ∞)` the kernel section is the interval integral in `I^α_{0+}`. GAPS entry 13.3. -/
+/-- On `(0, ∞)` the kernel section is the interval integral in `I^α_{0+}`. GAPS entry 13.3.
+Synopsis 13.3. -/
 private theorem integral_riemannLiouvilleKernel_Ioi {α : ℂ} {t : ℝ} (ht : 0 < t) (f : ℝ → E) :
     ∫ u in Ioi (0 : ℝ), riemannLiouvilleKernel α (t, u) • f u =
       ∫ u in (0 : ℝ)..t, ((t - u : ℝ) : ℂ) ^ (α - 1) • f u := by
@@ -204,7 +207,8 @@ private theorem integral_riemannLiouvilleKernel_Ioi {α : ℂ} {t : ℝ} (ht : 0
     intervalIntegral.integral_of_le ht.le, integral_Ioc_eq_integral_Ioo]
 
 omit [CompleteSpace E] in
-/-- The `t`-section of the Laplace kernel is `Γ(α) e^{-s t} • I^α_{0+} f (t)`. GAPS entry 13.3. -/
+/-- The `t`-section of the Laplace kernel is `Γ(α) e^{-s t} • I^α_{0+} f (t)`. GAPS entry 13.3.
+Synopsis 13.3. -/
 private theorem integral_exp_kernel_section {α s : ℂ} (hα : 0 < α.re) {t : ℝ} (ht : 0 < t)
     (f : ℝ → E) :
     ∫ u in Ioi (0 : ℝ),
@@ -216,7 +220,7 @@ private theorem integral_exp_kernel_section {α s : ℂ} (hα : 0 < α.re) {t : 
   congr 1
   field_simp [hΓ]
 
-/-- The `u`-section integrates to `e^{-s u} Γ(α) s^{-α} • f u`. GAPS entry 13.3. -/
+/-- The `u`-section integrates to `e^{-s u} Γ(α) s^{-α} • f u`. GAPS and Synopsis 13.3. -/
 private theorem integral_exp_kernel_section_u {α s : ℂ} (hα : 0 < α.re) (hs : 0 < s.re) {u : ℝ}
     (hu : 0 < u) (f : ℝ → E) :
     ∫ t in Ioi (0 : ℝ),
@@ -286,7 +290,7 @@ theorem integral_exp_mul_riemannLiouvilleIntegral {α s : ℂ} (hα : 0 < α.re)
 
 open Complex TauCeti
 
-/-- `y ↦ 1/y` sends `(0, 1)` onto `(1, ∞)`. GAPS entry 13.5. -/
+/-- `y ↦ 1/y` sends `(0, 1)` onto `(1, ∞)`. GAPS and Synopsis 13.5. -/
 private theorem inv_image_Ioo_eq_Ioi :
     (fun y : ℝ ↦ y⁻¹) '' Ioo (0 : ℝ) 1 = Ioi 1 := by
   ext t
@@ -297,7 +301,7 @@ private theorem inv_image_Ioo_eq_Ioi :
     have ht1 : 1 < t := mem_Ioi.mp ht
     exact ⟨t⁻¹, ⟨inv_pos.mpr (zero_lt_one.trans ht1), inv_lt_one_of_one_lt₀ ht1⟩, inv_inv t⟩
 
-/-- Inversion `t = 1/y` on `(1, ∞)`, with Jacobian `y⁻²`. GAPS entry 13.5. -/
+/-- Inversion `t = 1/y` on `(1, ∞)`, with Jacobian `y⁻²`. GAPS and Synopsis 13.5. -/
 private theorem integral_Ioi_one_comp_inv (g : ℝ → ℂ) :
     ∫ t in Ioi (1 : ℝ), g t = ∫ y in Ioo (0 : ℝ) 1, (y ^ 2)⁻¹ • g y⁻¹ := by
   have hinj : InjOn (fun y : ℝ ↦ y⁻¹) (Ioo 0 1) := fun _ _ _ _ h ↦ inv_injective h
@@ -307,7 +311,7 @@ private theorem integral_Ioi_one_comp_inv (g : ℝ → ℂ) :
   refine setIntegral_congr_fun measurableSet_Ioo fun y hy ↦ ?_
   rw [abs_neg, abs_of_pos (inv_pos.mpr (sq_pos_of_pos hy.1))]
 
-/-- The same inversion preserves integrability. GAPS entry 13.5. -/
+/-- The same inversion preserves integrability. GAPS and Synopsis 13.5. -/
 private theorem integrableOn_Ioi_one_comp_inv {g : ℝ → ℂ}
     (hg : IntegrableOn (fun y : ℝ ↦ (y ^ 2)⁻¹ • g y⁻¹) (Ioo (0 : ℝ) 1)) :
     IntegrableOn g (Ioi 1) := by
@@ -317,16 +321,16 @@ private theorem integrableOn_Ioi_one_comp_inv {g : ℝ → ℂ}
   refine hg.congr_fun (fun y hy ↦ ?_) measurableSet_Ioo
   rw [abs_neg, abs_of_pos (inv_pos.mpr (sq_pos_of_pos hy.1))]
 
-/-- The kernel `1_{t > 1} (t - 1)^{α - 1}` of the scaled Weyl integral. GAPS entry 13.5. -/
+/-- The kernel `1_{t > 1} (t - 1)^{α - 1}` of the scaled Weyl integral. GAPS and Synopsis 13.5. -/
 private def weylMellinKernel (α : ℂ) : ℝ → ℂ :=
   (Ioi (1 : ℝ)).indicator (fun t ↦ ((t - 1 : ℝ) : ℂ) ^ (α - 1))
 
 /-- The kernel `1_{(0, 1)} (1 - u)^{α - 1}` of the scaled Riemann–Liouville integral.
-GAPS entry 13.5. -/
+GAPS and Synopsis 13.5. -/
 private def rlMellinKernel (α : ℂ) : ℝ → ℂ :=
   (Ioo (0 : ℝ) 1).indicator (fun u ↦ (1 - (u : ℂ)) ^ (α - 1))
 
-/-- The inverted Weyl kernel is the Beta integrand. GAPS entry 13.5. -/
+/-- The inverted Weyl kernel is the Beta integrand. GAPS and Synopsis 13.5. -/
 private theorem weylKernel_pull_beta {α s : ℂ} {y : ℝ} (hy : 0 < y) (hy1 : y < 1) :
     (y ^ 2)⁻¹ • (((y⁻¹ : ℝ) : ℂ) ^ ((1 - s - α) - 1) *
         ((y⁻¹ - 1 : ℝ) : ℂ) ^ (α - 1)) =
@@ -352,13 +356,14 @@ private theorem weylKernel_pull_beta {α s : ℂ} {y : ℝ} (hy : 0 < y) (hy1 : 
   congr 1
   ring_nf
 
-/-- `x * x^{α - 1} = x^α` for positive real `x`, on the principal branch. GAPS entry 13.5. -/
+/-- `x * x^{α - 1} = x^α` for positive real `x`, on the principal branch. GAPS entry 13.5.
+Synopsis 13.5. -/
 private theorem ofReal_mul_cpow_pred {x : ℝ} (hx : 0 < x) (α : ℂ) :
     (x : ℂ) * (x : ℂ) ^ (α - 1) = (x : ℂ) ^ α := by
   nth_rw 1 [← cpow_one (x : ℂ)]
   rw [← cpow_add _ _ (ofReal_ne_zero.mpr hx.ne'), add_comm, sub_add_cancel]
 
-/-- Scaling `t = x u` turns the Weyl integrand into a factor `x^α`. GAPS entry 13.5. -/
+/-- Scaling `t = x u` turns the Weyl integrand into a factor `x^α`. GAPS and Synopsis 13.5. -/
 private theorem integral_weyl_scale {α : ℂ} {x : ℝ} (hx : 0 < x) (f : ℝ → ℂ) :
     ∫ t in Ioi (0 : ℝ), (t : ℂ) ^ (α - 1) * f (x + t) =
       (x : ℂ) ^ α * ∫ u in Ioi (0 : ℝ), (u : ℂ) ^ (α - 1) * f (x * (1 + u)) := by
@@ -376,7 +381,8 @@ private theorem integral_weyl_scale {α : ℂ} {x : ℝ} (hx : 0 < x) (f : ℝ �
   congr 1
   exact ofReal_mul_cpow_pred hx α
 
-/-- The further shift `u = v - 1` is the kernel `1_{v > 1} (v - 1)^{α - 1}`. GAPS entry 13.5. -/
+/-- The further shift `u = v - 1` is the kernel `1_{v > 1} (v - 1)^{α - 1}`. GAPS entry 13.5.
+Synopsis 13.5. -/
 private theorem integral_weyl_mul_kernel (α : ℂ) (x : ℝ) (f : ℝ → ℂ) :
     ∫ u in Ioi (0 : ℝ), (u : ℂ) ^ (α - 1) * f (x * (1 + u)) =
       ∫ u in Ioi (0 : ℝ), weylMellinKernel α u * f (x * u) := by
@@ -396,7 +402,7 @@ private theorem integral_weyl_mul_kernel (α : ℂ) (x : ℝ) (f : ℝ → ℂ) 
   rw [hind, setIntegral_indicator measurableSet_Ioi,
     inter_eq_right.mpr (Ioi_subset_Ioi zero_le_one)]
 
-/-- Mellin transform of `1_{t > 1} (t - 1)^{α - 1}` at `1 - s - α`. GAPS entry 13.5. -/
+/-- Mellin transform of `1_{t > 1} (t - 1)^{α - 1}` at `1 - s - α`. GAPS and Synopsis 13.5. -/
 private theorem hasMellin_weylMellinKernel {α s : ℂ} (hα : 0 < α.re) (hs : 0 < s.re) :
     HasMellin (weylMellinKernel α) (1 - s - α) (Gamma s * Gamma α / Gamma (s + α)) := by
   set β : ℝ → ℂ := fun y ↦ (y : ℂ) ^ (s - 1) * (1 - (y : ℂ)) ^ (α - 1)
@@ -423,7 +429,8 @@ private theorem hasMellin_weylMellinKernel {α s : ℂ} (hα : 0 < α.re) (hs : 
     rw [setIntegral_congr_fun measurableSet_Ioi fun u _ ↦ hg u, hval,
       betaIntegral_eq_Gamma_mul_div s α hs hα]
 
-/-- Scaling `t = x u` turns `I^α_{0+}` into `x^α` times the kernel integral. GAPS entry 13.5. -/
+/-- Scaling `t = x u` turns `I^α_{0+}` into `x^α` times the kernel integral. GAPS entry 13.5.
+Synopsis 13.5. -/
 private theorem integral_rl_scale {α : ℂ} {x : ℝ} (hx : 0 < x) (f : ℝ → ℂ) :
     ∫ t in (0 : ℝ)..x, ((x - t : ℝ) : ℂ) ^ (α - 1) * f t =
       (x : ℂ) ^ α * ∫ u in Ioi (0 : ℝ), rlMellinKernel α u * f (x * u) := by
@@ -451,7 +458,7 @@ private theorem integral_rl_scale {α : ℂ} {x : ℝ} (hx : 0 < x) (f : ℝ →
     · simp only [rlMellinKernel, indicator_of_notMem hu, zero_mul]
   rw [hfun, setIntegral_indicator measurableSet_Ioo, inter_eq_right.mpr Ioo_subset_Ioi_self]
 
-/-- Mellin transform of `1_{(0, 1)} (1 - u)^{α - 1}` at `1 - s - α`. GAPS entry 13.5. -/
+/-- Mellin transform of `1_{(0, 1)} (1 - u)^{α - 1}` at `1 - s - α`. GAPS and Synopsis 13.5. -/
 private theorem hasMellin_rlMellinKernel {α s : ℂ} (hα : 0 < α.re) (hs : s.re + α.re < 1) :
     HasMellin (rlMellinKernel α) (1 - s - α)
       (Gamma (1 - s - α) * Gamma α / Gamma (1 - s)) := by

@@ -15,12 +15,18 @@ public import Mathlib.Data.Nat.Choose.Multinomial
 
 import SFIT.Radon.Explicit
 import SFIT.Fourier.L1
+import DLMFMathlib.Analysis.Fourier.L1Uniqueness
+import Mathlib.Analysis.Fourier.Convolution
+import Mathlib.Analysis.Normed.Module.Normalize
 import Mathlib.Analysis.Calculus.ParametricIntegral
 import Mathlib.Analysis.Calculus.ContDiff.FTaylorSeries
 import Mathlib.Analysis.SpecialFunctions.JapaneseBracket
 
 /-!
 # Elementary properties of the Radon transform and the projection-slice theorem
+
+The convolution and uniqueness proofs use lean-DLMF's almost-everywhere uniqueness on L¹
+(`DLMFMathlib.Analysis.Fourier.L1Uniqueness`) with Mathlib's Fourier convolution rule.
 
 For `f ∈ L¹(E)` and a unit vector `θ`:
 
@@ -37,8 +43,8 @@ For `f ∈ L¹(E)` and a unit vector `θ`:
 * `fourier_radonTransform`: the projection-slice theorem `𝓕 [R f (θ, ·)] (σ) = 𝓕 f (σ θ)`
   (GAPS entry 14.2(i));
 * `ae_radonTransform_eq_fourierInv`: inversion along a line (14.2(ii));
-* `radonTransform_convolution`: convolution (14.2(iii)), admitted;
-* `ae_eq_zero_of_radonTransform`: uniqueness (14.2(iv)), admitted. The hypothesis
+* `radonTransform_convolution`: convolution (14.2(iii));
+* `ae_eq_zero_of_radonTransform`: uniqueness (14.2(iv)). The hypothesis
   `0 < finrank` excludes the zero-dimensional counterexample.
 
 Synopsis 14.1 and 14.2; GAPS entries 14.1 and 14.2. Rubin, (4.1.2)–(4.1.11), pp. 121–124, and
@@ -104,7 +110,7 @@ theorem integral_smul_radonTransform {f : E → F} {g : ℝ → ℂ} {θ : E} (h
 /-- The projection-slice theorem: for `f ∈ L¹(E)`, unit `θ` and every `σ`, the one-dimensional
 Fourier transform of `p ↦ R f (θ, p)` at `σ` is `𝓕 f (σ θ)`. Synopsis 14.2; GAPS entry 14.2(i);
 Rubin, Theorem 4.39, p. 151; Natterer, Theorem 1.1, p. 11. -/
-theorem fourier_radonTransform [CompleteSpace F] {f : E → F} (hf : Integrable f) {θ : E}
+theorem fourier_radonTransform {f : E → F} (hf : Integrable f) {θ : E}
     (hθ : ‖θ‖ = 1) (σ : ℝ) :
     𝓕 (radonTransform f θ) σ = 𝓕 f (σ • θ) := by
   have hc : Continuous fun x : E ↦ ((Real.fourierChar (-(⟪x, θ⟫ * σ)) : Circle) : ℂ) := by
@@ -120,13 +126,14 @@ theorem fourier_radonTransform [CompleteSpace F] {f : E → F} (hf : Integrable 
   funext x
   rw [real_inner_smul_right, mul_comm σ]
 
-/-- Integrable majorant for Schwartz slices of `θ^⊥`. GAPS entry 14.1. -/
+/-- Integrable majorant for Schwartz slices of `θ^⊥`. GAPS and Synopsis 14.1. -/
 def sliceDecayConst (f : 𝓢(E, ℂ)) (θ : E) : ℝ :=
   let k := Module.finrank ℝ (ℝ ∙ θ)ᗮ + 1
   2 ^ k * (Finset.Iic (k, 1)).sup (fun m ↦ SchwartzMap.seminorm ℝ m.1 m.2) f
 
 omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
-/-- A Schwartz derivative decays on the slice `q θ + y` by `sliceDecayConst`. GAPS entry 14.1. -/
+/-- A Schwartz derivative decays on the slice `q θ + y` by `sliceDecayConst`. GAPS entry 14.1.
+Synopsis 14.1. -/
 lemma slice_decay (f : 𝓢(E, ℂ)) {θ : E} (hθ : ‖θ‖ = 1) (q : ℝ) (y : (ℝ ∙ θ)ᗮ) (n : ℕ)
     (hn : n ≤ 1) :
     ‖iteratedFDeriv ℝ n f (q • θ + (y : E))‖ ≤ sliceDecayConst f θ *
@@ -169,7 +176,7 @@ lemma slice_decay (f : 𝓢(E, ℂ)) {θ : E} (hθ : ‖θ‖ = 1) (q : ℝ) (y 
   rw [hkcast] at hle
   exact hle
 
-/-- The slice of a Schwartz function is integrable on `θ^⊥`. GAPS entry 14.1. -/
+/-- The slice of a Schwartz function is integrable on `θ^⊥`. GAPS and Synopsis 14.1. -/
 lemma integrable_slice (f : 𝓢(E, ℂ)) {θ : E} (hθ : ‖θ‖ = 1) (p : ℝ) :
     Integrable (fun y : (ℝ ∙ θ)ᗮ ↦ f (p • θ + y)) := by
   set K := (ℝ ∙ θ)ᗮ
@@ -183,7 +190,7 @@ lemma integrable_slice (f : 𝓢(E, ℂ)) {θ : E} (hθ : ‖θ‖ = 1) (p : ℝ
   · refine Filter.Eventually.of_forall fun y ↦ ?_
     simpa [norm_iteratedFDeriv_zero, k] using slice_decay f hθ p y 0 (Nat.zero_le _)
 
-/-- The slice of a Schwartz derivative is integrable on `θ^⊥`. GAPS entry 14.1. -/
+/-- The slice of a Schwartz derivative is integrable on `θ^⊥`. GAPS and Synopsis 14.1. -/
 lemma integrable_slice_fderiv (f : 𝓢(E, ℂ)) {θ : E} (hθ : ‖θ‖ = 1) (p : ℝ) (v : E) :
     Integrable (fun y : (ℝ ∙ θ)ᗮ ↦ fderiv ℝ f (p • θ + y) v) := by
   set K := (ℝ ∙ θ)ᗮ
@@ -211,7 +218,7 @@ lemma integrable_slice_fderiv (f : 𝓢(E, ℂ)) {θ : E} (hθ : ‖θ‖ = 1) (
 
 omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
 /-- The derivative of a slice in an orthogonal direction is the ambient derivative.
-GAPS entry 14.1. -/
+GAPS and Synopsis 14.1. -/
 lemma fderiv_slice_apply (f : 𝓢(E, ℂ)) {θ : E} (p : ℝ) {w : E} (hw : w ∈ (ℝ ∙ θ)ᗮ)
     (y : (ℝ ∙ θ)ᗮ) :
     fderiv ℝ (fun z : (ℝ ∙ θ)ᗮ ↦ f (p • θ + z)) y ⟨w, hw⟩ =
@@ -226,7 +233,8 @@ lemma fderiv_slice_apply (f : 𝓢(E, ℂ)) {θ : E} (p : ℝ) {w : E} (hw : w �
   rw [hfun, hcomp.fderiv, ContinuousLinearMap.comp_apply, Submodule.subtypeL_apply,
     add_comm]
 
-/-- The integral of an orthogonal derivative of a Schwartz slice vanishes. GAPS entry 14.1. -/
+/-- The integral of an orthogonal derivative of a Schwartz slice vanishes. GAPS entry 14.1.
+Synopsis 14.1. -/
 lemma integral_fderiv_orthogonal_eq_zero (f : 𝓢(E, ℂ)) {θ : E} (hθ : ‖θ‖ = 1) (p : ℝ) {w : E}
     (hw : w ∈ (ℝ ∙ θ)ᗮ) : ∫ y : (ℝ ∙ θ)ᗮ, fderiv ℝ f (p • θ + y) w = 0 := by
   let K := (ℝ ∙ θ)ᗮ
@@ -270,7 +278,7 @@ lemma integral_fderiv_orthogonal_eq_zero (f : 𝓢(E, ℂ)) {θ : E} (hθ : ‖�
   rw [hzero, integral_zero', neg_zero, hone] at hint
   exact hint
 
-/-- Differentiation under the Radon integral in the normal direction. GAPS entry 14.1. -/
+/-- Differentiation under the Radon integral in the normal direction. GAPS and Synopsis 14.1. -/
 lemma hasDerivAt_radonTransform (f : 𝓢(E, ℂ)) {θ : E} (hθ : ‖θ‖ = 1) (p : ℝ) :
     HasDerivAt (radonTransform f θ) (radonTransform (fun x ↦ fderiv ℝ f x θ) θ p) p := by
   let K := (ℝ ∙ θ)ᗮ
@@ -338,18 +346,19 @@ theorem radonTransform_fderiv (f : 𝓢(E, ℂ)) {θ : E} (hθ : ‖θ‖ = 1) (
     integral_fderiv_orthogonal_eq_zero f hθ p hw, add_zero,
     (hasDerivAt_radonTransform f hθ p).deriv, radonTransform_eq_integral_subtype]
 
-/-- Directional derivative of a Schwartz function, as a Schwartz function. GAPS entry 14.1. -/
+/-- Directional derivative of a Schwartz function, as a Schwartz function. GAPS entry 14.1.
+Synopsis 14.1. -/
 def schwartzDirectional (f : 𝓢(E, ℂ)) (v : E) : 𝓢(E, ℂ) :=
   (SchwartzMap.evalCLM ℝ E ℂ v ∘L SchwartzMap.fderivCLM ℝ E ℂ) f
 
 omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
-/-- Evaluation of `schwartzDirectional`. GAPS entry 14.1. -/
+/-- Evaluation of `schwartzDirectional`. GAPS and Synopsis 14.1. -/
 lemma schwartzDirectional_apply (f : 𝓢(E, ℂ)) (v x : E) :
     schwartzDirectional f v x = fderiv ℝ f x v := by
   simp [schwartzDirectional, SchwartzMap.fderivCLM_apply, SchwartzMap.evalCLM_apply_apply]
 
 omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
-/-- The second directional derivative is the second Fréchet derivative. GAPS entry 14.1. -/
+/-- The second directional derivative is the second Fréchet derivative. GAPS and Synopsis 14.1. -/
 lemma fderiv_schwartzDirectional_eq_iteratedFDeriv_two (f : 𝓢(E, ℂ)) (v x : E) :
     fderiv ℝ (schwartzDirectional f v) x v = iteratedFDeriv ℝ 2 f x ![v, v] := by
   have hcoe : (schwartzDirectional f v : E → ℂ) = fun y ↦ fderiv ℝ f y v := by
@@ -594,19 +603,35 @@ theorem radonTransform_convolution {f g : E → ℂ} (hf : Integrable f) (hg : I
     radonTransform (convolution f g (ContinuousLinearMap.mul ℂ ℂ) volume) θ =ᵐ[volume]
       convolution (radonTransform f θ) (radonTransform g θ) (ContinuousLinearMap.mul ℂ ℂ)
         volume := by
-  -- BLOCKED: L¹ Fourier uniqueness is only in DLMFMathlib, and a new import is forbidden.
-  sorry
+  have hfθ := (integrable_radonTransform hf hθ).2.1
+  have hgθ := (integrable_radonTransform hg hθ).2.1
+  have hfg := hf.integrable_convolution (ContinuousLinearMap.mul ℂ ℂ) hg
+  have hu := (integrable_radonTransform hfg hθ).2.1
+  have hv := hfθ.integrable_convolution (ContinuousLinearMap.mul ℂ ℂ) hgθ
+  apply hu.ae_eq_of_fourier_eq hv
+  funext σ
+  rw [fourier_radonTransform hfg hθ, Real.fourier_mul_convolution_eq hf hg,
+    Real.fourier_mul_convolution_eq hfθ hgθ, fourier_radonTransform hf hθ,
+    fourier_radonTransform hg hθ]
 
 /-- Uniqueness: if `f ∈ L¹(E)`, `0 < finrank ℝ E`, and `R f (θ, ·) = 0` almost everywhere for
-every unit `θ`, then `f = 0` almost everywhere. The dimension hypothesis was added on
-2026-12-12: on `EuclideanSpace ℝ (Fin 0)` the unit sphere is empty, `volume` of the one-point
-space is `1`, and the constant `1` is a nonzero integrable function. Synopsis 14.2; GAPS entry
+every unit `θ`, then `f = 0` almost everywhere. In dimension zero the unit sphere is empty.
+The space has volume one, so the constant one would be a counterexample. Synopsis 14.2; GAPS entry
 14.2(iv); Rubin, Corollary 4.40, p. 151. -/
 theorem ae_eq_zero_of_radonTransform [CompleteSpace F] {f : E → F}
     (hdim : 0 < Module.finrank ℝ E) (hf : Integrable f)
     (h : ∀ θ : E, ‖θ‖ = 1 → radonTransform f θ =ᵐ[volume] 0) :
     f =ᵐ[volume] 0 := by
-  -- BLOCKED: L¹ Fourier uniqueness is only in DLMFMathlib, and a new import is forbidden.
-  sorry
+  apply hf.ae_eq_zero_of_fourier_eq_zero
+  have hline (θ : E) (hθ : ‖θ‖ = 1) (σ : ℝ) : 𝓕 f (σ • θ) = 0 := by
+    rw [← fourier_radonTransform hf hθ, Real.fourier_congr_ae (h θ hθ)]
+    simp [Real.fourier_eq]
+  funext ξ
+  by_cases hξ : ξ = 0
+  · have : Nontrivial E := Module.finrank_pos_iff.mp hdim
+    obtain ⟨v, hv⟩ := exists_ne (0 : E)
+    simpa [hξ] using hline _ (NormedSpace.norm_normalize hv) 0
+  · simpa [NormedSpace.norm_smul_normalize] using
+      hline _ (NormedSpace.norm_normalize hξ) ‖ξ‖
 
 end SFIT.Radon

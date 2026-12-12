@@ -11,7 +11,7 @@ public import SFIT.Hilbert.Basic.Kernels
 public import SFIT.Hilbert.Basic.Hardy
 
 /-!
-# The Hilbert transform (synopsis section 8): foundational layer
+# The Hilbert transform (GAPS and Synopsis section 8)
 
 Definitions and their basic API for this area, all fully proved:
 

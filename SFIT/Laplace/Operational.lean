@@ -43,7 +43,7 @@ namespace SFIT.Laplace
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] [CompleteSpace E]
 
-/-- `∫_u^v e^{a t} dt = (e^{a v} - e^{a u}) / a` for `a ≠ 0`. GAPS.md entry 4.9. -/
+/-- `∫_u^v e^{a t} dt = (e^{a v} - e^{a u}) / a` for `a ≠ 0`. GAPS.md entry 4.9. Synopsis 4.9. -/
 theorem intervalIntegral_exp_mul {a : ℝ} (ha : a ≠ 0) (u v : ℝ) :
     ∫ t in u..v, Real.exp (a * t) = a⁻¹ * (Real.exp (a * v) - Real.exp (a * u)) := by
   rw [intervalIntegral.integral_comp_mul_left (fun x : ℝ ↦ Real.exp x) ha, integral_exp,
@@ -51,7 +51,7 @@ theorem intervalIntegral_exp_mul {a : ℝ} (ha : a ≠ 0) (u v : ℝ) :
 
 omit [CompleteSpace E] in
 /-- On a compact subinterval of `[0, ∞)`, `t ↦ e^{a t} ε(t)` is interval integrable when `ε` is
-continuous on `[0, ∞)`. GAPS.md entry 4.9. -/
+continuous on `[0, ∞)`. GAPS.md entry 4.9. Synopsis 4.9. -/
 theorem intervalIntegrable_cexp_pos_smul {a : ℝ} {ε : ℝ → E} (hε : ContinuousOn ε (Ici 0))
     {u v : ℝ} (hu : 0 ≤ u) (hv : u ≤ v) :
     IntervalIntegrable (fun t : ℝ ↦ cexp ((a : ℂ) * t) • ε t) volume u v := by
@@ -65,7 +65,7 @@ theorem intervalIntegrable_cexp_pos_smul {a : ℝ} {ε : ℝ → E} (hε : Conti
 
 omit [CompleteSpace E] in
 /-- The primitive `t ↦ ∫₀^t f` of a function locally integrable on `[0, ∞)` is continuous on
-`[0, ∞)`. GAPS.md entry 4.9. -/
+`[0, ∞)`. GAPS.md entry 4.9. Synopsis 4.9. -/
 theorem continuousOn_primitive {f : ℝ → E} (hf : LocallyIntegrableOn f (Ici 0)) :
     ContinuousOn (fun t ↦ ∫ τ in (0 : ℝ)..t, f τ) (Ici 0) := by
   refine (continuousOn_primitive_cexp_smul hf (0 : ℂ)).congr fun _ _ => ?_
@@ -73,7 +73,7 @@ theorem continuousOn_primitive {f : ℝ → E} (hf : LocallyIntegrableOn f (Ici 
   simp
 
 /-- For `T ≥ 0`, `e^{-x₀ T} • ∫₀^T f = ψ(T) - x₀ e^{-x₀ T} • ∫₀^T e^{x₀ t} • ψ(t)`, where
-`ψ(t) = ∫₀^t e^{-x₀ τ} • f(τ)`. GAPS.md entry 4.9. -/
+`ψ(t) = ∫₀^t e^{-x₀ τ} • f(τ)`. GAPS.md entry 4.9. Synopsis 4.9. -/
 theorem cexp_neg_smul_intervalIntegral_eq {f : ℝ → E} {x₀ T : ℝ}
     (hf : LocallyIntegrableOn f (Ici 0)) (hT : 0 ≤ T) :
     cexp (-((x₀ : ℂ) * T)) • (∫ τ in (0 : ℝ)..T, f τ) =
@@ -108,7 +108,7 @@ theorem cexp_neg_smul_intervalIntegral_eq {f : ℝ → E} {x₀ T : ℝ}
   rw [hprod, one_smul, hcomm, mul_smul] at key'
   simpa [ψ, g, sub_eq_add_neg, neg_smul] using key'
 
-/-- `a e^{-a T} (e^{a T} - e^{a A}) / a = 1 - e^{-a (T - A)}`. GAPS.md entry 4.9. -/
+/-- `a e^{-a T} (e^{a T} - e^{a A}) / a = 1 - e^{-a (T - A)}`. GAPS.md entry 4.9. Synopsis 4.9. -/
 theorem mul_exp_neg_mul_sub_exp {a : ℝ} (ha : a ≠ 0) (A T : ℝ) :
     a * Real.exp (-(a * T)) * (a⁻¹ * (Real.exp (a * T) - Real.exp (a * A))) =
       1 - Real.exp (-(a * (T - A))) := by
@@ -130,7 +130,8 @@ theorem mul_exp_neg_mul_sub_exp {a : ℝ} (ha : a ≠ 0) (A T : ℝ) :
     _ = 1 - Real.exp (-(a * (T - A))) := hdiff
 
 omit [CompleteSpace E] in
-/-- If `‖ε‖ ≤ η` on `[A, ∞)`, the tail of the Abel mean is at most `η`. GAPS.md entry 4.9. -/
+/-- If `‖ε‖ ≤ η` on `[A, ∞)`, the tail of the Abel mean is at most `η`. GAPS.md entry 4.9.
+Synopsis 4.9. -/
 theorem norm_exp_weighted_integral_tail {a : ℝ} (ha : 0 < a) {ε : ℝ → E}
     (hε : ContinuousOn ε (Ici 0)) {A T : ℝ} (hA : 0 ≤ A) (hT : A ≤ T) {η : ℝ} (hη : 0 ≤ η)
     (hbound : ∀ t, A ≤ t → ‖ε t‖ ≤ η) :
@@ -180,7 +181,7 @@ theorem norm_exp_weighted_integral_tail {a : ℝ} (ha : 0 < a) {ε : ℝ → E}
 
 omit [CompleteSpace E] in
 /-- If `ε` is continuous on `[0, ∞)` and `ε(t) → 0`, then for `a > 0` the Abel means
-`a e^{-a T} ∫₀^T e^{a t} ε(t) dt` tend to `0`. GAPS.md entry 4.9. -/
+`a e^{-a T} ∫₀^T e^{a t} ε(t) dt` tend to `0`. GAPS.md entry 4.9. Synopsis 4.9. -/
 theorem tendsto_exp_weighted_integral_zero {a : ℝ} (ha : 0 < a) {ε : ℝ → E}
     (hε : ContinuousOn ε (Ici 0)) (h0 : Tendsto ε atTop (𝓝 0)) :
     Tendsto (fun T : ℝ ↦ (a : ℂ) • cexp (-((a : ℂ) * T)) •
@@ -234,7 +235,7 @@ theorem tendsto_exp_weighted_integral_zero {a : ℝ} (ha : 0 < a) {ε : ℝ → 
     _ < δ / 2 + δ / 2 := add_lt_add_of_lt_of_le hheadlt htail
     _ = δ := by rw [add_halves]
 
-/-- The constant Abel mean equals `(1 - e^{-a T}) • L`. GAPS.md entry 4.9. -/
+/-- The constant Abel mean equals `(1 - e^{-a T}) • L`. GAPS.md entry 4.9. Synopsis 4.9. -/
 theorem abel_mean_const {a : ℝ} (ha : a ≠ 0) (L : E) (T : ℝ) :
     (a : ℂ) • cexp (-((a : ℂ) * T)) • ∫ t in (0 : ℝ)..T, cexp ((a : ℂ) * t) • L =
       L - cexp (-((a : ℂ) * T)) • L := by
@@ -261,7 +262,7 @@ theorem abel_mean_const {a : ℝ} (ha : a ≠ 0) (L : E) (T : ℝ) :
   rw [hsc, sub_smul, one_smul]
 
 /-- If `ψ` is continuous on `[0, ∞)` and tends to `L`, then for `a > 0` the Abel means
-`a e^{-a T} ∫₀^T e^{a t} ψ(t) dt` tend to `L`. GAPS.md entry 4.9. -/
+`a e^{-a T} ∫₀^T e^{a t} ψ(t) dt` tend to `L`. GAPS.md entry 4.9. Synopsis 4.9. -/
 theorem tendsto_exp_weighted_integral {a : ℝ} (ha : 0 < a) {ψ : ℝ → E}
     (hψ : ContinuousOn ψ (Ici 0)) {L : E} (hL : Tendsto ψ atTop (𝓝 L)) :
     Tendsto (fun T : ℝ ↦ (a : ℂ) • cexp (-((a : ℂ) * T)) •
@@ -301,7 +302,7 @@ section Primitive
 variable {f : ℝ → E} {x₀ : ℝ}
 
 /-- If the Laplace integral of `f` converges at a real `x₀ > 0`, then `e^{-x₀ T} ∫₀^T f → 0`.
-GAPS.md entry 4.9. -/
+GAPS.md entry 4.9. Synopsis 4.9. -/
 theorem LaplaceConvergent.tendsto_cexp_smul_primitive (hx₀ : 0 < x₀)
     (hf : LaplaceConvergent f x₀) :
     Tendsto (fun T : ℝ ↦ cexp (-((x₀ : ℂ) * T)) • ∫ τ in (0 : ℝ)..T, f τ) atTop (𝓝 0) := by
@@ -319,7 +320,7 @@ theorem LaplaceConvergent.tendsto_cexp_smul_primitive (hx₀ : 0 < x₀)
 
 /-- **Laplace transform of the primitive at the point of convergence** (Doetsch, Theorem 8.1,
 p. 36): if the Laplace integral of `f` converges at a real `x₀ > 0`, that of `Φ(t) = ∫₀^t f`
-converges at `x₀` to `𝓛 f (x₀) / x₀`. Synopsis 4.9(a). -/
+converges at `x₀` to `𝓛 f (x₀) / x₀`. Synopsis 4.9(a). GAPS 4.9. -/
 theorem LaplaceConvergent.hasLaplace_primitive (hx₀ : 0 < x₀) (hf : LaplaceConvergent f x₀) :
     HasLaplace (fun t ↦ ∫ τ in (0 : ℝ)..t, f τ) x₀ ((x₀⁻¹ : ℂ) • laplace f x₀) := by
   set Φ : ℝ → E := fun t ↦ ∫ τ in (0 : ℝ)..t, f τ
@@ -337,7 +338,7 @@ theorem LaplaceConvergent.hasLaplace_primitive (hx₀ : 0 < x₀) (hf : LaplaceC
   rw [key, add_sub_cancel_left]
 
 /-- **Growth of the primitive** (Doetsch, Theorem 8.1, p. 37): if the Laplace integral of `f`
-converges at a real `x₀ > 0`, then `∫₀^t f = o(e^{x₀ t})` as `t → ∞`. Synopsis 4.9(a). -/
+converges at a real `x₀ > 0`, then `∫₀^t f = o(e^{x₀ t})` as `t → ∞`. Synopsis 4.9(a). GAPS 4.9. -/
 theorem LaplaceConvergent.isLittleO_primitive (hx₀ : 0 < x₀) (hf : LaplaceConvergent f x₀) :
     (fun t ↦ ∫ τ in (0 : ℝ)..t, f τ) =o[atTop] (fun t ↦ Real.exp (x₀ * t)) := by
   rw [isLittleO_iff]
@@ -354,7 +355,7 @@ theorem LaplaceConvergent.isLittleO_primitive (hx₀ : 0 < x₀) (hf : LaplaceCo
   exact hmul.le
 
 /-- A convergent Laplace integral at a real `x₀ > 0` has a primitive of exponential growth
-`O(e^{x₀ t})`. GAPS.md entry 4.9. -/
+`O(e^{x₀ t})`. GAPS.md entry 4.9. Synopsis 4.9. -/
 theorem LaplaceConvergent.exists_norm_primitive_le (hx₀ : 0 < x₀) (hf : LaplaceConvergent f x₀) :
     ∃ C, ∀ t, 0 ≤ t → ‖∫ τ in (0 : ℝ)..t, f τ‖ ≤ C * Real.exp (x₀ * t) := by
   set Φ : ℝ → E := fun t ↦ ∫ τ in (0 : ℝ)..t, f τ
@@ -382,7 +383,7 @@ theorem LaplaceConvergent.exists_norm_primitive_le (hx₀ : 0 < x₀) (hf : Lapl
     exact hle.trans hmul
 
 /-- If the Laplace integral of `f` converges at a real `x₀ > 0`, that of its primitive converges
-absolutely on `re s > x₀` (Doetsch, Theorem 8.1, p. 37). Synopsis 4.9(a). -/
+absolutely on `re s > x₀` (Doetsch, Theorem 8.1, p. 37). Synopsis 4.9(a). GAPS 4.9. -/
 theorem LaplaceConvergent.laplaceIntegrable_primitive_of_lt (hx₀ : 0 < x₀)
     (hf : LaplaceConvergent f x₀) {s : ℂ} (hs : x₀ < s.re) :
     LaplaceIntegrable (fun t ↦ ∫ τ in (0 : ℝ)..t, f τ) s := by
@@ -410,7 +411,8 @@ theorem LaplaceConvergent.laplaceIntegrable_primitive_of_lt (hx₀ : 0 < x₀)
           rw [hexp]
 
 /-- **Integration rule** (Doetsch, Theorem 8.1, p. 37): if the Laplace integral of `f` converges
-at a real `x₀ > 0`, then `𝓛 [∫₀^t f] (s) = 𝓛 f (s) / s` for `re s > x₀`. Synopsis 4.9(a). -/
+at a real `x₀ > 0`, then `𝓛 [∫₀^t f] (s) = 𝓛 f (s) / s` for `re s > x₀`. Synopsis 4.9(a).
+GAPS 4.9. -/
 theorem LaplaceConvergent.laplace_primitive_of_lt (hx₀ : 0 < x₀)
     (hf : LaplaceConvergent f x₀) {s : ℂ} (hs : x₀ < s.re) :
     laplace (fun t ↦ ∫ τ in (0 : ℝ)..t, f τ) s = s⁻¹ • laplace f s := by
@@ -452,7 +454,8 @@ end Primitive
 on `(0, ∞)` for `k < n`, and the Laplace integral of `g n` convergent at a real `x₀ > 0`. Then the
 limits `c k = g k (0+)` exist for `k < n`, the Laplace integral of `g 0` converges at `x₀`, and
 `𝓛 (g n) (s) = s^n 𝓛 (g 0) (s) - ∑_{k<n} s^{n-1-k} c k` at `s = x₀` and for `re s > x₀`. Local
-absolute continuity is Doetsch's generalized derivative of Theorem 9.2. Synopsis 4.9(b). -/
+absolute continuity is Doetsch's generalized derivative of Theorem 9.2. Synopsis 4.9(b).
+GAPS 4.9. -/
 theorem laplace_iteratedDeriv_sub {n : ℕ} {g : ℕ → ℝ → E} {x₀ : ℝ} (hx₀ : 0 < x₀)
     (hac : ∀ k < n, ∀ δ T : ℝ, 0 < δ → AbsolutelyContinuousOnInterval (g k) δ T)
     (hd : ∀ k < n, ∀ᵐ t ∂(volume.restrict (Ioi 0)), HasDerivAt (g k) (g (k + 1) t) t)

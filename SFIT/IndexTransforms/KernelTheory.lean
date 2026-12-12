@@ -39,12 +39,13 @@ open scoped Real Topology
 
 namespace SFIT.IndexTransforms
 
-/-- GAPS 11.1. The majorant `u ↦ exp(-(x cosh u))` is integrable on `ℝ` for `x > 0`. -/
+/-- GAPS 11.1. The majorant `u ↦ exp(-(x cosh u))` is integrable on `ℝ` for `x > 0`.
+Synopsis 11.1. -/
 theorem integrable_exp_neg_mul_cosh {x : ℝ} (hx : 0 < x) :
     Integrable fun u : ℝ => Real.exp (-(x * Real.cosh u)) := by
   simpa [Real.cosh_zero, zero_mul, mul_one] using integrable_exp_neg_mul_cosh_mul_cosh 0 hx
 
-/-- GAPS 11.1. `u ↦ exp(-(x cosh u)) cos(τ u)` is integrable on `ℝ` for `x > 0`. -/
+/-- GAPS 11.1. `u ↦ exp(-(x cosh u)) cos(τ u)` is integrable on `ℝ` for `x > 0`. Synopsis 11.1. -/
 theorem integrable_exp_neg_mul_cosh_mul_cos {x : ℝ} (hx : 0 < x) (τ : ℝ) :
     Integrable fun u : ℝ => Real.exp (-(x * Real.cosh u)) * Real.cos (τ * u) := by
   refine (integrable_exp_neg_mul_cosh hx).mono'
@@ -54,7 +55,7 @@ theorem integrable_exp_neg_mul_cosh_mul_cos {x : ℝ} (hx : 0 < x) (τ : ℝ) :
   rw [Real.norm_eq_abs, abs_mul, abs_of_pos (Real.exp_pos _)]
   exact mul_le_of_le_one_right (Real.exp_pos _).le (Real.abs_cos_le_one _)
 
-/-- GAPS 11.1. `u ↦ exp(-(x cosh u)) sin(τ u)` is integrable on `ℝ` for `x > 0`. -/
+/-- GAPS 11.1. `u ↦ exp(-(x cosh u)) sin(τ u)` is integrable on `ℝ` for `x > 0`. Synopsis 11.1. -/
 theorem integrable_exp_neg_mul_cosh_mul_sin {x : ℝ} (hx : 0 < x) (τ : ℝ) :
     Integrable fun u : ℝ => Real.exp (-(x * Real.cosh u)) * Real.sin (τ * u) := by
   refine (integrable_exp_neg_mul_cosh hx).mono'
@@ -64,7 +65,7 @@ theorem integrable_exp_neg_mul_cosh_mul_sin {x : ℝ} (hx : 0 < x) (τ : ℝ) :
   rw [Real.norm_eq_abs, abs_mul, abs_of_pos (Real.exp_pos _)]
   exact mul_le_of_le_one_right (Real.exp_pos _).le (Real.abs_sin_le_one _)
 
-/-- GAPS 11.1. The integral over `ℝ` of an integrable odd real function vanishes. -/
+/-- GAPS 11.1. The integral over `ℝ` of an integrable odd real function vanishes. Synopsis 11.1. -/
 theorem integral_odd_eq_zero {g : ℝ → ℝ} (ho : ∀ u, g (-u) = -g u) (hg : Integrable g) :
     ∫ u, g u = 0 := by
   have hIoi : ∫ u in Ioi 0, g (-u) = -∫ u in Ioi 0, g u := by
@@ -78,7 +79,7 @@ theorem integral_odd_eq_zero {g : ℝ → ℝ} (ho : ∀ u, g (-u) = -g u) (hg :
     _ = (∫ u in Ioi 0, g (-u)) + ∫ u in Ioi 0, g u := by rw [← hcomp]
     _ = 0 := by rw [hIoi]; ring
 
-/-- GAPS 11.1. Twice `K_{iτ}(x)` is the two-sided cosine integral. -/
+/-- GAPS 11.1. Twice `K_{iτ}(x)` is the two-sided cosine integral. Synopsis 11.1. -/
 theorem integral_exp_neg_mul_cosh_mul_cos_eq {x : ℝ} (hx : 0 < x) (τ : ℝ) :
     ∫ u, Real.exp (-(x * Real.cosh u)) * Real.cos (τ * u) = 2 * besselKIndex τ x := by
   set g : ℝ → ℝ := fun u => Real.exp (-(x * Real.cosh u)) * Real.cos (τ * u)
@@ -94,18 +95,18 @@ theorem integral_exp_neg_mul_cosh_mul_cos_eq {x : ℝ} (hx : 0 < x) (τ : ℝ) :
   rw [← integral_congr_ae (Eventually.of_forall habs), integral_comp_abs,
     besselKIndex_eq_integral τ hx]
 
-/-- GAPS 11.1. The two-sided sine integral against `exp(-(x cosh u))` vanishes. -/
+/-- GAPS 11.1. The two-sided sine integral against `exp(-(x cosh u))` vanishes. Synopsis 11.1. -/
 theorem integral_exp_neg_mul_cosh_mul_sin_eq {x : ℝ} (hx : 0 < x) (τ : ℝ) :
     ∫ u, Real.exp (-(x * Real.cosh u)) * Real.sin (τ * u) = 0 := by
   refine integral_odd_eq_zero (fun u => ?_) (integrable_exp_neg_mul_cosh_mul_sin hx τ)
   rw [Real.cosh_neg, mul_neg, Real.sin_neg, mul_neg]
 
-/-- GAPS 11.1. Twice `K_0(x)` is the two-sided integral of `exp(-(x cosh u))`. -/
+/-- GAPS 11.1. Twice `K_0(x)` is the two-sided integral of `exp(-(x cosh u))`. Synopsis 11.1. -/
 theorem integral_exp_neg_mul_cosh_eq {x : ℝ} (hx : 0 < x) :
     ∫ u, Real.exp (-(x * Real.cosh u)) = 2 * besselKIndex 0 x := by
   simpa [zero_mul, Real.cos_zero, mul_one] using integral_exp_neg_mul_cosh_mul_cos_eq hx 0
 
-/-- GAPS 11.1. Cartesian form of `exp(-x cosh u + i τ u)`. -/
+/-- GAPS 11.1. Cartesian form of `exp(-x cosh u + i τ u)`. Synopsis 11.1. -/
 theorem exp_neg_mul_cosh_add_mul_I (x τ u : ℝ) :
     exp (-(x * cosh u) + τ * I * u) =
       (↑(Real.exp (-(x * Real.cosh u)) * Real.cos (τ * u)) : ℂ) +
@@ -117,7 +118,7 @@ theorem exp_neg_mul_cosh_add_mul_I (x τ u : ℝ) :
   push_cast
   ring
 
-/-- GAPS 11.1. The unshifted two-sided representation of `K_{iτ}(x)`. -/
+/-- GAPS 11.1. The unshifted two-sided representation of `K_{iτ}(x)`. Synopsis 11.1. -/
 theorem besselKIndex_eq_half_integral {x : ℝ} (hx : 0 < x) (τ : ℝ) :
     (besselKIndex τ x : ℂ) = 1 / 2 * ∫ u : ℝ, exp (-(x * cosh u) + τ * I * u) := by
   have hc : Integrable fun u : ℝ =>
@@ -134,7 +135,7 @@ theorem besselKIndex_eq_half_integral {x : ℝ} (hx : 0 < x) (τ : ℝ) :
   have h2 : (1 / 2 : ℂ) * 2 = 1 := by rw [one_div, inv_mul_cancel₀ two_ne_zero]
   rw [h2, one_mul]
 
-/-- GAPS 11.1. Modulus of `exp(-x cosh(s + it) + i τ (s + it))`. -/
+/-- GAPS 11.1. Modulus of `exp(-x cosh(s + it) + i τ (s + it))`. Synopsis 11.1. -/
 theorem norm_exp_neg_mul_cosh_add (x τ s t : ℝ) :
     ‖exp (-(x * cosh ((s : ℂ) + t * I)) + τ * I * ((s : ℂ) + t * I))‖ =
       Real.exp (-(x * Real.cosh s * Real.cos t) - τ * t) := by
@@ -160,7 +161,7 @@ theorem norm_exp_neg_mul_cosh_add (x τ s t : ℝ) :
   rw [hcosh_re, hlin_re]
   ring
 
-/-- GAPS 11.1. The shifted Macdonald integrand is integrable for `0 ≤ δ < π/2`. -/
+/-- GAPS 11.1. The shifted Macdonald integrand is integrable for `0 ≤ δ < π/2`. Synopsis 11.1. -/
 theorem integrable_besselKIndex_shift {x : ℝ} (hx : 0 < x) (τ : ℝ) {δ : ℝ} (hδ₀ : 0 ≤ δ)
     (hδ : δ < π / 2) :
     Integrable fun u : ℝ => exp (-(x * cosh (u + δ * I)) + τ * I * (u + δ * I)) := by
@@ -177,7 +178,8 @@ theorem integrable_besselKIndex_shift {x : ℝ} (hx : 0 < x) (τ : ℝ) {δ : �
         -(τ * δ) + -((x * Real.cos δ) * Real.cosh u) := by ring
     rw [this, Real.exp_add]
 
-/-- GAPS 11.1. A vertical side of the Macdonald rectangle is `O(exp(-x cos δ cosh a))`. -/
+/-- GAPS 11.1. A vertical side of the Macdonald rectangle is `O(exp(-x cos δ cosh a))`.
+Synopsis 11.1. -/
 theorem norm_integral_besselKIndex_vertical {x : ℝ} (hx : 0 < x) (a : ℝ) {δ : ℝ}
     (hδ₀ : 0 ≤ δ) (hδ : δ < π / 2) (τ : ℝ) :
     ‖∫ y in (0 : ℝ)..δ, exp (-(x * cosh ((a : ℂ) + y * I)) + τ * I * ((a : ℂ) + y * I))‖ ≤
@@ -213,7 +215,7 @@ theorem norm_integral_besselKIndex_vertical {x : ℝ} (hx : 0 < x) (a : ℝ) {δ
   rw [abs_of_nonneg (sub_nonneg.mpr hδ₀), sub_zero, hcommδ] at hle
   exact hle
 
-/-- GAPS 11.1. `exp(-(c cosh R))` tends to `0` as `R → +∞` for `c > 0`. -/
+/-- GAPS 11.1. `exp(-(c cosh R))` tends to `0` as `R → +∞` for `c > 0`. Synopsis 11.1. -/
 theorem tendsto_exp_neg_mul_cosh_atTop {c : ℝ} (hc : 0 < c) :
     Tendsto (fun R : ℝ => Real.exp (-(c * Real.cosh R))) atTop (𝓝 0) := by
   have hhalf : ∀ R : ℝ, (1 / 2 : ℝ) * Real.exp R ≤ Real.cosh R := by
@@ -225,7 +227,7 @@ theorem tendsto_exp_neg_mul_cosh_atTop {c : ℝ} (hc : 0 < c) :
       ((Real.tendsto_exp_atTop).const_mul_atTop (by positivity : (0 : ℝ) < 1 / 2)))
   exact Real.tendsto_exp_atBot.comp (tendsto_neg_atTop_atBot.comp hcosh)
 
-/-- GAPS 11.1. Cauchy's theorem on the rectangle with corners `±R` and `±R + iδ`. -/
+/-- GAPS 11.1. Cauchy's theorem on the rectangle with corners `±R` and `±R + iδ`. Synopsis 11.1. -/
 theorem integral_besselKIndex_rectangle (x τ δ R : ℝ) :
     (∫ u in (-R)..R, exp (-(x * cosh (u + δ * I)) + τ * I * (u + δ * I))) =
       (∫ u in (-R)..R, exp (-(x * cosh u) + τ * I * u)) +
@@ -249,7 +251,7 @@ theorem integral_besselKIndex_rectangle (x τ δ R : ℝ) :
   have : top - (bot + I * right - I * left) = -(bot - top + I * right - I * left) := by ring
   rw [← sub_eq_zero, this, hzero, neg_zero]
 
-/-- GAPS 11.1. The right vertical side tends to `0` as `R → +∞`. -/
+/-- GAPS 11.1. The right vertical side tends to `0` as `R → +∞`. Synopsis 11.1. -/
 theorem tendsto_integral_besselKIndex_vertical_right {x : ℝ} (hx : 0 < x) (τ : ℝ) {δ : ℝ}
     (hδ₀ : 0 ≤ δ) (hδ : δ < π / 2) :
     Tendsto (fun R : ℝ => ∫ y in (0 : ℝ)..δ,
@@ -260,7 +262,7 @@ theorem tendsto_integral_besselKIndex_vertical_right {x : ℝ} (hx : 0 < x) (τ 
   simpa [mul_zero] using Tendsto.const_mul (δ * Real.exp (|τ| * δ))
     (tendsto_exp_neg_mul_cosh_atTop (mul_pos hx hcos))
 
-/-- GAPS 11.1. The left vertical side tends to `0` as `R → +∞`. -/
+/-- GAPS 11.1. The left vertical side tends to `0` as `R → +∞`. Synopsis 11.1. -/
 theorem tendsto_integral_besselKIndex_vertical_left {x : ℝ} (hx : 0 < x) (τ : ℝ) {δ : ℝ}
     (hδ₀ : 0 ≤ δ) (hδ : δ < π / 2) :
     Tendsto (fun R : ℝ => ∫ y in (0 : ℝ)..δ,
@@ -275,7 +277,7 @@ theorem tendsto_integral_besselKIndex_vertical_left {x : ℝ} (hx : 0 < x) (τ :
   · simpa [mul_zero] using Tendsto.const_mul (δ * Real.exp (|τ| * δ))
       (tendsto_exp_neg_mul_cosh_atTop (mul_pos hx hcos))
 
-/-- GAPS 11.1. Shifting the Macdonald line by `iδ` does not change the integral. -/
+/-- GAPS 11.1. Shifting the Macdonald line by `iδ` does not change the integral. Synopsis 11.1. -/
 theorem integral_besselKIndex_shift_eq {x : ℝ} (hx : 0 < x) (τ : ℝ) {δ : ℝ} (hδ₀ : 0 ≤ δ)
     (hδ : δ < π / 2) :
     ∫ u : ℝ, exp (-(x * cosh (u + δ * I)) + τ * I * (u + δ * I)) =

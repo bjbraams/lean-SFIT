@@ -8,7 +8,7 @@ module -- shake: keep-all
 public import SFIT.Wavelet.Basic.Transform
 
 /-!
-# The continuous wavelet transform (synopsis section 15): foundational layer
+# The continuous wavelet transform (GAPS and Synopsis section 15)
 
 Definitions and their basic API for this area: the wavelet family, the continuous wavelet
 transform, the admissibility constant and the Haar, Mexican hat and Morlet functions

@@ -11,7 +11,7 @@ public import SFIT.FractionalIntegral.Basic.Injectivity
 public import SFIT.FractionalIntegral.Basic.HalfLine
 
 /-!
-# Abel integral equations and fractional integrals (synopsis section 13): foundational layer
+# Abel integral equations and fractional integrals (GAPS and Synopsis section 13)
 
 Definitions and their basic API for this area: the Riemann–Liouville, Weyl and Erdélyi–Kober
 operators, the Riemann–Liouville derivative and the Abel transform

@@ -39,7 +39,7 @@ namespace SFIT.Mellin
 
 /-- The Meijer `G` gamma ratio in the Mellin convention,
 `∏_{j ≤ m} Γ(b_j + s) ∏_{j ≤ n} Γ(1 - a_j - s) / (∏_{j > m} Γ(1 - b_j - s) ∏_{j > n} Γ(a_j + s))`
-(synopsis 7.9), with reciprocal Gammas written as `(Gamma _)⁻¹`. -/
+(synopsis 7.9), with reciprocal Gammas written as `(Gamma _)⁻¹`. GAPS 7.9. -/
 @[expose]
 noncomputable def meijerGKernel (P : MeijerGParameters) (s : ℂ) : ℂ :=
   ((P.b.take P.m).map fun b => Gamma (b + s)).prod *
@@ -47,6 +47,8 @@ noncomputable def meijerGKernel (P : MeijerGParameters) (s : ℂ) : ℂ :=
     ((P.b.drop P.m).map fun b => (Gamma (1 - b - s))⁻¹).prod *
     ((P.a.drop P.n).map fun a => (Gamma (a + s))⁻¹).prod
 
+/-- The Mellin kernel of Meijer’s `G` multiplies Gamma factors and reciprocal Gamma factors.
+GAPS 7.9, Synopsis 7.9. -/
 theorem meijerGKernel_def (P : MeijerGParameters) (s : ℂ) :
     meijerGKernel P s = ((P.b.take P.m).map fun b => Gamma (b + s)).prod *
       ((P.a.take P.n).map fun a => Gamma (1 - a - s)).prod *
@@ -56,12 +58,12 @@ theorem meijerGKernel_def (P : MeijerGParameters) (s : ℂ) :
 
 /-- Bridge to the DLMF 16.17.1 kernel: `meijerGKernelLog P w (-s) = meijerGKernel P s · e^{-sw}`,
 i.e. the DLMF integrand `Γ(b_j - t) ⋯ z^t` at `t = -s` is the Mellin-convention integrand
-`Γ(b_j + s) ⋯ z^{-s}`. -/
+`Γ(b_j + s) ⋯ z^{-s}`. GAPS and Synopsis 7.9. -/
 theorem meijerGKernelLog_neg (P : MeijerGParameters) (w s : ℂ) :
     meijerGKernelLog P w (-s) = meijerGKernel P s * cexp (-(s * w)) := by
   simp only [meijerGKernelLog, meijerGKernel_def, neg_mul, sub_eq_add_neg, neg_neg]
 
-/-- The kernel of `G^{1,0}_{0,1}(z | 0)` is `Γ(s)`. -/
+/-- The kernel of `G^{1,0}_{0,1}(z | 0)` is `Γ(s)`. GAPS and Synopsis 7.9. -/
 theorem meijerGKernel_gamma (s : ℂ) : meijerGKernel ⟨[], [0], 1, 0⟩ s = Gamma s := by
   simp [meijerGKernel_def]
 

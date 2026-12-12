@@ -104,7 +104,7 @@ weights are `1`, the corresponding Meijer parameters are valid with `p + q < 2(m
 `foxHLine P c w` is `meijerGLog ⟨a, b, m, n⟩ w`. PK, (2.4.1), p. 63. -/
 theorem foxHLine_eq_meijerGLog {P : FoxHParameters} (hα : ∀ j, P.α j = 1) (hβ : ∀ j, P.β j = 1)
     (hP : (⟨List.ofFn P.a, List.ofFn P.b, P.m, P.n⟩ : MeijerGParameters).Valid)
-    (hmn : P.p + P.q < 2 * (P.m + P.n)) {w : ℂ}
+    {w : ℂ}
     (hw : |w.im| < ((P.m + P.n : ℝ) - (P.p + P.q : ℝ) / 2) * Real.pi) {c : ℝ}
     (hcb : ∀ j : Fin P.q, (j : ℕ) < P.m → -(P.b j).re < c)
     (hca : ∀ j : Fin P.p, (j : ℕ) < P.n → c < 1 - (P.a j).re) :
@@ -117,7 +117,7 @@ with `p + q < 2(m + n)`, `|Im w₀| < (m + n - (p + q)/2) π` (`ω = e^{w₀}`) 
 `X_{Re s}` and its Mellin transform at `s` is `e^{-s w₀}` times the gamma ratio
 `meijerGKernel P s`. PK, (3.4.29), p. 112. -/
 theorem hasMellin_meijerGLog {P : MeijerGParameters} (hP : P.Valid)
-    (hmn : P.p + P.q < 2 * (P.m + P.n)) {w₀ : ℂ}
+    {w₀ : ℂ}
     (hw₀ : |w₀.im| < ((P.m + P.n : ℝ) - (P.p + P.q : ℝ) / 2) * Real.pi) {s : ℂ}
     (hs₁ : ∀ b ∈ P.b.take P.m, -b.re < s.re) (hs₂ : ∀ a ∈ P.a.take P.n, s.re < 1 - a.re) :
     HasMellin (fun x : ℝ => meijerGLog P (w₀ + Real.log x)) s
@@ -129,7 +129,7 @@ with `Δ > 0`, `|Im w₀| < (π/2) Δ`, and `c`, `Re s` both in the strip
 `-min_{j<m} Re b_j / β_j < · < min_{k<n} (1 - Re a_k) / α_k`, the function
 `x ↦ H(e^{w₀} x)` (vertical line `Re = c`) lies in `X_{Re s}` and its Mellin transform at `s`
 is `e^{-s w₀} K(s)`. PK, (2.4.7), p. 64. -/
-theorem hasMellin_foxHLine {P : FoxHParameters} (hP : P.Valid) (hΔ : 0 < P.delta) {w₀ : ℂ}
+theorem hasMellin_foxHLine {P : FoxHParameters} (hP : P.Valid) {w₀ : ℂ}
     (hw₀ : |w₀.im| < Real.pi / 2 * P.delta) {c : ℝ} {s : ℂ}
     (hcb : ∀ j : Fin P.q, (j : ℕ) < P.m → -(P.b j).re / P.β j < c ∧ -(P.b j).re / P.β j < s.re)
     (hca : ∀ j : Fin P.p, (j : ℕ) < P.n →

@@ -264,7 +264,7 @@ theorem integrableOn_cexp_neg_mul_of_isBigO {a : ℝ} {f : ℝ → ℂ}
   refine (hint.mono_set Ioi_subset_Ici_self).congr_fun (fun t _ht => ?_) measurableSet_Ioi
   dsimp
   rw [ofReal_exp]; congr 1
-  rw [ofReal_mul, ofReal_neg]; ring
+  rw [ofReal_mul, ofReal_neg]; ring_nf
 /-- GAPS entry 9.2. Under `f(t) = O(t^a)` with `a < ρ - 1`, the kernel
 `x^{ρ-1} exp(-(s+t) x) f(t)` is integrable on `(0, ∞) × (0, ∞)`. Synopsis 9.2. -/
 theorem integrable_stieltjes_laplace_kernel {ρ a : ℝ} (hρ : 0 < ρ) {f : ℝ → ℂ}

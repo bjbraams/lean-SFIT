@@ -44,7 +44,7 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] [CompleteSpace E
 
 /-- **Strip of convergence** (Doetsch, Chapter 24, p. 155): if the two-sided Laplace integral
 converges at `s₁` and `s₂`, it converges at every `s` with `re s₁ < re s < re s₂`. Synopsis
-4.11(i). -/
+4.11(i). GAPS 4.11. -/
 theorem TwoSidedLaplaceConvergent.of_re_mem_Ioo {f : ℝ → E} {s₁ s₂ s : ℂ}
     (h₁ : TwoSidedLaplaceConvergent f s₁) (h₂ : TwoSidedLaplaceConvergent f s₂)
     (hs : s.re ∈ Ioo s₁.re s₂.re) : TwoSidedLaplaceConvergent f s :=
@@ -53,7 +53,7 @@ theorem TwoSidedLaplaceConvergent.of_re_mem_Ioo {f : ℝ → E} {s₁ s₂ s : �
 omit [CompleteSpace E] in
 /-- **Fourier form of the two-sided transform** (Doetsch, formula (24.13), p. 156): if
 `e^{-xt} f(t)` is integrable on `ℝ`, then `𝓛_II f (x + 2πiξ) = 𝓕 [e^{-xt} f(t)] (ξ)`, Mathlib's
-Fourier transform. Synopsis 4.11(ii). -/
+Fourier transform. Synopsis 4.11(ii). GAPS 4.11. -/
 theorem twoSidedLaplace_eq_fourier {f : ℝ → E} {x : ℝ}
     (hf : Integrable (fun t ↦ Real.exp (-(x * t)) • f t)) (ξ : ℝ) :
     twoSidedLaplace f (x + 2 * π * ξ * I) = 𝓕 (fun t ↦ Real.exp (-(x * t)) • f t) ξ := by
@@ -88,9 +88,9 @@ theorem twoSidedLaplace_eq_fourier {f : ℝ → E} {x : ℝ}
 
 omit [NormedAddCommGroup E] [NormedSpace ℂ E] [CompleteSpace E] in
 /-- A function integrable on `(0, ∞)` and zero on `(-∞, 0)` is integrable on `ℝ`.
-GAPS.md entry 4.16. -/
+GAPS.md entry 4.16. Synopsis 4.16. -/
 theorem integrable_of_integrableOn_Ioi_of_zero_Iio
-    {F : Type*} [NormedAddCommGroup F] [CompleteSpace F] {φ : ℝ → F}
+    {F : Type*} [NormedAddCommGroup F] {φ : ℝ → F}
     (hpos : IntegrableOn φ (Ioi 0)) (hneg : ∀ t, t < 0 → φ t = 0) : Integrable φ := by
   have hIci : IntegrableOn φ (Ici 0) := by rwa [integrableOn_Ici_iff_integrableOn_Ioi]
   have hIio : IntegrableOn φ (Iio 0) :=
@@ -100,7 +100,7 @@ theorem integrable_of_integrableOn_Ioi_of_zero_Iio
 
 /-- **Parseval's identity for the two-sided transform** (Doetsch, Theorem 31.7, pp. 210–211): if
 `e^{-xt} f(t)` is integrable and `e^{-2xt} |f(t)|²` is integrable on `ℝ`, then
-`∫ e^{-2xt} |f(t)|² dt = ∫ |𝓛_II f (x + 2πiξ)|² dξ`. Synopsis 4.16. -/
+`∫ e^{-2xt} |f(t)|² dt = ∫ |𝓛_II f (x + 2πiξ)|² dξ`. Synopsis 4.16. GAPS 4.11. -/
 theorem integral_norm_sq_twoSidedLaplace {f : ℝ → ℂ} {x : ℝ}
     (h₁ : Integrable (fun t ↦ Real.exp (-(x * t)) • f t))
     (h₂ : Integrable (fun t ↦ Real.exp (-(2 * x * t)) * ‖f t‖ ^ 2)) :
@@ -139,7 +139,8 @@ theorem integral_norm_sq_twoSidedLaplace {f : ℝ → ℂ} {x : ℝ}
   rw [hL, hsq, hR]
 
 /-- If `e^{-2x₂t} |f(t)|²` is integrable on `(0, ∞)`, the one-sided Laplace integral converges
-absolutely for `re s > x₂` (Cauchy–Schwarz; Doetsch, Theorem 31.8, p. 212). Synopsis 4.16. -/
+absolutely for `re s > x₂` (Cauchy–Schwarz; Doetsch, Theorem 31.8, p. 212). Synopsis 4.16.
+GAPS 4.11. -/
 theorem laplaceIntegrable_of_integrableOn_sq {f : ℝ → ℂ} {x₂ : ℝ}
     (hm : AEStronglyMeasurable f (volume.restrict (Ioi 0)))
     (h : IntegrableOn (fun t ↦ Real.exp (-(2 * x₂ * t)) * ‖f t‖ ^ 2) (Ioi 0)) {s : ℂ}
@@ -184,7 +185,7 @@ theorem laplaceIntegrable_of_integrableOn_sq {f : ℝ → ℂ} {x₂ : ℝ}
 
 omit [NormedAddCommGroup E] [NormedSpace ℂ E] [CompleteSpace E] in
 /-- A larger exponential weight stays integrable on `(0, ∞)` when `x₂ < x`.
-GAPS.md entry 4.16. -/
+GAPS.md entry 4.16. Synopsis 4.16. -/
 theorem integrableOn_exp_weight_sq_of_lt {f : ℝ → ℂ} {x₂ x : ℝ}
     (hm : AEStronglyMeasurable f (volume.restrict (Ioi 0)))
     (h : IntegrableOn (fun t ↦ Real.exp (-(2 * x₂ * t)) * ‖f t‖ ^ 2) (Ioi 0)) (hx : x₂ < x) :
@@ -210,7 +211,7 @@ theorem integrableOn_exp_weight_sq_of_lt {f : ℝ → ℂ} {x₂ x : ℝ}
 
 /-- **Parseval's identity for the one-sided transform** (Doetsch, Theorem 31.8, p. 212): if
 `e^{-2x₂t} |f(t)|²` is integrable on `(0, ∞)` and `x > x₂`, then
-`∫₀^∞ e^{-2xt} |f(t)|² dt = ∫ |𝓛 f (x + 2πiξ)|² dξ`. Synopsis 4.16. -/
+`∫₀^∞ e^{-2xt} |f(t)|² dt = ∫ |𝓛 f (x + 2πiξ)|² dξ`. Synopsis 4.16. GAPS 4.11. -/
 theorem integral_norm_sq_laplace {f : ℝ → ℂ} {x₂ x : ℝ}
     (hm : AEStronglyMeasurable f (volume.restrict (Ioi 0)))
     (h : IntegrableOn (fun t ↦ Real.exp (-(2 * x₂ * t)) * ‖f t‖ ^ 2) (Ioi 0)) (hx : x₂ < x) :

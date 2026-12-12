@@ -75,20 +75,21 @@ theorem ae_tendsto_conjugatePoisson_hilbertTransform {f : ℝ → ℂ} {p : ℝ�
   push_cast
   ring
 
-/-- GAPS entry 8.7: `z - t` stays off zero for real `t` when `z` is in the upper half-plane. -/
+/-- GAPS entry 8.7: `z - t` stays off zero for real `t` when `z` is in the upper half-plane.
+Synopsis 8.7. -/
 private theorem sub_ofReal_ne_zero_of_im_pos {z : ℂ} (hz : 0 < z.im) (t : ℝ) : z - ↑t ≠ 0 := by
   intro h
   have him : (z - ↑t).im = 0 := by simpa using congrArg Complex.im h
   simp only [Complex.sub_im, ofReal_im, sub_zero] at him
   exact hz.ne' him
 
-/-- GAPS entry 8.7: `|1 / (z - t)| = 1 / √((z.re - t)² + z.im²)`. -/
+/-- GAPS and Synopsis 8.7: `|1 / (z - t)| = 1 / √((z.re - t)² + z.im²)`. -/
 private theorem norm_inv_sub_ofReal (z : ℂ) (t : ℝ) :
     ‖(z - ↑t)⁻¹‖ = ((z.re - t) ^ 2 + z.im ^ 2).sqrt⁻¹ := by
   rw [norm_inv, Complex.norm_eq_sqrt_sq_add_sq, Complex.sub_re, Complex.ofReal_re,
     Complex.sub_im, Complex.ofReal_im, sub_zero]
 
-/-- GAPS entry 8.7: the Cauchy kernel splits into the Poisson and conjugate Poisson kernels.
+/-- GAPS and Synopsis 8.7: the Cauchy kernel splits into the Poisson and conjugate Poisson kernels.
 For `y > 0`, `(i/π) / (u + i y) = P_y(u) + i Q_y(u)`. -/
 private theorem div_I_div_pi_eq_cauchyPDFReal_add_I_conjugatePoissonKernel
     {u : ℝ} {y : ℝ≥0} (hy : 0 < y) :
@@ -126,7 +127,7 @@ private theorem div_I_div_pi_eq_cauchyPDFReal_add_I_conjugatePoissonKernel
   rw [div_eq_mul_inv]
   ring_nf
 
-/-- GAPS entry 8.7: scaling identity `(a² + y²)^(-q/2) = y^(-q) (1 + ((a/y)²))^(-q/2)`. -/
+/-- GAPS and Synopsis 8.7: scaling identity `(a² + y²)^(-q/2) = y^(-q) (1 + ((a/y)²))^(-q/2)`. -/
 private theorem rpow_neg_sq_add_sq_eq_mul {x y t q : ℝ} (hy : 0 < y) :
     ((x - t) ^ 2 + y ^ 2) ^ (-q / 2) =
       (y ^ 2) ^ (-q / 2) * (1 + ‖(t - x) / y‖ ^ 2) ^ (-q / 2) := by
@@ -137,7 +138,7 @@ private theorem rpow_neg_sq_add_sq_eq_mul {x y t q : ℝ} (hy : 0 < y) :
     rw [← neg_sub t x, neg_div, neg_sq, Real.norm_eq_abs, ← sq_abs]
   rw [hbase, Real.mul_rpow (sq_nonneg y) (by positivity : 0 ≤ 1 + ((x - t) / y) ^ 2), hnorm]
 
-/-- GAPS entry 8.7: `t ↦ ((x - t)² + y²)^(-q/2)` is integrable for `q > 1` and `y > 0`. -/
+/-- GAPS and Synopsis 8.7: `t ↦ ((x - t)² + y²)^(-q/2)` is integrable for `q > 1` and `y > 0`. -/
 private theorem integrable_rpow_neg_sq_add_sq {x y q : ℝ} (hy : 0 < y) (hq : 1 < q) :
     Integrable (fun t : ℝ => ((x - t) ^ 2 + y ^ 2) ^ (-q / 2)) := by
   have h0 : Integrable (fun s : ℝ => (1 + ‖s‖ ^ 2) ^ (-q / 2)) :=
@@ -149,7 +150,8 @@ private theorem integrable_rpow_neg_sq_add_sq {x y q : ℝ} (hy : 0 < y) (hq : 1
   refine (h2.const_mul ((y ^ 2) ^ (-q / 2))).congr (Eventually.of_forall fun t => ?_)
   exact (rpow_neg_sq_add_sq_eq_mul (x := x) (y := y) (t := t) (q := q) hy).symm
 
-/-- GAPS entry 8.7: `t ↦ 1/√((x - t)² + y²)` lies in the Hölder conjugate of `Lᵖ`, `1 ≤ p < ∞`. -/
+/-- GAPS entry 8.7: `t ↦ 1/√((x - t)² + y²)` lies in the Hölder conjugate of `Lᵖ`, `1 ≤ p < ∞`.
+Synopsis 8.7. -/
 private theorem memLp_inv_sqrt_sq_add_sq {x y : ℝ} {p : ℝ≥0∞} (hp : 1 ≤ p) (hp' : p ≠ ∞)
     (hy : 0 < y) :
     MemLp (fun t : ℝ => ((x - t) ^ 2 + y ^ 2).sqrt⁻¹) (ENNReal.conjExponent p) := by
@@ -196,7 +198,7 @@ private theorem memLp_inv_sqrt_sq_add_sq {x y : ℝ} {p : ℝ≥0∞} (hp : 1 �
     congr 1
     ring
 
-/-- GAPS entry 8.7: `|f|` times the Cauchy kernel `1/√((x - t)² + y²)` is integrable. -/
+/-- GAPS and Synopsis 8.7: `|f|` times the Cauchy kernel `1/√((x - t)² + y²)` is integrable. -/
 private theorem integrable_abs_mul_inv_sqrt_sq_add_sq {f : ℝ → ℝ} {p : ℝ≥0∞} (hp : 1 ≤ p)
     (hp' : p ≠ ∞) (hf : MemLp f p) {x y : ℝ} (hy : 0 < y) :
     Integrable (fun t => |f t| * ((x - t) ^ 2 + y ^ 2).sqrt⁻¹) := by
@@ -207,7 +209,8 @@ private theorem integrable_abs_mul_inv_sqrt_sq_add_sq {f : ℝ → ℝ} {p : ℝ
   simp only [Pi.mul_apply, Real.norm_eq_abs, abs_mul,
     abs_of_nonneg (inv_nonneg.2 (Real.sqrt_nonneg _))]
 
-/-- GAPS entry 8.7: for `f ∈ Lᵖ`, `1 ≤ p < ∞`, and `Im z > 0`, `t ↦ f(t)/(z - t)` is integrable. -/
+/-- GAPS entry 8.7: for `f ∈ Lᵖ`, `1 ≤ p < ∞`, and `Im z > 0`, `t ↦ f(t)/(z - t)` is integrable.
+Synopsis 8.7. -/
 private theorem integrable_div_sub_of_memLp {f : ℝ → ℝ} {p : ℝ≥0∞} (hp : 1 ≤ p) (hp' : p ≠ ∞)
     (hf : MemLp f p) {z : ℂ} (hz : 0 < z.im) :
     Integrable (fun t : ℝ => (f t : ℂ) / (z - ↑t)) := by
@@ -221,7 +224,7 @@ private theorem integrable_div_sub_of_memLp {f : ℝ → ℝ} {p : ℝ≥0∞} (
   · apply le_of_eq
     rw [div_eq_mul_inv, norm_mul, norm_inv_sub_ofReal, Complex.norm_real, Real.norm_eq_abs]
 
-/-- GAPS entry 8.7: the Poisson kernel is at most `π⁻¹` times `1/√(u² + y²)`. -/
+/-- GAPS and Synopsis 8.7: the Poisson kernel is at most `π⁻¹` times `1/√(u² + y²)`. -/
 private theorem cauchyPDFReal_le_pi_inv_mul_inv_sqrt {y : ℝ≥0} (hy : 0 < y) (u : ℝ) :
     ProbabilityTheory.cauchyPDFReal 0 y u ≤
       π⁻¹ * ((u ^ 2 + (y : ℝ) ^ 2).sqrt⁻¹) := by
@@ -244,7 +247,7 @@ private theorem cauchyPDFReal_le_pi_inv_mul_inv_sqrt {y : ℝ≥0} (hy : 0 < y) 
     _ ≤ π⁻¹ * (1 * ((u ^ 2 + (y : ℝ) ^ 2).sqrt⁻¹)) := by gcongr
     _ = π⁻¹ * ((u ^ 2 + (y : ℝ) ^ 2).sqrt⁻¹) := by ring
 
-/-- GAPS entry 8.7: the conjugate Poisson kernel is at most `π⁻¹` times `1/√(u² + y²)`. -/
+/-- GAPS and Synopsis 8.7: the conjugate Poisson kernel is at most `π⁻¹` times `1/√(u² + y²)`. -/
 private theorem abs_conjugatePoissonKernel_le_pi_inv_mul_inv_sqrt (y u : ℝ) :
     |conjugatePoissonKernel y u| ≤ π⁻¹ * ((u ^ 2 + y ^ 2).sqrt⁻¹) := by
   rcases eq_or_ne (u ^ 2 + y ^ 2) 0 with h0 | h0
@@ -268,7 +271,8 @@ private theorem abs_conjugatePoissonKernel_le_pi_inv_mul_inv_sqrt (y u : ℝ) :
       _ ≤ π⁻¹ * (1 * (u ^ 2 + y ^ 2).sqrt⁻¹) := by gcongr
       _ = π⁻¹ * (u ^ 2 + y ^ 2).sqrt⁻¹ := by ring
 
-/-- GAPS entry 8.7: `t ↦ P_y(x - t) f(t)` is integrable for `f ∈ Lᵖ`, `1 ≤ p < ∞`, and `y > 0`. -/
+/-- GAPS entry 8.7: `t ↦ P_y(x - t) f(t)` is integrable for `f ∈ Lᵖ`, `1 ≤ p < ∞`, and `y > 0`.
+Synopsis 8.7. -/
 private theorem integrable_cauchyPDFReal_mul {f : ℝ → ℝ} {p : ℝ≥0∞} (hp : 1 ≤ p) (hp' : p ≠ ∞)
     (hf : MemLp f p) {y : ℝ≥0} (hy : 0 < y) (x : ℝ) :
     Integrable (fun t => ProbabilityTheory.cauchyPDFReal 0 y (x - t) * f t) := by
@@ -296,7 +300,8 @@ private theorem integrable_cauchyPDFReal_mul {f : ℝ → ℝ} {p : ℝ≥0∞} 
             exact cauchyPDFReal_le_pi_inv_mul_inv_sqrt hy (x - t)
       _ = π⁻¹ * (|f t| * (((x - t) ^ 2 + (y : ℝ) ^ 2).sqrt⁻¹)) := by ring
 
-/-- GAPS entry 8.7: `t ↦ Q_y(x - t) f(t)` is integrable for `f ∈ Lᵖ`, `1 ≤ p < ∞`, and `y > 0`. -/
+/-- GAPS entry 8.7: `t ↦ Q_y(x - t) f(t)` is integrable for `f ∈ Lᵖ`, `1 ≤ p < ∞`, and `y > 0`.
+Synopsis 8.7. -/
 private theorem integrable_conjugatePoissonKernel_mul {f : ℝ → ℝ} {p : ℝ≥0∞} (hp : 1 ≤ p)
     (hp' : p ≠ ∞) (hf : MemLp f p) {y : ℝ≥0} (hy : 0 < y) (x : ℝ) :
     Integrable (fun t => conjugatePoissonKernel (y : ℝ) (x - t) * f t) := by
@@ -315,7 +320,7 @@ private theorem integrable_conjugatePoissonKernel_mul {f : ℝ → ℝ} {p : ℝ
             exact abs_conjugatePoissonKernel_le_pi_inv_mul_inv_sqrt (y : ℝ) (x - t)
       _ = π⁻¹ * (|f t| * (((x - t) ^ 2 + (y : ℝ) ^ 2).sqrt⁻¹)) := by ring
 
-/-- GAPS entry 8.7: multiplying the split Cauchy kernel by a real value `c`. -/
+/-- GAPS and Synopsis 8.7: multiplying the split Cauchy kernel by a real value `c`. -/
 private theorem mul_div_I_pi_sub_ofReal {c x : ℝ} {y : ℝ≥0} (hy : 0 < y) (t : ℝ) :
     (I / π) * ((c : ℂ) / (↑x + (y : ℝ) * I - ↑t)) =
       ((ProbabilityTheory.cauchyPDFReal 0 y (x - t) * c : ℝ) : ℂ) +
@@ -328,7 +333,7 @@ private theorem mul_div_I_pi_sub_ofReal {c x : ℝ} {y : ℝ≥0} (hy : 0 < y) (
   push_cast
   ring_nf
 
-/-- GAPS entry 8.7: the closed ball of radius `z₀.im / 2` lies in the upper half-plane. -/
+/-- GAPS and Synopsis 8.7: the closed ball of radius `z₀.im / 2` lies in the upper half-plane. -/
 private theorem im_pos_of_mem_closedBall_half_im {z₀ z : ℂ} (hz₀ : 0 < z₀.im)
     (hz : z ∈ Metric.closedBall z₀ (z₀.im / 2)) : 0 < z.im := by
   have hball : ‖z - z₀‖ ≤ z₀.im / 2 := mem_closedBall_iff_norm.mp hz
@@ -338,7 +343,8 @@ private theorem im_pos_of_mem_closedBall_half_im {z₀ z : ℂ} (hz₀ : 0 < z�
   rw [abs_le] at habs
   linarith
 
-/-- GAPS entry 8.7: on that ball, `‖(z - t)⁻²‖` is bounded by a multiple of the Cauchy kernel. -/
+/-- GAPS entry 8.7: on that ball, `‖(z - t)⁻²‖` is bounded by a multiple of the Cauchy kernel.
+Synopsis 8.7. -/
 private theorem norm_inv_sq_sub_ofReal_le {z₀ z : ℂ} (hz₀ : 0 < z₀.im)
     (hz : z ∈ Metric.closedBall z₀ (z₀.im / 2)) (t : ℝ) :
     ‖((z - ↑t) ^ 2)⁻¹‖ ≤
@@ -372,7 +378,7 @@ private theorem norm_inv_sq_sub_ofReal_le {z₀ z : ℂ} (hz₀ : 0 < z₀.im)
       rw [Complex.norm_eq_sqrt_sq_add_sq, Complex.sub_re, Complex.ofReal_re, Complex.sub_im,
         Complex.ofReal_im, sub_zero]
 
-/-- GAPS entry 8.7: derivative of `w ↦ c / (w - t)` in the upper half-plane. -/
+/-- GAPS and Synopsis 8.7: derivative of `w ↦ c / (w - t)` in the upper half-plane. -/
 private theorem hasDerivAt_const_div_sub_ofReal {c : ℂ} {t : ℝ} {z : ℂ} (hz : 0 < z.im) :
     HasDerivAt (fun w : ℂ => c / (w - ↑t)) (c * -((z - ↑t) ^ 2)⁻¹) z := by
   have hne : z - ↑t ≠ 0 := sub_ofReal_ne_zero_of_im_pos hz t
@@ -382,7 +388,8 @@ private theorem hasDerivAt_const_div_sub_ofReal {c : ℂ} {t : ℝ} {z : ℂ} (h
   · rw [neg_div, div_eq_mul_inv, one_mul]
   · exact Eventually.of_forall fun _ => div_eq_mul_inv _ _
 
-/-- GAPS entry 8.7: `z ↦ ∫ f(t)/(z - t) dt` is complex-differentiable in the upper half-plane. -/
+/-- GAPS entry 8.7: `z ↦ ∫ f(t)/(z - t) dt` is complex-differentiable in the upper half-plane.
+Synopsis 8.7. -/
 private theorem differentiableAt_integral_div_sub {f : ℝ → ℝ} {p : ℝ≥0∞} (hp : 1 ≤ p)
     (hp' : p ≠ ∞) (hf : MemLp f p) {z₀ : ℂ} (hz₀ : 0 < z₀.im) :
     DifferentiableAt ℂ (fun z : ℂ => ∫ t : ℝ, (f t : ℂ) / (z - ↑t)) z₀ := by

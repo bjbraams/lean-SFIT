@@ -44,6 +44,8 @@ The exponential-integral and incomplete-gamma pairs use TauCeti's
 Sources: Zayed, *Handbook of Function and Generalized Function Transformations*, §8.7,
 Table 8.1, pp. 195–196; Erdélyi et al., *Tables of Integral Transforms*, Vol. 2, Chapter XIV,
 14.2 (1)–(30), pp. 216–222, and 14.3, pp. 233–243.
+
+GAPS 9.10.
 -/
 
 public section

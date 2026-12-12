@@ -11,10 +11,8 @@ public import Mathlib.Order.Filter.AtTopBot.Defs
 public import Mathlib.Topology.Order.Basic
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
 import Mathlib.Analysis.Calculus.MeanValue
-import Mathlib.Analysis.RCLike.Basic
 import Mathlib.Analysis.SpecialFunctions.Pow.Deriv
-import Mathlib.MeasureTheory.Integral.Bochner.ContinuousLinearMap
-import Mathlib.MeasureTheory.Integral.IntervalIntegral.AbsolutelyContinuousFun
+import TauCeti.MeasureTheory.Integral.IntervalIntegral.AbsolutelyContinuousFun
 import Mathlib.MeasureTheory.Integral.IntervalIntegral.FundThmCalculus
 import Mathlib.Analysis.SpecialFunctions.Pow.Complex
 import Mathlib.MeasureTheory.Integral.Prod
@@ -26,6 +24,7 @@ The derivative rule `𝓜[x f'](s) = -s 𝓜f(s)` under vanishing boundary terms
 `f^{(n)}` and for `(x d/dx)^n`, the integral rule `𝓜[∫₀ˣ f](s) = -𝓜f(s+1)/s` on `Re s < 0`,
 the Mellin translation `𝓜[h^c f(h·)](c + iτ) = h^{-iτ} 𝓜f(c + iτ)`, and the action of the
 Mellin differential operator `Θ_c` on the classes `W^{r,1}_c` as multiplication by `c - s`.
+Integration by parts uses TauCeti’s finite-dimensional theorem for absolutely continuous maps.
 The logarithm rule is `SFIT.Mellin.iteratedDeriv_mellin` (entry 6.3).
 
 GAPS.md, entry 6.4 (synopsis 6.4, 6.5): BBMS, Proposition 6.8 and Corollary 6.9, pp. 129–130,
@@ -53,88 +52,7 @@ namespace SFIT.Mellin
 
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
 
-/-- On a compact interval, the derivative of an absolutely continuous `ℂ`-valued map agrees almost
-everywhere with the derivative assembled from its real and imaginary parts (GAPS entry 6.4). -/
-lemma deriv_eq_re_im_ae_of_absolutelyContinuousOnInterval {f : ℝ → ℂ} {a b : ℝ}
-    (hf : AbsolutelyContinuousOnInterval f a b) :
-    ∀ᵐ x ∂volume, x ∈ Ι a b → deriv f x =
-      Complex.ofRealCLM (deriv (fun y => (f y).re) x) +
-        Complex.ofRealCLM (deriv (fun y => (f y).im) x) * I := by
-  have hre : AbsolutelyContinuousOnInterval (fun x => (f x).re) a b :=
-    (RCLike.lipschitzWith_re (K := ℂ)).comp_absolutelyContinuousOnInterval hf
-  have him : AbsolutelyContinuousOnInterval (fun x => (f x).im) a b :=
-    (RCLike.lipschitzWith_im (K := ℂ)).comp_absolutelyContinuousOnInterval hf
-  filter_upwards [hre.ae_differentiableAt, him.ae_differentiableAt] with x hxre hxim
-  intro hx
-  have hx' : x ∈ uIcc a b := uIoc_subset_uIcc hx
-  have hr := (hxre hx').hasDerivAt
-  have hi := (hxim hx').hasDerivAt
-  set fr : ℝ → ℂ := fun y => (f y).re
-  set fi : ℝ → ℂ := fun y => ((f y).im : ℂ) * I
-  have hsum := hr.ofReal_comp.add (hi.ofReal_comp.mul_const I)
-  have hpt : (fun y => fr y + fi y) =ᶠ[𝓝 x] fr + fi :=
-    Eventually.of_forall fun y => (Pi.add_apply fr fi y).symm
-  have hfun : f =ᶠ[𝓝 x] fun y => fr y + fi y :=
-    Eventually.of_forall fun y => (Complex.re_add_im (f y)).symm
-  simpa [Complex.ofRealCLM_apply] using
-    (hsum.congr_of_eventuallyEq hpt).congr_of_eventuallyEq hfun |>.deriv
-
-/-- The derivative of an absolutely continuous `ℂ`-valued map is interval integrable
-(GAPS entry 6.4). -/
-lemma intervalIntegrable_deriv_complex {f : ℝ → ℂ} {a b : ℝ}
-    (hf : AbsolutelyContinuousOnInterval f a b) :
-    IntervalIntegrable (deriv f) volume a b := by
-  have hre : AbsolutelyContinuousOnInterval (fun x => (f x).re) a b :=
-    (RCLike.lipschitzWith_re (K := ℂ)).comp_absolutelyContinuousOnInterval hf
-  have him : AbsolutelyContinuousOnInterval (fun x => (f x).im) a b :=
-    (RCLike.lipschitzWith_im (K := ℂ)).comp_absolutelyContinuousOnInterval hf
-  have hg_re : IntervalIntegrable
-      (fun x => Complex.ofRealCLM (deriv (fun y => (f y).re) x)) volume a b :=
-    ⟨Complex.ofRealCLM.integrable_comp hre.intervalIntegrable_deriv.1,
-      Complex.ofRealCLM.integrable_comp hre.intervalIntegrable_deriv.2⟩
-  have hg_im : IntervalIntegrable
-      (fun x => Complex.ofRealCLM (deriv (fun y => (f y).im) x) * I) volume a b :=
-    ⟨(Complex.ofRealCLM.integrable_comp him.intervalIntegrable_deriv.1).mul_const I,
-      (Complex.ofRealCLM.integrable_comp him.intervalIntegrable_deriv.2).mul_const I⟩
-  refine (hg_re.add hg_im).congr_ae ?_
-  rw [EventuallyEq, ae_restrict_iff' (measurableSet_uIoc : MeasurableSet (Ι a b))]
-  filter_upwards [deriv_eq_re_im_ae_of_absolutelyContinuousOnInterval hf] with x hx hxmem
-  exact (hx hxmem).symm
-
-/-- Fundamental theorem on a compact interval for an absolutely continuous `ℂ`-valued map
-(GAPS entry 6.4). -/
-lemma integral_deriv_eq_sub_complex {f : ℝ → ℂ} {a b : ℝ}
-    (hf : AbsolutelyContinuousOnInterval f a b) :
-    ∫ x in a..b, deriv f x = f b - f a := by
-  have hre : AbsolutelyContinuousOnInterval (fun x => (f x).re) a b :=
-    (RCLike.lipschitzWith_re (K := ℂ)).comp_absolutelyContinuousOnInterval hf
-  have him : AbsolutelyContinuousOnInterval (fun x => (f x).im) a b :=
-    (RCLike.lipschitzWith_im (K := ℂ)).comp_absolutelyContinuousOnInterval hf
-  have hg_re : IntervalIntegrable
-      (fun x => Complex.ofRealCLM (deriv (fun y => (f y).re) x)) volume a b :=
-    ⟨Complex.ofRealCLM.integrable_comp hre.intervalIntegrable_deriv.1,
-      Complex.ofRealCLM.integrable_comp hre.intervalIntegrable_deriv.2⟩
-  have hg_im : IntervalIntegrable
-      (fun x => Complex.ofRealCLM (deriv (fun y => (f y).im) x) * I) volume a b :=
-    ⟨(Complex.ofRealCLM.integrable_comp him.intervalIntegrable_deriv.1).mul_const I,
-      (Complex.ofRealCLM.integrable_comp him.intervalIntegrable_deriv.2).mul_const I⟩
-  rw [intervalIntegral.integral_congr_ae
-      (deriv_eq_re_im_ae_of_absolutelyContinuousOnInterval hf),
-    intervalIntegral.integral_add hg_re hg_im, intervalIntegral.integral_mul_const,
-    Complex.ofRealCLM.intervalIntegral_comp_comm
-      (f := deriv (fun y => (f y).re)) hre.intervalIntegrable_deriv,
-    Complex.ofRealCLM.intervalIntegral_comp_comm
-      (f := deriv (fun y => (f y).im)) him.intervalIntegrable_deriv,
-    hre.integral_deriv_eq_sub, him.integral_deriv_eq_sub]
-  refine Complex.ext ?_ ?_
-  · simp only [Complex.ofRealCLM_apply, Complex.add_re, Complex.sub_re, Complex.mul_re,
-      Complex.ofReal_re, Complex.ofReal_im, Complex.I_re, Complex.I_im, mul_zero, zero_mul,
-      sub_zero, add_zero]
-  · simp only [Complex.ofRealCLM_apply, Complex.add_im, Complex.sub_im, Complex.mul_im,
-      Complex.ofReal_re, Complex.ofReal_im, Complex.I_re, Complex.I_im, mul_one, mul_zero,
-      zero_add, add_zero]
-
-/-- `x^s f(x) → 0` when `x^{Re s} ‖f x‖ → 0` along positive reals (GAPS entry 6.4). -/
+/-- `x^s f(x) → 0` when `x^{Re s} ‖f x‖ → 0` along positive reals (GAPS and Synopsis 6.4). -/
 lemma tendsto_cpow_mul_of_tendsto_rpow_norm {f : ℝ → ℂ} {s : ℂ} {l : Filter ℝ}
     (hpos : ∀ᶠ x in l, 0 < x) (h : Tendsto (fun x : ℝ => x ^ s.re * ‖f x‖) l (𝓝 0)) :
     Tendsto (fun x : ℝ => (x : ℂ) ^ s * f x) l (𝓝 0) := by
@@ -143,7 +61,7 @@ lemma tendsto_cpow_mul_of_tendsto_rpow_norm {f : ℝ → ℂ} {s : ℂ} {l : Fil
   dsimp
   rw [norm_mul, norm_cpow_eq_rpow_re_of_pos hx]
 
-/-- `y ↦ y ^ s` is real-differentiable at every nonzero real (GAPS entry 6.4). -/
+/-- `y ↦ y ^ s` is real-differentiable at every nonzero real (GAPS and Synopsis 6.4). -/
 lemma hasDerivAt_ofReal_cpow {s : ℂ} {x : ℝ} (hx : x ≠ 0) :
     HasDerivAt (fun y : ℝ => (y : ℂ) ^ s) (s * (x : ℂ) ^ (s - 1)) x := by
   rcases eq_or_ne s 0 with rfl | hs
@@ -153,7 +71,8 @@ lemma hasDerivAt_ofReal_cpow {s : ℂ} {x : ℝ} (hx : x ≠ 0) :
     simpa [zero_mul] using (hasDerivAt_const x (1 : ℂ)).congr_of_eventuallyEq h1
   · exact hasDerivAt_ofReal_cpow_const hx hs
 
-/-- `y ↦ y ^ s` is absolutely continuous on a compact subinterval of `(0, ∞)` (GAPS entry 6.4). -/
+/-- `y ↦ y ^ s` is absolutely continuous on a compact subinterval of `(0, ∞)` (GAPS entry 6.4).
+Synopsis 6.4. -/
 lemma absolutelyContinuousOnInterval_ofReal_cpow {s : ℂ} {a b : ℝ} (ha : 0 < a) (hab : a ≤ b) :
     AbsolutelyContinuousOnInterval (fun x : ℝ => (x : ℂ) ^ s) a b := by
   have hdu : ContinuousOn (fun x : ℝ => s * (x : ℂ) ^ (s - 1)) (Icc a b) := by
@@ -171,84 +90,25 @@ lemma absolutelyContinuousOnInterval_ofReal_cpow {s : ℂ} {a b : ℝ} (ha : 0 <
   rw [← uIcc_of_le hab] at hlip
   exact hlip.absolutelyContinuousOnInterval
 
-/-- Product rule for `x ^ s * f x` almost everywhere on a compact interval (GAPS entry 6.4). -/
-lemma deriv_mul_ofReal_cpow_ae {f : ℝ → ℂ} {s : ℂ} {a b : ℝ} (ha : 0 < a) (hab : a ≤ b)
-    (hf : AbsolutelyContinuousOnInterval f a b) :
-    ∀ᵐ x ∂volume, x ∈ Ι a b →
-      deriv (fun y : ℝ => (y : ℂ) ^ s * f y) x =
-        s * (x : ℂ) ^ (s - 1) * f x + (x : ℂ) ^ s * deriv f x := by
-  set u : ℝ → ℂ := fun y => (y : ℂ) ^ s
-  set du : ℝ → ℂ := fun y => s * (y : ℂ) ^ (s - 1)
-  have hre : AbsolutelyContinuousOnInterval (fun x => (f x).re) a b :=
-    (RCLike.lipschitzWith_re (K := ℂ)).comp_absolutelyContinuousOnInterval hf
-  have him : AbsolutelyContinuousOnInterval (fun x => (f x).im) a b :=
-    (RCLike.lipschitzWith_im (K := ℂ)).comp_absolutelyContinuousOnInterval hf
-  filter_upwards [hre.ae_differentiableAt, him.ae_differentiableAt] with x hxre hxim
-  intro hxmem
-  have hxI : x ∈ Icc a b := by
-    rw [← uIcc_of_le hab]
-    exact uIoc_subset_uIcc hxmem
-  have hu : HasDerivAt u (du x) x := by
-    simpa [u, du] using hasDerivAt_ofReal_cpow (s := s) (ha.trans_le hxI.1).ne'
-  set fr : ℝ → ℂ := fun y => (f y).re
-  set fi : ℝ → ℂ := fun y => ((f y).im : ℂ) * I
-  have hsum := (hxre (uIoc_subset_uIcc hxmem)).hasDerivAt.ofReal_comp.add
-    ((hxim (uIoc_subset_uIcc hxmem)).hasDerivAt.ofReal_comp.mul_const I)
-  have hpt : (fun y => fr y + fi y) =ᶠ[𝓝 x] fr + fi :=
-    Eventually.of_forall fun y => (Pi.add_apply fr fi y).symm
-  have hfun : f =ᶠ[𝓝 x] fun y => fr y + fi y :=
-    Eventually.of_forall fun y => (Complex.re_add_im (f y)).symm
-  have hf0 := (hsum.congr_of_eventuallyEq hpt).congr_of_eventuallyEq hfun
-  have hmul := hu.mul (hf0.congr_deriv hf0.deriv.symm)
-  have hlam : (fun y : ℝ => (y : ℂ) ^ s * f y) =ᶠ[𝓝 x] u * f :=
-    Eventually.of_forall fun y => by simp only [u, Pi.mul_apply]
-  simpa [u, du] using (hmul.congr_of_eventuallyEq hlam).deriv
-
 /-- Integration by parts of `x^s` against an absolutely continuous map on a compact subinterval of
-`(0, ∞)` (GAPS entry 6.4). -/
+`(0, ∞)` (GAPS and Synopsis 6.4). -/
 lemma integral_cpow_mul_deriv_eq {f : ℝ → ℂ} {s : ℂ} {a b : ℝ} (ha : 0 < a) (hab : a ≤ b)
     (hf : AbsolutelyContinuousOnInterval f a b) :
     ∫ x in a..b, (x : ℂ) ^ s * deriv f x =
       (b : ℂ) ^ s * f b - (a : ℂ) ^ s * f a -
         ∫ x in a..b, s * (x : ℂ) ^ (s - 1) * f x := by
-  set u : ℝ → ℂ := fun x => (x : ℂ) ^ s
-  set du : ℝ → ℂ := fun x => s * (x : ℂ) ^ (s - 1)
-  have hprod : AbsolutelyContinuousOnInterval (fun x => u x * f x) a b :=
-    (absolutelyContinuousOnInterval_ofReal_cpow ha hab).smul hf
-  have h_ae := deriv_mul_ofReal_cpow_ae (s := s) ha hab hf
-  have hdu_cont : ContinuousOn du (uIcc a b) := by
-    rw [uIcc_of_le hab]
-    intro x hx
-    exact (continuous_const.continuousAt.mul (continuousAt_ofReal_cpow_const x (s - 1)
-      (Or.inr (ha.trans_le hx.1).ne'))).continuousWithinAt
-  have hp : (fun x => u x * f x) = fun y : ℝ => (y : ℂ) ^ s * f y := by
-    ext y
-    simp only [u]
-  have h_ae' : ∀ᵐ x ∂volume, x ∈ Ι a b →
-      deriv (fun x => u x * f x) x = du x * f x + u x * deriv f x := by
-    filter_upwards [h_ae] with x hx hxmem
-    rw [congr_fun (congr_arg deriv hp) x]
-    simpa [u, du] using hx hxmem
-  have hduf : IntervalIntegrable (fun x => du x * f x) volume a b :=
-    (hdu_cont.mul hf.continuousOn).intervalIntegrable
-  have hsum_int : IntervalIntegrable (fun x => du x * f x + u x * deriv f x) volume a b :=
-    (intervalIntegrable_deriv_complex hprod).congr_ae <| by
-      rw [EventuallyEq, ae_restrict_iff' (measurableSet_uIoc : MeasurableSet (Ι a b))]
-      filter_upwards [h_ae'] with x hx hxmem
-      exact hx hxmem
-  have huf : IntervalIntegrable (fun x => u x * deriv f x) volume a b := by
-    have hsub : (fun x => u x * deriv f x) = fun x =>
-        (du x * f x + u x * deriv f x) - du x * f x := by
-      ext x
-      ring
-    rw [hsub]
-    exact hsum_int.sub hduf
-  have hFTC := integral_deriv_eq_sub_complex hprod
-  rw [intervalIntegral.integral_congr_ae h_ae', intervalIntegral.integral_add hduf huf] at hFTC
-  exact eq_sub_of_add_eq' (by simpa only [u, du] using hFTC)
+  have hu := absolutelyContinuousOnInterval_ofReal_cpow (s := s) ha hab
+  refine hu.integral_mul_deriv_eq_deriv_mul_of_ae_hasDerivAt hf
+    (f' := fun x => s * (x : ℂ) ^ (s - 1)) (g' := deriv f) ?_ ?_
+  · refine Eventually.of_forall fun x hx => hasDerivAt_ofReal_cpow ?_
+    have hmem := uIoc_subset_uIcc hx
+    rw [uIcc_of_le hab] at hmem
+    exact (ha.trans_le hmem.1).ne'
+  · filter_upwards [hf.boundedVariationOn.ae_differentiableAt_of_mem_uIcc] with x hx hmem
+    exact (hx (uIoc_subset_uIcc hmem)).hasDerivAt
 
 /-- As the lower endpoint tends to `0`, integrals over `(a, ∞)` tend to the integral over `(0, ∞)`
-(GAPS entry 6.4). -/
+(GAPS and Synopsis 6.4). -/
 lemma tendsto_integral_Ioi_nhdsWithin_zero {φ : ℝ → ℂ} (hφ : IntegrableOn φ (Ioi 0)) :
     Tendsto (fun a : ℝ => ∫ x in Ioi a, φ x) (𝓝[>] 0) (𝓝 (∫ x in Ioi 0, φ x)) := by
   have hint : Integrable ((Ioi (0 : ℝ)).indicator φ) :=
@@ -276,7 +136,7 @@ lemma tendsto_integral_Ioi_nhdsWithin_zero {φ : ℝ → ℂ} (hφ : IntegrableO
   exact (eq_sub_of_add_eq' hsum.symm).symm
 
 /-- Pass from a compact integration-by-parts identity to the half-line, using a vanishing boundary
-term at infinity (GAPS entry 6.4). -/
+term at infinity (GAPS and Synopsis 6.4). -/
 lemma integral_Ioi_eq_sub_of_interval {φ ψ : ℝ → ℂ} {s : ℂ} {a : ℝ}
     (hφ : IntegrableOn φ (Ioi a)) (hψ : IntegrableOn ψ (Ioi a)) (boundary : ℝ → ℂ)
     (hpart : ∀ b, a ≤ b → ∫ x in a..b, φ x =
@@ -374,7 +234,8 @@ theorem mellin_iterate_mul_deriv {f : ℝ → ℂ} {s : ℂ} (n : ℕ)
       simpa only [Function.iterate_succ_apply', mellinDeriv_zero_left] using hconv (n + 1) le_rfl)
       (hac n (by omega)) (h0 n (by omega)) (hinf n (by omega))
 
-/-- One integration by parts for `deriv`, shifting the Mellin line by `1` (GAPS entry 6.4). -/
+/-- One integration by parts for `deriv`, shifting the Mellin line by `1` (GAPS entry 6.4).
+Synopsis 6.4. -/
 lemma mellin_deriv_eq_sub_mul {g : ℝ → ℂ} {s : ℂ} (hg : MellinConvergent g (s - 1))
     (hg' : MellinConvergent (deriv g) s)
     (hac : ∀ a b : ℝ, 0 < a → a ≤ b → AbsolutelyContinuousOnInterval g a b)
@@ -397,7 +258,7 @@ lemma mellin_deriv_eq_sub_mul {g : ℝ → ℂ} {s : ℂ} (hg : MellinConvergent
   rw [hshift, hmul]
 
 /-- `C^{n+1}` on `(0, ∞)` makes `f^{(n)}` absolutely continuous on compact subintervals
-(GAPS entry 6.4). -/
+(GAPS and Synopsis 6.4). -/
 lemma absolutelyContinuousOnInterval_iteratedDeriv_of_contDiffOn {f : ℝ → ℂ} {n : ℕ}
     (hf : ContDiffOn ℝ ((n + 1 : ℕ) : ℕ∞) f (Ioi 0)) {a b : ℝ} (ha : 0 < a) (hab : a ≤ b) :
     AbsolutelyContinuousOnInterval (iteratedDeriv n f) a b := by
@@ -414,7 +275,7 @@ lemma absolutelyContinuousOnInterval_iteratedDeriv_of_contDiffOn {f : ℝ → �
     exact (iteratedDerivWithin_eq_iteratedDeriv hI hcd (hsub hx)).symm
   exact h1.absolutelyContinuousOnInterval
 
-/-- The Pochhammer product in the derivative rule factors off `s - 1` (GAPS entry 6.4). -/
+/-- The Pochhammer product in the derivative rule factors off `s - 1` (GAPS and Synopsis 6.4). -/
 lemma prod_range_mellin_deriv {s : ℂ} (n : ℕ) :
     ∏ j ∈ Finset.range (n + 1), (s - (j + 1)) =
       (s - 1) * ∏ j ∈ Finset.range n, ((s - 1) - (j + 1)) := by
@@ -424,7 +285,7 @@ lemma prod_range_mellin_deriv {s : ℂ} (n : ℕ) :
   push_cast
   ring
 
-/-- Boundary vanishing at order `n` passes to the shifted line `s - 1` (GAPS entry 6.4). -/
+/-- Boundary vanishing at order `n` passes to the shifted line `s - 1` (GAPS and Synopsis 6.4). -/
 lemma tendsto_iteratedDeriv_boundary_shift {f : ℝ → ℂ} {n k : ℕ} {s : ℂ} {l : Filter ℝ}
     (h : Tendsto (fun x : ℝ => x ^ (s.re - ↑(k + 1) - 1) *
       ‖iteratedDeriv ((n + 1) - (k + 1) - 1) f x‖) l (𝓝 0)) :
@@ -507,14 +368,16 @@ theorem mellin_iteratedDeriv {f : ℝ → ℂ} {n : ℕ} (hn : 1 ≤ n) {s : ℂ
     rw [hsub, prod_range_mellin_deriv n, pow_succ]
     ring
 
-/-- GAPS entry 6.4. The triangle kernel `1_{t < x} x^{s-1} f(t)`. -/
+/-- GAPS and Synopsis 6.4. The triangle kernel `1_{t < x} x^{s-1} f(t)`. -/
 private noncomputable def integralKernel (f : ℝ → ℂ) (s : ℂ) (p : ℝ × ℝ) : ℂ :=
   if p.2 < p.1 then (p.1 : ℂ) ^ (s - 1) * f p.2 else 0
 
+/-- The triangular integration kernel vanishes unless `t < x`.
+GAPS 6.4, Synopsis 6.4. -/
 @[simp] private lemma integralKernel_apply (f : ℝ → ℂ) (s : ℂ) (x t : ℝ) :
     integralKernel f s (x, t) = if t < x then (x : ℂ) ^ (s - 1) * f t else 0 := rfl
 
-/-- GAPS entry 6.4. The kernel in `x`, for fixed `t`, is an indicator on `(t, ∞)`. -/
+/-- GAPS and Synopsis 6.4. The kernel in `x`, for fixed `t`, is an indicator on `(t, ∞)`. -/
 private lemma integralKernel_eq_indicator_x (f : ℝ → ℂ) (s : ℂ) (t : ℝ) :
     (fun x : ℝ => integralKernel f s (x, t)) =
       (Ioi t).indicator (fun x => (x : ℂ) ^ (s - 1) * f t) := by
@@ -524,7 +387,7 @@ private lemma integralKernel_eq_indicator_x (f : ℝ → ℂ) (s : ℂ) (t : ℝ
   · rw [Set.indicator_apply, ite_eq_right hx, integralKernel_apply,
       ite_eq_right (fun h => hx (mem_Ioi.mpr h))]
 
-/-- GAPS entry 6.4. The kernel in `t`, for fixed `x`, is an indicator on `(-∞, x)`. -/
+/-- GAPS and Synopsis 6.4. The kernel in `t`, for fixed `x`, is an indicator on `(-∞, x)`. -/
 private lemma integralKernel_eq_indicator_t (f : ℝ → ℂ) (s : ℂ) (x : ℝ) :
     (fun t : ℝ => integralKernel f s (x, t)) =
       (Iio x).indicator (fun t => (x : ℂ) ^ (s - 1) * f t) := by
@@ -534,7 +397,7 @@ private lemma integralKernel_eq_indicator_t (f : ℝ → ℂ) (s : ℂ) (x : ℝ
   · rw [Set.indicator_apply, ite_eq_right ht, integralKernel_apply,
       ite_eq_right (fun h => ht (mem_Iio.mpr h))]
 
-/-- GAPS entry 6.4. Mellin convergence at `s + 1` makes `f` a.e. measurable on `(0, ∞)`. -/
+/-- GAPS and Synopsis 6.4. Mellin convergence at `s + 1` makes `f` a.e. measurable on `(0, ∞)`. -/
 private lemma aestronglyMeasurable_of_mellinConvergent {f : ℝ → ℂ} {s : ℂ} (hs : s.re < 0)
     (hf : MellinConvergent f (s + 1)) :
     AEStronglyMeasurable f (volume.restrict (Ioi 0)) := by
@@ -556,7 +419,7 @@ private lemma aestronglyMeasurable_of_mellinConvergent {f : ℝ → ℂ} {s : �
   rw [Pi.mul_apply, ← mul_assoc, inv_mul_cancel₀
     ((cpow_ne_zero_iff_of_exponent_ne_zero hs0).mpr (ofReal_ne_zero.mpr ht.ne')), one_mul]
 
-/-- GAPS entry 6.4. `∫_t^∞ x^{s-1} dx = -t^s / s` when `Re s < 0`. -/
+/-- GAPS and Synopsis 6.4. `∫_t^∞ x^{s-1} dx = -t^s / s` when `Re s < 0`. -/
 private lemma integral_Ioi_cpow_sub_one {s : ℂ} (hs : s.re < 0) {t : ℝ} (ht : 0 < t) :
     ∫ x in Ioi t, (x : ℂ) ^ (s - 1) = -((t : ℂ) ^ s) / s := by
   have hre : (s - 1).re < -1 := by
@@ -564,7 +427,7 @@ private lemma integral_Ioi_cpow_sub_one {s : ℂ} (hs : s.re < 0) {t : ℝ} (ht 
     linarith
   rw [integral_Ioi_cpow_of_lt hre ht, sub_add_cancel]
 
-/-- GAPS entry 6.4. Norm of a constant times `x^{s-1}` on `(t, ∞)`. -/
+/-- GAPS and Synopsis 6.4. Norm of a constant times `x^{s-1}` on `(t, ∞)`. -/
 private lemma integral_norm_cpow_mul {s : ℂ} (hs : s.re < 0) {t : ℝ} (ht : 0 < t) (c : ℂ) :
     ∫ x in Ioi t, ‖(x : ℂ) ^ (s - 1) * c‖ = ‖(t : ℂ) ^ s * c‖ * (-s.re)⁻¹ := by
   have hre : s.re - 1 < -1 := by linarith
@@ -587,7 +450,7 @@ private lemma integral_norm_cpow_mul {s : ℂ} (hs : s.re < 0) {t : ℝ} (ht : 0
     (-u / s.re) * n = (u * (-s.re)⁻¹) * n := by rw [← hsign]
     _ = u * n * (-s.re)⁻¹ := by rw [mul_assoc, mul_comm ((-s.re)⁻¹) n, ← mul_assoc]
 
-/-- GAPS entry 6.4. Each vertical section of the triangle kernel is integrable. -/
+/-- GAPS and Synopsis 6.4. Each vertical section of the triangle kernel is integrable. -/
 private lemma integrable_integralKernel_section {f : ℝ → ℂ} {s : ℂ} (hs : s.re < 0) {t : ℝ}
     (ht : 0 < t) :
     Integrable (fun x : ℝ => integralKernel f s (x, t)) (volume.restrict (Ioi 0)) := by
@@ -603,7 +466,7 @@ private lemma integrable_integralKernel_section {f : ℝ → ℂ} {s : ℂ} (hs 
   exact ((hmulOn.integrable_indicator measurableSet_Ioi).mono_measure
     Measure.restrict_le_self)
 
-/-- GAPS entry 6.4. The norm of a vertical section integrates to `‖t^s f(t)‖ / |Re s|`. -/
+/-- GAPS and Synopsis 6.4. The norm of a vertical section integrates to `‖t^s f(t)‖ / |Re s|`. -/
 private lemma integral_norm_integralKernel {f : ℝ → ℂ} {s : ℂ} (hs : s.re < 0) {t : ℝ}
     (ht : 0 < t) :
     ∫ x, ‖integralKernel f s (x, t)‖ ∂(volume.restrict (Ioi 0)) =
@@ -619,7 +482,7 @@ private lemma integral_norm_integralKernel {f : ℝ → ℂ} {s : ℂ} (hs : s.r
   rw [hfun, integral_indicator measurableSet_Ioi, Measure.restrict_restrict measurableSet_Ioi,
     hcap, integral_norm_cpow_mul hs ht (f t)]
 
-/-- GAPS entry 6.4. The triangle kernel is integrable on `(0, ∞)²`. -/
+/-- GAPS and Synopsis 6.4. The triangle kernel is integrable on `(0, ∞)²`. -/
 private lemma integrable_integralKernel {f : ℝ → ℂ} {s : ℂ} (hs : s.re < 0)
     (hf : MellinConvergent f (s + 1)) :
     Integrable (integralKernel f s)
@@ -651,7 +514,7 @@ private lemma integrable_integralKernel {f : ℝ → ℂ} {s : ℂ} (hs : s.re <
     filter_upwards [ae_restrict_mem measurableSet_Ioi] with t ht
     simpa [μ] using (integral_norm_integralKernel hs ht).symm
 
-/-- GAPS entry 6.4. Integrating the kernel in `t` recovers `x^{s-1} ∫₀ˣ f`. -/
+/-- GAPS and Synopsis 6.4. Integrating the kernel in `t` recovers `x^{s-1} ∫₀ˣ f`. -/
 private lemma integral_integralKernel_fst {f : ℝ → ℂ} {s : ℂ} {x : ℝ} (hx : 0 < x) :
     ∫ t, integralKernel f s (x, t) ∂(volume.restrict (Ioi 0)) =
       (x : ℂ) ^ (s - 1) * ∫ t in (0 : ℝ)..x, f t := by
@@ -662,7 +525,7 @@ private lemma integral_integralKernel_fst {f : ℝ → ℂ} {s : ℂ} {x : ℝ} 
     Measure.restrict_restrict measurableSet_Iio, hcap, integral_const_mul,
     ← integral_Ioc_eq_integral_Ioo, ← intervalIntegral.integral_of_le hx.le]
 
-/-- GAPS entry 6.4. Integrating the kernel in `x` recovers `-t^s f(t) / s`. -/
+/-- GAPS and Synopsis 6.4. Integrating the kernel in `x` recovers `-t^s f(t) / s`. -/
 private lemma integral_integralKernel_snd {f : ℝ → ℂ} {s : ℂ} (hs : s.re < 0) {t : ℝ}
     (ht : 0 < t) :
     ∫ x, integralKernel f s (x, t) ∂(volume.restrict (Ioi 0)) =

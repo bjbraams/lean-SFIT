@@ -17,11 +17,9 @@ GAPS entries 10.2 and 10.3 (family 10.3, 10.4); synopsis 10.2, 10.3, 10.4. Sourc
 §5.3–5.4 and Theorem 5.4.1; Watson, §14.4 (Hankel's inversion theorem); Titchmarsh, *Fourier
 integrals*, §8.
 
-The `L²` operator `hankelTransformL2` of GAPS is not defined in this round. The Plancherel
-theorem is stated as the existence of a linear isometric equivalence that is an involution and
-agrees almost everywhere with the integral of 10.1 whenever `r^{1/2} f ∈ L¹`; on that dense class
-the operator is determined, so the statement is equivalent to the GAPS form. The truncation
-limit is not stated.
+The Plancherel statement asserts the existence of an involutive linear isometric equivalence
+on `L²(r dr)` agreeing almost everywhere with the integral of 10.1 whenever `r^{1/2} f ∈ L¹`.
+Agreement on this dense class determines the operator.
 
 ## Main results (admitted)
 

@@ -5,17 +5,15 @@ Authors: Bastiaan J Braams
 -/
 module
 
-public import SFIT.Mellin.Basic.L2
+public import SFIT.Mellin.Basic.Pullback
 public import Mathlib.Analysis.MellinTransform
 public import Mathlib.MeasureTheory.Function.L2Space
 
 public import Mathlib.Analysis.Fourier.FourierTransform
 
 import Mathlib.Analysis.Fourier.LpSpace
-import Mathlib.Analysis.MellinInversion
 import Mathlib.Analysis.RCLike.Basic
 import Mathlib.MeasureTheory.Measure.Haar.NormedSpace
-import SFIT.Mellin.Basic.WeightedNorm
 import TauCeti.Analysis.Fourier.LpSpace
 import TauCeti.Analysis.MellinTransform.Basic
 
@@ -48,120 +46,7 @@ open scoped FourierTransform ComplexInnerProductSpace
 
 namespace SFIT.Mellin
 
-/-- The logarithmic pullback `u ↦ e^{-c u} f(e^{-u})` of a function on `(0, ∞)`. On the line
-`Re s = c` the Mellin transform is the Fourier transform of this function (GAPS entry 6.10). -/
-@[expose]
-noncomputable def mellinPullback (c : ℝ) (f : ℝ → ℂ) (u : ℝ) : ℂ :=
-  Real.exp (-c * u) • f (Real.exp (-u))
-
-theorem mellinPullback_apply (c : ℝ) (f : ℝ → ℂ) (u : ℝ) :
-    mellinPullback c f u = Real.exp (-c * u) • f (Real.exp (-u)) :=
-  rfl
-
-/-- Absolute convergence of the Mellin transform at the real point `c` is integrability of the
-logarithmic pullback (GAPS entry 6.10). -/
-theorem integrable_mellinPullback {f : ℝ → ℂ} {c : ℝ} (hf : MellinConvergent f c) :
-    Integrable (mellinPullback c f) := by
-  refine ((TauCeti.mellinConvergent_iff_integrable_exp_smul f c).1 hf).congr
-    (ae_of_all _ fun u ↦ ?_)
-  dsimp only []
-  rw [mellinPullback, RCLike.real_smul_eq_coe_smul (K := ℂ)]
-  refine congrArg (fun z : ℂ ↦ z • f (Real.exp (-u))) ?_
-  have harg : ((-c * u : ℝ) : ℂ) = -↑c * ↑u := by
-    push_cast
-    ring
-  rw [← harg, ← Complex.ofReal_exp]
-  rfl
-
-/-- Squared norm of the logarithmic pullback (GAPS entry 6.10). -/
-theorem norm_sq_mellinPullback (c : ℝ) (f : ℝ → ℂ) (u : ℝ) :
-    ‖mellinPullback c f u‖ ^ 2 =
-      Real.exp (-(2 * c) * u) * ‖f (Real.exp (-u))‖ ^ 2 := by
-  rw [mellinPullback, RCLike.real_smul_eq_coe_smul (K := ℂ), norm_smul, RCLike.norm_ofReal,
-    abs_of_nonneg (Real.exp_pos _).le, mul_pow, ← Real.rpow_natCast, ← Real.exp_mul]
-  ring_nf
-
-/-- The substitution `x = e^{-u}` identifies the weighted square integral on `(0, ∞)` with the
-square integral of the logarithmic pullback (GAPS entry 6.10). Both sides are `0` when the
-integrand is not integrable. -/
-theorem integral_norm_sq_mellinPullback (c : ℝ) (f : ℝ → ℂ) :
-    ∫ u : ℝ, ‖mellinPullback c f u‖ ^ 2 =
-      ∫ x in Ioi 0, ‖f x‖ ^ 2 * x ^ (2 * c - 1) := by
-  calc
-    ∫ u, ‖mellinPullback c f u‖ ^ 2
-        = ∫ u, Real.exp (-(2 * c) * u) * |‖f (Real.exp (-u))‖ ^ 2| := by
-      refine integral_congr_ae (ae_of_all _ fun u ↦ ?_)
-      dsimp only []
-      rw [norm_sq_mellinPullback, abs_of_nonneg (sq_nonneg _)]
-    _ = ∫ x in Ioi 0, x ^ (2 * c - 1) * |‖f x‖ ^ 2| :=
-      integral_exp_mul_norm_comp_exp_neg (2 * c) fun x ↦ ‖f x‖ ^ 2
-    _ = ∫ x in Ioi 0, ‖f x‖ ^ 2 * x ^ (2 * c - 1) := by
-      refine setIntegral_congr_fun measurableSet_Ioi fun _ _ ↦ ?_
-      rw [abs_of_nonneg (sq_nonneg _), mul_comm]
-
-/-- Square integrability on `X²_c` is integrability of `x ↦ ‖f x‖² x^{2c-1}` on `(0, ∞)`
-(GAPS entry 6.10). -/
-theorem integrableOn_norm_sq_of_memLp {f : ℝ → ℂ} {c : ℝ}
-    (hf₂ : MemLp f 2 (mellinL2Measure c)) :
-    IntegrableOn (fun x ↦ ‖f x‖ ^ 2 * x ^ (2 * c - 1)) (Ioi 0) := by
-  have hpow := hf₂.integrable_norm_pow two_ne_zero
-  rw [mellinL2Measure_def, integrable_withDensity_iff_integrable_smul'
-    (measurable_mellinL2Weight c) (ae_of_all _ fun _ ↦ ENNReal.ofReal_lt_top)] at hpow
-  rw [IntegrableOn]
-  refine hpow.congr ?_
-  filter_upwards [ae_restrict_mem measurableSet_Ioi] with x hx
-  rw [smul_eq_mul, ENNReal.toReal_ofReal (Real.rpow_nonneg hx.le _), mul_comm]
-
-/-- The logarithmic pullback of a function in `X²_c` is square integrable when the Mellin
-transform converges (GAPS entry 6.10). -/
-theorem integrable_norm_sq_mellinPullback {f : ℝ → ℂ} {c : ℝ}
-    (h : IntegrableOn (fun x ↦ ‖f x‖ ^ 2 * x ^ (2 * c - 1)) (Ioi 0)) :
-    Integrable (fun u ↦ ‖mellinPullback c f u‖ ^ 2) := by
-  let φ : ℝ → ℂ := fun x ↦ Complex.ofReal (‖f x‖ ^ 2)
-  have hcoe : IntegrableOn
-      (fun x ↦ Complex.ofReal (‖f x‖ ^ 2 * x ^ (2 * c - 1))) (Ioi 0) := h.ofReal
-  have hmel : MellinConvergent φ (2 * c) := by
-    rw [MellinConvergent]
-    refine hcoe.congr ?_
-    filter_upwards [ae_restrict_mem measurableSet_Ioi] with x hx
-    dsimp
-    have hexp : (2 * (c : ℂ) - 1) = ((2 * c - 1 : ℝ) : ℂ) := by
-      push_cast
-      ring
-    dsimp only [φ]
-    rw [ofReal_mul, mul_comm, ofReal_cpow hx.le, hexp]
-  have hint := (TauCeti.mellinConvergent_iff_integrable_exp_smul φ (2 * c)).1 hmel
-  have hint' : Integrable (fun u ↦ Complex.ofReal (‖mellinPullback c f u‖ ^ 2)) := by
-    refine hint.congr (ae_of_all _ fun u ↦ ?_)
-    dsimp
-    rw [norm_sq_mellinPullback, ofReal_mul, ofReal_exp]
-    refine congrArg (fun z : ℂ ↦ z * Complex.ofReal (‖f (Real.exp (-u))‖ ^ 2)) ?_
-    refine congrArg cexp ?_
-    push_cast
-    ring
-  refine hint'.re.congr (ae_of_all _ fun u ↦ ?_)
-  dsimp only []
-  exact RCLike.ofReal_re _
-
-/-- `e^{-c u} f(e^{-u})` lies in `L²(ℝ)` when `f ∈ X_c ∩ X²_c` (GAPS entry 6.10). -/
-theorem memLp_mellinPullback {f : ℝ → ℂ} {c : ℝ} (hf : MellinConvergent f c)
-    (hf₂ : MemLp f 2 (mellinL2Measure c)) : MemLp (mellinPullback c f) 2 := by
-  have hmeas := (integrable_mellinPullback hf).aestronglyMeasurable
-  rw [← integrable_norm_rpow_iff hmeas two_ne_zero ENNReal.ofNat_ne_top]
-  simpa [ENNReal.toReal_ofNat, Real.rpow_ofNat] using
-    integrable_norm_sq_mellinPullback (integrableOn_norm_sq_of_memLp hf₂)
-
-/-- On the line `Re s = c`, `𝓜f(c + iτ)` is the Fourier integral of the logarithmic pullback
-at frequency `τ / (2π)` (GAPS entry 6.10). -/
-theorem mellin_eq_fourier_mellinPullback (f : ℝ → ℂ) (c τ : ℝ) :
-    mellin f (c + τ * I) = 𝓕 (mellinPullback c f) (τ / (2 * Real.pi)) := by
-  rw [mellin_eq_fourier]
-  have hre : ((c : ℂ) + τ * I).re = c := by simp [add_re, ofReal_re, ofReal_im]
-  have him : ((c : ℂ) + τ * I).im = τ := by simp [add_im, ofReal_im, ofReal_re]
-  rw [hre, him]
-  rfl
-
-/-- Dilation by `2π` multiplies a Bochner integral by `2π` (GAPS entry 6.10). -/
+/-- Dilation by `2π` multiplies a Bochner integral by `2π` (GAPS and Synopsis 6.10). -/
 theorem integral_comp_div_two_pi {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
     (φ : ℝ → E) :
     ∫ τ : ℝ, φ (τ / (2 * Real.pi)) = (2 * Real.pi) • ∫ ξ : ℝ, φ ξ := by
@@ -170,7 +55,7 @@ theorem integral_comp_div_two_pi {E : Type*} [NormedAddCommGroup E] [NormedSpace
   simpa [div_eq_mul_inv, mul_comm] using h
 
 /-- On `L¹ ∩ L²` the Fourier integral preserves the integral of the squared norm
-(GAPS entry 6.10). -/
+(GAPS and Synopsis 6.10). -/
 theorem integral_norm_sq_fourier {g : ℝ → ℂ} (hg : Integrable g) (hg₂ : MemLp g 2) :
     ∫ ξ : ℝ, ‖𝓕 g ξ‖ ^ 2 = ∫ ξ : ℝ, ‖g ξ‖ ^ 2 := by
   have hF : MemLp (𝓕 g) 2 := hg.memLp_fourier_two hg₂
@@ -191,7 +76,7 @@ theorem integral_norm_sq_fourier {g : ℝ → ℂ} (hg : Integrable g) (hg₂ : 
     Real.rpow_one] at hsq
   simpa [Real.rpow_ofNat] using hsq
 
-/-- The pointwise inner product of logarithmic pullbacks (GAPS entry 6.10). -/
+/-- The pointwise inner product of logarithmic pullbacks (GAPS and Synopsis 6.10). -/
 theorem inner_mellinPullback (c : ℝ) (f g : ℝ → ℂ) (u : ℝ) :
     ⟪mellinPullback c g u, mellinPullback c f u⟫ =
       cexp (-((2 * c : ℂ) * u)) *
@@ -206,7 +91,7 @@ theorem inner_mellinPullback (c : ℝ) (f g : ℝ → ℂ) (u : ℝ) :
     ring))
 
 /-- The weighted integral of `f conj(g)` is the inner product of the logarithmic pullbacks
-(GAPS entry 6.10). -/
+(GAPS and Synopsis 6.10). -/
 theorem integral_mul_conj_eq_integral_inner_mellinPullback (c : ℝ) (f g : ℝ → ℂ) :
     ∫ x in Ioi 0, f x * conj (g x) * (x ^ (2 * c - 1) : ℝ) =
       ∫ u : ℝ, ⟪mellinPullback c g u, mellinPullback c f u⟫ := by
@@ -233,7 +118,7 @@ theorem integral_mul_conj_eq_integral_inner_mellinPullback (c : ℝ) (f g : ℝ 
   rw [← hleft, hmel, hright]
 
 /-- On `L¹ ∩ L²` the Fourier integral preserves the integral of the pointwise inner product
-(GAPS entry 6.10). -/
+(GAPS and Synopsis 6.10). -/
 theorem integral_inner_fourier {f g : ℝ → ℂ} (hf : Integrable f) (hf₂ : MemLp f 2)
     (hg : Integrable g) (hg₂ : MemLp g 2) :
     ∫ ξ : ℝ, ⟪𝓕 g ξ, 𝓕 f ξ⟫ = ∫ ξ : ℝ, ⟪g ξ, f ξ⟫ := by

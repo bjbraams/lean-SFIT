@@ -49,7 +49,7 @@ variable {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V]
   [FiniteDimensional ℝ V] [MeasurableSpace V] [BorelSpace V]
   (L : Submodule ℤ V) [DiscreteTopology L] [IsZLattice ℝ L]
 
-/-- `exp(-2πi k) = 1` for `k ∈ ℤ`. `GAPS.md` entry 3.11. -/
+/-- `exp(-2πi k) = 1` for `k ∈ ℤ`. `GAPS.md` entry 3.11. Synopsis 3.11. -/
 lemma exp_neg_two_pi_I_int (k : ℤ) :
     Complex.exp (-(2 * π * Complex.I * (k : ℂ))) = 1 := by
   calc
@@ -61,8 +61,10 @@ lemma exp_neg_two_pi_I_int (k : ℤ) :
     _ = (Complex.exp (2 * π * Complex.I))⁻¹ ^ k := by rw [Complex.exp_neg]
     _ = 1 := by rw [Complex.exp_two_pi_mul_I]; simp
 
+omit [FiniteDimensional ℝ V] [MeasurableSpace V] [BorelSpace V] [DiscreteTopology L]
+    [IsZLattice ℝ L] in
 /-- The character `e^{-2πi⟪x, m⟫}` is invariant under translation by `L`.
-`GAPS.md` entry 3.11. -/
+`GAPS.md` entry 3.11. Synopsis 3.11. -/
 lemma exp_inner_add_lattice (m : ZLattice.dual L) (ℓ : L) (x : V) :
     Complex.exp (-(2 * π * Complex.I * inner ℝ (x + (ℓ : V)) (m : V))) =
       Complex.exp (-(2 * π * Complex.I * inner ℝ x (m : V))) := by
@@ -76,15 +78,17 @@ lemma exp_inner_add_lattice (m : ZLattice.dual L) (ℓ : L) (x : V) :
     ring
   rw [hsum, hexp, Complex.exp_add, exp_neg_two_pi_I_int, mul_one]
 
-/-- A measurable fundamental domain of a full lattice. `GAPS.md` entry 3.11. -/
+/-- A measurable fundamental domain of a full lattice. `GAPS.md` entry 3.11. Synopsis 3.11. -/
 theorem exists_measurable_isAddFundamentalDomain :
     ∃ D : Set V, MeasurableSet D ∧ IsAddFundamentalDomain L D volume := by
   let b := Module.Free.chooseBasis ℤ L
   exact ⟨ZSpan.fundamentalDomain (b.ofZLatticeBasis ℝ),
     ZSpan.fundamentalDomain_measurableSet _, ZLattice.isAddFundamentalDomain b volume⟩
 
+omit [FiniteDimensional ℝ V] [MeasurableSpace V] [BorelSpace V] [DiscreteTopology L]
+    [IsZLattice ℝ L] [InnerProductSpace ℝ V] in
 /-- Translating the base point by a lattice vector preserves absolute convergence of the
-periodization. `GAPS.md` entry 3.11. -/
+periodization. `GAPS.md` entry 3.11. Synopsis 3.11. -/
 theorem summable_norm_vadd_lattice {f : V → ℂ} (a : L) (x : V) :
     (Summable fun ℓ : L => ‖f ((a +ᵥ x) + ℓ)‖) ↔
       (Summable fun ℓ : L => ‖f (x + ℓ)‖) := by
@@ -102,7 +106,7 @@ theorem summable_norm_vadd_lattice {f : V → ℂ} (a : L) (x : V) :
     _ = x + ((ℓ + a : L) : V) := by rw [← Submodule.coe_add]
 
 /-- The integral over a fundamental domain of the periodized extended norm equals `∫⁻ ‖f‖ₑ`.
-`GAPS.md` entry 3.11. -/
+`GAPS.md` entry 3.11. Synopsis 3.11. -/
 theorem lintegral_eNorm_periodization {f : V → ℂ} (hf : Integrable f) {D : Set V}
     (hD : IsAddFundamentalDomain L D volume) :
     ∫⁻ x in D, ∑' ℓ : L, ‖f (x + (ℓ : V))‖ₑ = ∫⁻ x, ‖f x‖ₑ := by
@@ -123,7 +127,8 @@ theorem lintegral_eNorm_periodization {f : V → ℂ} (hf : Integrable f) {D : S
     simp_rw [hpt]
   rw [hfun, lintegral_tsum hmeas, (hD.lintegral_eq_tsum'' fun x => ‖f x‖ₑ).symm]
 
-/-- Multiplication by `e^{-2πi⟪x, w⟫}` preserves integrability. `GAPS.md` entry 3.11. -/
+/-- Multiplication by `e^{-2πi⟪x, w⟫}` preserves integrability. `GAPS.md` entry 3.11.
+Synopsis 3.11. -/
 theorem integrable_mul_exp_inner {f : V → ℂ} (hf : Integrable f) (w : V) :
     Integrable fun x =>
       f x * Complex.exp (-(2 * π * Complex.I * inner ℝ x w)) := by
@@ -136,7 +141,7 @@ theorem integrable_mul_exp_inner {f : V → ℂ} (hf : Integrable f) (w : V) :
   push_cast
   ring
 
-/-- `‖e^{-2πi θ}‖ = 1`. `GAPS.md` entry 3.11. -/
+/-- `‖e^{-2πi θ}‖ = 1`. `GAPS.md` entry 3.11. Synopsis 3.11. -/
 lemma norm_exp_neg_two_pi_I_mul (θ : ℝ) :
     ‖Complex.exp (-(2 * π * Complex.I * (θ : ℂ)))‖ = 1 := by
   have hre : 2 * π * Complex.I * (θ : ℂ) = ((2 * π * θ : ℝ) : ℂ) * Complex.I := by
@@ -146,7 +151,7 @@ lemma norm_exp_neg_two_pi_I_mul (θ : ℝ) :
     Complex.ofReal_im, neg_neg]
 
 /-- The Fourier transform at `w` is the integral against `e^{-2πi⟪x, w⟫}`.
-`GAPS.md` entry 3.11. -/
+`GAPS.md` entry 3.11. Synopsis 3.11. -/
 theorem integral_mul_exp_eq_fourier (f : V → ℂ) (w : V) :
     ∫ x, f x * Complex.exp (-(2 * π * Complex.I * inner ℝ x w)) = 𝓕 f w := by
   rw [Real.fourier_eq']
@@ -155,10 +160,10 @@ theorem integral_mul_exp_eq_fourier (f : V → ℂ) (w : V) :
   rw [mul_comm]
   congr 1
   push_cast
-  ring
+  ring_nf
 
 /-- Translation and multiplication by a character preserve a.e. strong measurability.
-`GAPS.md` entry 3.11. -/
+`GAPS.md` entry 3.11. Synopsis 3.11. -/
 theorem aestronglyMeasurable_add_mul_exp {f : V → ℂ} (hf : AEStronglyMeasurable f volume)
     (w y : V) : AEStronglyMeasurable (fun x => f (x + y) *
       Complex.exp (-(2 * π * Complex.I * inner ℝ x w))) volume := by
@@ -172,7 +177,7 @@ theorem aestronglyMeasurable_add_mul_exp {f : V → ℂ} (hf : AEStronglyMeasura
   exact hcont.aestronglyMeasurable
 
 /-- A pointwise bound by `(1 + ‖x‖)^{-b}` is a cocompact bound by `|x|^{-b}`.
-`GAPS.md` entry 3.11. -/
+`GAPS.md` entry 3.11. Synopsis 3.11. -/
 lemma isBigO_cocompact_one_add_rpow {f : ℝ → ℂ} {C b : ℝ} (hC : 0 ≤ C) (hb : 0 < b)
     (hf : ∀ x, ‖f x‖ ≤ C * (1 + ‖x‖) ^ (-b)) :
     Asymptotics.IsBigO (Filter.cocompact ℝ) f fun x => |x| ^ (-b) := by
@@ -189,7 +194,7 @@ lemma isBigO_cocompact_one_add_rpow {f : ℝ → ℂ} {C b : ℝ} (hC : 0 ≤ C)
     _ ≤ C * |x| ^ (-b) := mul_le_mul_of_nonneg_left hpow hC
 
 /-- Shifting a polynomially decaying function keeps the same decay for large `|x|`.
-`GAPS.md` entry 3.11. -/
+`GAPS.md` entry 3.11. Synopsis 3.11. -/
 lemma norm_add_le_rpow_large {f : ℝ → ℂ} {C b : ℝ} (hC : 0 ≤ C) (hb : 0 < b)
     (hf : ∀ x, ‖f x‖ ≤ C * (1 + ‖x‖) ^ (-b)) {v x : ℝ}
     (hx : max 1 (2 * |v|) ≤ |x|) :
@@ -259,7 +264,7 @@ theorem hasSum_poisson_int_of_decay {f : ℝ → ℂ} (hc : Continuous f) {C δ 
   refine tsum_congr fun n => ?_
   rw [fourier_coe_apply, Complex.ofReal_one, div_one]
   congr 1
-  ring
+  ring_nf
 
 /-- **Poisson summation under decay hypotheses** (Synopsis 3.11(a); `GAPS.md` entry 3.11): if
 `f` is continuous with `|f(x)| ≤ C (1 + ‖x‖)^{-n-δ}`, `δ > 0`, `n = dim V`, and the transform is

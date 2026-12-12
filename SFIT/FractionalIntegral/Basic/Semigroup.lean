@@ -86,7 +86,7 @@ theorem riemannLiouvilleIntegral_sub_cpow {α β : ℂ} (hα : 0 < α.re) (hβ :
 
 /-- The shifted Beta integral: for `0 < re α`, `0 < re β` and `u < x`,
 `∫ t in u..x, (x - t) ^ (α - 1) (t - u) ^ (β - 1) = Γ(α) Γ(β) / Γ(α + β) (x - u) ^ (α + β - 1)`.
--/
+GAPS and Synopsis 13.2. -/
 theorem integral_sub_cpow_mul_sub_cpow {α β : ℂ} (hα : 0 < α.re) (hβ : 0 < β.re) {u x : ℝ}
     (hux : u < x) :
     ∫ t in u..x, ((x - t : ℝ) : ℂ) ^ (α - 1) * ((t - u : ℝ) : ℂ) ^ (β - 1) =
@@ -101,7 +101,7 @@ theorem integral_sub_cpow_mul_sub_cpow {α β : ℂ} (hα : 0 < α.re) (hβ : 0 
 
 /-- The real shifted Beta integral: for `0 < A`, `0 < B` and `u < x`,
 `∫ t in Ioo u x, (x - t) ^ (A - 1) (t - u) ^ (B - 1) = Γ(A) Γ(B) / Γ(A + B) (x - u) ^ (A + B - 1)`.
--/
+GAPS and Synopsis 13.2. -/
 theorem integral_Ioo_sub_rpow_mul_sub_rpow {A B : ℝ} (hA : 0 < A) (hB : 0 < B) {u x : ℝ}
     (hux : u < x) :
     ∫ t in Ioo u x, (x - t) ^ (A - 1) * (t - u) ^ (B - 1) =
@@ -125,16 +125,18 @@ theorem integral_Ioo_sub_rpow_mul_sub_rpow {A B : ℝ} (hA : 0 < A) (hB : 0 < B)
 /-! ### Integrability of the kernel on a square -/
 
 /-- The Riemann–Liouville kernel `1_{y < x} (x - y) ^ (α - 1)` on `ℝ × ℝ`, as a function of
-`p = (x, y)`. -/
+`p = (x, y)`. GAPS and Synopsis 13.1. -/
 @[expose]
 def riemannLiouvilleKernel (α : ℂ) (p : ℝ × ℝ) : ℂ :=
   if p.2 < p.1 then ((p.1 - p.2 : ℝ) : ℂ) ^ (α - 1) else 0
 
-/-- The defining formula of `riemannLiouvilleKernel`. -/
+/-- The defining formula of `riemannLiouvilleKernel`. GAPS and Synopsis 13.1. -/
 theorem riemannLiouvilleKernel_def (α : ℂ) (p : ℝ × ℝ) :
     riemannLiouvilleKernel α p = if p.2 < p.1 then ((p.1 - p.2 : ℝ) : ℂ) ^ (α - 1) else 0 :=
   rfl
 
+/-- The one-sided power kernel is jointly measurable for every complex order.
+GAPS and Synopsis 13.1(i). -/
 theorem measurable_riemannLiouvilleKernel (α : ℂ) : Measurable (riemannLiouvilleKernel α) := by
   unfold riemannLiouvilleKernel
   apply Measurable.ite (measurableSet_lt measurable_snd measurable_fst) ?_ measurable_const
@@ -142,7 +144,7 @@ theorem measurable_riemannLiouvilleKernel (α : ℂ) : Measurable (riemannLiouvi
 
 /-- A general Tonelli criterion: if the sections `t ↦ K (t, u)` have integrable norms with
 integral `w u` for almost every `u`, and `w · ‖f‖` is integrable, then `K (t, u) • f u` is
-integrable on the square. -/
+integrable on the square. GAPS and Synopsis 13.1. -/
 theorem integrable_prod_smul_of_integral_norm {μ : Measure ℝ} [SFinite μ] {K : ℝ × ℝ → ℂ}
     (hK : Measurable K) {f : ℝ → E} (hf : AEStronglyMeasurable f μ) {w : ℝ → ℝ}
     (hsec : ∀ᵐ u ∂μ, Integrable (fun t ↦ ‖K (t, u)‖) μ ∧ ∫ t, ‖K (t, u)‖ ∂μ = w u)
@@ -160,7 +162,7 @@ theorem integrable_prod_smul_of_integral_norm {μ : Measure ℝ} [SFinite μ] {K
     simp only [Pi.smul_apply', norm_smul]
 
 /-- The norm of the kernel section `x ↦ 1_{u < x} |x - u| ^ (re α - 1)` integrates over `(a, b)`
-to `(b - u) ^ re α / re α`, for `u ∈ (a, b)`. -/
+to `(b - u) ^ re α / re α`, for `u ∈ (a, b)`. GAPS and Synopsis 13.1. -/
 theorem integral_norm_riemannLiouvilleKernel_left {α : ℂ} (hα : 0 < α.re) {a b u : ℝ}
     (hu : u ∈ Ioo a b) :
     ∫ x in Ioo a b, ‖riemannLiouvilleKernel α (x, u)‖ = (b - u) ^ α.re / α.re := by
@@ -181,7 +183,7 @@ theorem integral_norm_riemannLiouvilleKernel_left {α : ℂ} (hα : 0 < α.re) {
     integral_rpow (Or.inl (by linarith)), sub_add_cancel, Real.zero_rpow hα.ne', sub_zero]
 
 /-- For `f` integrable on `(a, b)` and `0 < re α`, the function
-`(x, y) ↦ 1_{y < x} (x - y) ^ (α - 1) • f y` is integrable on `(a, b)²`. -/
+`(x, y) ↦ 1_{y < x} (x - y) ^ (α - 1) • f y` is integrable on `(a, b)²`. GAPS and Synopsis 13.1. -/
 theorem integrable_riemannLiouvilleKernel_smul {α : ℂ} (hα : 0 < α.re) {a b : ℝ}
     {f : ℝ → E} (hf : IntegrableOn f (Ioo a b)) :
     Integrable (fun p : ℝ × ℝ ↦ riemannLiouvilleKernel α p • f p.2)
@@ -203,7 +205,7 @@ theorem integrable_riemannLiouvilleKernel_smul {α : ℂ} (hα : 0 < α.re) {a b
       (norm_nonneg _)
 
 /-- The section of the Riemann–Liouville kernel at `x ∈ (a, b)` integrates to the integral
-defining `I^α_{a+} f (x)`. -/
+defining `I^α_{a+} f (x)`. GAPS and Synopsis 13.1. -/
 theorem integral_riemannLiouvilleKernel_smul_eq {α : ℂ} {a b x : ℝ} (hx : x ∈ Ioo a b)
     (f : ℝ → E) :
     ∫ y in Ioo a b, riemannLiouvilleKernel α (x, y) • f y =
@@ -281,17 +283,21 @@ theorem integral_norm_riemannLiouvilleIntegral_le {α : ℂ} (hα : 0 < α.re) {
 
 /-! ### The semigroup law -/
 
-/-- The integrand of `I^α_{a+} I^β_{a+}` on the triangle `u < t`, without the data. -/
+/-- The integrand of `I^α_{a+} I^β_{a+}` on the triangle `u < t`, without the data.
+GAPS and Synopsis 13.2. -/
 private def triangleKernel (α β : ℂ) (x : ℝ) (p : ℝ × ℝ) : ℂ :=
   if p.2 < p.1 then ((x - p.1 : ℝ) : ℂ) ^ (α - 1) * ((p.1 - p.2 : ℝ) : ℂ) ^ (β - 1) else 0
 
+/-- The triangular product kernel is jointly measurable at any two orders.
+GAPS and Synopsis 13.2(i), Rubin, Lemma 2.2, p. 36. -/
 private theorem measurable_triangleKernel (α β : ℂ) (x : ℝ) :
     Measurable (triangleKernel α β x) := by
   unfold triangleKernel
   apply Measurable.ite (measurableSet_lt measurable_snd measurable_fst) ?_ measurable_const
   fun_prop
 
-/-- The norm of a section of the triangle kernel integrates to a Beta value times a power. -/
+/-- The norm of a section of the triangle kernel integrates to a Beta value times a power.
+GAPS and Synopsis 13.2. -/
 private theorem integral_norm_triangleKernel {α β : ℂ} (hα : 0 < α.re) (hβ : 0 < β.re)
     {a x u : ℝ} (hu : u ∈ Ioo a x) :
     ∫ t in Ioo a x, ‖triangleKernel α β x (t, u)‖ =
@@ -314,7 +320,8 @@ private theorem integral_norm_triangleKernel {α β : ℂ} (hα : 0 < α.re) (h�
         rw [integral_indicator measurableSet_Ioi, Measure.restrict_restrict measurableSet_Ioi, hC,
           integral_Ioo_sub_rpow_mul_sub_rpow hα hβ hu.2]
 
-/-- Integrability of the triangle integrand under the weighted integrability hypothesis. -/
+/-- Integrability of the triangle integrand under the weighted integrability hypothesis.
+GAPS and Synopsis 13.2. -/
 private theorem integrable_triangleKernel_smul {α β : ℂ} (hα : 0 < α.re) (hβ : 0 < β.re)
     {a x : ℝ} {f : ℝ → E} (hm : AEStronglyMeasurable f (volume.restrict (Ioo a x)))
     (hw : IntegrableOn (fun u ↦ (x - u) ^ (α.re + β.re - 1) * ‖f u‖) (Ioo a x)) :

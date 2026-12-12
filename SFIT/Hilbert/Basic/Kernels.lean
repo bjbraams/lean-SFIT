@@ -38,29 +38,30 @@ namespace SFIT.Hilbert
 
 /-- The conjugate Poisson kernel `Q_y(x) = x/(π(x² + y²))` of the upper half-plane. It is defined
 for all real `y`; for `y = 0` it is the Hilbert kernel `1/(πx)` (with value `0` at `x = 0`).
-Synopsis 8.7; Grafakos, (5.1.17), p. 317. -/
+Synopsis 8.7; Grafakos, (5.1.17), p. 317. GAPS 8.7. -/
 @[expose]
 noncomputable def conjugatePoissonKernel (y x : ℝ) : ℝ :=
   π⁻¹ * (x / (x ^ 2 + y ^ 2))
 
-/-- The defining formula of `conjugatePoissonKernel`. -/
+/-- The defining formula of `conjugatePoissonKernel`. GAPS and Synopsis 8.7. -/
 theorem conjugatePoissonKernel_def (y x : ℝ) :
     conjugatePoissonKernel y x = π⁻¹ * (x / (x ^ 2 + y ^ 2)) :=
   rfl
 
-/-- The conjugate Poisson kernel is odd in `x`. -/
+/-- The conjugate Poisson kernel is odd in `x`. GAPS and Synopsis 8.7. -/
 @[simp]
 theorem conjugatePoissonKernel_neg_right (y x : ℝ) :
     conjugatePoissonKernel y (-x) = -conjugatePoissonKernel y x := by
   simp only [conjugatePoissonKernel, neg_sq, neg_div, mul_neg]
 
-/-- The conjugate Poisson kernel is even in `y`. -/
+/-- The conjugate Poisson kernel is even in `y`. GAPS and Synopsis 8.7. -/
 @[simp]
 theorem conjugatePoissonKernel_neg_left (y x : ℝ) :
     conjugatePoissonKernel (-y) x = conjugatePoissonKernel y x := by
   simp only [conjugatePoissonKernel, neg_sq]
 
-/-- At `y = 0` the conjugate Poisson kernel is the Hilbert kernel `1/(πx)`. -/
+/-- At `y = 0` the conjugate Poisson kernel is the Hilbert kernel `1/(πx)`.
+GAPS and Synopsis 8.7. -/
 @[simp]
 theorem conjugatePoissonKernel_zero_left (x : ℝ) :
     conjugatePoissonKernel 0 x = π⁻¹ * x⁻¹ := by
@@ -70,19 +71,20 @@ theorem conjugatePoissonKernel_zero_left (x : ℝ) :
   · congr 1
     rw [sq, zero_pow two_ne_zero, add_zero, div_mul_cancel_right₀ hx]
 
-/-- The conjugate Poisson kernel vanishes at `x = 0`. -/
+/-- The conjugate Poisson kernel vanishes at `x = 0`. GAPS and Synopsis 8.7. -/
 @[simp]
 theorem conjugatePoissonKernel_zero_right (y : ℝ) : conjugatePoissonKernel y 0 = 0 := by
   simp [conjugatePoissonKernel]
 
 /-- The relation `y Q_y(x) = x P_y(x)` between the conjugate Poisson kernel and the Poisson
-kernel `P_y = cauchyPDFReal 0 y`. -/
+kernel `P_y = cauchyPDFReal 0 y`. GAPS and Synopsis 8.7. -/
 theorem mul_conjugatePoissonKernel (y : ℝ≥0) (x : ℝ) :
     (y : ℝ) * conjugatePoissonKernel y x = x * ProbabilityTheory.cauchyPDFReal 0 y x := by
   rw [conjugatePoissonKernel, ProbabilityTheory.cauchyPDFReal_def, sub_zero, div_eq_mul_inv]
   ring
 
-/-- Bridge to lean-DLMF: `Real.conjugatePoissonKernelLine x y t = Q_y(t - x)`. -/
+/-- Bridge to lean-DLMF: `Real.conjugatePoissonKernelLine x y t = Q_y(t - x)`.
+GAPS and Synopsis 8.4. -/
 theorem conjugatePoissonKernel_sub_eq_conjugatePoissonKernelLine (x y t : ℝ) :
     conjugatePoissonKernel y (t - x) = Real.conjugatePoissonKernelLine x y t :=
   rfl

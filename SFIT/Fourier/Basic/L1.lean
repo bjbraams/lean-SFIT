@@ -48,7 +48,8 @@ variable {V E : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V]
   [NormedAddCommGroup E] [NormedSpace ℂ E]
 
 /-- The Fourier transform of an `L¹` class as a function vanishing at infinity: the bounded
-continuous function `Real.Lp.fourierTransform f` together with the Riemann–Lebesgue lemma. -/
+continuous function `Real.Lp.fourierTransform f` together with the Riemann–Lebesgue lemma.
+GAPS and Synopsis 1.2. -/
 @[expose]
 def fourierL1ToC0Fun (f : Lp E 1 (volume : Measure V)) : C₀(V, E) where
   toFun := 𝓕 (f : V → E)
@@ -83,36 +84,39 @@ def fourierL1ToC0 : Lp E 1 (volume : Measure V) →L[ℂ] C₀(V, E) :=
           refine (Real.norm_fourier_le_integral_norm _ _).trans ?_
           exact (L1.norm_eq_integral_norm g).symm.le) f
 
-/-- The value of `fourierL1ToC0` at `w` is the Fourier integral of a representative. -/
+/-- The value of `fourierL1ToC0` at `w` is the Fourier integral of a representative.
+GAPS and Synopsis 1.2. -/
 @[simp]
 theorem fourierL1ToC0_apply (f : Lp E 1 (volume : Measure V)) (w : V) :
     fourierL1ToC0 V E f w = 𝓕 (f : V → E) w :=
   rfl
 
-/-- The coercion of `fourierL1ToC0 V E f` to a function is the Fourier integral of `f`. -/
+/-- The coercion of `fourierL1ToC0 V E f` to a function is the Fourier integral of `f`.
+GAPS and Synopsis 1.2. -/
 theorem coe_fourierL1ToC0 (f : Lp E 1 (volume : Measure V)) :
     (fourierL1ToC0 V E f : V → E) = 𝓕 (f : V → E) :=
   rfl
 
-/-- On the `L¹` class of an integrable function `f`, `fourierL1ToC0` is `𝓕 f`. -/
+/-- On the `L¹` class of an integrable function `f`, `fourierL1ToC0` is `𝓕 f`.
+GAPS and Synopsis 1.2. -/
 theorem coe_fourierL1ToC0_toLp {f : V → E} (hf : MemLp f 1) :
     (fourierL1ToC0 V E (hf.toLp f) : V → E) = 𝓕 f := by
   ext w
   exact Real.fourier_congr_ae hf.coeFn_toLp w
 
 /-- Bridge to Mathlib: as a bounded continuous function, `fourierL1ToC0 V E f` is
-`Real.Lp.fourierTransformCLM V E f`. -/
+`Real.Lp.fourierTransformCLM V E f`. GAPS and Synopsis 1.2. -/
 theorem toBCF_fourierL1ToC0 (f : Lp E 1 (volume : Measure V)) :
     (fourierL1ToC0 V E f).toBCF = Real.Lp.fourierTransformCLM V E f :=
   rfl
 
-/-- The pointwise bound `‖𝓕 f (w)‖ ≤ ‖f‖₁` for an `L¹` class. -/
+/-- The pointwise bound `‖𝓕 f (w)‖ ≤ ‖f‖₁` for an `L¹` class. GAPS and Synopsis 1.2. -/
 theorem norm_fourierL1ToC0_apply_le (f : Lp E 1 (volume : Measure V)) (w : V) :
     ‖fourierL1ToC0 V E f w‖ ≤ ‖f‖ := by
   rw [fourierL1ToC0_apply, L1.norm_eq_integral_norm]
   exact Real.norm_fourier_le_integral_norm _ _
 
-/-- `‖𝓕 f‖_{C₀} ≤ ‖f‖₁` (Synopsis 1.2). -/
+/-- `‖𝓕 f‖_{C₀} ≤ ‖f‖₁` (Synopsis 1.2). GAPS 1.2. -/
 theorem norm_fourierL1ToC0_apply_le_norm (f : Lp E 1 (volume : Measure V)) :
     ‖fourierL1ToC0 V E f‖ ≤ ‖f‖ := by
   rw [← ZeroAtInftyContinuousMap.norm_toBCF_eq_norm,

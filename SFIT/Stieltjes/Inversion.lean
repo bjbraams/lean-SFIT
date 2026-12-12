@@ -23,13 +23,15 @@ Synopsis items 9.5, 9.6, 9.8 and 9.9.
 * Proved: `tendsto_stieltjesTransform_jump_of_integrableOn` (the jump inversion formula of 9.5
   under absolute convergence, from lean-DLMF's
   `DLMF.AlgebraicAnalytic.tendsto_stieltjesTransform_jump`) and
-  `enorm_stieltjesTransform_sub_sum_le` (synopsis 9.9(a)).
+  `eNorm_stieltjesTransform_sub_sum_le` (synopsis 9.9(a)).
 * Admitted: the jump formula under improper convergence, Widder's real inversion formula,
   the Abelian and Tauberian theorems, and the asymptotic expansion 9.9(b).
 
 Sources: Zayed, *Handbook of Function and Generalized Function Transformations*, §8.4,
 (8.13)–(8.16), pp. 186–188, §8.5, Theorems 8.7–8.9, pp. 189–191, §8.6, (8.27)–(8.31),
 pp. 192–194; Widder, *The Laplace Transform*, Chapter VIII, Theorems 7a, 21 and 23.
+
+GAPS 9.5, 9.6, 9.8 and 9.9.
 -/
 
 public section
@@ -103,12 +105,12 @@ theorem tendsto_widderOperator {f : ℝ → ℂ} (hf : LocallyIntegrableOn f (Ic
 
 /-! ### Synopsis 9.8: Abelian and Tauberian theorems -/
 
-/-- The Abelian constant `c = Γ(ρ)/(Γ(γ) Γ(ρ - γ + 1))` of synopsis 9.8. -/
+/-- The Abelian constant `c = Γ(ρ)/(Γ(γ) Γ(ρ - γ + 1))` of synopsis 9.8. GAPS 9.8. -/
 @[expose]
 noncomputable def abelianConstant (ρ γ : ℝ) : ℝ :=
   Real.Gamma ρ / (Real.Gamma γ * Real.Gamma (ρ - γ + 1))
 
-/-- The defining formula of `abelianConstant`. -/
+/-- The defining formula of `abelianConstant`. GAPS and Synopsis 9.8. -/
 theorem abelianConstant_def (ρ γ : ℝ) :
     abelianConstant ρ γ = Real.Gamma ρ / (Real.Gamma γ * Real.Gamma (ρ - γ + 1)) :=
   rfl
@@ -165,7 +167,7 @@ theorem tendsto_integral_of_stieltjes_tauberian {f : ℝ → ℝ}
 
 open intervalIntegral
 
-/-- GAPS entry 9.9. Geometric expansion of `1 / (x + t)`. -/
+/-- GAPS and Synopsis 9.9. Geometric expansion of `1 / (x + t)`. -/
 theorem one_div_add_eq_sum_range {x t : ℝ} (hx : x ≠ 0) (hxt : x + t ≠ 0) (n : ℕ) :
     1 / (x + t) =
       ∑ k ∈ Finset.range n, (-1 : ℝ) ^ k * t ^ k / x ^ (k + 1) +
@@ -214,7 +216,7 @@ theorem inv_ofReal_add_eq_sum_range {x t : ℝ} (hx : 0 < x) (ht : 0 ≤ t) (n :
   · simp only [Complex.ofReal_div, Complex.ofReal_mul, Complex.ofReal_pow, Complex.ofReal_neg,
       Complex.ofReal_one, Complex.ofReal_add]
 
-/-- GAPS entry 9.9. `t ↦ t^k f(t)` is interval integrable on `[0, R]` for `R ≥ 0`. -/
+/-- GAPS and Synopsis 9.9. `t ↦ t^k f(t)` is interval integrable on `[0, R]` for `R ≥ 0`. -/
 theorem intervalIntegrable_pow_mul {f : ℝ → ℂ} (hf : LocallyIntegrableOn f (Ici 0)) (k : ℕ)
     {R : ℝ} (hR : 0 ≤ R) :
     IntervalIntegrable (fun t : ℝ => (t : ℂ) ^ k * f t) volume 0 R := by
@@ -224,7 +226,7 @@ theorem intervalIntegrable_pow_mul {f : ℝ → ℂ} (hf : LocallyIntegrableOn f
   · exact hf.integrableOn_compact_subset (fun _ ht => ht.1) isCompact_Icc
 
 /-- GAPS entry 9.9. On `[0, R]`, integrating from a lower cut `s` agrees with the complement of
-the upper-endpoint indicator, up to the null set `{s}`. -/
+the upper-endpoint indicator, up to the null set `{s}`. Synopsis 9.9. -/
 theorem intervalIntegral_indicator_ge {u' : ℝ → ℂ} {R s : ℝ}
     (hu' : IntervalIntegrable u' volume 0 R) (hR : 0 ≤ R) (hs : s ∈ Icc 0 R) :
     ∫ t in (0 : ℝ)..R, (if s ≤ t then u' t else 0) = ∫ t in s..R, u' t := by
@@ -271,7 +273,7 @@ theorem intervalIntegral_indicator_ge {u' : ℝ → ℂ} {R s : ℝ}
   rw [heq, hdiff, integral_sub hu' hint, hind, ← integral_add_adjacent_intervals h0s hsR,
     add_sub_cancel_left]
 
-/-- GAPS entry 9.9. The product kernel on the triangle `0 ≤ s ≤ t ≤ R` is integrable. -/
+/-- GAPS and Synopsis 9.9. The product kernel on the triangle `0 ≤ s ≤ t ≤ R` is integrable. -/
 theorem integrableOn_triangle_mul {g u' : ℝ → ℂ} {R : ℝ} (hR : 0 ≤ R)
     (hg : IntervalIntegrable g volume 0 R) (hu' : IntervalIntegrable u' volume 0 R) :
     IntegrableOn (fun p : ℝ × ℝ => if p.2 ≤ p.1 then u' p.1 * g p.2 else 0)
@@ -297,7 +299,7 @@ theorem integrableOn_triangle_mul {g u' : ℝ → ℂ} {R : ℝ} (hR : 0 ≤ R)
       exact norm_nonneg _
 
 /-- GAPS entry 9.9. Integration by parts for an indefinite integral against a `C¹` weight, by
-changing order on the triangle `0 ≤ s ≤ t ≤ R`. -/
+changing order on the triangle `0 ≤ s ≤ t ≤ R`. Synopsis 9.9. -/
 theorem intervalIntegral_mul_primitive_eq {g u u' : ℝ → ℂ} {R : ℝ} (hR : 0 ≤ R)
     (hg : IntervalIntegrable g volume 0 R) (hu' : IntervalIntegrable u' volume 0 R)
     (hug : IntervalIntegrable (fun s => u s * g s) volume 0 R)
@@ -339,7 +341,7 @@ theorem intervalIntegral_mul_primitive_eq {g u u' : ℝ → ℂ} {R : ℝ} (hR :
   rw [hint, integral_sub hgu hug, intervalIntegral.integral_mul_const]
   ring
 
-/-- GAPS entry 9.9. Integration by parts: `∫_0^R g(t) / (x + t) dt` equals the boundary term
+/-- GAPS and Synopsis 9.9. Integration by parts: `∫_0^R g(t) / (x + t) dt` equals the boundary term
 `F(R) / (x + R)` plus `∫_0^R F(t) / (x + t)^2 dt`, where `F` is the indefinite integral of `g`. -/
 theorem intervalIntegral_div_add_eq {g : ℝ → ℂ} {x R : ℝ} (hx : 0 < x) (hR : 0 ≤ R)
     (hg : IntervalIntegrable g volume 0 R) :
@@ -393,7 +395,7 @@ theorem intervalIntegral_div_add_eq {g : ℝ → ℂ} {x R : ℝ} (hx : 0 < x) (
   rw [neg_neg, neg_sub, eq_sub_iff_add_eq, add_comm, mul_comm (u R), ← div_eq_mul_inv] at hneg'
   exact hneg'.symm
 
-/-- GAPS entry 9.9. `∫_0^∞ (x + t)^{-2} dt = x^{-1}`. -/
+/-- GAPS and Synopsis 9.9. `∫_0^∞ (x + t)^{-2} dt = x^{-1}`. -/
 theorem integral_Ioi_inv_sq_add {x : ℝ} (hx : 0 < x) :
     ∫ t in Ioi (0 : ℝ), (x + t) ^ (-2 : ℝ) = x⁻¹ := by
   have hder : ∀ t ∈ Ici (0 : ℝ),
@@ -413,7 +415,8 @@ theorem integral_Ioi_inv_sq_add {x : ℝ} (hx : 0 < x) :
   simpa [add_zero, neg_neg, sub_neg_eq_add] using
     integral_Ioi_of_hasDerivAt_of_nonneg' hder hnn htend
 
-/-- GAPS entry 9.9. The indefinite moment `t ↦ ∫_0^t s^k f(s) ds` is continuous on `(0, ∞)`. -/
+/-- GAPS entry 9.9. The indefinite moment `t ↦ ∫_0^t s^k f(s) ds` is continuous on `(0, ∞)`.
+Synopsis 9.9. -/
 theorem continuousOn_momentPrimitive {f : ℝ → ℂ} (hf : LocallyIntegrableOn f (Ici 0)) (k : ℕ) :
     ContinuousOn (fun t : ℝ => ∫ s in (0 : ℝ)..t, (s : ℂ) ^ k * f s) (Ioi 0) := by
   intro t ht
@@ -424,7 +427,7 @@ theorem continuousOn_momentPrimitive {f : ℝ → ℂ} (hf : LocallyIntegrableOn
   exact (hcont.continuousAt (Icc_mem_nhds ht (lt_add_one t))).continuousWithinAt
 
 /-- GAPS entry 9.9. If the running moment is essentially bounded, `F(t) / (x + t)^2` is Bochner
-integrable on `(0, ∞)`. -/
+integrable on `(0, ∞)`. Synopsis 9.9. -/
 theorem integrableOn_moment_div_sq {f : ℝ → ℂ} (hf : LocallyIntegrableOn f (Ici 0)) {n : ℕ}
     {x : ℝ} (hx : 0 < x) {M : ℝ≥0∞} (hM : M ≠ ⊤)
     (hFle : ∀ t, 0 < t → ‖∫ s in (0 : ℝ)..t, (s : ℂ) ^ n * f s‖ₑ ≤ M) :
@@ -455,7 +458,8 @@ theorem integrableOn_moment_div_sq {f : ℝ → ℂ} (hf : LocallyIntegrableOn f
   rw [norm_div, norm_pow, hnorm, div_eq_mul_inv, Real.rpow_neg hxt, Real.rpow_two]
   exact mul_le_mul_of_nonneg_right hFt (inv_nonneg.mpr (sq_nonneg _))
 
-/-- GAPS entry 9.9. The Bochner integral of the integrated remainder is at most `sup ‖F‖ / x`. -/
+/-- GAPS entry 9.9. The Bochner integral of the integrated remainder is at most `sup ‖F‖ / x`.
+Synopsis 9.9. -/
 theorem norm_integral_moment_div_sq_le {f : ℝ → ℂ} (hf : LocallyIntegrableOn f (Ici 0)) {n : ℕ}
     {x : ℝ} (hx : 0 < x) {M : ℝ≥0∞} (hM : M ≠ ⊤)
     (hFle : ∀ t, 0 < t → ‖∫ s in (0 : ℝ)..t, (s : ℂ) ^ n * f s‖ₑ ≤ M) :
@@ -487,7 +491,7 @@ theorem norm_integral_moment_div_sq_le {f : ℝ → ℂ} (hf : LocallyIntegrable
       MeasureTheory.integral_const_mul _ _
     _ = M.toReal * x⁻¹ := by rw [integral_Ioi_inv_sq_add hx]
 
-/-- GAPS entry 9.9. The order-`n` remainder weight times `f` is `(-1)^n x^{-n}` times
+/-- GAPS and Synopsis 9.9. The order-`n` remainder weight times `f` is `(-1)^n x^{-n}` times
 `t^n f(t) / (x + t)`. -/
 theorem rem_weight_mul_eq {n : ℕ} {x t : ℝ} (f : ℝ → ℂ) :
     (-1 : ℂ) ^ n * (t : ℂ) ^ n / ((x : ℂ) ^ n * ((x : ℂ) + t)) * f t =
@@ -498,7 +502,8 @@ theorem rem_weight_mul_eq {n : ℕ} {x t : ℝ} (f : ℝ → ℂ) :
   rw [mul_left_comm ((t : ℂ) ^ n) (((x : ℂ) ^ n)⁻¹),
     mul_comm (((x : ℂ) + t)⁻¹) (f t)]
 
-/-- GAPS entry 9.9. The order-`n` remainder weight times `f` is interval integrable on `[0, R]`. -/
+/-- GAPS entry 9.9. The order-`n` remainder weight times `f` is interval integrable on `[0, R]`.
+Synopsis 9.9. -/
 theorem intervalIntegrable_rem_mul {f : ℝ → ℂ} (hf : LocallyIntegrableOn f (Ici 0)) (n : ℕ)
     {x R : ℝ} (hx : 0 < x) (hR : 0 ≤ R) :
     IntervalIntegrable (fun t =>
@@ -518,7 +523,7 @@ theorem intervalIntegrable_rem_mul {f : ℝ → ℂ} (hf : LocallyIntegrableOn f
   exact h
 
 /-- GAPS entry 9.9. On `[0, R]` the Stieltjes kernel splits into the moment sum and the order-`n`
-remainder, integrated by parts. -/
+remainder, integrated by parts. Synopsis 9.9. -/
 theorem intervalIntegral_div_add_eq_sum_add_rem {f : ℝ → ℂ} (hf : LocallyIntegrableOn f (Ici 0))
     {n : ℕ} {x R : ℝ} (hx : 0 < x) (hR : 0 ≤ R) :
     ∫ t in (0 : ℝ)..R, f t / ((x : ℂ) + t) =
@@ -574,7 +579,8 @@ theorem intervalIntegral_div_add_eq_sum_add_rem {f : ℝ → ℂ} (hf : LocallyI
   rw [hsum, htail, intervalIntegral_div_add_eq hx hR (intervalIntegrable_pow_mul hf n hR)]
 
 /-- GAPS entry 9.9. With the running moment essentially bounded, the improper Stieltjes integral
-equals the moment sum through order `n - 1` plus the integrated order-`n` remainder. -/
+equals the moment sum through order `n - 1` plus the integrated order-`n` remainder.
+Synopsis 9.9. -/
 theorem hasStieltjesTransform_eq_sum_add_rem {f : ℝ → ℂ} (hf : LocallyIntegrableOn f (Ici 0))
     {n : ℕ} {m : ℕ → ℂ}
     (hmom : ∀ k ≤ n, Tendsto (fun R => ∫ t in (0 : ℝ)..R, (t : ℂ) ^ k * f t) atTop (𝓝 (m k)))
@@ -618,9 +624,9 @@ theorem hasStieltjesTransform_eq_sum_add_rem {f : ℝ → ℂ} (hf : LocallyInte
   rw [hasStieltjesTransform_iff]
   simpa [S, coeff, I, F] using hdiv.congr hEq
 
-/-- GAPS entry 9.9. The prefactor `(-1)^n x^{-n}` times a value of size at most `M / x`
+/-- GAPS and Synopsis 9.9. The prefactor `(-1)^n x^{-n}` times a value of size at most `M / x`
 has extended norm at most `x^{-n-1} * M`. -/
-theorem enorm_moment_coeff_mul_le {n : ℕ} {x : ℝ} (hx : 0 < x) {M : ℝ≥0∞} (hM : M ≠ ⊤)
+theorem eNorm_moment_coeff_mul_le {n : ℕ} {x : ℝ} (hx : 0 < x) {M : ℝ≥0∞} (hM : M ≠ ⊤)
     {z : ℂ} (hz : ‖z‖ ≤ M.toReal * x⁻¹) :
     ‖((-1 : ℂ) ^ n * ((x : ℂ) ^ n)⁻¹) * z‖ₑ ≤
       ENNReal.ofReal (x ^ (-(n : ℝ) - 1)) * M := by
@@ -651,7 +657,7 @@ theorem enorm_moment_coeff_mul_le {n : ℕ} {x : ℝ} (hx : 0 < x) {M : ℝ≥0�
 `0 ≤ k ≤ n`, then for `x > 0`, `|S f(x) - ∑_{k<n} (-1)^k m_k x^{-k-1}| ≤
 x^{-n-1} sup_{t>0} |∫_0^t s^n f(s) ds|`; the supremum is taken in `ℝ≥0∞` to avoid junk values.
 GAPS entry 9.9; Zayed, (8.27)–(8.28), p. 192. -/
-theorem enorm_stieltjesTransform_sub_sum_le {f : ℝ → ℂ} (hf : LocallyIntegrableOn f (Ici 0))
+theorem eNorm_stieltjesTransform_sub_sum_le {f : ℝ → ℂ} (hf : LocallyIntegrableOn f (Ici 0))
     {n : ℕ} {m : ℕ → ℂ}
     (hmom : ∀ k ≤ n, Tendsto (fun R => ∫ t in (0 : ℝ)..R, (t : ℂ) ^ k * f t) atTop (𝓝 (m k)))
     {x : ℝ} (hx : 0 < x) :
@@ -679,7 +685,7 @@ theorem enorm_stieltjesTransform_sub_sum_le {f : ℝ → ℂ} (hf : LocallyInteg
   rw [hS, show S + coeff * I - S = coeff * I by ring]
   have hI : ‖I‖ ≤ M.toReal * x⁻¹ := by
     simpa [I, F] using norm_integral_moment_div_sq_le hf hx htop hFle
-  exact enorm_moment_coeff_mul_le hx htop hI
+  exact eNorm_moment_coeff_mul_le hx htop hI
 
 /-- Synopsis 9.9(b): if `f` is integrable near `0`, `0 < α < 1`, and for every `k`,
 `ψ_k(t) = f(t) - ∑_{j<k} a_j t^{-j-α} = O(t^{-k-α})` as `t → ∞`, then with

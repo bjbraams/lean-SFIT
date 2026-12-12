@@ -54,12 +54,12 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
 
 /-- `HasStieltjesTransform ρ f s L`: the improper integral `∫_0^∞ (s + t)^{-ρ} f(t) dt`, i.e. the
 limit as `R → ∞` of the interval integrals over `[0, R]`, converges to `L`. Synopsis 9 (the
-definitions); Zayed, Definition 8.2, p. 175. -/
+definitions); Zayed, Definition 8.2, p. 175. GAPS 9.1. -/
 @[expose]
 def HasStieltjesTransform (ρ : ℂ) (f : ℝ → E) (s : ℂ) (L : E) : Prop :=
   Tendsto (fun R : ℝ => ∫ t in (0 : ℝ)..R, (s + t) ^ (-ρ) • f t) atTop (𝓝 L)
 
-/-- The defining property of `HasStieltjesTransform`. -/
+/-- The defining property of `HasStieltjesTransform`. GAPS and Synopsis 9.1. -/
 theorem hasStieltjesTransform_iff {ρ : ℂ} {f : ℝ → E} {s : ℂ} {L : E} :
     HasStieltjesTransform ρ f s L ↔
       Tendsto (fun R : ℝ => ∫ t in (0 : ℝ)..R, (s + t) ^ (-ρ) • f t) atTop (𝓝 L) :=
@@ -69,24 +69,25 @@ open Classical in
 /-- The generalized Stieltjes transform `S_ρ f(s) = ∫_0^∞ (s + t)^{-ρ} f(t) dt` as an improper
 integral: the limit of `∫_0^R` as `R → ∞` where it exists, and `0` where it does not. Value
 statements use `HasStieltjesTransform`. Synopsis 9 (the definitions); Debnath–Bhatta, (9.7.3),
-p. 419, and (9.11.1), p. 429. -/
+p. 419, and (9.11.1), p. 429. GAPS 9.1. -/
 @[expose]
 def stieltjesTransform (ρ : ℂ) (f : ℝ → E) (s : ℂ) : E :=
   if h : ∃ L, HasStieltjesTransform ρ f s L then h.choose else 0
 
-/-- The defining formula of `stieltjesTransform`. -/
+/-- The defining formula of `stieltjesTransform`. GAPS and Synopsis 9.1. -/
 theorem stieltjesTransform_def (ρ : ℂ) (f : ℝ → E) (s : ℂ)
     [Decidable (∃ L, HasStieltjesTransform ρ f s L)] :
     stieltjesTransform ρ f s = if h : ∃ L, HasStieltjesTransform ρ f s L then h.choose else 0 := by
   unfold stieltjesTransform
   congr
 
-/-- The improper Stieltjes integral has at most one value. -/
+/-- The improper Stieltjes integral has at most one value. GAPS and Synopsis 9.1. -/
 theorem HasStieltjesTransform.unique {ρ : ℂ} {f : ℝ → E} {s : ℂ} {L M : E}
     (hL : HasStieltjesTransform ρ f s L) (hM : HasStieltjesTransform ρ f s M) : L = M :=
   tendsto_nhds_unique hL hM
 
-/-- Elimination lemma: where the improper integral converges, `stieltjesTransform` is its value. -/
+/-- Elimination lemma: where the improper integral converges, `stieltjesTransform` is its value.
+GAPS and Synopsis 9.1. -/
 theorem HasStieltjesTransform.stieltjesTransform_eq {ρ : ℂ} {f : ℝ → E} {s : ℂ} {L : E}
     (h : HasStieltjesTransform ρ f s L) : stieltjesTransform ρ f s = L := by
   have hex : ∃ L, HasStieltjesTransform ρ f s L := ⟨L, h⟩
@@ -94,19 +95,21 @@ theorem HasStieltjesTransform.stieltjesTransform_eq {ρ : ℂ} {f : ℝ → E} {
   exact hex.choose_spec.unique h
 
 /-- Introduction lemma: if the improper integral converges, its value is
-`stieltjesTransform ρ f s`. -/
+`stieltjesTransform ρ f s`. GAPS and Synopsis 9.1. -/
 theorem hasStieltjesTransform_stieltjesTransform {ρ : ℂ} {f : ℝ → E} {s : ℂ}
     (h : ∃ L, HasStieltjesTransform ρ f s L) :
     HasStieltjesTransform ρ f s (stieltjesTransform ρ f s) := by
   obtain ⟨L, hL⟩ := h
   rwa [hL.stieltjesTransform_eq]
 
-/-- The junk value: where the improper integral diverges, `stieltjesTransform ρ f s = 0`. -/
+/-- The junk value: where the improper integral diverges, `stieltjesTransform ρ f s = 0`.
+GAPS and Synopsis 9.1. -/
 theorem stieltjesTransform_eq_zero_of_not_exists {ρ : ℂ} {f : ℝ → E} {s : ℂ}
     (h : ¬ ∃ L, HasStieltjesTransform ρ f s L) : stieltjesTransform ρ f s = 0 := by
   rw [stieltjesTransform, dite_eq_right_of_eq_false (eq_false h)]
 
-/-- `HasStieltjesTransform ρ f s L` iff the transform converges and has value `L`. -/
+/-- `HasStieltjesTransform ρ f s L` iff the transform converges and has value `L`.
+GAPS and Synopsis 9.1. -/
 theorem hasStieltjesTransform_iff_exists_and_eq {ρ : ℂ} {f : ℝ → E} {s : ℂ} {L : E} :
     HasStieltjesTransform ρ f s L ↔
       (∃ M, HasStieltjesTransform ρ f s M) ∧ stieltjesTransform ρ f s = L :=
@@ -114,14 +117,14 @@ theorem hasStieltjesTransform_iff_exists_and_eq {ρ : ℂ} {f : ℝ → E} {s : 
     fun ⟨h, he⟩ => he ▸ hasStieltjesTransform_stieltjesTransform h⟩
 
 /-- Under absolute convergence on `(0, ∞)` the improper integral converges to the Bochner
-integral. -/
+integral. GAPS and Synopsis 9.1. -/
 theorem hasStieltjesTransform_integral {ρ : ℂ} {f : ℝ → E} {s : ℂ}
     (hf : IntegrableOn (fun t : ℝ => (s + t) ^ (-ρ) • f t) (Ioi 0)) :
     HasStieltjesTransform ρ f s (∫ t in Ioi (0 : ℝ), (s + t) ^ (-ρ) • f t) :=
   intervalIntegral_tendsto_integral_Ioi 0 hf tendsto_id
 
 /-- Under absolute convergence on `(0, ∞)`, `S_ρ f(s) = ∫_0^∞ (s + t)^{-ρ} f(t) dt` as a Bochner
-integral. -/
+integral. GAPS and Synopsis 9.1. -/
 theorem stieltjesTransform_eq_integral {ρ : ℂ} {f : ℝ → E} {s : ℂ}
     (hf : IntegrableOn (fun t : ℝ => (s + t) ^ (-ρ) • f t) (Ioi 0)) :
     stieltjesTransform ρ f s = ∫ t in Ioi (0 : ℝ), (s + t) ^ (-ρ) • f t :=
@@ -129,29 +132,30 @@ theorem stieltjesTransform_eq_integral {ρ : ℂ} {f : ℝ → E} {s : ℂ}
 
 /-! ### Linearity -/
 
-/-- The transform of the zero function is `0`. -/
+/-- The transform of the zero function is `0`. GAPS and Synopsis 9.1. -/
 theorem hasStieltjesTransform_zero (ρ s : ℂ) : HasStieltjesTransform ρ (0 : ℝ → E) s 0 := by
   simp only [HasStieltjesTransform, Pi.zero_apply, smul_zero, intervalIntegral.integral_zero]
   exact tendsto_const_nhds
 
-/-- The transform of the zero function is `0`. -/
+/-- The transform of the zero function is `0`. GAPS and Synopsis 9.1. -/
 @[simp]
 theorem stieltjesTransform_zero (ρ s : ℂ) : stieltjesTransform ρ (0 : ℝ → E) s = 0 :=
   (hasStieltjesTransform_zero ρ s).stieltjesTransform_eq
 
-/-- The transform of `-f` is the negative of that of `f`. -/
+/-- The transform of `-f` is the negative of that of `f`. GAPS and Synopsis 9.1. -/
 theorem HasStieltjesTransform.neg {ρ : ℂ} {f : ℝ → E} {s : ℂ} {L : E}
     (h : HasStieltjesTransform ρ f s L) : HasStieltjesTransform ρ (-f) s (-L) := by
   simpa only [HasStieltjesTransform, Pi.neg_apply, smul_neg, intervalIntegral.integral_neg]
     using Tendsto.neg h
 
-/-- The transform commutes with scalar multiplication. -/
+/-- The transform commutes with scalar multiplication. GAPS and Synopsis 9.1. -/
 theorem HasStieltjesTransform.const_smul {ρ : ℂ} {f : ℝ → E} {s : ℂ} {L : E} (c : ℂ)
     (h : HasStieltjesTransform ρ f s L) : HasStieltjesTransform ρ (c • f) s (c • L) := by
   simpa only [HasStieltjesTransform, Pi.smul_apply, smul_comm _ c,
     intervalIntegral.integral_smul] using Tendsto.const_smul h c
 
-/-- Additivity of the transform, when the integrands are integrable on every `[0, R]`. -/
+/-- Additivity of the transform, when the integrands are integrable on every `[0, R]`.
+GAPS and Synopsis 9.1. -/
 theorem HasStieltjesTransform.add {ρ : ℂ} {f g : ℝ → E} {s : ℂ} {L M : E}
     (hf : HasStieltjesTransform ρ f s L) (hg : HasStieltjesTransform ρ g s M)
     (hfi : ∀ R, IntervalIntegrable (fun t => (s + t) ^ (-ρ) • f t) volume 0 R)
@@ -162,13 +166,14 @@ theorem HasStieltjesTransform.add {ρ : ℂ} {f g : ℝ → E} {s : ℂ} {L M : 
 
 /-! ### The case `ρ = 1` and the bridge to lean-DLMF -/
 
-/-- For `ρ = 1` the kernel is `(s + t)⁻¹`. -/
+/-- For `ρ = 1` the kernel is `(s + t)⁻¹`. GAPS and Synopsis 9.1. -/
 theorem cpow_neg_one_smul (f : ℝ → ℂ) (s : ℂ) (t : ℝ) :
     (s + t) ^ (-1 : ℂ) • f t = f t / (s + t) := by
   rw [cpow_neg_one, smul_eq_mul, div_eq_inv_mul]
 
 /-- Bridge to lean-DLMF: under absolute convergence, `S f(s)` is
-`DLMF.AlgebraicAnalytic.stieltjesTransform f s = ∫_0^∞ f(t)/(s + t) dt` (DLMF 1.14.47). -/
+`DLMF.AlgebraicAnalytic.stieltjesTransform f s = ∫_0^∞ f(t)/(s + t) dt` (DLMF 1.14.47).
+GAPS and Synopsis 9.1. -/
 theorem stieltjesTransform_one_eq_dlmf {f : ℝ → ℂ} {s : ℂ}
     (hf : IntegrableOn (fun t : ℝ => f t / (s + t)) (Ioi 0)) :
     stieltjesTransform 1 f s = DLMF.AlgebraicAnalytic.stieltjesTransform f s := by
@@ -176,7 +181,7 @@ theorem stieltjesTransform_one_eq_dlmf {f : ℝ → ℂ} {s : ℂ}
   rw [stieltjesTransform_eq_integral hf, DLMF.AlgebraicAnalytic.stieltjesTransform_def]
   simp only [cpow_neg_one_smul]
 
-/-- For `s` in the slit plane and `t ≥ 0`, `s + t ≠ 0`. -/
+/-- For `s` in the slit plane and `t ≥ 0`, `s + t ≠ 0`. GAPS and Synopsis 9.1. -/
 theorem add_ofReal_ne_zero_of_mem_slitPlane {s : ℂ} (hs : s ∈ slitPlane) {t : ℝ} (ht : 0 ≤ t) :
     s + t ≠ 0 := by
   intro h
@@ -188,7 +193,7 @@ theorem add_ofReal_ne_zero_of_mem_slitPlane {s : ℂ} (hs : s ∈ slitPlane) {t 
 
 /-- Absolute convergence of the Stieltjes integral at one point `s₀ > 0` implies absolute
 convergence at every point of the slit plane. Debnath–Bhatta, Theorem 9.7.1, p. 420 (in the
-absolutely convergent setting). -/
+absolutely convergent setting). GAPS and Synopsis 9.1. -/
 theorem integrableOn_div_add_of_mem_slitPlane {f : ℝ → ℂ} {s₀ : ℝ} (hs₀ : 0 < s₀)
     (hf : IntegrableOn (fun t : ℝ => f t / (s₀ + t)) (Ioi 0)) {z : ℂ} (hz : z ∈ slitPlane) :
     IntegrableOn (fun t : ℝ => f t / (z + t)) (Ioi 0) := by
@@ -217,12 +222,12 @@ theorem integrableOn_div_add_of_mem_slitPlane {f : ℝ → ℂ} {s₀ : ℝ} (hs
 /-- `HasStieltjesTransformMeasure ρ μ s L`: the improper Lebesgue–Stieltjes integral
 `∫_{[0, ∞)} (s + t)^{-ρ} dμ(t) = lim_{R → ∞} ∫_{[0, R]} (s + t)^{-ρ} dμ(t)` converges to `L`.
 For a nondecreasing `α` with `α(0-) = 0` take `μ = dα` (Mathlib's `StieltjesFunction.measure`),
-so that an atom at `0` is included. Synopsis 9.1; Zayed, Definition 8.1, p. 175. -/
+so that an atom at `0` is included. Synopsis 9.1; Zayed, Definition 8.1, p. 175. GAPS 9.1. -/
 @[expose]
 def HasStieltjesTransformMeasure (ρ : ℂ) (μ : Measure ℝ) (s : ℂ) (L : ℂ) : Prop :=
   Tendsto (fun R : ℝ => ∫ t in Icc 0 R, (s + t) ^ (-ρ) ∂μ) atTop (𝓝 L)
 
-/-- The defining property of `HasStieltjesTransformMeasure`. -/
+/-- The defining property of `HasStieltjesTransformMeasure`. GAPS and Synopsis 9.1. -/
 theorem hasStieltjesTransformMeasure_iff {ρ : ℂ} {μ : Measure ℝ} {s L : ℂ} :
     HasStieltjesTransformMeasure ρ μ s L ↔
       Tendsto (fun R : ℝ => ∫ t in Icc 0 R, (s + t) ^ (-ρ) ∂μ) atTop (𝓝 L) :=
@@ -231,12 +236,12 @@ theorem hasStieltjesTransformMeasure_iff {ρ : ℂ} {μ : Measure ℝ} {s L : �
 open Classical in
 /-- The generalized Stieltjes transform of a measure `μ` on `[0, ∞)`,
 `S_ρ μ(s) = lim_{R → ∞} ∫_{[0, R]} (s + t)^{-ρ} dμ(t)` where the limit exists, `0` otherwise.
-Synopsis 9.1; Zayed, Definition 8.1, p. 175. -/
+Synopsis 9.1; Zayed, Definition 8.1, p. 175. GAPS 9.1. -/
 @[expose]
 def stieltjesTransformMeasure (ρ : ℂ) (μ : Measure ℝ) (s : ℂ) : ℂ :=
   if h : ∃ L, HasStieltjesTransformMeasure ρ μ s L then h.choose else 0
 
-/-- The defining formula of `stieltjesTransformMeasure`. -/
+/-- The defining formula of `stieltjesTransformMeasure`. GAPS and Synopsis 9.1. -/
 theorem stieltjesTransformMeasure_def (ρ : ℂ) (μ : Measure ℝ) (s : ℂ)
     [Decidable (∃ L, HasStieltjesTransformMeasure ρ μ s L)] :
     stieltjesTransformMeasure ρ μ s =
@@ -244,7 +249,7 @@ theorem stieltjesTransformMeasure_def (ρ : ℂ) (μ : Measure ℝ) (s : ℂ)
   unfold stieltjesTransformMeasure
   congr
 
-/-- Elimination lemma for `stieltjesTransformMeasure`. -/
+/-- Elimination lemma for `stieltjesTransformMeasure`. GAPS and Synopsis 9.1. -/
 theorem HasStieltjesTransformMeasure.stieltjesTransformMeasure_eq {ρ : ℂ} {μ : Measure ℝ}
     {s L : ℂ} (h : HasStieltjesTransformMeasure ρ μ s L) : stieltjesTransformMeasure ρ μ s = L := by
   have hex : ∃ L, HasStieltjesTransformMeasure ρ μ s L := ⟨L, h⟩
@@ -252,7 +257,7 @@ theorem HasStieltjesTransformMeasure.stieltjesTransformMeasure_eq {ρ : ℂ} {μ
   exact tendsto_nhds_unique hex.choose_spec h
 
 /-- Under absolute convergence, for a measure carried by `[0, ∞)`, the improper integral is the
-integral against `μ`. -/
+integral against `μ`. GAPS and Synopsis 9.1. -/
 theorem hasStieltjesTransformMeasure_integral {ρ : ℂ} {μ : Measure ℝ} {s : ℂ}
     (hμ : μ (Iio 0) = 0) (hi : Integrable (fun t : ℝ => (s + t) ^ (-ρ)) μ) :
     HasStieltjesTransformMeasure ρ μ s (∫ t, (s + t) ^ (-ρ) ∂μ) := by

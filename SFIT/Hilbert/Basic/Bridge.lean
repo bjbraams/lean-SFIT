@@ -34,7 +34,7 @@ open scoped Real Topology
 
 namespace SFIT.Hilbert
 
-/-- The SFIT truncations are the negatives of the lean-DLMF truncations. -/
+/-- The SFIT truncations are the negatives of the lean-DLMF truncations. GAPS and Synopsis 8.1. -/
 theorem hilbertTruncated_eq_neg_dlmf (f : ℝ → ℂ) (ε x : ℝ) :
     hilbertTruncated f ε x = -DLMF.AlgebraicAnalytic.hilbertTruncated f x ε := by
   rw [hilbertTruncated, DLMF.AlgebraicAnalytic.hilbertTruncated_def, Complex.real_smul,
@@ -50,7 +50,7 @@ theorem hilbertTruncated_eq_neg_dlmf (f : ℝ → ℂ) (ε x : ℝ) :
   ring
 
 /-- The SFIT principal value exists at `x` with value `L` iff the lean-DLMF truncations tend to
-`-L`. -/
+`-L`. GAPS and Synopsis 8.1. -/
 theorem hasHilbertTransformAt_iff_tendsto_dlmf {f : ℝ → ℂ} {L : ℂ} {x : ℝ} :
     HasHilbertTransformAt f L x ↔
       Tendsto (DLMF.AlgebraicAnalytic.hilbertTruncated f x) (𝓝[>] 0) (𝓝 (-L)) := by
@@ -60,19 +60,19 @@ theorem hasHilbertTransformAt_iff_tendsto_dlmf {f : ℝ → ℂ} {L : ℂ} {x : 
   · intro h; simpa using Tendsto.neg h
 
 /-- At a point where the SFIT principal value exists with value `L`, the lean-DLMF Hilbert
-transform equals `-L`. -/
+transform equals `-L`. GAPS and Synopsis 8.1. -/
 theorem HasHilbertTransformAt.dlmf_hilbertTransform_eq {f : ℝ → ℂ} {L : ℂ} {x : ℝ}
     (h : HasHilbertTransformAt f L x) : DLMF.AlgebraicAnalytic.hilbertTransform f x = -L := by
   rw [DLMF.AlgebraicAnalytic.hilbertTransform_def]
   exact (hasHilbertTransformAt_iff_tendsto_dlmf.1 h).limUnder_eq
 
-/-- Where the principal value exists, `Hf(x) = -ℋ_{DLMF} f(x)`. -/
+/-- Where the principal value exists, `Hf(x) = -ℋ_{DLMF} f(x)`. GAPS and Synopsis 8.1. -/
 theorem hilbertTransform_eq_neg_dlmf {f : ℝ → ℂ} {x : ℝ} (h : ∃ L, HasHilbertTransformAt f L x) :
     hilbertTransform f x = -DLMF.AlgebraicAnalytic.hilbertTransform f x := by
   rw [(hasHilbertTransformAt_hilbertTransform h).dlmf_hilbertTransform_eq, neg_neg]
 
 /-- If the lean-DLMF truncations converge at `x`, then the SFIT principal value exists there and
-equals `-ℋ_{DLMF} f(x)`. -/
+equals `-ℋ_{DLMF} f(x)`. GAPS and Synopsis 8.1. -/
 theorem hasHilbertTransformAt_neg_dlmf {f : ℝ → ℂ} {x : ℝ}
     (h : Tendsto (DLMF.AlgebraicAnalytic.hilbertTruncated f x) (𝓝[>] 0)
       (𝓝 (DLMF.AlgebraicAnalytic.hilbertTransform f x))) :

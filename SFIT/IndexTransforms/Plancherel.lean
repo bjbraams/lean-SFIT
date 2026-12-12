@@ -15,11 +15,9 @@ GAPS entries 11.5 and 11.12; synopsis 11.5, 11.12. Sources: Yakubovich, Theorem 
 p. 50 (Kontorovich–Lebedev); Yakubovich, Theorem 6.5, p. 184 (Lebedev–Skalskaya); Lebedev,
 §8.11; Sneddon, §6.2.
 
-The `L²` operators of GAPS (`kontorovichLebedevL2`, `lebedevSkalskayaReL2`) are not defined in
-this round. Each theorem is stated as the existence of a linear isometric equivalence that agrees
-almost everywhere with the integral transform whenever the integral converges absolutely; on that
-dense class the operator is determined, so the statements are equivalent to the GAPS form. The
-truncation limits and the explicit inverses are not stated.
+Each Plancherel theorem gives a linear isometric equivalence agreeing almost everywhere with
+the integral transform when the integral converges absolutely. Agreement on this dense class
+determines the extension uniquely.
 
 ## Main results (admitted)
 

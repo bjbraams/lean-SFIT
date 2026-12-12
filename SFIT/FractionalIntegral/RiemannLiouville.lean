@@ -139,7 +139,7 @@ theorem riemannLiouvilleIntegralRight_riemannLiouvilleIntegralRight_ae {α β : 
   exact hL.symm ▸ hR.symm ▸ hpull
 
 /-- For an integer order `n ≥ 1` and `f` integrable on `(a, b)`, `I^n_{a+} f` is continuous on
-`(a, b)`. -/
+`(a, b)`. GAPS and Synopsis 13.2. -/
 theorem continuousOn_riemannLiouvilleIntegral_natCast {n : ℕ} (hn : 1 ≤ n) {a b : ℝ}
     {f : ℝ → E} (hf : IntegrableOn f (Ioo a b)) :
     ContinuousOn (riemannLiouvilleIntegral n a f) (Ioo a b) := by
@@ -165,7 +165,7 @@ theorem continuousOn_riemannLiouvilleIntegral_natCast {n : ℕ} (hn : 1 ≤ n) {
   exact Ioo_subset_Icc_self
 
 /-- For an integer `k ≥ 1`, `f` integrable on `(a, b)` and `y ∈ (a, b)`, the derivative of
-`I^{k+1}_{a+} f` at `y` is `I^k_{a+} f (y)`. -/
+`I^{k+1}_{a+} f` at `y` is `I^k_{a+} f (y)`. GAPS and Synopsis 13.2. -/
 theorem hasDerivAt_riemannLiouvilleIntegral_natCast_add_one {k : ℕ} (hk : 1 ≤ k) {a b : ℝ}
     {f : ℝ → E} (hf : IntegrableOn f (Ioo a b)) {y : ℝ} (hy : y ∈ Ioo a b) :
     HasDerivAt (riemannLiouvilleIntegral ((k + 1 : ℕ) : ℂ) a f)
@@ -184,7 +184,8 @@ theorem hasDerivAt_riemannLiouvilleIntegral_natCast_add_one {k : ℕ} (hk : 1 �
   push_cast
   rfl
 
-/-- For `f` integrable on `(a, b)`, `(d/dx)^j I^{j+1}_{a+} f = I^1_{a+} f` on `(a, b)`. -/
+/-- For `f` integrable on `(a, b)`, `(d/dx)^j I^{j+1}_{a+} f = I^1_{a+} f` on `(a, b)`.
+GAPS and Synopsis 13.2. -/
 theorem iteratedDeriv_riemannLiouvilleIntegral_natCast_add_one (j : ℕ) {a b : ℝ} {f : ℝ → E}
     (hf : IntegrableOn f (Ioo a b)) {x : ℝ} (hx : x ∈ Ioo a b) :
     iteratedDeriv j (riemannLiouvilleIntegral ((j + 1 : ℕ) : ℂ) a f) x =

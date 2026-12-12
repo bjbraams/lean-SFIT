@@ -48,11 +48,14 @@ open scoped Nat
 
 namespace SFIT.Mellin
 
-/-- The integrand `Γ(a+s) Γ(b+s) Γ(-s) Γ(c+s)⁻¹ (-z)^s` of Barnes' integral for `₂F₁`. -/
+/-- The integrand `Γ(a+s) Γ(b+s) Γ(-s) Γ(c+s)⁻¹ (-z)^s` of Barnes' integral for `₂F₁`.
+GAPS and Synopsis 7.7. -/
 @[expose]
 noncomputable def gaussBarnesIntegrand (a b c z s : ℂ) : ℂ :=
   Gamma (a + s) * Gamma (b + s) * Gamma (-s) * (Gamma (c + s))⁻¹ * (-z) ^ s
 
+/-- The Barnes integrand for the Gauss function uses the principal power `(-z)^s`.
+GAPS 7.7(i), Synopsis 7.7. -/
 theorem gaussBarnesIntegrand_def (a b c z s : ℂ) :
     gaussBarnesIntegrand a b c z s =
       Gamma (a + s) * Gamma (b + s) * Gamma (-s) * (Gamma (c + s))⁻¹ * (-z) ^ s :=

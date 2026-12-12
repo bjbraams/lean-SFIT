@@ -20,8 +20,7 @@ GAPS entries 12.2, 12.3, 12.6 (family 12.6, 12.7) and 12.8; synopsis 12.2, 12.3,
 12.8. Sources: Sneddon, §7.6–7.7, pp. 389–398, and §7.13, pp. 415–417; Lebedev, §8.12,
 pp. 228–231; Yakubovich–Luchko, §7.5.
 
-The `L²` operator of GAPS (`mehlerFockL2`) is not defined in this round; the Plancherel theorem
-is stated as the existence of a linear isometric equivalence agreeing almost everywhere with the
+The Plancherel theorem gives a linear isometric equivalence agreeing almost everywhere with the
 integral transform on the dense class where it converges absolutely.
 
 ## Main results

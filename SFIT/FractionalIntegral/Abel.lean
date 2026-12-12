@@ -49,7 +49,7 @@ open scoped Topology
 namespace SFIT.FractionalIntegral
 
 /-- For `0 < re α < 1` the Riemann–Liouville derivative is a single derivative of
-`I^{1-α}_{a+}`. -/
+`I^{1-α}_{a+}`. GAPS and Synopsis 13.6. -/
 theorem riemannLiouvilleDeriv_eq_deriv {α : ℂ} (hα1 : α.re < 1) (a : ℝ) (φ : ℝ → ℂ) :
     riemannLiouvilleDeriv α a φ = deriv (riemannLiouvilleIntegral (1 - α) a φ) := by
   have h0 : ⌊α.re⌋₊ = 0 := Nat.floor_eq_zero.mpr hα1
@@ -84,7 +84,8 @@ theorem ae_eq_riemannLiouvilleDeriv_of_riemannLiouvilleIntegral_ae_eq {α : ℂ}
   filter_upwards [isOpen_Ioo.mem_nhds hxI] with y hy
   exact hEq hy
 
-/-- The order-one integral of the derivative of an absolutely continuous function. -/
+/-- The order-one integral of the derivative of an absolutely continuous function.
+GAPS and Synopsis 13.6. -/
 private theorem riemannLiouvilleIntegral_one_deriv {a b : ℝ} {g : ℝ → ℂ}
     (hg : AbsolutelyContinuousOnInterval g a b) {t : ℝ} (ht : t ∈ Icc a b) :
     riemannLiouvilleIntegral 1 a (deriv g) t = g t - g a := by

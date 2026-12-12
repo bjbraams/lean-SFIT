@@ -29,7 +29,8 @@ namespace SFIT.Hilbert
 
 /-- The Hardy space `H²` of the upper half-plane as a subspace of `L²(ℝ)`: the functions `F` with
 `𝓕 F = 0` almost everywhere on `(-∞, 0)`, where `𝓕` is Mathlib's `L²` Fourier transform
-`MeasureTheory.Lp.fourierTransformₗᵢ` (kernel `e^{-2πixξ}`). Synopsis 8.8 (condition (iii)). -/
+`MeasureTheory.Lp.fourierTransformₗᵢ` (kernel `e^{-2πixξ}`). Synopsis 8.8 (condition (iii)).
+GAPS 8.8. -/
 @[expose]
 noncomputable def upperHardyTwo : Submodule ℂ (Lp ℂ 2 (volume : Measure ℝ)) where
   carrier := {F | ∀ᵐ ξ, ξ < 0 → Lp.fourierTransformₗᵢ ℝ ℂ F ξ = 0}
@@ -47,7 +48,8 @@ noncomputable def upperHardyTwo : Submodule ℂ (Lp ℂ 2 (volume : Measure ℝ)
     filter_upwards [hF, Lp.coeFn_smul c (Lp.fourierTransformₗᵢ ℝ ℂ F)] with ξ h₁ h₂ hξ
     rw [h₂, Pi.smul_apply, h₁ hξ, smul_zero]
 
-/-- Membership in `upperHardyTwo`: the `L²` Fourier transform vanishes a.e. on `(-∞, 0)`. -/
+/-- Membership in `upperHardyTwo`: the `L²` Fourier transform vanishes a.e. on `(-∞, 0)`.
+GAPS and Synopsis 8.8. -/
 theorem mem_upperHardyTwo {F : Lp ℂ 2 (volume : Measure ℝ)} :
     F ∈ upperHardyTwo ↔ ∀ᵐ ξ, ξ < 0 → Lp.fourierTransformₗᵢ ℝ ℂ F ξ = 0 :=
   Iff.rfl

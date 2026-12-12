@@ -51,7 +51,7 @@ theorem ae_hasHilbertTransformAt {f : ℝ → ℂ} {p : ℝ≥0∞} (hp : 1 ≤ 
   exact hasHilbertTransformAt_hilbertTransform ⟨_, hasHilbertTransformAt_neg_dlmf hx⟩
 
 /-- For complex-valued `f ∈ Lᵖ`, `1 ≤ p < ∞`, the SFIT and lean-DLMF Hilbert transforms differ
-by a sign almost everywhere. -/
+by a sign almost everywhere. GAPS and Synopsis 8.2. -/
 theorem hilbertTransform_ae_eq_neg_dlmf {f : ℝ → ℂ} {p : ℝ≥0∞} (hp : 1 ≤ p) (hp' : p ≠ ∞)
     (hf : MemLp f p) :
     hilbertTransform f =ᵐ[volume] fun x => -DLMF.AlgebraicAnalytic.hilbertTransform f x := by
@@ -68,13 +68,13 @@ theorem hilbertTransform_ae_eq_rieszTransform {f : ℝ → ℂ} (hf : MemLp f 2)
     Lp.coeFn_neg (TauCeti.rieszTransform ℂ (1 : ℝ) (hf.toLp f))] with x h₁ h₂ h₃
   rw [h₁, h₂, h₃, Pi.neg_apply, neg_neg]
 
-/-- For complex-valued `f ∈ L²`, the principal value `Hf` lies in `L²`. -/
+/-- For complex-valued `f ∈ L²`, the principal value `Hf` lies in `L²`. GAPS and Synopsis 8.3. -/
 theorem memLp_hilbertTransform_two {f : ℝ → ℂ} (hf : MemLp f 2) :
     MemLp (hilbertTransform f) 2 :=
   (Lp.memLp _).ae_eq (hilbertTransform_ae_eq_rieszTransform hf).symm
 
 /-- Synopsis 8.3(a): the principal-value Hilbert transform is an isometry of `L²(ℝ)`,
-`∫ |Hf|² = ∫ |f|²`. Grafakos, (5.1.13), p. 317. -/
+`∫ |Hf|² = ∫ |f|²`. Grafakos, (5.1.13), p. 317. GAPS 8.3. -/
 theorem integral_norm_hilbertTransform_sq {f : ℝ → ℂ} (hf : MemLp f 2) :
     ∫ x, ‖hilbertTransform f x‖ ^ 2 = ∫ t, ‖f t‖ ^ 2 := by
   rw [← DLMF.AlgebraicAnalytic.integral_norm_hilbertTransform_sq hf]
@@ -82,7 +82,7 @@ theorem integral_norm_hilbertTransform_sq {f : ℝ → ℂ} (hf : MemLp f 2) :
   filter_upwards [hilbertTransform_ae_eq_neg_dlmf one_le_two ENNReal.ofNat_ne_top hf] with x hx
   rw [hx, norm_neg]
 
-/-- On the real line the Hilbert transform `R₁` squares to `-I` on `L²`. -/
+/-- On the real line the Hilbert transform `R₁` squares to `-I` on `L²`. GAPS and Synopsis 8.3. -/
 theorem rieszTransform_rieszTransform (F : Lp ℂ 2 (volume : Measure ℝ)) :
     TauCeti.rieszTransform ℂ (1 : ℝ) (TauCeti.rieszTransform ℂ (1 : ℝ) F) = -F := by
   have h := TauCeti.sum_rieszTransform_compL_rieszTransform (F := ℂ)
@@ -91,7 +91,7 @@ theorem rieszTransform_rieszTransform (F : Lp ℂ 2 (volume : Measure ℝ)) :
   simpa using congrArg (fun T => T F) h
 
 /-- Synopsis 8.3(a): for complex-valued `f ∈ L²`, `H(Hf) = -f` almost everywhere.
-Grafakos, (5.1.15), p. 317; King, *Hilbert Transforms*, Vol. 1, (4.18), p. 148. -/
+Grafakos, (5.1.15), p. 317; King, *Hilbert Transforms*, Vol. 1, (4.18), p. 148. GAPS 8.3. -/
 theorem hilbertTransform_hilbertTransform_ae_of_memLp_two {f : ℝ → ℂ} (hf : MemLp f 2) :
     hilbertTransform (hilbertTransform f) =ᵐ[volume] -f := by
   have hH := memLp_hilbertTransform_two hf

@@ -40,7 +40,9 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Real
 # The Haar wavelet
 
 Synopsis 15.7; GAPS entry 15.7(i). The integral is `0`, the `L²` norm is `1`, and the
-admissibility constant is `2 log 2`. Debnath–Bhatta, Example 10.3.1, p. 518.
+admissibility constant is `2 log 2`. The wavelet and its
+transform are in Debnath–Bhatta, Example 19.2.1, pp. 594–595, with angular frequency and
+the unitary normalization. Here the Fourier kernel is `exp(-2πi t ξ)`.
 
 The general admissibility and covariance lemmas are in `SFIT.Wavelet.Elementary`.
 -/
@@ -52,66 +54,39 @@ open scoped ENNReal FourierTransform Real InnerProductSpace Topology
 
 namespace SFIT.Wavelet
 
-/-- The Haar wavelet is integrable. Synopsis 15.7; GAPS entry 15.7(i). -/
-lemma integrable_haarWavelet : Integrable haarWavelet := by
-  have hmeas : MeasurableSet (Set.Ico (0 : ℝ) (1 / 2)) := measurableSet_Ico
-  have hmeas' : MeasurableSet (Set.Ico (1 / 2 : ℝ) 1) := measurableSet_Ico
-  have hs : volume (Set.Ico (0 : ℝ) (1 / 2)) ≠ ∞ := by
-    rw [Real.volume_Ico]
-    exact ENNReal.ofReal_ne_top
-  have hs' : volume (Set.Ico (1 / 2 : ℝ) 1) ≠ ∞ := by
-    rw [Real.volume_Ico]
-    exact ENNReal.ofReal_ne_top
-  have h1 : Integrable ((Set.Ico (0 : ℝ) (1 / 2)).indicator (1 : ℝ → ℂ)) :=
-    (integrable_indicator_iff hmeas).2 (integrableOn_const (hs := hs))
-  have h2 : Integrable ((Set.Ico (1 / 2 : ℝ) 1).indicator (1 : ℝ → ℂ)) :=
-    (integrable_indicator_iff hmeas').2 (integrableOn_const (hs := hs'))
-  have hfun : haarWavelet = (Set.Ico (0 : ℝ) (1 / 2)).indicator (1 : ℝ → ℂ) -
-      (Set.Ico (1 / 2 : ℝ) 1).indicator (1 : ℝ → ℂ) := by
-    ext t
-    rw [haarWavelet_def]
-    rfl
-  rw [hfun]
-  exact h1.sub h2
+/-- Haar is the difference of the two adjacent half-interval indicators.
+Synopsis 15.7, GAPS entry 15.7(i). Debnath–Bhatta, Example 19.2.1, p. 594. -/
+lemma haarWavelet_eq_indicator_sub :
+    haarWavelet = (Ico (0 : ℝ) (1 / 2)).indicator (fun _ ↦ (1 : ℂ)) -
+      (Ico (1 / 2 : ℝ) 1).indicator (fun _ ↦ (1 : ℂ)) := by
+  funext t
+  exact haarWavelet_def t
 
-/-- The Haar wavelet has integral zero. Synopsis 15.7; GAPS entry 15.7(i). -/
+/-- Each constant piece of the Haar wavelet is integrable on its bounded interval.
+Synopsis 15.7, GAPS entry 15.7(i). Debnath–Bhatta, Example 19.2.1, p. 594. -/
+lemma integrable_indicator_Ico_one {a b : ℝ} :
+    Integrable ((Ico a b).indicator (fun _ ↦ (1 : ℂ))) :=
+  (integrableOn_const measure_Ico_lt_top.ne).integrable_indicator measurableSet_Ico
+
+/-- The Haar wavelet is integrable. Synopsis 15.7, GAPS entry 15.7(i).
+Debnath–Bhatta, Example 19.2.1, p. 594. -/
+lemma integrable_haarWavelet : Integrable haarWavelet := by
+  rw [haarWavelet_eq_indicator_sub]
+  exact integrable_indicator_Ico_one.sub integrable_indicator_Ico_one
+
+/-- The Haar wavelet has integral zero. Synopsis 15.7, GAPS entry 15.7(i).
+Debnath–Bhatta, Example 19.2.1, p. 594. -/
 lemma integral_haarWavelet : ∫ t, haarWavelet t = 0 := by
-  have hmeas : MeasurableSet (Set.Ico (0 : ℝ) (1 / 2)) := measurableSet_Ico
-  have hmeas' : MeasurableSet (Set.Ico (1 / 2 : ℝ) 1) := measurableSet_Ico
-  have hs : volume (Set.Ico (0 : ℝ) (1 / 2)) ≠ ∞ := by
-    rw [Real.volume_Ico]
-    exact ENNReal.ofReal_ne_top
-  have hs' : volume (Set.Ico (1 / 2 : ℝ) 1) ≠ ∞ := by
-    rw [Real.volume_Ico]
-    exact ENNReal.ofReal_ne_top
-  have h1 : Integrable ((Set.Ico (0 : ℝ) (1 / 2)).indicator (1 : ℝ → ℂ)) :=
-    (integrable_indicator_iff hmeas).2 (integrableOn_const (hs := hs))
-  have h2 : Integrable ((Set.Ico (1 / 2 : ℝ) 1).indicator (1 : ℝ → ℂ)) :=
-    (integrable_indicator_iff hmeas').2 (integrableOn_const (hs := hs'))
-  have hfun : haarWavelet = (Set.Ico (0 : ℝ) (1 / 2)).indicator (1 : ℝ → ℂ) -
-      (Set.Ico (1 / 2 : ℝ) 1).indicator (1 : ℝ → ℂ) := by
-    ext t
-    rw [haarWavelet_def]
-    rfl
-  have hind (s : Set ℝ) (hs : MeasurableSet s) :
-      ∫ t, s.indicator (1 : ℝ → ℂ) t = volume.real s • (1 : ℂ) := by
-    have hfun' : s.indicator (1 : ℝ → ℂ) = s.indicator (fun _ : ℝ ↦ (1 : ℂ)) := by
-      ext t
-      by_cases ht : t ∈ s
-      · rw [Set.indicator_of_mem ht, Set.indicator_of_mem ht, Pi.one_apply]
-      · rw [Set.indicator_of_notMem ht, Set.indicator_of_notMem ht]
-    rw [hfun']
-    exact integral_indicator_const (1 : ℂ) hs
-  rw [hfun, integral_sub' h1 h2, hind _ hmeas, hind _ hmeas',
+  rw [haarWavelet_eq_indicator_sub,
+    integral_sub' integrable_indicator_Ico_one integrable_indicator_Ico_one,
+    integral_indicator_const _ measurableSet_Ico, integral_indicator_const _ measurableSet_Ico,
     Real.volume_real_Ico_of_le (by norm_num : (0 : ℝ) ≤ 1 / 2),
     Real.volume_real_Ico_of_le (by norm_num : (1 / 2 : ℝ) ≤ 1)]
-  have h1v : (1 / 2 - 0 : ℝ) = 1 / 2 := by norm_num
-  have h2v : (1 - 1 / 2 : ℝ) = 1 / 2 := by norm_num
-  rw [h1v, h2v, sub_self]
+  norm_num
 
 /-- Squared enorm of the Haar wavelet is the indicator of `[0, 1)`. Synopsis 15.7; GAPS entry
 15.7(i). -/
-lemma enorm_sq_haarWavelet (t : ℝ) :
+lemma eNorm_sq_haarWavelet (t : ℝ) :
     ‖haarWavelet t‖ₑ ^ 2 = (Set.Ico (0 : ℝ) 1).indicator (fun _ ↦ (1 : ℝ≥0∞)) t := by
   rw [haarWavelet_def]
   by_cases h1 : t ∈ Set.Ico (0 : ℝ) (1 / 2)
@@ -142,7 +117,7 @@ lemma eLpNorm_haarWavelet : eLpNorm haarWavelet 2 volume = 1 := by
       (Set.Ico (0 : ℝ) 1).indicator (fun _ ↦ (1 : ℝ≥0∞)) t := by
     intro t
     rw [show ENNReal.toReal 2 = (2 : ℝ) by norm_num, ENNReal.rpow_two]
-    exact enorm_sq_haarWavelet t
+    exact eNorm_sq_haarWavelet t
   rw [lintegral_congr hpt, lintegral_indicator_const measurableSet_Ico, Real.volume_Ico]
   simp [sub_zero, ENNReal.ofReal_one, ENNReal.toReal_ofNat, ENNReal.one_rpow]
 
@@ -174,7 +149,7 @@ lemma haarKernel_eq_indicator_sub (c : ℂ) (t : ℝ) :
   · rw [hout h1, hout h2]
 
 /-- Closed form of the Haar Fourier integral for `ξ ≠ 0`. Synopsis 15.7; GAPS entry 15.7(i). -/
-lemma fourier_haarWavelet_ne_zero {ξ : ℝ} (hξ : ξ ≠ 0) :
+lemma fourier_haarWavelet_of_ne_zero {ξ : ℝ} (hξ : ξ ≠ 0) :
     𝓕 haarWavelet ξ =
       (2 * exp ((↑(-2 * π * ξ) * I) / 2) - 1 - exp (↑(-2 * π * ξ) * I)) /
         (↑(-2 * π * ξ) * I) := by
@@ -262,7 +237,7 @@ lemma norm_fourier_haarWavelet (ξ : ℝ) :
     have hexp : exp c = z ^ 2 := by
       have hcadd : c = c / 2 + c / 2 := by ring
       rw [hcadd, Complex.exp_add, ← pow_two, hz]
-    rw [fourier_haarWavelet_ne_zero hξ]
+    rw [fourier_haarWavelet_of_ne_zero hξ]
     have hnum : 2 * z - 1 - exp c = -(z - 1) ^ 2 := by
       rw [hexp]
       ring
@@ -336,7 +311,7 @@ lemma intervalIntegrable_inv_pow {ε R : ℝ} (hε : 0 < ε) (hR : ε ≤ R) (n 
   exact pow_ne_zero n (lt_of_lt_of_le hε hu.1).ne'
 
 /-- First integration by parts for `sin⁴ / u³`. Synopsis 15.7; GAPS entry 15.7(i). -/
-lemma integral_sin_pow_four_step₁ {ε R : ℝ} (hε : 0 < ε) (hR : ε ≤ R) :
+lemma integral_sin_pow_four_div_cube_eq_boundary_add_integral {ε R : ℝ} (hε : 0 < ε) (hR : ε ≤ R) :
     ∫ u in ε..R, Real.sin u ^ 4 / u ^ 3 =
       Real.sin ε ^ 4 / (2 * ε ^ 2) - Real.sin R ^ 4 / (2 * R ^ 2) +
         2 * ∫ u in ε..R, Real.sin u ^ 3 * Real.cos u / u ^ 2 := by
@@ -377,7 +352,8 @@ lemma integral_sin_pow_four_step₁ {ε R : ℝ} (hε : 0 < ε) (hR : ε ≤ R) 
   ring
 
 /-- Second integration by parts for `sin³ cos / u²`. Synopsis 15.7; GAPS entry 15.7(i). -/
-lemma integral_sin_pow_three_step₂ {ε R : ℝ} (hε : 0 < ε) (hR : ε ≤ R) :
+lemma integral_sin_cube_mul_cos_div_sq_eq_boundary_add_integral {ε R : ℝ}
+    (hε : 0 < ε) (hR : ε ≤ R) :
     ∫ u in ε..R, Real.sin u ^ 3 * Real.cos u / u ^ 2 =
       Real.sin ε ^ 3 * Real.cos ε / ε - Real.sin R ^ 3 * Real.cos R / R +
         ∫ u in ε..R, (3 * Real.sin u ^ 2 - 4 * Real.sin u ^ 4) / u := by
@@ -414,12 +390,14 @@ lemma integral_sin_pow_three_step₂ {ε R : ℝ} (hε : 0 < ε) (hR : ε ≤ R)
 
 /-- Two integrations by parts reduce `sin⁴ / u³` to a cosine difference. Synopsis 15.7; GAPS
 entry 15.7(i). -/
-lemma integral_sin_pow_four_ibp {ε R : ℝ} (hε : 0 < ε) (hR : ε ≤ R) :
+lemma integral_sin_pow_four_div_cube_eq_boundary_add_cos_difference {ε R : ℝ}
+    (hε : 0 < ε) (hR : ε ≤ R) :
     ∫ u in ε..R, Real.sin u ^ 4 / u ^ 3 =
       Real.sin ε ^ 4 / (2 * ε ^ 2) - Real.sin R ^ 4 / (2 * R ^ 2) +
         2 * (Real.sin ε ^ 3 * Real.cos ε / ε - Real.sin R ^ 3 * Real.cos R / R) +
         ∫ u in ε..R, (Real.cos (2 * u) - Real.cos (4 * u)) / u := by
-  rw [integral_sin_pow_four_step₁ hε hR, integral_sin_pow_three_step₂ hε hR]
+  rw [integral_sin_pow_four_div_cube_eq_boundary_add_integral hε hR,
+    integral_sin_cube_mul_cos_div_sq_eq_boundary_add_integral hε hR]
   have htrig : ∀ u, 2 * ((3 * Real.sin u ^ 2 - 4 * Real.sin u ^ 4) / u) =
       (Real.cos (2 * u) - Real.cos (4 * u)) / u := by
     intro u
@@ -773,7 +751,8 @@ lemma integral_Ioi_sin_lower {ε : ℝ} (hε : 0 < ε) :
       L - (Real.sin R ^ 4 / (2 * R ^ 2) + 2 * (Real.sin R ^ 3 * Real.cos R / R)) -
         ∫ t in (2 : ℝ)..4, Real.cos (R * t) / t := by
     intro R hR
-    rw [integral_sin_pow_four_ibp hε hR, integral_cos_two_sub_four_div hε hR,
+    rw [integral_sin_pow_four_div_cube_eq_boundary_add_cos_difference hε hR,
+      integral_cos_two_sub_four_div hε hR,
       integral_cos_sub_split]
     dsimp [L]
     set A : ℝ := ∫ t in (2 : ℝ)..4, (Real.cos (ε * t) - 1) / t
@@ -922,7 +901,7 @@ lemma integral_haarAdmissibilityDensity :
 
 /-- Pointwise bridge from the enorm quotient to the real Haar density. Synopsis 15.7; GAPS entry
 15.7(i). -/
-lemma enorm_sq_div_fourier_haar (ξ : ℝ) :
+lemma eNorm_sq_div_fourier_haar (ξ : ℝ) :
     ‖𝓕 haarWavelet ξ‖ₑ ^ 2 / ‖ξ‖ₑ = ENNReal.ofReal (‖𝓕 haarWavelet ξ‖ ^ 2 / |ξ|) := by
   by_cases hξ : ξ = 0
   · rw [hξ, fourier_zero_eq_integral, integral_haarWavelet, norm_zero, abs_zero]
@@ -932,7 +911,9 @@ lemma enorm_sq_div_fourier_haar (ξ : ℝ) :
       ← ENNReal.ofReal_div_of_pos (abs_pos.mpr hξ)]
 
 /-- The Haar wavelet: `∫ ψ = 0`, `‖ψ‖₂ = 1` and `C_ψ = 2 log 2`. Synopsis 15.7; GAPS entry
-15.7(i); Debnath–Bhatta, Example 10.3.1, p. 518. -/
+15.7(i); The wavelet and its
+transform are in Debnath–Bhatta, Example 19.2.1, pp. 594–595, with angular frequency and
+the unitary normalization. Here the Fourier kernel is `exp(-2πi t ξ)`. -/
 theorem haarWavelet_properties (h : MemLp haarWavelet 2) :
     ∫ t, haarWavelet t = 0 ∧ eLpNorm haarWavelet 2 volume = 1 ∧
       waveletAdmissibility (h.toLp haarWavelet) = ENNReal.ofReal (2 * Real.log 2) := by
@@ -944,7 +925,7 @@ theorem haarWavelet_properties (h : MemLp haarWavelet 2) :
     refine lintegral_congr_ae ?_
     filter_upwards [hft] with ξ hξ
     rw [hξ]
-  rw [hint, lintegral_congr enorm_sq_div_fourier_haar,
+  rw [hint, lintegral_congr eNorm_sq_div_fourier_haar,
     ← ofReal_integral_eq_lintegral_ofReal integrable_haarAdmissibilityDensity
       (ae_of_all _ fun ξ ↦ div_nonneg (sq_nonneg _) (abs_nonneg _)),
     integral_haarAdmissibilityDensity]

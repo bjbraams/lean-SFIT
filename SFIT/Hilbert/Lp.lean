@@ -55,7 +55,7 @@ namespace SFIT.Hilbert
 
 /-! ### The M. Riesz–Pichorides bound -/
 
-/-- The Pichorides constant is nonnegative for `p > 1`. -/
+/-- The Pichorides constant is nonnegative for `p > 1`. GAPS and Synopsis 8.4. -/
 theorem pichoridesConstant_nonneg {p : ℝ} (hp : 1 < p) : 0 ≤ pichoridesConstant p := by
   have hp0 : 0 < p := zero_lt_one.trans hp
   have hx0 : 0 < π / (2 * p) := by positivity
@@ -102,7 +102,7 @@ theorem memLp_hilbertTransform_and_eLpNorm_le {p : ℝ} (hp : 1 < p) {f : ℝ �
         rw [Real.mul_rpow (by positivity) hI, ← Real.rpow_mul hA, mul_inv_cancel₀ hp0.ne',
           Real.rpow_one]
 
-/-- Synopsis 8.4: `A_p ≤ 2p` for `p ≥ 2`. Grafakos, Remark 5.1.8, p. 322. -/
+/-- Synopsis 8.4: `A_p ≤ 2p` for `p ≥ 2`. Grafakos, Remark 5.1.8, p. 322. GAPS 8.4. -/
 theorem pichoridesConstant_le_two_mul {p : ℝ} (hp : 2 ≤ p) : pichoridesConstant p ≤ 2 * p := by
   have hp0 : 0 < p := by linarith
   rw [pichoridesConstant_def]
@@ -120,7 +120,7 @@ theorem pichoridesConstant_le_two_mul {p : ℝ} (hp : 2 ≤ p) : pichoridesConst
       _ = 2 * p / π := inv_div _ _
       _ ≤ 2 * p := div_le_self (by positivity) (by linarith [Real.one_le_pi_div_two])
 
-/-- Synopsis 8.4: `A_p ≤ 2p/(p - 1)` for `1 < p ≤ 2`. Grafakos, Remark 5.1.8, p. 322. -/
+/-- Synopsis 8.4: `A_p ≤ 2p/(p - 1)` for `1 < p ≤ 2`. Grafakos, Remark 5.1.8, p. 322. GAPS 8.4. -/
 theorem pichoridesConstant_le_two_mul_div {p : ℝ} (hp : 1 < p) (hp2 : p ≤ 2) :
     pichoridesConstant p ≤ 2 * p / (p - 1) := by
   have hp0 : 0 < p := by linarith

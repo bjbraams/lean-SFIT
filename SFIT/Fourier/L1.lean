@@ -304,7 +304,8 @@ end Inversion
 
 /-! ### The Dirichlet–Jordan theorem -/
 
-/-- The Dirichlet kernel identity `2R sinc(2πRu) = sin(2πRu)/(πu)` for `u ≠ 0`. -/
+/-- The Dirichlet kernel identity `2R sinc(2πRu) = sin(2πRu)/(πu)` for `u ≠ 0`.
+GAPS and Synopsis 1.10. -/
 theorem two_mul_mul_sinc_eq_sin_div {R u : ℝ} (hu : u ≠ 0) :
     2 * R * Real.sinc (2 * π * R * u) = Real.sin (2 * π * R * u) / (π * u) := by
   rcases eq_or_ne R 0 with rfl | hR

@@ -10,7 +10,7 @@ public import SFIT.IndexTransforms.Basic.Transform
 public import SFIT.IndexTransforms.Basic.Conical
 
 /-!
-# Index transforms (synopsis sections 11–12): foundational layer
+# Index transforms (GAPS and Synopsis sections 11–12)
 
 Definitions and their basic API for this area. The files of this layer are imported below.
 

@@ -42,17 +42,20 @@ namespace SFIT.Mellin
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
 
 /-- The Mellin convolution `(f ⋆ g)(x) = ∫₀^∞ f(y) g(x/y) dy/y` (BBMS, Definition 4.1, p. 91).
-The integral is a Bochner integral, `0` where it diverges. -/
+The integral is a Bochner integral, `0` where it diverges. GAPS and Synopsis 6.8. -/
 @[expose]
 noncomputable def mellinConvolution (f : ℝ → ℂ) (g : ℝ → E) (x : ℝ) : E :=
   ∫ y in Ioi 0, (f y / y) • g (x / y)
 
+/-- Multiplicative convolution integrates `f(y) • g(x/y)` against `dy/y` on `(0, ∞)`.
+GAPS 6.8, Synopsis 6.8. -/
 theorem mellinConvolution_def (f : ℝ → ℂ) (g : ℝ → E) (x : ℝ) :
     mellinConvolution f g x = ∫ y in Ioi 0, (f y / y) • g (x / y) :=
   rfl
 
 /-- For complex-valued `g`, the Mellin convolution is the integral
-`∫₀^∞ f(y) g(x/y) / y dy` of TauCeti's `TauCeti.hasMellin_integral_mul_div`. -/
+`∫₀^∞ f(y) g(x/y) / y dy` of TauCeti's `TauCeti.hasMellin_integral_mul_div`.
+GAPS and Synopsis 6.8. -/
 theorem mellinConvolution_apply_eq (f g : ℝ → ℂ) (x : ℝ) :
     mellinConvolution f g x = ∫ y in Ioi 0, f y * g (x / y) / y := by
   rw [mellinConvolution_def]
@@ -62,14 +65,15 @@ theorem mellinConvolution_apply_eq (f g : ℝ → ℂ) (x : ℝ) :
   ring
 
 /-- Bridge: for complex-valued `g`, the Mellin convolution is lean-DLMF's
-`DLMF.AlgebraicAnalytic.mellinConvolution` (DLMF 1.14.39). -/
+`DLMF.AlgebraicAnalytic.mellinConvolution` (DLMF 1.14.39). GAPS and Synopsis 6.8. -/
 theorem mellinConvolution_eq_dlmf (f g : ℝ → ℂ) :
     mellinConvolution f g = DLMF.AlgebraicAnalytic.mellinConvolution f g := by
   ext x
   rw [mellinConvolution_apply_eq, DLMF.AlgebraicAnalytic.mellinConvolution_def]
 
 /-- The Mellin convolution theorem: if `f, g ∈ X_{Re s}`, then `f ⋆ g ∈ X_{Re s}` and
-`𝓜(f ⋆ g)(s) = 𝓜f(s) 𝓜g(s)` (BBMS, Theorem 6.12, p. 131; GAPS entry 6.8 (i), first claim). -/
+`𝓜(f ⋆ g)(s) = 𝓜f(s) 𝓜g(s)` (BBMS, Theorem 6.12, p. 131; GAPS entry 6.8 (i), first claim).
+Synopsis 6.8. -/
 theorem hasMellin_mellinConvolution {f g : ℝ → ℂ} {s : ℂ} (hf : MellinConvergent f s)
     (hg : MellinConvergent g s) :
     HasMellin (mellinConvolution f g) s (mellin f s * mellin g s) := by
@@ -77,12 +81,14 @@ theorem hasMellin_mellinConvolution {f g : ℝ → ℂ} {s : ℂ} (hf : MellinCo
     funext (mellinConvolution_apply_eq f g)]
   exact TauCeti.hasMellin_integral_mul_div hf hg
 
-/-- The Mellin convolution of two functions of `X_{Re s}` lies in `X_{Re s}`. -/
+/-- The Mellin convolution of two functions of `X_{Re s}` lies in `X_{Re s}`.
+GAPS and Synopsis 6.8. -/
 theorem mellinConvergent_mellinConvolution {f g : ℝ → ℂ} {s : ℂ} (hf : MellinConvergent f s)
     (hg : MellinConvergent g s) : MellinConvergent (mellinConvolution f g) s :=
   (hasMellin_mellinConvolution hf hg).1
 
-/-- The Mellin transform of a Mellin convolution is the product of the transforms. -/
+/-- The Mellin transform of a Mellin convolution is the product of the transforms.
+GAPS and Synopsis 6.8. -/
 theorem mellin_mellinConvolution {f g : ℝ → ℂ} {s : ℂ} (hf : MellinConvergent f s)
     (hg : MellinConvergent g s) :
     mellin (mellinConvolution f g) s = mellin f s * mellin g s :=

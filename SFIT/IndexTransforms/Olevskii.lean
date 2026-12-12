@@ -15,8 +15,7 @@ GAPS entry 12.9; synopsis 12.9. Source: Yakubovich–Luchko, Corollary 7.4, (7.1
 p. 136.
 
 The value of the kernel at `a = 1/2` is proved in `SFIT.IndexTransforms.Basic.Conical`
-(`olevskiiKernel_half`). The `L²` operator of GAPS (`olevskiiL2`) is not defined in this round;
-the Plancherel theorem is stated as the existence of a linear isometric equivalence that agrees
+(`olevskiiKernel_half`). The Plancherel theorem gives a linear isometric equivalence agreeing
 almost everywhere with the integral transform whenever the integral converges absolutely for
 every `τ`. The explicit inverse formula is not stated.
 

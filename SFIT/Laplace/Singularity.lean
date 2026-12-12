@@ -39,7 +39,7 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] [CompleteSpace E
 `π/2 < ψ ≤ π`, `F` holomorphic on `{s ≠ α₀ : |arg (s - α₀)| ≤ ψ}` with `F(s) → 0` as `|s| → ∞`
 there, `F(s) ~ ∑ c_n (s - α₀)^{ν_n}` as `s → α₀` in the sector with `re ν_n` strictly increasing,
 `a > re α₀`, and `f(t) = lim_R (2π)⁻¹ ∫_{-R}^{R} e^{(a + iy)t} F(a + iy) dy` for `t > T`. Then
-`f(t) ~ e^{α₀ t} ∑ c_n t^{-ν_n-1} / Γ(-ν_n)` as `t → ∞`. Synopsis 5.7. -/
+`f(t) ~ e^{α₀ t} ∑ c_n t^{-ν_n-1} / Γ(-ν_n)` as `t → ∞`. Synopsis 5.7. GAPS 5.7. -/
 theorem hasAsymptoticExpansion_atTop_of_singularity {F : ℂ → E} {f : ℝ → E}
     {α₀ : ℂ} {ψ a T : ℝ} (hψ : π / 2 < ψ) (hψπ : ψ ≤ π)
     (hF : DifferentiableOn ℂ F {s | s ≠ α₀ ∧ |arg (s - α₀)| ≤ ψ})

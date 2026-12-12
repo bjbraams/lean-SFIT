@@ -56,7 +56,7 @@ section AtInfinity
 p. 246): if the Laplace integral of `f` converges somewhere, `re ν > -1` and `t^{-ν} f(t) → A` as
 `t → 0+`, then `s^{ν+1} 𝓛 f (s) → Γ(ν + 1) A` as `s → ∞` in the sector `δ |s| ≤ re s`,
 `δ > 0`. In particular `s 𝓛 f (s) → f(0+)`. The converse fails (Doetsch, p. 226). Synopsis
-5.1(i). -/
+5.1(i). GAPS 5.1. -/
 theorem LaplaceConvergent.tendsto_cpow_smul_laplace {f : ℝ → E} {s₀ ν : ℂ} {A : E}
     (hf : LaplaceConvergent f s₀) (hν : -1 < ν.re)
     (hA : Tendsto (fun t : ℝ ↦ (t : ℂ) ^ (-ν) • f t) (𝓝[>] 0) (𝓝 A))
@@ -69,7 +69,7 @@ theorem LaplaceConvergent.tendsto_cpow_smul_laplace {f : ℝ → E} {s₀ ν : �
 
 /-- **Logarithmic Abelian theorem** (Doetsch, Theorem 33.6, p. 227): for real `f` with convergent
 Laplace integral, `ν > -1`, `A ≠ 0` and `f(t) ~ -A t^ν log t` as `t → 0+`,
-`𝓛 f (x) ~ A Γ(ν + 1) x^{-ν-1} (log x - ψ(ν + 1))` as real `x → ∞`. Synopsis 5.2. -/
+`𝓛 f (x) ~ A Γ(ν + 1) x^{-ν-1} (log x - ψ(ν + 1))` as real `x → ∞`. Synopsis 5.2. GAPS 5.1. -/
 theorem LaplaceConvergent.isEquivalent_laplace_log {f : ℝ → ℝ} {s₀ : ℂ} {ν A : ℝ}
     (hf : LaplaceConvergent (fun t ↦ (f t : ℂ)) s₀) (hν : -1 < ν) (hA : A ≠ 0)
     (hlog : f ~[𝓝[>] 0] fun t ↦ -A * t ^ ν * Real.log t) :
@@ -83,7 +83,7 @@ theorem LaplaceConvergent.isEquivalent_laplace_log {f : ℝ → ℝ} {s₀ : ℂ
 somewhere and `f(t) ~ ∑ c_n t^{ν_n}` as `t → 0+`, with `-1 < re ν₀ < re ν₁ < ⋯`, then
 `𝓛 f (s) ~ ∑ Γ(ν_n + 1) c_n s^{-ν_n-1}` as `s → ∞` in the sector `δ |s| ≤ re s`. For a strictly
 increasing sequence of real parts the `O`-of-next-term convention of `HasAsymptoticExpansion`
-is equivalent to `o`-remainders. Synopsis 5.3. -/
+is equivalent to `o`-remainders. Synopsis 5.3. GAPS 5.1. -/
 theorem LaplaceConvergent.hasAsymptoticExpansion_laplace {f : ℝ → E} {s₀ : ℂ}
     (hf : LaplaceConvergent f s₀) {ν : ℕ → ℂ} (hν₀ : -1 < (ν 0).re)
     (hν : StrictMono fun n ↦ (ν n).re) {c : ℕ → E}
@@ -101,7 +101,7 @@ section AtZero
 omit [CompleteSpace E] in
 /-- If `f` is locally integrable on `[0, ∞)`, `re ν > -1` and `t^{-ν} f(t) → A` as `t → ∞`, the
 Laplace integral of `f` converges on `re s > 0` (Doetsch, Theorem 34.1, p. 231). Synopsis
-5.4(i). -/
+5.4(i). GAPS 5.4. -/
 theorem laplaceConvergent_of_tendsto_cpow_smul {f : ℝ → E} {ν : ℂ} {A : E}
     (hf : LocallyIntegrableOn f (Ici 0)) (hν : -1 < ν.re)
     (hA : Tendsto (fun t : ℝ ↦ (t : ℂ) ^ (-ν) • f t) atTop (𝓝 A)) {s : ℂ} (hs : 0 < s.re) :
@@ -133,7 +133,7 @@ theorem laplaceConvergent_of_tendsto_cpow_smul {f : ℝ → E} {ν : ℂ} {A : E
 /-- **Abelian theorem at the origin** (Doetsch, Theorem 34.1, p. 231): if `f` is locally
 integrable on `[0, ∞)`, `re ν > -1` and `t^{-ν} f(t) → A` as `t → ∞`, then
 `s^{ν+1} 𝓛 f (s) → Γ(ν + 1) A` as `s → 0` in the sector `δ |s| ≤ re s`, `δ > 0`. Synopsis
-5.4(i). -/
+5.4(i). GAPS 5.4. -/
 theorem tendsto_cpow_smul_laplace_sectorNhdsZero {f : ℝ → E} {ν : ℂ} {A : E}
     (hf : LocallyIntegrableOn f (Ici 0)) (hν : -1 < ν.re)
     (hA : Tendsto (fun t : ℝ ↦ (t : ℂ) ^ (-ν) • f t) atTop (𝓝 A)) {δ : ℝ} (hδ : 0 < δ) :
@@ -144,7 +144,7 @@ theorem tendsto_cpow_smul_laplace_sectorNhdsZero {f : ℝ → E} {ν : ℂ} {A :
   sorry
 
 omit [NormedAddCommGroup E] [NormedSpace ℂ E] [CompleteSpace E] in
-/-- For `a > 0`, `t ≤ C e^{a t}` on `[0, ∞)`. GAPS.md entry 5.4. -/
+/-- For `a > 0`, `t ≤ C e^{a t}` on `[0, ∞)`. GAPS.md entry 5.4. Synopsis 5.4. -/
 theorem exists_le_mul_exp {a : ℝ} (ha : 0 < a) :
     ∃ C, ∀ t, 0 ≤ t → t ≤ C * Real.exp (a * t) := by
   have h0 : Tendsto (fun t : ℝ ↦ t * Real.exp (-(a * t))) atTop (𝓝 0) := by
@@ -174,7 +174,8 @@ theorem exists_le_mul_exp {a : ℝ} (ha : 0 < a) :
         mul_le_mul_of_nonneg_right hle (Real.exp_nonneg _)
 
 omit [CompleteSpace E] in
-/-- A primitive with a convergent average is `O(e^{a t})` for every `a > 0`. GAPS.md entry 5.4. -/
+/-- A primitive with a convergent average is `O(e^{a t})` for every `a > 0`. GAPS.md entry 5.4.
+Synopsis 5.4. -/
 theorem exists_norm_primitive_le_mul_exp {f : ℝ → E} {A : E}
     (hf : LocallyIntegrableOn f (Ici 0))
     (hA : Tendsto (fun t : ℝ ↦ t⁻¹ • ∫ τ in (0 : ℝ)..t, f τ) atTop (𝓝 A)) {a : ℝ}
@@ -222,7 +223,7 @@ theorem exists_norm_primitive_le_mul_exp {f : ℝ → E} {A : E}
 
 omit [CompleteSpace E] in
 /-- The primitive of a function with a convergent average is Laplace integrable for `x > 0`.
-GAPS.md entry 5.4. -/
+GAPS.md entry 5.4. Synopsis 5.4. -/
 theorem laplaceIntegrable_primitive_of_tendsto_average {f : ℝ → E} {A : E}
     (hf : LocallyIntegrableOn f (Ici 0))
     (hA : Tendsto (fun t : ℝ ↦ t⁻¹ • ∫ τ in (0 : ℝ)..t, f τ) atTop (𝓝 A)) {x : ℝ}
@@ -255,7 +256,8 @@ theorem laplaceIntegrable_primitive_of_tendsto_average {f : ℝ → E} {A : E}
           linarith
 
 omit [CompleteSpace E] in
-/-- `e^{-x T} ∫₀^T f → 0` when the averages of `f` converge and `x > 0`. GAPS.md entry 5.4. -/
+/-- `e^{-x T} ∫₀^T f → 0` when the averages of `f` converge and `x > 0`. GAPS.md entry 5.4.
+Synopsis 5.4. -/
 theorem tendsto_exp_smul_primitive_of_tendsto_average {f : ℝ → E} {A : E}
     (hA : Tendsto (fun t : ℝ ↦ t⁻¹ • ∫ τ in (0 : ℝ)..t, f τ) atTop (𝓝 A)) {x : ℝ}
     (hx : 0 < x) :
@@ -284,7 +286,7 @@ theorem tendsto_exp_smul_primitive_of_tendsto_average {f : ℝ → E} {A : E}
   rw [show (∫ τ in (0 : ℝ)..T, f τ) = Φ T by rfl, hrhs]
 
 /-- If `t⁻¹ ∫₀^t f → A`, the Laplace integral of `f` converges for real `x > 0`, to
-`x` times the Laplace transform of the primitive. GAPS.md entry 5.4. -/
+`x` times the Laplace transform of the primitive. GAPS.md entry 5.4. Synopsis 5.4. -/
 theorem hasLaplace_of_tendsto_average {f : ℝ → E} {A : E}
     (hf : LocallyIntegrableOn f (Ici 0))
     (hA : Tendsto (fun t : ℝ ↦ t⁻¹ • ∫ τ in (0 : ℝ)..t, f τ) atTop (𝓝 A)) {x : ℝ}
@@ -301,7 +303,7 @@ theorem hasLaplace_of_tendsto_average {f : ℝ → E} {A : E}
     (x : ℂ)).symm
 
 /-- If the averages `t⁻¹ ∫₀^t f` converge, then `σ_c(f) ≤ 0` (Doetsch, Theorem 34.2, p. 232).
-Synopsis 5.4(ii). -/
+Synopsis 5.4(ii). GAPS 5.4. -/
 theorem laplaceAbscissaOfConv_nonpos_of_tendsto_average {f : ℝ → E} {A : E}
     (hf : LocallyIntegrableOn f (Ici 0))
     (hA : Tendsto (fun t : ℝ ↦ t⁻¹ • ∫ τ in (0 : ℝ)..t, f τ) atTop (𝓝 A)) :
@@ -310,7 +312,7 @@ theorem laplaceAbscissaOfConv_nonpos_of_tendsto_average {f : ℝ → E} {A : E}
   exact (hasLaplace_of_tendsto_average hf hA (EReal.coe_lt_coe_iff.mp hx)).laplaceConvergent
 
 omit [NormedAddCommGroup E] [NormedSpace ℂ E] [CompleteSpace E] in
-/-- `∫₀^∞ t e^{-x t} dt = x⁻²` for `x > 0`. GAPS.md entry 5.4. -/
+/-- `∫₀^∞ t e^{-x t} dt = x⁻²` for `x > 0`. GAPS.md entry 5.4. Synopsis 5.4. -/
 theorem integral_id_mul_exp_neg_Ioi {x : ℝ} (hx : 0 < x) :
     ∫ t in Ioi 0, t * Real.exp (-(x * t)) = (x ^ 2)⁻¹ := by
   have hΓ := Real.integral_rpow_mul_exp_neg_mul_Ioi (a := 2) (r := x) two_pos hx
@@ -326,7 +328,8 @@ theorem integral_id_mul_exp_neg_Ioi {x : ℝ} (hx : 0 < x) :
   rw [mul_one, one_div, Real.inv_rpow hx.le, Real.rpow_two]
 
 omit [NormedAddCommGroup E] [NormedSpace ℂ E] [CompleteSpace E] in
-/-- The integrand `t e^{-x t}` is integrable on `(0, ∞)` for `x > 0`. GAPS.md entry 5.4. -/
+/-- The integrand `t e^{-x t}` is integrable on `(0, ∞)` for `x > 0`. GAPS.md entry 5.4.
+Synopsis 5.4. -/
 theorem integrableOn_id_mul_exp_neg_Ioi {x : ℝ} (hx : 0 < x) :
     IntegrableOn (fun t : ℝ ↦ t * Real.exp (-(x * t))) (Ioi 0) :=
   Integrable.of_integral_ne_zero <| by
@@ -334,7 +337,7 @@ theorem integrableOn_id_mul_exp_neg_Ioi {x : ℝ} (hx : 0 < x) :
     positivity
 
 omit [CompleteSpace E] in
-/-- `t ↦ t • A` is Laplace integrable at real `x > 0`. GAPS.md entry 5.4. -/
+/-- `t ↦ t • A` is Laplace integrable at real `x > 0`. GAPS.md entry 5.4. Synopsis 5.4. -/
 theorem laplaceIntegrable_smul_id (A : E) {x : ℝ} (hx : 0 < x) :
     LaplaceIntegrable (fun t : ℝ ↦ t • A) x := by
   have hcont : ContinuousOn (fun t : ℝ ↦ t • A) (Ici 0) :=
@@ -352,7 +355,7 @@ theorem laplaceIntegrable_smul_id (A : E) {x : ℝ} (hx : 0 < x) :
     refine le_of_eq ?_
     ac_rfl
 
-/-- `𝓛 (t ↦ t • A) (x) = x⁻² • A` for real `x > 0`. GAPS.md entry 5.4. -/
+/-- `𝓛 (t ↦ t • A) (x) = x⁻² • A` for real `x > 0`. GAPS.md entry 5.4. Synopsis 5.4. -/
 theorem hasLaplace_smul_id (A : E) {x : ℝ} (hx : 0 < x) :
     HasLaplace (fun t : ℝ ↦ t • A) x (((x : ℂ) ^ 2)⁻¹ • A) := by
   have hint := laplaceIntegrable_smul_id A hx
@@ -386,7 +389,7 @@ theorem hasLaplace_smul_id (A : E) {x : ℝ} (hx : 0 < x) :
 
 omit [CompleteSpace E] in
 /-- The error `∫₀^t f - t • A` is Laplace integrable for `x > 0` when the averages converge.
-GAPS.md entry 5.4. -/
+GAPS.md entry 5.4. Synopsis 5.4. -/
 theorem laplaceIntegrable_sub_smul_id {f : ℝ → E} {A : E}
     (hf : LocallyIntegrableOn f (Ici 0))
     (hA : Tendsto (fun t : ℝ ↦ t⁻¹ • ∫ τ in (0 : ℝ)..t, f τ) atTop (𝓝 A)) {x : ℝ}
@@ -398,7 +401,7 @@ theorem laplaceIntegrable_sub_smul_id {f : ℝ → E} {A : E}
   simp [smul_sub]
 
 /-- If the averages of `f` converge to `A`, then `x 𝓛 f (x) = A + x² 𝓛 ρ (x)` for real `x > 0`,
-where `ρ(t) = ∫₀^t f - t • A`. GAPS.md entry 5.4. -/
+where `ρ(t) = ∫₀^t f - t • A`. GAPS.md entry 5.4. Synopsis 5.4. -/
 theorem sq_smul_laplace_eq_of_tendsto_average {f : ℝ → E} {A : E}
     (hf : LocallyIntegrableOn f (Ici 0))
     (hA : Tendsto (fun t : ℝ ↦ t⁻¹ • ∫ τ in (0 : ℝ)..t, f τ) atTop (𝓝 A)) {x : ℝ}
@@ -422,7 +425,8 @@ theorem sq_smul_laplace_eq_of_tendsto_average {f : ℝ → E} {A : E}
     mul_inv_cancel₀ (pow_ne_zero 2 (ofReal_ne_zero.mpr hx.ne')), one_smul]
 
 omit [NormedAddCommGroup E] [NormedSpace ℂ E] [CompleteSpace E] in
-/-- `∫_T^∞ t e^{-x t} dt ≤ ∫₀^∞ t e^{-x t} dt` for `T ≥ 0` and `x > 0`. GAPS.md entry 5.4. -/
+/-- `∫_T^∞ t e^{-x t} dt ≤ ∫₀^∞ t e^{-x t} dt` for `T ≥ 0` and `x > 0`. GAPS.md entry 5.4.
+Synopsis 5.4. -/
 theorem integral_id_mul_exp_neg_Ioi_le {x T : ℝ} (hx : 0 < x) (hT : 0 ≤ T) :
     ∫ t in Ioi T, t * Real.exp (-(x * t)) ≤ ∫ t in Ioi 0, t * Real.exp (-(x * t)) := by
   have hid := integrableOn_id_mul_exp_neg_Ioi hx
@@ -442,7 +446,7 @@ theorem integral_id_mul_exp_neg_Ioi_le {x T : ℝ} (hx : 0 < x) (hT : 0 ≤ T) :
 
 omit [NormedSpace ℂ E] [CompleteSpace E] in
 /-- On a linear tail, `∫_T^∞ e^{-x t} ‖ρ t‖ dt ≤ (δ / 2) ∫₀^∞ t e^{-x t} dt`.
-GAPS.md entry 5.4. -/
+GAPS.md entry 5.4. Synopsis 5.4. -/
 theorem integral_exp_norm_Ioi_le {ρ : ℝ → E} {δ T x : ℝ}
     (htail : ∀ t, T ≤ t → ‖ρ t‖ ≤ (δ / 2) * t) (hT : 0 ≤ T) (hδ : 0 < δ) (hx : 0 < x)
     (hIoi : IntegrableOn (fun t ↦ Real.exp (-(x * t)) * ‖ρ t‖) (Ioi T)) :
@@ -462,7 +466,7 @@ theorem integral_exp_norm_Ioi_le {ρ : ℝ → E} {δ T x : ℝ}
 
 omit [NormedSpace ℂ E] [CompleteSpace E] in
 /-- The `x²`-weighted integral of a linearly growing tail is strictly less than `δ` for small
-`x ∈ (0, 1]`. GAPS.md entry 5.4. -/
+`x ∈ (0, 1]`. GAPS.md entry 5.4. Synopsis 5.4. -/
 theorem sq_mul_integral_exp_norm_lt {ρ : ℝ → E} {M δ T x : ℝ}
     (hM : ∀ t, 0 ≤ t → t ≤ T → ‖ρ t‖ ≤ M) (htail : ∀ t, T ≤ t → ‖ρ t‖ ≤ (δ / 2) * t)
     (hT : 0 ≤ T) (hM0 : 0 ≤ M) (hδ : 0 < δ) (hx : 0 < x) (hx1 : x ≤ 1)
@@ -514,7 +518,7 @@ theorem sq_mul_integral_exp_norm_lt {ρ : ℝ → E} {M δ T x : ℝ}
 
 omit [CompleteSpace E] in
 /-- A convergent average is bounded on a compact interval and has a linear tail.
-GAPS.md entry 5.4. -/
+GAPS.md entry 5.4. Synopsis 5.4. -/
 theorem exists_norm_sub_linear_bound {f : ℝ → E} {A : E}
     (hf : LocallyIntegrableOn f (Ici 0))
     (hA : Tendsto (fun t : ℝ ↦ t⁻¹ • ∫ τ in (0 : ℝ)..t, f τ) atTop (𝓝 A)) {δ : ℝ}
@@ -557,7 +561,8 @@ theorem exists_norm_sub_linear_bound {f : ℝ → E} {A : E}
     simpa [ρ, Φ] using htail t ht
 
 /-- **Final value theorem for Cesàro means** (Doetsch, Theorem 34.2, p. 232; ABHN, Theorem
-4.1.2(d), p. 245): if `t⁻¹ ∫₀^t f → A`, then `x 𝓛 f (x) → A` as real `x ↓ 0`. Synopsis 5.4(ii). -/
+4.1.2(d), p. 245): if `t⁻¹ ∫₀^t f → A`, then `x 𝓛 f (x) → A` as real `x ↓ 0`. Synopsis 5.4(ii).
+GAPS 5.4. -/
 theorem tendsto_smul_laplace_of_tendsto_average {f : ℝ → E} {A : E}
     (hf : LocallyIntegrableOn f (Ici 0))
     (hA : Tendsto (fun t : ℝ ↦ t⁻¹ • ∫ τ in (0 : ℝ)..t, f τ) atTop (𝓝 A)) :
@@ -593,7 +598,7 @@ theorem tendsto_smul_laplace_of_tendsto_average {f : ℝ → E} {A : E}
   exact hnorm.trans_lt (sq_mul_integral_exp_norm_lt hρt hρtail hT hM0 hδ hx0 hx1 hxδ
     (laplaceIntegrable_iff_integrableOn_norm.1 hρI).2)
 
-/-- A constant has Laplace transform `s⁻¹ • A` for `re s > 0`. GAPS.md entry 5.4. -/
+/-- A constant has Laplace transform `s⁻¹ • A` for `re s > 0`. GAPS.md entry 5.4. Synopsis 5.4. -/
 theorem hasLaplace_const (A : E) {s : ℂ} (hs : 0 < s.re) :
     HasLaplace (fun _ : ℝ ↦ A) s (s⁻¹ • A) := by
   have h1 := hasLaplace_one hs
@@ -608,7 +613,8 @@ theorem hasLaplace_const (A : E) {s : ℂ} (hs : 0 < s.re) :
   rw [hscalar, ← intervalIntegral.integral_smul_const]
 
 omit [NormedSpace ℂ E] [CompleteSpace E] in
-/-- A continuous function on `[0, ∞)` with a limit at infinity is bounded. GAPS.md entry 5.4. -/
+/-- A continuous function on `[0, ∞)` with a limit at infinity is bounded. GAPS.md entry 5.4.
+Synopsis 5.4. -/
 theorem exists_norm_le_of_continuousOn_tendsto {Φ : ℝ → E}
     (hΦ : ContinuousOn Φ (Ici 0)) {A : E} (hA : Tendsto Φ atTop (𝓝 A)) :
     ∃ M, ∀ t, 0 ≤ t → ‖Φ t‖ ≤ M := by
@@ -631,7 +637,7 @@ theorem exists_norm_le_of_continuousOn_tendsto {Φ : ℝ → E}
 
 omit [CompleteSpace E] in
 /-- A continuous function tending to `0` at infinity is Laplace integrable for `x > 0`.
-GAPS.md entry 5.4. -/
+GAPS.md entry 5.4. Synopsis 5.4. -/
 theorem laplaceIntegrable_of_continuousOn_tendsto_zero {g : ℝ → E}
     (hg : ContinuousOn g (Ici 0)) (hgt : Tendsto g atTop (𝓝 0)) {x : ℝ} (hx : 0 < x) :
     LaplaceIntegrable g x := by
@@ -649,7 +655,7 @@ theorem laplaceIntegrable_of_continuousOn_tendsto_zero {g : ℝ → E}
 
 omit [NormedSpace ℂ E] [CompleteSpace E] in
 /-- The weighted integral of a bounded tail is strictly less than `δ` for small `x > 0`.
-GAPS.md entry 5.4. -/
+GAPS.md entry 5.4. Synopsis 5.4. -/
 theorem mul_integral_exp_norm_lt {ε : ℝ → E} {M δ T x : ℝ}
     (hM : ∀ t, 0 ≤ t → ‖ε t‖ ≤ M) (htail : ∀ t, T ≤ t → ‖ε t‖ ≤ δ / 2)
     (hT : 0 ≤ T) (hδ : 0 < δ) (hx : 0 < x) (hxδ : x * (M * T + 1) < δ / 2)
@@ -700,7 +706,7 @@ theorem mul_integral_exp_norm_lt {ε : ℝ → E} {M δ T x : ℝ}
     _ = δ := by rw [add_halves]
 
 omit [CompleteSpace E] in
-/-- If `ε(t) → 0`, then `x 𝓛 ε (x) → 0` as real `x ↓ 0`. GAPS.md entry 5.4. -/
+/-- If `ε(t) → 0`, then `x 𝓛 ε (x) → 0` as real `x ↓ 0`. GAPS.md entry 5.4. Synopsis 5.4. -/
 theorem tendsto_smul_laplace_of_tendsto_zero {ε : ℝ → E}
     (hεc : ContinuousOn ε (Ici 0)) (hε : Tendsto ε atTop (𝓝 0)) :
     Tendsto (fun x : ℝ ↦ (x : ℂ) • laplace ε x) (𝓝[>] 0) (𝓝 0) := by
@@ -739,7 +745,7 @@ theorem tendsto_smul_laplace_of_tendsto_zero {ε : ℝ → E}
 
 /-- **Final value theorem** (Doetsch, Theorem 34.3, p. 233; ABHN, Theorem 4.1.2(c), p. 245): if
 `∫₀^∞ f` converges as an improper integral to `A`, then `𝓛 f (x) → A` as real `x ↓ 0`.
-Synopsis 5.4(iii). -/
+Synopsis 5.4(iii). GAPS 5.4. -/
 theorem HasLaplace.tendsto_laplace_nhdsGT_zero {f : ℝ → E} {A : E} (hf : HasLaplace f 0 A) :
     Tendsto (fun x : ℝ ↦ laplace f x) (𝓝[>] 0) (𝓝 A) := by
   set Φ : ℝ → E := fun t ↦ ∫ τ in (0 : ℝ)..t, f τ
@@ -782,7 +788,7 @@ theorem HasLaplace.tendsto_laplace_nhdsGT_zero {f : ℝ → E} {A : E} (hf : Has
   exact hsum.congr' hval
 
 /-- The converse of the final value theorem fails: `∫₀^∞ sin t dt` diverges (Doetsch, p. 233).
-Synopsis 5.4(iv). -/
+Synopsis 5.4(iv). GAPS 5.4. -/
 theorem not_laplaceConvergent_sin_zero :
     ¬ LaplaceConvergent (fun t : ℝ ↦ Complex.sin t) 0 := by
   rintro ⟨F, -, hF⟩
@@ -806,7 +812,7 @@ theorem not_laplaceConvergent_sin_zero :
   linarith
 
 /-- `𝓛 [sin] (x) = 1/(1 + x²) → 1` as `x ↓ 0` (Doetsch, p. 233), although `∫₀^∞ sin t dt`
-diverges. Synopsis 5.4(iv). -/
+diverges. Synopsis 5.4(iv). GAPS 5.4. -/
 theorem tendsto_laplace_sin_nhdsGT_zero :
     Tendsto (fun x : ℝ ↦ laplace (fun t : ℝ ↦ Complex.sin t) x) (𝓝[>] 0) (𝓝 1) := by
   have h : ∀ x : ℝ, 0 < x →

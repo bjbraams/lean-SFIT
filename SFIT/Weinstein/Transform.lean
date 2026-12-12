@@ -168,12 +168,10 @@ theorem dense_weinsteinSchwartz {α : ℝ} (hα : -1 / 2 < α) {p : ℝ≥0∞} 
   -- produce a representative even in the last variable, so they do not land in `weinsteinSchwartz`.
   sorry
 
-/-- Membership `𝒮_* ⊆ L^p_α`: for `α > -1/2` and `1 ≤ p ≤ ∞`, every `φ ∈ 𝒮_*` is in `L^p_α`.
+/-- Membership `𝒮_* ⊆ L^p_α`: for `α > -1/2` and every `p : ℝ≥0∞`, any `φ ∈ 𝒮_*` is in `L^p_α`.
 Synopsis 16.1; GAPS entry 16.1; Upadhyay–Sartaj, Lemma 4.1, p. 31. -/
-theorem memLp_of_mem_weinsteinSchwartz {α : ℝ} (hα : -1 / 2 < α) {p : ℝ≥0∞} (hp1 : 1 ≤ p)
+theorem memLp_of_mem_weinsteinSchwartz {α : ℝ} (hα : -1 / 2 < α) {p : ℝ≥0∞}
     {φ : E × ℝ → ℂ} (hφ : φ ∈ weinsteinSchwartz E) : MemLp φ p (weinsteinMeasure E α) := by
-  -- `hp1` is the hypothesis of Upadhyay–Sartaj, Lemma 4.1, p. 31; every exponent works.
-  have _ : 1 ≤ p := hp1
   obtain ⟨g, -, hg⟩ := (mem_weinsteinSchwartz).1 hφ
   refine MemLp.ae_eq ?_ (g.memLp p (weinsteinMeasure E α)
     (hμ := weinsteinMeasure_hasTemperateGrowth hα))
@@ -184,14 +182,12 @@ theorem memLp_of_mem_weinsteinSchwartz {α : ℝ} (hα : -1 / 2 < α) {p : ℝ�
   contrapose! hx
   exact (hg x hx).symm
 
-/-- The power series of `𝒥_α`: for `re α > -1/2` and every `z`,
+/-- The power series of `𝒥_α` for every complex order and argument,
 `𝒥_α (z) = Γ(α+1) ∑ (-1)^k (z/2)^{2k} / (k! Γ(α+k+1))`. Synopsis 16.3; GAPS entry 16.3(i);
 Upadhyay–Sartaj, (4.15), p. 33. -/
-theorem hasSum_normalizedBesselJ {α : ℂ} (hα : -1 / 2 < α.re) (z : ℂ) :
+theorem hasSum_normalizedBesselJ (α : ℂ) (z : ℂ) :
     HasSum (fun k : ℕ ↦ Gamma (α + 1) * ((-1) ^ k * (z / 2) ^ (2 * k) /
       (k.factorial * Gamma (α + k + 1)))) (normalizedBesselJ α z) := by
-  -- `hα` is the hypothesis of Upadhyay–Sartaj, (4.15), p. 33; the series is the definition.
-  have _ : -1 / 2 < α.re := hα
   have hsum := hasSum_regularizedHGFun (a := 0) (b := {α + 1}) (by simp) (-(z ^ 2 / 4))
   rw [normalizedBesselJ_def]
   refine (hsum.mul_left (Gamma (α + 1))).congr_fun fun k ↦ ?_
@@ -337,16 +333,14 @@ theorem hasDerivAt_deriv_normalizedBesselJ_mul_real (α lam : ℂ) (t : ℝ) :
   rw [hfun] at hchain
   exact hchain.congr_deriv (by rw [smul_eq_mul, hsec.deriv])
 
-/-- The Bessel equation: for real `α > -1/2`, complex `λ` and `t > 0`, `u (t) = 𝒥_α (t λ)`
+/-- The Bessel equation for any real `α`, complex `λ` and `t > 0`, `u (t) = 𝒥_α (t λ)`
 satisfies `u'' + (2α+1)/t u' = -λ² u`. Synopsis 16.4; GAPS entry 16.4; Upadhyay–Sartaj, (4.13),
 p. 33. -/
-theorem normalizedBesselJ_bessel_operator {α : ℝ} (hα : -1 / 2 < α) (lam : ℂ) {t : ℝ}
+theorem normalizedBesselJ_bessel_operator (α : ℝ) (lam : ℂ) {t : ℝ}
     (ht : 0 < t) :
     deriv (deriv fun s : ℝ ↦ normalizedBesselJ α (s * lam)) t +
         (2 * α + 1) / t * deriv (fun s : ℝ ↦ normalizedBesselJ α (s * lam)) t =
       -lam ^ 2 * normalizedBesselJ α (t * lam) := by
-  -- `hα` is the hypothesis of Upadhyay–Sartaj, (4.13), p. 33; the series proof does not use it.
-  have _ : -1 / 2 < α := hα
   set z : ℂ := (t : ℂ) * lam with hz
   have hu'' : deriv (deriv fun s : ℝ ↦ normalizedBesselJ α (s * lam)) t =
       lam * (lam * deriv (deriv (normalizedBesselJ (α : ℂ))) z) := by
@@ -451,7 +445,7 @@ theorem eq_normalizedBesselJ_of_bessel_ode {α : ℝ} (hα : -1 / 2 < α) (lam :
     rw [he.deriv_eq, Pi.sub_apply, Pi.sub_apply, ve t ht, Complex.real_smul]
     push_cast
     unfold j
-    linear_combination hode t ht - normalizedBesselJ_bessel_operator hα lam ht
+    linear_combination hode t ht - normalizedBesselJ_bessel_operator α lam ht
 
 /-- The kernel is an eigenfunction of the Weinstein operator: for real `α > -1/2`, real `ξ` and
 `x` with `x_d > 0`, `Δ_α Λ_α (·, ξ) (x) = -‖ξ‖² Λ_α (x, ξ)`. Synopsis 16.4; GAPS entry 16.4;
@@ -487,7 +481,7 @@ theorem norm_normalizedBesselJ_real_le_one {α : ℝ} (hα : -1 / 2 < α) (x : �
     have hode : deriv (deriv u) s = -u s - ((2 * α + 1) / s) • deriv u s := by
       apply eq_sub_of_add_eq
       simpa only [u, Complex.real_smul, ofReal_div, ofReal_add, ofReal_mul, ofReal_ofNat,
-        ofReal_one, one_pow, neg_mul, one_mul] using normalizedBesselJ_bessel_operator hα 1 hs'
+        ofReal_one, one_pow, neg_mul, one_mul] using normalizedBesselJ_bessel_operator α 1 hs'
     rw [(he s).deriv, hode, inner_sub_right, inner_neg_right, real_inner_smul_right,
       real_inner_self_eq_norm_sq, real_inner_comm (deriv u s) (u s)]
     have ha : 0 < 2 * α + 1 := by linarith

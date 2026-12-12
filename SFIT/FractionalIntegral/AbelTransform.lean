@@ -119,7 +119,7 @@ theorem ae_eq_abelTransform_inversion_deriv {f : ℝ → ℂ}
   sorry
 
 /-- The Abel weight is the derivative of `r ↦ √(r ^ 2 - x ^ 2)` for `r > x > 0`.
-GAPS entry 13.10(iv). -/
+GAPS and Synopsis 13.10(iv). -/
 private theorem hasDerivAt_sqrt_sub_sq {x r : ℝ} (hx : 0 < x) (hr : x < r) :
     HasDerivAt (fun t ↦ Real.sqrt (t ^ 2 - x ^ 2))
       (r * (r ^ 2 - x ^ 2) ^ (-(1 / 2 : ℝ))) r := by
@@ -136,7 +136,7 @@ private theorem hasDerivAt_sqrt_sub_sq {x r : ℝ} (hx : 0 < x) (hr : x < r) :
   rw [hker] at hder
   exact hder
 
-/-- `r ↦ √(r ^ 2 - x ^ 2)` sends `(x, ∞)` onto `(0, ∞)`. GAPS entry 13.10(iv). -/
+/-- `r ↦ √(r ^ 2 - x ^ 2)` sends `(x, ∞)` onto `(0, ∞)`. GAPS and Synopsis 13.10(iv). -/
 private theorem image_sqrt_sub_sq_Ioi {x : ℝ} (hx : 0 < x) :
     (fun r : ℝ ↦ Real.sqrt (r ^ 2 - x ^ 2)) '' Ioi x = Ioi 0 := by
   ext u
@@ -154,7 +154,7 @@ private theorem image_sqrt_sub_sq_Ioi {x : ℝ} (hx : 0 < x) :
       rw [Real.sq_sqrt (add_nonneg (sq_nonneg u) (sq_nonneg x)), add_sub_cancel_right,
         Real.sqrt_sq hu0.le]
 
-/-- `r ↦ √(r ^ 2 - x ^ 2)` is injective on `(x, ∞)`. GAPS entry 13.10(iv). -/
+/-- `r ↦ √(r ^ 2 - x ^ 2)` is injective on `(x, ∞)`. GAPS and Synopsis 13.10(iv). -/
 private theorem injOn_sqrt_sub_sq_Ioi {x : ℝ} (hx : 0 < x) :
     InjOn (fun r : ℝ ↦ Real.sqrt (r ^ 2 - x ^ 2)) (Ioi x) := by
   intro r hr s hs hrs
@@ -166,7 +166,7 @@ private theorem injOn_sqrt_sub_sq_Ioi {x : ℝ} (hx : 0 < x) :
   exact (sq_eq_sq₀ hr0 hs0).mp (by linarith)
 
 /-- Substitution `u = √(r ^ 2 - x ^ 2)` in the Abel kernel on `(x, ∞)`.
-GAPS entry 13.10(iv). -/
+GAPS and Synopsis 13.10(iv). -/
 private theorem integral_abelKernel_Ioi {x : ℝ} (hx : 0 < x) (f : ℝ → ℝ) :
     ∫ r in Ioi x, (r * (r ^ 2 - x ^ 2) ^ (-(1 / 2 : ℝ))) * f r =
       ∫ u in Ioi 0, f (Real.sqrt (u ^ 2 + x ^ 2)) := by
@@ -186,7 +186,7 @@ private theorem integral_abelKernel_Ioi {x : ℝ} (hx : 0 < x) (f : ℝ → ℝ)
   rw [abs_of_pos hker, smul_eq_mul, Real.sq_sqrt hpos.le, sub_add_cancel, Real.sqrt_sq hr0.le]
 
 /-- The indicator of `[0, a)`, pulled back along `u ↦ √(u ^ 2 + x ^ 2)`, is the indicator of
-`(0, √(a ^ 2 - x ^ 2))`. GAPS entry 13.10(iv). -/
+`(0, √(a ^ 2 - x ^ 2))`. GAPS and Synopsis 13.10(iv). -/
 private theorem indicator_Ico_comp_sqrt {a x u : ℝ} (ha : 0 ≤ a) (hu : 0 < u) :
     (Ico 0 a).indicator (fun _ ↦ (1 : ℝ)) (Real.sqrt (u ^ 2 + x ^ 2)) =
       (Ioo 0 (Real.sqrt (a ^ 2 - x ^ 2))).indicator (fun _ ↦ (1 : ℝ)) u := by
@@ -211,14 +211,14 @@ private theorem indicator_Ico_comp_sqrt {a x u : ℝ} (ha : 0 ≤ a) (hu : 0 < u
       indicator_of_notMem (fun hmem ↦ hlt (hIff.mpr (mem_Ioo.mp hmem).2))]
 
 /-- `exp(-π r ^ 2)` at `r = √(u ^ 2 + x ^ 2)` is a product of Gaussians.
-GAPS entry 13.10(iv). -/
+GAPS and Synopsis 13.10(iv). -/
 private theorem exp_neg_pi_sq_sqrt (x u : ℝ) :
     Real.exp (-(π * Real.sqrt (u ^ 2 + x ^ 2) ^ 2)) =
       Real.exp (-(π * x ^ 2)) * Real.exp (-(π * u ^ 2)) := by
   rw [Real.sq_sqrt (add_nonneg (sq_nonneg u) (sq_nonneg x)), mul_add, neg_add, Real.exp_add,
     mul_comm]
 
-/-- `∫_0^∞ (b ^ 2 + u ^ 2)⁻¹ du = π / (2 b)` for `b > 0`. GAPS entry 13.10(iv). -/
+/-- `∫_0^∞ (b ^ 2 + u ^ 2)⁻¹ du = π / (2 b)` for `b > 0`. GAPS and Synopsis 13.10(iv). -/
 private theorem integral_Ioi_inv_sq_add_sq {b : ℝ} (hb : 0 < b) :
     ∫ u in Ioi (0 : ℝ), (b ^ 2 + u ^ 2)⁻¹ = π / (2 * b) := by
   have hscale := integral_comp_mul_left_Ioi' (fun u ↦ (b ^ 2 + u ^ 2)⁻¹) 0 hb
@@ -238,7 +238,7 @@ private theorem integral_Ioi_inv_sq_add_sq {b : ℝ} (hb : 0 < b) :
       rw [inv_mul_eq_div, div_div]
 
 /-- `(a ^ 2 + r ^ 2)⁻¹` at `r = √(u ^ 2 + x ^ 2)` is `(√(a ^ 2 + x ^ 2) ^ 2 + u ^ 2)⁻¹`.
-GAPS entry 13.10(iv). -/
+GAPS and Synopsis 13.10(iv). -/
 private theorem inv_sq_add_sq_sqrt (a x u : ℝ) :
     (a ^ 2 + Real.sqrt (u ^ 2 + x ^ 2) ^ 2)⁻¹ =
       (Real.sqrt (a ^ 2 + x ^ 2) ^ 2 + u ^ 2)⁻¹ := by

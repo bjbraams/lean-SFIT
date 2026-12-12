@@ -9,7 +9,7 @@ public import SFIT.Radon.Basic.RadonTransform
 public import SFIT.Radon.Basic.Multiplier
 
 /-!
-# The Radon transform (synopsis section 14): foundational layer
+# The Radon transform (GAPS and Synopsis section 14)
 
 Definitions and their basic API for this area: the hyperplane measure, the Radon transform and
 its extended-valued version, the backprojection, the X-ray transform, and the slicing identities

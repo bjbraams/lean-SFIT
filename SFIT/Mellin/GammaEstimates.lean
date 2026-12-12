@@ -99,7 +99,7 @@ theorem exists_norm_foxHKernel_vertical_le {P : FoxHParameters} (hP : P.Valid) {
 `|Im w| < (π/2) Δ` (`z = e^w`), `τ ↦ K(c + iτ) e^{-(c+iτ) w}` is integrable. PK, (2.4.5),
 p. 63. -/
 theorem integrable_foxHKernel_mul_cexp {P : FoxHParameters} (hP : P.Valid) {c : ℝ}
-    (hc : P.LineAvoidsPoles c) (hΔ : 0 < P.delta) {w : ℂ}
+    (hc : P.LineAvoidsPoles c) {w : ℂ}
     (hw : |w.im| < Real.pi / 2 * P.delta) :
     Integrable fun τ : ℝ => foxHKernel P (c + τ * I) * cexp (-((c + τ * I) * w)) := by
   sorry

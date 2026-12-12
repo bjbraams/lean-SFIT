@@ -41,6 +41,8 @@ values are the real and imaginary parts of lean-DLMF's continuation, which no th
 * `SFIT.IndexTransforms.hasDerivAt_mul_deriv_besselKIndex`: `(x K')' = (x - τ²/x) K`.
 * `SFIT.IndexTransforms.besselKReal_eq_integral`, `besselKImag_eq_integral` and the bounds
   `abs_besselKReal_le`, `abs_besselKImag_le` by `K_a(x)` (synopsis 11.12).
+
+GAPS 11.1 and 11.12.
 -/
 
 public section
@@ -55,34 +57,41 @@ namespace SFIT.IndexTransforms
 /-- The kernel `K_{iτ}(x)` of the Kontorovich–Lebedev transform (synopsis 11.1; Yakubovich
 (1.98), p. 14), the real part of lean-DLMF's `besselK (iτ) x`. For `x > 0` the Macdonald function
 of imaginary order is real (`ofReal_besselKIndex`) and equals
-`∫₀^∞ e^{-x cosh u} cos(τu) du` (`besselKIndex_eq_integral`); for `x ≤ 0` the value is not used. -/
+`∫₀^∞ e^{-x cosh u} cos(τu) du` (`besselKIndex_eq_integral`); for `x ≤ 0` the value is not used.
+GAPS 11.1. -/
 @[expose]
 def besselKIndex (τ x : ℝ) : ℝ := (DLMF.Bessel.besselK (τ * I) x).re
 
+/-- The real kernel takes the real part of the Macdonald function of order `iτ`.
+GAPS and Synopsis 11.1, Yakubovich (1.98), p. 14. -/
 theorem besselKIndex_def (τ x : ℝ) : besselKIndex τ x = (DLMF.Bessel.besselK (τ * I) x).re :=
   rfl
 
 /-- The real part `Re K_{a+iτ}(x)` of the Macdonald function, the kernel of the Lebedev–Skalskaya
 transform `𝓚^{Re}` (synopsis 11.12; Yakubovich (6.1), p. 171). For `x > 0` it equals
-`∫₀^∞ e^{-x cosh v} cosh(av) cos(τv) dv` (`besselKReal_eq_integral`). -/
+`∫₀^∞ e^{-x cosh v} cosh(av) cos(τv) dv` (`besselKReal_eq_integral`). GAPS 11.12. -/
 @[expose]
 def besselKReal (a τ x : ℝ) : ℝ := (DLMF.Bessel.besselK (a + τ * I) x).re
 
+/-- The cosine kernel takes the real part of `K` at order `a+iτ`.
+GAPS and Synopsis 11.12, Yakubovich (6.1), p. 171. -/
 theorem besselKReal_def (a τ x : ℝ) :
     besselKReal a τ x = (DLMF.Bessel.besselK (a + τ * I) x).re :=
   rfl
 
 /-- The imaginary part `Im K_{a+iτ}(x)` of the Macdonald function, the kernel of the
 Lebedev–Skalskaya transform `𝓚^{Im}` (synopsis 11.12; Yakubovich (6.2), p. 171). For `x > 0` it
-equals `∫₀^∞ e^{-x cosh v} sinh(av) sin(τv) dv` (`besselKImag_eq_integral`). -/
+equals `∫₀^∞ e^{-x cosh v} sinh(av) sin(τv) dv` (`besselKImag_eq_integral`). GAPS 11.12. -/
 @[expose]
 def besselKImag (a τ x : ℝ) : ℝ := (DLMF.Bessel.besselK (a + τ * I) x).im
 
+/-- The sine kernel takes the imaginary part of `K` at order `a+iτ`.
+GAPS and Synopsis 11.12, Yakubovich (6.2), p. 171. -/
 theorem besselKImag_def (a τ x : ℝ) :
     besselKImag a τ x = (DLMF.Bessel.besselK (a + τ * I) x).im :=
   rfl
 
-/-- `K_{iτ} = Re K_{0+iτ}`. -/
+/-- `K_{iτ} = Re K_{0+iτ}`. GAPS and Synopsis 11.1. -/
 theorem besselKIndex_eq_besselKReal (τ x : ℝ) : besselKIndex τ x = besselKReal 0 τ x := by
   simp [besselKIndex_def, besselKReal_def]
 
@@ -105,13 +114,14 @@ theorem besselKIndex_neg (τ x : ℝ) : besselKIndex (-τ) x = besselKIndex τ x
   congr 1
   ring
 
-/-- `|sinh y| ≤ cosh y`. -/
+/-- `|sinh y| ≤ cosh y`. GAPS and Synopsis 11.12. -/
 theorem abs_sinh_le_cosh (y : ℝ) : |Real.sinh y| ≤ Real.cosh y := by
   have h := Real.cosh_sq y
   have hc := Real.cosh_pos y
   nlinarith [sq_abs (Real.sinh y), abs_nonneg (Real.sinh y)]
 
-/-- The majorant `t ↦ e^{-x cosh t} cosh(at)` is integrable on `ℝ` for `x > 0`. -/
+/-- The majorant `t ↦ e^{-x cosh t} cosh(at)` is integrable on `ℝ` for `x > 0`.
+GAPS and Synopsis 11.12. -/
 theorem integrable_exp_neg_mul_cosh_mul_cosh (a : ℝ) {x : ℝ} (hx : 0 < x) :
     Integrable (fun t : ℝ => Real.exp (-(x * Real.cosh t)) * Real.cosh (a * t)) := by
   refine (DLMF.Bessel.BesselKIntegral.integrable_exp_neg_mul_cosh_add (M := |a|) hx).mono'
@@ -121,7 +131,8 @@ theorem integrable_exp_neg_mul_cosh_mul_cosh (a : ℝ) {x : ℝ} (hx : 0 < x) :
   calc Real.cosh (a * t) ≤ Real.exp |a * t| := DLMF.Bessel.BesselKIntegral.cosh_le_exp_abs _
     _ = Real.exp (|a| * |t|) := by rw [abs_mul]
 
-/-- Integrability of `e^{-x cosh v} cosh(av) cos(τv)` on `(0, ∞)` for `x > 0`. -/
+/-- Integrability of `e^{-x cosh v} cosh(av) cos(τv)` on `(0, ∞)` for `x > 0`.
+GAPS and Synopsis 11.12. -/
 theorem integrableOn_besselKReal_integrand (a τ : ℝ) {x : ℝ} (hx : 0 < x) :
     IntegrableOn (fun v : ℝ => Real.exp (-(x * Real.cosh v)) * Real.cosh (a * v) *
       Real.cos (τ * v)) (Ioi 0) := by
@@ -130,7 +141,8 @@ theorem integrableOn_besselKReal_integrand (a τ : ℝ) {x : ℝ} (hx : 0 < x) :
   rw [norm_mul, Real.norm_of_nonneg (by positivity)]
   exact mul_le_of_le_one_right (by positivity) (by simpa using Real.abs_cos_le_one (τ * t))
 
-/-- Integrability of `e^{-x cosh v} sinh(av) sin(τv)` on `(0, ∞)` for `x > 0`. -/
+/-- Integrability of `e^{-x cosh v} sinh(av) sin(τv)` on `(0, ∞)` for `x > 0`.
+GAPS and Synopsis 11.12. -/
 theorem integrableOn_besselKImag_integrand (a τ : ℝ) {x : ℝ} (hx : 0 < x) :
     IntegrableOn (fun v : ℝ => Real.exp (-(x * Real.cosh v)) * Real.sinh (a * v) *
       Real.sin (τ * v)) (Ioi 0) := by
@@ -144,7 +156,8 @@ theorem integrableOn_besselKImag_integrand (a τ : ℝ) {x : ℝ} (hx : 0 < x) :
         rw [mul_one, Real.norm_eq_abs]; exact abs_sinh_le_cosh _
 
 /-- The integral representation of `K_{a+iτ}(x)`, `x > 0`, split into real and imaginary parts
-(Yakubovich (6.1)–(6.2), p. 171), from `DLMF.Bessel.besselK_eq_integral_cosh`. -/
+(Yakubovich (6.1)–(6.2), p. 171), from `DLMF.Bessel.besselK_eq_integral_cosh`.
+GAPS and Synopsis 11.12. -/
 theorem besselK_add_mul_I_eq_integral (a τ : ℝ) {x : ℝ} (hx : 0 < x) :
     DLMF.Bessel.besselK (a + τ * I) x =
       ((∫ v in Ioi (0 : ℝ), Real.exp (-(x * Real.cosh v)) * Real.cosh (a * v) *
@@ -185,7 +198,7 @@ theorem besselKIndex_eq_integral (τ : ℝ) {x : ℝ} (hx : 0 < x) :
   rw [besselKIndex_eq_besselKReal, besselKReal_eq_integral 0 τ hx]
   simp
 
-/-- Integrability of `e^{-x cosh u} cos(τu)` on `(0, ∞)` for `x > 0`. -/
+/-- Integrability of `e^{-x cosh u} cos(τu)` on `(0, ∞)` for `x > 0`. GAPS and Synopsis 11.1. -/
 theorem integrableOn_besselKIndex_integrand (τ : ℝ) {x : ℝ} (hx : 0 < x) :
     IntegrableOn (fun u : ℝ => Real.exp (-(x * Real.cosh u)) * Real.cos (τ * u)) (Ioi 0) := by
   simpa using integrableOn_besselKReal_integrand 0 τ hx
@@ -242,21 +255,22 @@ theorem abs_besselKImag_le (a τ : ℝ) {x : ℝ} (hx : 0 < x) :
 
 /-! ### Derivatives and the modified Bessel equation -/
 
-/-- On the right half-plane `K_ν = ½ Ψ₀(ν, ·)`, with lean-DLMF's moment integral. -/
+/-- On the right half-plane `K_ν = ½ Ψ₀(ν, ·)`, with lean-DLMF's moment integral.
+GAPS and Synopsis 11.1. -/
 private theorem besselK_eq_half_moment (ν : ℂ) {z : ℂ} (hz : 0 < z.re) :
     DLMF.Bessel.besselK ν z = 1 / 2 * DLMF.Bessel.besselKMoment 0 ν z := by
   rw [DLMF.Bessel.besselK_eq_half_integral ν hz]
   simp [DLMF.Bessel.besselKMoment, DLMF.Bessel.besselKKernel]
 
 /-- The real part of `½ (-1)^j Ψ_j(iτ, ·)` has real derivative the real part of
-`½ (-1)^{j+1} Ψ_{j+1}(iτ, ·)`. -/
+`½ (-1)^{j+1} Ψ_{j+1}(iτ, ·)`. GAPS and Synopsis 11.1. -/
 private theorem hasDerivAt_re_moment (j : ℕ) (ν : ℂ) (c : ℂ) {x : ℝ} (hx : 0 < x) :
     HasDerivAt (fun t : ℝ => (c * DLMF.Bessel.besselKMoment j ν t).re)
       (c * -DLMF.Bessel.besselKMoment (j + 1) ν x).re x :=
   ((DLMF.Bessel.hasDerivAt_besselKMoment j ν (by simpa using hx)).const_mul c).real_of_complex
 
 /-- **Derivative of `K_{iτ}`**: for `x > 0`, `K_{iτ}'(x) = Re(-½ Ψ₁(iτ, x))`, with lean-DLMF's
-moment `Ψ₁(ν, x) = ∫_ℝ cosh t e^{-x cosh t + νt} dt`. -/
+moment `Ψ₁(ν, x) = ∫_ℝ cosh t e^{-x cosh t + νt} dt`. GAPS and Synopsis 11.1. -/
 theorem hasDerivAt_besselKIndex (τ : ℝ) {x : ℝ} (hx : 0 < x) :
     HasDerivAt (besselKIndex τ)
       (1 / 2 * -DLMF.Bessel.besselKMoment 1 (τ * I) x).re x := by
@@ -264,12 +278,13 @@ theorem hasDerivAt_besselKIndex (τ : ℝ) {x : ℝ} (hx : 0 < x) :
   filter_upwards [lt_mem_nhds hx] with t ht
   rw [besselKIndex_def, besselK_eq_half_moment _ (by simpa using ht)]
 
-/-- The derivative of `K_{iτ}` on `(0, ∞)`. -/
+/-- The derivative of `K_{iτ}` on `(0, ∞)`. GAPS and Synopsis 11.1. -/
 theorem deriv_besselKIndex (τ : ℝ) {x : ℝ} (hx : 0 < x) :
     deriv (besselKIndex τ) x = (1 / 2 * -DLMF.Bessel.besselKMoment 1 (τ * I) x).re :=
   (hasDerivAt_besselKIndex τ hx).deriv
 
-/-- The second derivative of `K_{iτ}`: for `x > 0`, `K_{iτ}''(x) = Re(½ Ψ₂(iτ, x))`. -/
+/-- The second derivative of `K_{iτ}`: for `x > 0`, `K_{iτ}''(x) = Re(½ Ψ₂(iτ, x))`.
+GAPS and Synopsis 11.1. -/
 theorem hasDerivAt_deriv_besselKIndex (τ : ℝ) {x : ℝ} (hx : 0 < x) :
     HasDerivAt (deriv (besselKIndex τ))
       (1 / 2 * DLMF.Bessel.besselKMoment 2 (τ * I) x).re x := by
@@ -304,7 +319,7 @@ theorem besselKIndex_ode (τ : ℝ) {x : ℝ} (hx : 0 < x) :
   simpa only [sub_re, add_re, re_ofReal_mul, zero_re] using this
 
 /-- **Self-adjoint form of the modified Bessel equation** for `K_{iτ}`: for `x > 0`,
-`d/dx (x K_{iτ}'(x)) = (x - τ²/x) K_{iτ}(x)`. -/
+`d/dx (x K_{iτ}'(x)) = (x - τ²/x) K_{iτ}(x)`. GAPS and Synopsis 11.1. -/
 theorem hasDerivAt_mul_deriv_besselKIndex (τ : ℝ) {x : ℝ} (hx : 0 < x) :
     HasDerivAt (fun t => t * deriv (besselKIndex τ) t)
       ((x - τ ^ 2 / x) * besselKIndex τ x) x := by

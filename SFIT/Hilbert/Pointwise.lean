@@ -161,7 +161,7 @@ theorem integrableOn_Ioi_inv_smul_sub_of_holderOnWith {E : Type*} [NormedAddComm
 around `x`, the principal value `Hf(x)` exists. GAPS entry 8.1; King, *Hilbert Transforms*,
 Vol. 1, §3.2, p. 51. -/
 theorem hasHilbertTransformAt_of_holderOnWith {E : Type*} [NormedAddCommGroup E]
-    [NormedSpace ℝ E] [CompleteSpace E] {f : ℝ → E} (hf : Integrable f) {x δ : ℝ} (hδ : 0 < δ)
+    [NormedSpace ℝ E] {f : ℝ → E} (hf : Integrable f) {x δ : ℝ} (hδ : 0 < δ)
     {C r : NNReal} (hr : 0 < r) (hH : HolderOnWith C r f (Metric.ball x δ)) :
     ∃ L, HasHilbertTransformAt f L x := by
   have hg : IntegrableOn (fun t => t⁻¹ • (f (x - t) - f (x + t))) (Ioi 0) :=

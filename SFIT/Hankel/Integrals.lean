@@ -9,6 +9,7 @@ public import SFIT.Hankel.Basic
 public import Mathlib.Analysis.SpecialFunctions.RegularizedHypergeometric
 public import DLMF.Legendre.Basic.Functions
 import DLMF.Bessel.IntegralTransforms
+import SFIT.Mellin.Pairs
 
 /-!
 # Exponential, Gaussian and power kernels of the Hankel transform
@@ -24,8 +25,9 @@ rewritten as a Hankel transform. The Mellin form `𝓗_ν[f](k) = 𝓜[f(r) J_ν
 
 * `SFIT.Hankel.hankelTransform_cpow_mul_exp_sq` (proved).
 * `SFIT.Hankel.hankelTransform_inv_mul_exp`, `hankelTransform_cpow_mul_exp`,
-  `hankelTransform_cpow_sub_one_mul_exp`, `tendsto_integral_cpow_mul_besselJ`,
-  `integrableOn_cpow_mul_besselJ_iff` (admitted).
+  `hankelTransform_cpow_sub_one_mul_exp`, `integrableOn_cpow_mul_besselJ_iff` (admitted).
+* `tendsto_integral_cpow_mul_besselJ` is the specialization at `s+1` of the admitted
+  Mellin formula in `SFIT.Mellin.Pairs`.
 -/
 
 public section
@@ -98,7 +100,14 @@ theorem tendsto_integral_cpow_mul_besselJ {ν s : ℂ} (h₀ : -1 < (s + ν).re)
     Tendsto (fun R => ∫ r in (0 : ℝ)..R, (r : ℂ) ^ s * besselJ ν (k * r)) atTop
       (𝓝 (2 ^ s * Gamma ((s + ν + 1) / 2) / ((k : ℂ) ^ (s + 1) *
         Gamma ((ν - s + 1) / 2)))) := by
-  sorry
+  have h := SFIT.Mellin.tendsto_integral_cpow_mul_besselJ (ν := ν) (s := s + 1) hk
+    (by rw [add_re] at h₀; rw [add_re, one_re]; linarith)
+    (by rw [add_re, one_re]; linarith)
+  rw [add_sub_cancel_right, cpow_neg, show ν + (s + 1) = s + ν + 1 by ring,
+    show (ν - (s + 1)) / 2 + 1 = (ν - s + 1) / 2 by ring] at h
+  convert h using 2
+  simp only [div_eq_mul_inv, mul_inv]
+  ring
 
 /-- **Absolute convergence of the Mellin integral of `J_ν`** (GAPS 10.8(c); synopsis 10.13;
 Watson §13.24): for `-1 - Re ν < Re s` and `k > 0`, `r ↦ r^s J_ν(kr)` is integrable on

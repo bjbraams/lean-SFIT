@@ -48,24 +48,27 @@ namespace SFIT.Mellin
 
 /-- The Mellin–Barnes integral of Ramanujan's master theorem on the complex plane,
 `F(z) = (2π)⁻¹ ∫ z^{-(δ/2 + iy)} (π / sin π(δ/2 + iy)) φ(-(δ/2 + iy)) dy`, with principal powers.
-On `(0, ∞)` it is lean-codes' `Complex.ramanujanFunction φ δ`. -/
+On `(0, ∞)` it is lean-codes' `Complex.ramanujanFunction φ δ`. GAPS and Synopsis 6.15. -/
 @[expose]
 noncomputable def ramanujanExtension (φ : ℂ → ℂ) (δ : ℝ) (z : ℂ) : ℂ :=
   (1 / (2 * Real.pi)) • ∫ y : ℝ, z ^ (-(((δ / 2 : ℝ) : ℂ) + y * I)) •
     ramanujanKernel φ (((δ / 2 : ℝ) : ℂ) + y * I)
 
+/-- The extension integrates the Ramanujan kernel on the line `Re s = δ/2`.
+GAPS 6.15, Synopsis 6.15. -/
 theorem ramanujanExtension_def (φ : ℂ → ℂ) (δ : ℝ) (z : ℂ) :
     ramanujanExtension φ δ z = (1 / (2 * Real.pi)) • ∫ y : ℝ,
       z ^ (-(((δ / 2 : ℝ) : ℂ) + y * I)) • ramanujanKernel φ (((δ / 2 : ℝ) : ℂ) + y * I) :=
   rfl
 
-/-- On the positive axis the extension is lean-codes' `Complex.ramanujanFunction`. -/
+/-- On the positive axis the extension is lean-codes' `Complex.ramanujanFunction`.
+GAPS and Synopsis 6.15. -/
 theorem ramanujanExtension_ofReal (φ : ℂ → ℂ) (δ x : ℝ) :
     ramanujanExtension φ δ x = ramanujanFunction φ δ x :=
   rfl
 
 /-- Exponential decay of Ramanujan's kernel on a vertical line `Re s = σ ∈ (0, δ)`:
-`|π φ(-s) / sin πs| ≤ 2π|C| e^{-Pσ} / |sin πσ| · e^{-(π-A)|Im s|}`. -/
+`|π φ(-s) / sin πs| ≤ 2π|C| e^{-Pσ} / |sin πσ| · e^{-(π-A)|Im s|}`. GAPS and Synopsis 6.15. -/
 theorem norm_ramanujanKernel_le {φ : ℂ → ℂ} {δ C P A : ℝ} (h : RamanujanClass φ δ C P A)
     {σ : ℝ} (hσ0 : 0 < σ) (hσδ : σ < δ) (t : ℝ) :
     ‖ramanujanKernel φ (σ + t * I)‖ ≤
@@ -99,7 +102,7 @@ theorem norm_ramanujanKernel_le {φ : ℂ → ℂ} {δ C P A : ℝ} (h : Ramanuj
           Real.exp_neg]
         field_simp
 
-/-- The sector `|arg z| < θ` of the slit plane is open. -/
+/-- The sector `|arg z| < θ` of the slit plane is open. GAPS and Synopsis 6.15. -/
 theorem isOpen_slitPlane_inter_abs_arg_lt (θ : ℝ) :
     IsOpen {z : ℂ | z ∈ slitPlane ∧ |z.arg| < θ} := by
   have hc : ContinuousOn (fun z : ℂ => |z.arg|) slitPlane := fun z hz =>

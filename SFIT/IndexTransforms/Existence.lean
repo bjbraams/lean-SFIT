@@ -86,7 +86,7 @@ theorem memLp_kontorovichLebedev {ν p : ℝ} (hν : ν < 1) (hp : 1 ≤ p) {f :
   -- BLOCKED: weighted integrability of K_0
   sorry
 
-/-- GAPS 11.2. For `x > 0`, `τ ↦ K_{iτ}(x)` is continuous. -/
+/-- GAPS 11.2. For `x > 0`, `τ ↦ K_{iτ}(x)` is continuous. Synopsis 11.2. -/
 theorem continuous_besselKIndex {x : ℝ} (hx : 0 < x) :
     Continuous fun τ : ℝ => besselKIndex τ x := by
   let F : ℝ → ℝ → ℝ := fun τ u => (Ioi (0 : ℝ)).indicator
@@ -116,7 +116,7 @@ theorem continuous_besselKIndex {x : ℝ} (hx : 0 < x) :
   refine Continuous.congr hcont fun τ => ?_
   rw [besselKIndex_eq_integral τ hx, ← integral_indicator measurableSet_Ioi]
 
-/-- GAPS 11.2. For `x > 0`, `K_{iτ}` is continuous at `x`. -/
+/-- GAPS 11.2. For `x > 0`, `K_{iτ}` is continuous at `x`. Synopsis 11.2. -/
 theorem continuousAt_besselKIndex (τ : ℝ) {x : ℝ} (hx : 0 < x) :
     ContinuousAt (besselKIndex τ) x := by
   have hx2 : 0 < x / 2 := half_pos hx
@@ -158,7 +158,7 @@ theorem continuousAt_besselKIndex (τ : ℝ) {x : ℝ} (hx : 0 < x) :
   filter_upwards [hnhds] with y hy
   rw [besselKIndex_eq_integral τ (lt_trans hx2 hy), ← integral_indicator measurableSet_Ioi]
 
-/-- GAPS 11.2. `K_{iτ}` is continuous on `(0, ∞)`. -/
+/-- GAPS 11.2. `K_{iτ}` is continuous on `(0, ∞)`. Synopsis 11.2. -/
 theorem continuousOn_besselKIndex (τ : ℝ) : ContinuousOn (besselKIndex τ) (Ioi 0) :=
   fun _ hx => (continuousAt_besselKIndex τ hx).continuousWithinAt
 

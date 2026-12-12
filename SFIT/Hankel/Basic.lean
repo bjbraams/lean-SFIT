@@ -11,7 +11,7 @@ public import SFIT.Hankel.Basic.Calculus
 public import SFIT.Hankel.Basic.Convolution
 
 /-!
-# The Hankel transform (synopsis section 10): foundational layer
+# The Hankel transform (GAPS and Synopsis section 10)
 
 Definitions and their basic API for this area. The files of this layer are imported below.
 

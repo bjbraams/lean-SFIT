@@ -15,7 +15,17 @@
   `SFIT.Fourier.Radial` follow lean-SFVK's `SFVK.MotionGroups.fourier_radial` and
   `SFVK.MotionGroups.fourier_angularMode`; no lean-SFVK code is copied.
 - `SFIT.Mellin.Ramanujan` builds on lean-codes' `Complex.ramanujan_master_theorem`.
-- The sampling formula in `SFIT.Fourier.L2` uses TauCeti's
+- The sampling formula in `SFIT.Fourier.Sampling` uses TauCeti's
   `MeasureTheory.MemLp.hasSum_fourierCoeff_mul` from `TauCeti.Analysis.Fourier.Uniqueness`.
 - `SFIT.Weinstein.normalizedBesselJ_eq_integral_cos` converts lean-DLMF's
   `DLMF.Bessel.regularized0F1_eq_poisson_cos` to the Weinstein normalization.
+- The agreement of the integral and Plancherel transforms in `SFIT.Fourier.L2` uses
+  `MeasureTheory.Integrable.coeFn_fourier_toLp` from `TauCeti.Analysis.Fourier.LpSpace`.
+- Integration by parts in `SFIT.Mellin.Operational` and `SFIT.Stieltjes.Convergence` uses
+  `AbsolutelyContinuousOnInterval.integral_mul_deriv_eq_deriv_mul_of_ae_hasDerivAt` from
+  `TauCeti.MeasureTheory.Integral.IntervalIntegral.AbsolutelyContinuousFun`.
+- The Radon convolution theorem combines Mathlib’s `Real.fourier_mul_convolution_eq`
+  with the projection-slice theorem and lean-DLMF’s `Integrable.ae_eq_of_fourier_eq`.
+  Radon uniqueness and the compact-support theorem in `SFIT.Fourier.PaleyWiener` use
+  `Integrable.ae_eq_zero_of_fourier_eq_zero` from the same
+  `DLMFMathlib.Analysis.Fourier.L1Uniqueness` module.

@@ -11,7 +11,7 @@ public import SFIT.Wavelet.Haar
 public import SFIT.Wavelet.GaussianExamples
 
 /-!
-# The continuous wavelet transform (synopsis section 15)
+# The continuous wavelet transform (GAPS and Synopsis section 15)
 
 Area umbrella: imports the foundational layer `SFIT.Wavelet.Basic` and the theorem-layer files:
 admissibility, the wavelet transform, the Parseval formula and the examples (15.1–15.9);

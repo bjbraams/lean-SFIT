@@ -51,21 +51,22 @@ section General
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
 
 omit [NormedSpace ℂ E] in
-/-- The `L¹` norm of the even extension is twice the `L¹` norm on `(0, ∞)`. -/
+/-- The `L¹` norm of the even extension is twice the `L¹` norm on `(0, ∞)`.
+GAPS and Synopsis 2.12. -/
 theorem integral_norm_evenExtension (f : ℝ → E) :
     ∫ x, ‖evenExtension f x‖ = 2 * ∫ x in Ioi (0 : ℝ), ‖f x‖ := by
   simpa only [evenExtension_apply, smul_eq_mul] using
     integral_comp_abs_eq_two_smul (fun x => ‖f x‖)
 
 /-- **Bound for the cosine transform** (Synopsis 2.12(a)): `‖𝓕_c f(ξ)‖ ≤ 2 ∫₀^∞ ‖f‖` for `f`
-integrable on `(0, ∞)`. Debnath–Bhatta, Theorem 2.14.2, pp. 101–102. -/
+integrable on `(0, ∞)`. Debnath–Bhatta, Theorem 2.14.2, pp. 101–102. GAPS 2.12. -/
 theorem norm_fourierCos_le {f : ℝ → E} (hf : IntegrableOn f (Ioi 0)) (ξ : ℝ) :
     ‖fourierCos f ξ‖ ≤ 2 * ∫ x in Ioi (0 : ℝ), ‖f x‖ := by
   rw [fourierCos_eq_fourier_evenExtension hf, ← integral_norm_evenExtension]
   exact Real.norm_fourier_le_integral_norm _ _
 
 /-- **Bound for the sine transform** (Synopsis 2.12(a)): `‖𝓕_s f(ξ)‖ ≤ 2 ∫₀^∞ ‖f‖` for `f`
-integrable on `(0, ∞)`. -/
+integrable on `(0, ∞)`. GAPS 2.12. -/
 theorem norm_fourierSin_le {f : ℝ → E} (hf : IntegrableOn f (Ioi 0)) (ξ : ℝ) :
     ‖fourierSin f ξ‖ ≤ 2 * ∫ x in Ioi (0 : ℝ), ‖f x‖ := by
   rw [fourierSin_eq_I_smul_fourier_oddExtension hf, norm_smul, Complex.norm_I, one_mul]
@@ -77,27 +78,29 @@ theorem norm_fourierSin_le {f : ℝ → E} (hf : IntegrableOn f (Ioi 0)) (ξ : �
   · rw [oddExtension_of_neg f hx, evenExtension_apply, abs_of_neg hx, norm_neg]
   · rw [oddExtension_of_pos f hx, evenExtension_apply, abs_of_pos hx]
 
-/-- **Continuity of the cosine transform** (Synopsis 2.12(a)) for `f` integrable on `(0, ∞)`. -/
+/-- **Continuity of the cosine transform** (Synopsis 2.12(a)) for `f` integrable on `(0, ∞)`.
+GAPS 2.12. -/
 theorem continuous_fourierCos {f : ℝ → E} (hf : IntegrableOn f (Ioi 0)) :
     Continuous (fourierCos f) := by
   rw [funext (fourierCos_eq_fourier_evenExtension hf)]
   exact (integrable_evenExtension hf).continuous_fourier
 
-/-- **Continuity of the sine transform** (Synopsis 2.12(a)) for `f` integrable on `(0, ∞)`. -/
+/-- **Continuity of the sine transform** (Synopsis 2.12(a)) for `f` integrable on `(0, ∞)`.
+GAPS 2.12. -/
 theorem continuous_fourierSin {f : ℝ → E} (hf : IntegrableOn f (Ioi 0)) :
     Continuous (fourierSin f) := by
   rw [funext (fourierSin_eq_I_smul_fourier_oddExtension hf)]
   exact (integrable_oddExtension hf).continuous_fourier.const_smul _
 
 /-- **Riemann–Lebesgue lemma for the cosine transform** (Synopsis 2.12(a)): `𝓕_c f(ξ) → 0` as
-`|ξ| → ∞`, for `f` integrable on `(0, ∞)`. -/
+`|ξ| → ∞`, for `f` integrable on `(0, ∞)`. GAPS 2.12. -/
 theorem tendsto_fourierCos_cocompact {f : ℝ → E} (hf : IntegrableOn f (Ioi 0)) :
     Tendsto (fourierCos f) (cocompact ℝ) (𝓝 0) := by
   rw [funext (fourierCos_eq_fourier_evenExtension hf)]
   exact Real.zero_at_infty_fourier _
 
 /-- **Riemann–Lebesgue lemma for the sine transform** (Synopsis 2.12(a)): `𝓕_s f(ξ) → 0` as
-`|ξ| → ∞`, for `f` integrable on `(0, ∞)`. -/
+`|ξ| → ∞`, for `f` integrable on `(0, ∞)`. GAPS 2.12. -/
 theorem tendsto_fourierSin_cocompact {f : ℝ → E} (hf : IntegrableOn f (Ioi 0)) :
     Tendsto (fourierSin f) (cocompact ℝ) (𝓝 0) := by
   rw [funext (fourierSin_eq_I_smul_fourier_oddExtension hf)]
@@ -107,17 +110,18 @@ end General
 
 /-! ### Inversion at points of bounded variation -/
 
-/-- `√(2π) · √(2/π) = 2`. -/
+/-- `√(2π) · √(2/π) = 2`. GAPS and Synopsis 2.12. -/
 theorem sqrt_two_mul_pi_mul_sqrt_two_div_pi : Real.sqrt (2 * π) * Real.sqrt (2 / π) = 2 := by
   rw [← Real.sqrt_mul (by positivity), show 2 * π * (2 / π) = 2 ^ 2 by field_simp,
     Real.sqrt_sq zero_le_two]
 
-/-- `√(2π) · √(π/2) = π`. -/
+/-- `√(2π) · √(π/2) = π`. GAPS and Synopsis 2.12. -/
 theorem sqrt_two_mul_pi_mul_sqrt_pi_div_two : Real.sqrt (2 * π) * Real.sqrt (π / 2) = π := by
   rw [← Real.sqrt_mul (by positivity), show 2 * π * (π / 2) = π ^ 2 by field_simp,
     Real.sqrt_sq Real.pi_pos.le]
 
-/-- The partial inversion integral of the cosine transform in the DLMF normalization. -/
+/-- The partial inversion integral of the cosine transform in the DLMF normalization.
+GAPS and Synopsis 2.12. -/
 theorem two_mul_intervalIntegral_fourierCos_mul_cos (f : ℝ → ℂ) (x R : ℝ) :
     2 * ∫ ξ in (0 : ℝ)..R, fourierCos f ξ * Real.cos (2 * π * x * ξ) =
       (Real.sqrt (2 / π) : ℂ) * ∫ s in (0 : ℝ)..(2 * π * R),
@@ -158,7 +162,8 @@ theorem tendsto_fourierCos_inversion {f : ℝ → ℂ} (hf : IntegrableOn f (Ioi
     (tendsto_id.const_mul_atTop (by positivity : (0 : ℝ) < 2 * π))).congr fun R => ?_
   exact (two_mul_intervalIntegral_fourierCos_mul_cos f x R).symm
 
-/-- The partial inversion integral of the sine transform in the DLMF normalization. -/
+/-- The partial inversion integral of the sine transform in the DLMF normalization.
+GAPS and Synopsis 2.12. -/
 theorem two_mul_intervalIntegral_fourierSin_mul_sin (f : ℝ → ℂ) (x R : ℝ) :
     2 * ∫ ξ in (0 : ℝ)..R, fourierSin f ξ * Real.sin (2 * π * x * ξ) =
       (Real.sqrt (2 / π) : ℂ) * ∫ s in (0 : ℝ)..(2 * π * R),
@@ -202,7 +207,7 @@ theorem tendsto_fourierSin_inversion {f : ℝ → ℂ} (hf : IntegrableOn f (Ioi
 /-! ### The cosine convolution theorem -/
 
 /-- The kernel identity behind the cosine convolution:
-`g |x - y| + g |x + y| = g (|x| + y) + g ||x| - y|` for `y ≥ 0`. -/
+`g |x - y| + g |x + y| = g (|x| + y) + g ||x| - y|` for `y ≥ 0`. GAPS and Synopsis 2.12. -/
 theorem add_comp_abs_sub_comp_abs_add {E : Type*} [AddCommMagma E] (g : ℝ → E) (x : ℝ)
     {y : ℝ} (hy : 0 ≤ y) : g |x - y| + g |x + y| = g (|x| + y) + g (abs (|x| - y)) := by
   rcases le_total 0 x with hx | hx
@@ -211,7 +216,8 @@ theorem add_comp_abs_sub_comp_abs_add {E : Type*} [AddCommMagma E] (g : ℝ → 
       show y - x = -x + y by ring, ← abs_neg (x + y), neg_add']
 
 /-- The cosine convolution `h(x) = ∫₀^∞ f(y) (g(x + y) + g(|x - y|)) dy` is, almost
-everywhere, the convolution on `ℝ` of the even extensions of `f` and `g`. -/
+everywhere, the convolution on `ℝ` of the even extensions of `f` and `g`.
+GAPS and Synopsis 2.12. -/
 theorem evenExtension_cosineConvolution_ae_eq {f g : ℝ → ℂ} (hf : IntegrableOn f (Ioi 0))
     (hg : IntegrableOn g (Ioi 0)) :
     evenExtension (fun x => ∫ y in Ioi (0 : ℝ), f y * (g (x + y) + g |x - y|)) =ᵐ[volume]
@@ -250,7 +256,7 @@ theorem fourierCos_cosineConvolution {f g : ℝ → ℂ} (hf : IntegrableOn f (I
 
 /-! ### Cosine and sine pairs -/
 
-/-- For `Re a > 0` and real `ξ`, `a² + ξ² ≠ 0`. -/
+/-- For `Re a > 0` and real `ξ`, `a² + ξ² ≠ 0`. GAPS and Synopsis 2.15. -/
 theorem sq_add_ofReal_sq_ne_zero {a : ℂ} (ha : 0 < a.re) (ξ : ℝ) : a ^ 2 + (ξ : ℂ) ^ 2 ≠ 0 := by
   intro h
   have him := congrArg Complex.im h
@@ -262,16 +268,18 @@ theorem sq_add_ofReal_sq_ne_zero {a : ℂ} (ha : 0 < a.re) (ξ : ℝ) : a ^ 2 + 
   rw [him'] at hre
   nlinarith [sq_nonneg ξ]
 
-/-- `(√(2π) : ℂ) · √(2/π) = 2`. -/
+/-- `(√(2π) : ℂ) · √(2/π) = 2`. GAPS and Synopsis 2.15. -/
 theorem ofReal_sqrt_two_mul_pi_mul_sqrt_two_div_pi :
     (Real.sqrt (2 * π) : ℂ) * (Real.sqrt (2 / π) : ℂ) = 2 := by
   rw [← Complex.ofReal_mul, sqrt_two_mul_pi_mul_sqrt_two_div_pi, Complex.ofReal_ofNat]
 
-/-- `(√(2π) : ℂ) · √(π/2) = π`. -/
+/-- `(√(2π) : ℂ) · √(π/2) = π`. GAPS and Synopsis 2.15. -/
 theorem ofReal_sqrt_two_mul_pi_mul_sqrt_pi_div_two :
     (Real.sqrt (2 * π) : ℂ) * (Real.sqrt (π / 2) : ℂ) = π := by
   rw [← Complex.ofReal_mul, sqrt_two_mul_pi_mul_sqrt_pi_div_two]
 
+/-- Multiplication by `2π` preserves the open right half-plane.
+Synopsis 2.15, GAPS.md entry 2.15. Debnath–Bhatta, Example 2.13.1, pp. 98–99. -/
 theorem re_two_pi_mul_pos {a : ℂ} (ha : 0 < a.re) : 0 < (2 * π * a).re := by
   have : (2 * π * a).re = 2 * π * a.re := by simp
   rw [this]
@@ -354,7 +362,8 @@ theorem tendsto_sin_div_sq_add_sq {a : ℂ} (ha : 0 < a.re) {ξ : ℝ} (hξ : 0 
   congr 3
   ring
 
-/-- `(√(2π) : ℂ) · (2π)^s = (2π)^{s + 1/2}` as complex powers of the positive real `2π`. -/
+/-- `(√(2π) : ℂ) · (2π)^s = (2π)^{s + 1/2}` as complex powers of the positive real `2π`.
+GAPS and Synopsis 2.15. -/
 theorem ofReal_sqrt_two_mul_pi_mul_cpow (s : ℝ) :
     (Real.sqrt (2 * π) : ℂ) * (2 * π : ℂ) ^ (s : ℂ) = ((2 * π) ^ (s + 1 / 2) : ℝ) := by
   have h2π : (0 : ℝ) ≤ 2 * π := by positivity

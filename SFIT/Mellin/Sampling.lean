@@ -42,7 +42,7 @@ open Set MeasureTheory Complex Filter Topology
 
 namespace SFIT.Mellin
 
-/-- `sinc(πu)² ≤ 2(1 + u²)⁻¹` on `ℝ` (GAPS entry 6.16). -/
+/-- `sinc(πu)² ≤ 2(1 + u²)⁻¹` on `ℝ` (GAPS and Synopsis 6.16). -/
 lemma sq_sinc_pi_le (u : ℝ) :
     (Real.sinc (Real.pi * u)) ^ 2 ≤ 2 * (1 + u ^ 2)⁻¹ := by
   have hsq : (Real.sinc (Real.pi * u)) ^ 2 ≤ 1 := by
@@ -82,7 +82,7 @@ lemma sq_sinc_pi_le (u : ℝ) :
         (by linarith : (0 : ℝ) < |u| + 1)]
     linarith
 
-/-- `u ↦ sinc(πu)²` is integrable on `ℝ` (GAPS entry 6.16). -/
+/-- `u ↦ sinc(πu)²` is integrable on `ℝ` (GAPS and Synopsis 6.16). -/
 lemma integrable_sq_sinc_pi :
     Integrable fun u : ℝ => (Real.sinc (Real.pi * u)) ^ 2 := by
   refine Integrable.mono' (integrable_inv_one_add_sq.const_mul 2)
@@ -93,7 +93,7 @@ lemma integrable_sq_sinc_pi :
   exact sq_sinc_pi_le u
 
 /-- On `(0, ∞)`, the weighted square norm of `lin_c` is `sinc(π log x)² / x`
-(GAPS entry 6.16). -/
+(GAPS and Synopsis 6.16). -/
 lemma norm_sq_mellinSinc_mul_rpow {c x : ℝ} (hx : 0 < x) :
     ‖(mellinSinc c x : ℂ)‖ ^ 2 * x ^ (2 * c - 1) =
       x⁻¹ * (Real.sinc (Real.pi * Real.log x)) ^ 2 := by
@@ -109,12 +109,12 @@ lemma norm_sq_mellinSinc_mul_rpow {c x : ℝ} (hx : 0 < x) :
     ring
   rw [hpow, mul_assoc, mul_left_comm, hadd, Real.rpow_neg_one, mul_comm]
 
-/-- Mellin–Poisson summation (GAPS entry 6.16 (i); synopsis 6.16): let `T > 0`, `f` continuous
-on `(0, ∞)` with `f ∈ W¹_c` (`MemMellinSobolev 1 c f`) and `∑_k |𝓜f(c + 2πiTk)| < ∞`. Then
+/-- Mellin–Poisson summation (GAPS entry 6.16 (i); synopsis 6.16): let `T > 0`,
+`f ∈ W¹_c` (`MemMellinSobolev 1 c f`) and `∑_k |𝓜f(c + 2πiTk)| < ∞`. Then
 `∑_k f(e^{k/T}) e^{kc/T}` converges absolutely and equals `T ∑_k 𝓜f(c + 2πiTk)`. BBMS,
 Theorem 6.1, p. 199. -/
 theorem tsum_mellin_poisson {f : ℝ → ℂ} {c T : ℝ} (hT : 0 < T)
-    (hf : MemMellinSobolev 1 c f) (hfc : ContinuousOn f (Ioi 0))
+    (hf : MemMellinSobolev 1 c f)
     (hsum : Summable fun k : ℤ => ‖mellin f (c + 2 * Real.pi * T * k * I)‖) :
     Summable (fun k : ℤ => ‖f (Real.exp (k / T)) * Real.exp (k * c / T)‖) ∧
       ∑' k : ℤ, f (Real.exp (k / T)) * Real.exp (k * c / T) =

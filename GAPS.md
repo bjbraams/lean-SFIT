@@ -643,7 +643,7 @@ Sources: [mathematical synopsis](SYNOPSIS.md#2-the-fourier-transform-on-l²-and-
 
 * **2.7. Fourier support and compact support.** (a) If $f\in L^1(\mathbb R^n)$ has compact
   support, then $\hat f$ is the restriction of an entire function on $\mathbb C^n$. (b) If
-  $f\in L^1(V;E)$ and both $f$ and $\hat f$ have compact support, then $f=0$ a.e.
+  $V$ is nontrivial, $f\in L^1(V;E)$ and both $f$ and $\hat f$ have compact support, then $f=0$ a.e.
   *Lean shape.*
   ```lean
   theorem SFIT.exists_differentiable_fourier_of_hasCompactSupport {ι : Type*} [Fintype ι]
@@ -651,7 +651,8 @@ Sources: [mathematical synopsis](SYNOPSIS.md#2-the-fourier-transform-on-l²-and-
       ∃ U : (ι → ℂ) → ℂ, Differentiable ℂ U ∧
         ∀ ξ : EuclideanSpace ℝ ι, U (fun i => (ξ i : ℂ)) = 𝓕 f ξ := by sorry
 
-  theorem SFIT.ae_eq_zero_of_hasCompactSupport_fourier {f : V → E} (hf : Integrable f)
+  theorem SFIT.Fourier.ae_eq_zero_of_hasCompactSupport_fourier [Nontrivial V]
+      {f : V → E} (hf : Integrable f)
       (hc : HasCompactSupport f) (hc' : HasCompactSupport (𝓕 f)) : f =ᵐ[volume] 0 := by
     sorry
   ```
@@ -1080,8 +1081,8 @@ Sources: [mathematical synopsis](SYNOPSIS.md#3-tempered-distributions-and-poisso
 * **3.8. Distributions of compact support.** If $u\in\mathcal S'(\mathbb R^n)$ has compact
   support, then $\hat u$ is (the distribution of) the restriction to $\mathbb R^n$ of an entire
   function $U(\zeta)=\langle u,\chi e^{-2\pi ix\cdot\zeta}\rangle$ ($\chi$ a cutoff equal to $1$
-  near the support), which is smooth of temperate growth on $\mathbb R^n$. No nonzero
-  Schwartz function $\varphi$ with compact support has $\hat\varphi$ of compact support.
+  near the support), which is smooth of temperate growth on $\mathbb R^n$. In positive dimension,
+  no nonzero Schwartz function $\varphi$ with compact support has $\hat\varphi$ of compact support.
   *Lean shape.*
   ```lean
   theorem SFIT.exists_differentiable_fourier_of_isCompact_dsupport {ι : Type*} [Fintype ι]
@@ -1090,7 +1091,8 @@ Sources: [mathematical synopsis](SYNOPSIS.md#3-tempered-distributions-and-poisso
         ∃ h : (fun ξ : EuclideanSpace ℝ ι => U fun i => (ξ i : ℂ)).HasTemperateGrowth,
           𝓕 u = h.toTemperedDistribution := by sorry
 
-  theorem SFIT.SchwartzMap.eq_zero_of_hasCompactSupport_fourier (φ : 𝓢(V, ℂ))
+  theorem SFIT.Fourier.schwartzMap_eq_zero_of_hasCompactSupport_fourier [Nontrivial V]
+      (φ : 𝓢(V, ℂ))
       (hφ : HasCompactSupport φ) (hφ' : HasCompactSupport (𝓕 (φ : V → ℂ))) : φ = 0 := by
     sorry
   ```
@@ -1964,7 +1966,7 @@ Sources: [mathematical synopsis](SYNOPSIS.md#5-the-laplace-transform-abelian-and
   (ii) (5.6, Karamata) Let $g\ge0$ be locally integrable on $[0,\infty)$ with
   $\int_0^\infty e^{-xt}g<\infty$ for $x>0$, $\rho\ge0$ (the synopsis has $\rho>0$; $\rho=0$ is
   monotone convergence), and $x^\rho\int_0^\infty e^{-xt}g\to A$ as $x\downarrow0$. Then
-  $t^{-\rho}\int_0^tg\to A/\Gamma(\rho+1)$. In Cesàro form (corrected wording): for $f\ge0$ and
+  $t^{-\rho}\int_0^tg\to A/\Gamma(\rho+1)$. In Cesàro form, for $f\ge0$ integrable on $(0,1]$ and
   $\beta>-1$, $\frac{x^{\beta+1}}{\Gamma(\beta+1)}\int e^{-xt}t^\beta f\to f_\infty$ implies
   $t^{-1}\int_0^tf\to f_\infty$.
   *Lean shape.*
@@ -3224,7 +3226,8 @@ Sources: [mathematical synopsis](SYNOPSIS.md#7-mellinbarnes-integrals-and-asympt
         =O[atTop] fun x => x ^ (-β) := by
     sorry
 
-  theorem SFIT.residue_cpow_neg_mul_eq {F : ℂ → ℂ} {p : ℂ} (hF : MeromorphicAt F p) :
+  theorem SFIT.Mellin.residue_cpow_neg_mul_eq {F : ℂ → ℂ} {p : ℂ} (hF : MeromorphicAt F p)
+      (hp : meromorphicOrderAt F p < 0) :
       ∃ Q : Polynomial ℂ, Q.natDegree < (-(meromorphicOrderAt F p).untop₀).toNat ∧
         ∀ x : ℝ, 0 < x → TauCeti.Contour.residue (fun s => (x : ℂ) ^ (-s) * F s) p =
           (x : ℂ) ^ (-p) * Q.eval (Real.log x : ℂ) := by
@@ -4823,7 +4826,8 @@ Sources: [mathematical synopsis](SYNOPSIS.md#10-the-hankel-transform); [coverage
   conditional convergence at infinity is the hard step.
   *Size.* M for (a) and the equal-argument cases; L for (c) with conditional convergence.
 
-* **10.14. Hankel translation and convolution.** Let `ν > -1/2`, `𝔧_ν(z) = Γ(ν+1)(2/z)^ν J_ν(z)`,
+* **10.14. Hankel translation and convolution.** Let `ν > -1/2` and set `𝔧_ν(0) = 1`.
+  For `z ≠ 0` use `𝔧_ν(z) = Γ(ν+1)(z/2)^{-ν} J_ν(z)` with principal powers. Set
   `dm_ν = r^{2ν+1} dr / (2^ν Γ(ν+1))`, `f̃(k) = ∫ f 𝔧_ν(k·) dm_ν = k^{-ν} 𝓗_ν[r^ν f](k)`. With
   `D_ν(x,y,z) = 2^{3ν-1} Γ(ν+1)² / (Γ(ν+1/2)√π) (xyz)^{-2ν} Δ(x,y,z)^{2ν-1}` for
   `|x-y| < z < x+y` (`Δ` the triangle area) and `0` otherwise: `D_ν ≥ 0` is symmetric,

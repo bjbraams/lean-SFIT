@@ -6,52 +6,34 @@ Authors: Bastiaan J Braams
 module
 
 public import SFIT.Stieltjes.Basic.FiniteHilbert
-public import Mathlib.RingTheory.Polynomial.Chebyshev
 public import Mathlib.MeasureTheory.Integral.IntervalIntegral.Basic
-import SFIT.Hilbert.Pairs
+import SFIT.Hilbert.Poles
 import Mathlib.Analysis.Normed.Group.Bounded
 import Mathlib.Analysis.SpecialFunctions.Integrability.Basic
 import Mathlib.Analysis.SpecialFunctions.Log.Deriv
 import Mathlib.Analysis.SpecialFunctions.Pow.Continuity
 import Mathlib.Analysis.SpecialFunctions.Pow.Real
 import Mathlib.Analysis.Real.Sqrt
-import Mathlib.Analysis.SpecialFunctions.Trigonometric.Chebyshev.Orthogonality
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.Inverse
 import Mathlib.Analysis.SpecialFunctions.Trigonometric.InverseDeriv
 import Mathlib.MeasureTheory.Function.L1Space.Integrable
 import Mathlib.Topology.MetricSpace.Pseudo.Lemmas
 
 /-!
-# The finite Hilbert transform: values, Chebyshev and Legendre relations, airfoil equation
+# The finite Hilbert transform of the two square-root weights
 
-Synopsis items 9.12, 9.13 and 9.15 for the finite Hilbert transform
-`𝒯f(x) = π⁻¹ p.v.∫_{-1}^1 f(y)/(x - y) dy = H(f 𝟙_{(-1,1)})(x)`. Value statements are made with
-`SFIT.Hilbert.HasHilbertTransformAt` for the restricted function, which also asserts existence
-of the principal value.
+GAPS entry 9.12, Synopsis 9.12. On the interval `(-1,1)`, the principal value with
+kernel `1/(π(x-y))` annihilates `(1-y²)^(-1/2)` and sends `√(1-y²)` to `x`.
+The two computations share the same logarithmic primitive and symmetric truncations.
 
-## Main results
-
-* Proved: `hasHilbertTransformAt_indicator_one` (`𝒯[1](x) = π⁻¹ log((1 + x)/(1 - x))`),
-  `HasHilbertTransformAt.indicator_mul_id` (the rule `𝒯[yf] = x 𝒯f - π⁻¹ ∫_{-1}^1 f`),
-  `hasHilbertTransformAt_indicator_inv_sqrt_one_sub_sq` (`𝒯[(1 - y²)^{-1/2}](x) = 0`),
-  `hasHilbertTransformAt_indicator_sqrt_one_sub_sq` (`𝒯[(1 - y²)^{1/2}](x) = x`),
-  `hasHilbertTransformAt_chebyshevT_div_sqrt`
-  (`𝒯[T_n(y) (1 - y²)^{-1/2}](x) = -U_{n-1}(x)`),
-  `hasHilbertTransformAt_sqrt_mul_chebyshevU`
-  (`𝒯[(1 - y²)^{1/2} U_{n-1}(y)](x) = T_n(x)`),
-  and `not_injective_finiteHilbertTransform` for every `p < 2`.
-* Admitted: a.e. existence and `L^p` boundedness, the Legendre relation, and the
-  Tricomi inversion of the airfoil equation.
-
-Sources: King, *Hilbert Transforms*, Vol. 1, Chapter 11, (11.2), p. 521, (11.9)–(11.18),
-pp. 522–524, §11.4, (11.53)–(11.63), pp. 530–531; Tricomi, *Integral Equations*, §4.3.
+King, *Hilbert Transforms*, Vol. 1, (11.9)–(11.18), pp. 522–524.
 The values `𝒯[1]` and `𝒯[yf]` reuse `SFIT.Hilbert.hasHilbertTransformAt_indicator_Icc` and
 `SFIT.Hilbert.HasHilbertTransformAt.smul_id`.
 -/
 
 public section
 
-open MeasureTheory Filter Set Polynomial
+open MeasureTheory Filter Set
 open intervalIntegral hiding integral_indicator
 open scoped Real ENNReal Topology Interval
 open Real
@@ -103,26 +85,26 @@ theorem exists_eLpNorm_finiteHilbertTransform_le {p : ℝ≥0∞} (hp1 : 1 < p) 
         C * eLpNorm f p (volume.restrict (Ioo (-1) 1)) := by
   sorry
 
-/-- GAPS entry 9.12: `s(y) = √((1 - y) / (1 + y))` on the cut. -/
+/-- GAPS and Synopsis 9.12: `s(y) = √((1 - y) / (1 + y))` on the cut. -/
 private noncomputable def sqrtDivOneAdd (y : ℝ) : ℝ := √((1 - y) / (1 + y))
 
-/-- GAPS entry 9.12: defining formula of `sqrtDivOneAdd`. -/
+/-- GAPS and Synopsis 9.12: defining formula of `sqrtDivOneAdd`. -/
 private theorem sqrtDivOneAdd_apply (y : ℝ) :
     sqrtDivOneAdd y = √((1 - y) / (1 + y)) := rfl
 
-/-- GAPS entry 9.12: `s(y) > 0` for `y ∈ (-1, 1)`. -/
+/-- GAPS and Synopsis 9.12: `s(y) > 0` for `y ∈ (-1, 1)`. -/
 private theorem sqrtDivOneAdd_pos {y : ℝ} (hy : y ∈ Ioo (-1 : ℝ) 1) :
     0 < sqrtDivOneAdd y := by
   rw [sqrtDivOneAdd_apply]
   exact sqrt_pos.2 (div_pos (by linarith [hy.2]) (by linarith [hy.1]))
 
-/-- GAPS entry 9.12: `s(y)² = (1 - y) / (1 + y)`. -/
+/-- GAPS and Synopsis 9.12: `s(y)² = (1 - y) / (1 + y)`. -/
 private theorem sq_sqrtDivOneAdd {y : ℝ} (hy : y ∈ Ioo (-1 : ℝ) 1) :
     sqrtDivOneAdd y ^ 2 = (1 - y) / (1 + y) := by
   rw [sqrtDivOneAdd_apply, sq_sqrt]
   exact div_nonneg (by linarith [hy.2]) (by linarith [hy.1])
 
-/-- GAPS entry 9.12: `√(1 - y²) = (1 + y) s(y)` for `y ∈ (-1, 1)`. -/
+/-- GAPS and Synopsis 9.12: `√(1 - y²) = (1 + y) s(y)` for `y ∈ (-1, 1)`. -/
 private theorem sqrt_one_sub_sq_eq_mul_sqrtDivOneAdd {y : ℝ} (hy : y ∈ Ioo (-1 : ℝ) 1) :
     √(1 - y ^ 2) = (1 + y) * sqrtDivOneAdd y := by
   have hy1 : 0 < 1 + y := by linarith [hy.1]
@@ -132,7 +114,7 @@ private theorem sqrt_one_sub_sq_eq_mul_sqrtDivOneAdd {y : ℝ} (hy : y ∈ Ioo (
   rw [sqrtDivOneAdd_apply, hfac, sqrt_mul (sq_nonneg (1 + y)), sqrt_sq_eq_abs,
     abs_of_pos hy1]
 
-/-- GAPS entry 9.12: `s` is injective on `(-1, 1)`. -/
+/-- GAPS and Synopsis 9.12: `s` is injective on `(-1, 1)`. -/
 private theorem sqrtDivOneAdd_eq_iff {y z : ℝ} (hy : y ∈ Ioo (-1 : ℝ) 1)
     (hz : z ∈ Ioo (-1 : ℝ) 1) : sqrtDivOneAdd y = sqrtDivOneAdd z ↔ y = z := by
   constructor
@@ -146,7 +128,7 @@ private theorem sqrtDivOneAdd_eq_iff {y z : ℝ} (hy : y ∈ Ioo (-1 : ℝ) 1)
   · rintro rfl
     rfl
 
-/-- GAPS entry 9.12: derivative of `(1 - t) / (1 + t)`. -/
+/-- GAPS and Synopsis 9.12: derivative of `(1 - t) / (1 + t)`. -/
 private theorem hasDerivAt_one_sub_div_one_add {y : ℝ} (hy : y ∈ Ioo (-1 : ℝ) 1) :
     HasDerivAt (fun t => (1 - t) / (1 + t)) (-2 / (1 + y) ^ 2) y := by
   have hy1 : 1 + y ≠ 0 := by linarith [hy.1]
@@ -158,7 +140,7 @@ private theorem hasDerivAt_one_sub_div_one_add {y : ℝ} (hy : y ∈ Ioo (-1 : �
   field_simp
   ring
 
-/-- GAPS entry 9.12: `s'(y) = -1 / ((1 + y)² s(y))`. -/
+/-- GAPS and Synopsis 9.12: `s'(y) = -1 / ((1 + y)² s(y))`. -/
 private theorem hasDerivAt_sqrtDivOneAdd {y : ℝ} (hy : y ∈ Ioo (-1 : ℝ) 1) :
     HasDerivAt sqrtDivOneAdd (-1 / ((1 + y) ^ 2 * sqrtDivOneAdd y)) y := by
   have hy1 : 1 + y ≠ 0 := by linarith [hy.1]
@@ -173,7 +155,7 @@ private theorem hasDerivAt_sqrtDivOneAdd {y : ℝ} (hy : y ∈ Ioo (-1 : ℝ) 1)
   rw [sqrtDivOneAdd_apply]
   field_simp [hy1, hs]
 
-/-- GAPS entry 9.12: `s(y)² - s(x)² = 2(x - y) / ((1 + y)(1 + x))`. -/
+/-- GAPS and Synopsis 9.12: `s(y)² - s(x)² = 2(x - y) / ((1 + y)(1 + x))`. -/
 private theorem sq_sqrtDivOneAdd_sub {x y : ℝ} (hx : x ∈ Ioo (-1 : ℝ) 1)
     (hy : y ∈ Ioo (-1 : ℝ) 1) :
     sqrtDivOneAdd y ^ 2 - sqrtDivOneAdd x ^ 2 =
@@ -185,12 +167,12 @@ private theorem sq_sqrtDivOneAdd_sub {x y : ℝ} (hx : x ∈ Ioo (-1 : ℝ) 1)
   congr 1
   ring
 
-/-- GAPS entry 9.12: logarithm of the ratio `(s(y) - s(x)) / (s(y) + s(x))`. -/
+/-- GAPS and Synopsis 9.12: logarithm of the ratio `(s(y) - s(x)) / (s(y) + s(x))`. -/
 private noncomputable def logSqrtDivRatio (x y : ℝ) : ℝ :=
   Real.log ((sqrtDivOneAdd y - sqrtDivOneAdd x) /
     (sqrtDivOneAdd y + sqrtDivOneAdd x))
 
-/-- GAPS entry 9.12: the logarithmic derivative is the finite Hilbert kernel. -/
+/-- GAPS and Synopsis 9.12: the logarithmic derivative is the finite Hilbert kernel. -/
 private theorem hasDerivAt_logSqrtDivRatio {x y : ℝ} (hx : x ∈ Ioo (-1 : ℝ) 1)
     (hy : y ∈ Ioo (-1 : ℝ) 1) (hxy : y ≠ x) :
     HasDerivAt (fun t => logSqrtDivRatio x t)
@@ -234,7 +216,7 @@ private theorem hasDerivAt_logSqrtDivRatio {x y : ℝ} (hx : x ∈ Ioo (-1 : ℝ
   dsimp only [s, a]
   field_simp [hsy.ne', ha.ne', hy1, hx1, sub_ne_zero.2 hxy.symm, two_ne_zero]
 
-/-- GAPS entry 9.12: a tendsto of a composition is the tendsto of the lambda. -/
+/-- GAPS and Synopsis 9.12: a tendsto of a composition is the tendsto of the lambda. -/
 private theorem tendsto_comp_eq {α β γ : Type*} {f : β → γ} {g : α → β}
     {l : Filter α} {l' : Filter γ} (h : Tendsto (f ∘ g) l l') :
     Tendsto (fun x => f (g x)) l l' := by
@@ -243,7 +225,7 @@ private theorem tendsto_comp_eq {α β γ : Type*} {f : β → γ} {g : α → �
     rw [Function.comp_apply]
   rwa [hfun] at h
 
-/-- GAPS entry 9.12: quotient of two real tendstos, as a lambda. -/
+/-- GAPS and Synopsis 9.12: quotient of two real tendstos, as a lambda. -/
 private theorem tendsto_div_of_tendsto {α : Type*} {f g : α → ℝ} {l : Filter α} {a b : ℝ}
     (hf : Tendsto f l (𝓝 a)) (hg : Tendsto g l (𝓝 b)) (hb : b ≠ 0) :
     Tendsto (fun x => f x / g x) l (𝓝 (a / b)) := by
@@ -256,21 +238,21 @@ private theorem tendsto_div_of_tendsto {α : Type*} {f g : α → ℝ} {l : Filt
     rw [div_eq_mul_inv]
   rwa [hfun] at h
 
-/-- GAPS entry 9.12: `ε ↦ c - ε` tends to `c` at `0`. -/
+/-- GAPS and Synopsis 9.12: `ε ↦ c - ε` tends to `c` at `0`. -/
 private theorem tendsto_sub_self (c : ℝ) :
     Tendsto (fun ε : ℝ => c - ε) (𝓝 (0 : ℝ)) (𝓝 c) := by
   have hsub : Tendsto (fun ε : ℝ => c - ε) (𝓝 0) (𝓝 (c - 0)) :=
     (tendsto_const_nhds (x := c)).sub (tendsto_id (x := 𝓝 (0 : ℝ)))
   rwa [sub_zero] at hsub
 
-/-- GAPS entry 9.12: `ε ↦ c + ε` tends to `c` at `0`. -/
+/-- GAPS and Synopsis 9.12: `ε ↦ c + ε` tends to `c` at `0`. -/
 private theorem tendsto_add_self (c : ℝ) :
     Tendsto (fun ε : ℝ => c + ε) (𝓝 (0 : ℝ)) (𝓝 c) := by
   have hadd : Tendsto (fun ε : ℝ => c + ε) (𝓝 0) (𝓝 (c + 0)) :=
     (tendsto_const_nhds (x := c)).add (tendsto_id (x := 𝓝 (0 : ℝ)))
   rwa [add_zero] at hadd
 
-/-- GAPS entry 9.12: `s(y) → +∞` as `y → -1` from the right. -/
+/-- GAPS and Synopsis 9.12: `s(y) → +∞` as `y → -1` from the right. -/
 private theorem tendsto_sqrtDivOneAdd_atTop_left :
     Tendsto sqrtDivOneAdd (𝓝[>] (-1 : ℝ)) atTop := by
   have hshift : Tendsto (fun y : ℝ => 1 + y) (𝓝[>] (-1)) (𝓝[>] (0 : ℝ)) := by
@@ -301,7 +283,7 @@ private theorem tendsto_sqrtDivOneAdd_atTop_left :
     rw [sqrtDivOneAdd_apply]
   rwa [hsqrt] at hs
 
-/-- GAPS entry 9.12: the antiderivative tends to `0` at the left endpoint. -/
+/-- GAPS and Synopsis 9.12: the antiderivative tends to `0` at the left endpoint. -/
 private theorem tendsto_logSqrtDivRatio_left {x : ℝ} (hx : x ∈ Ioo (-1 : ℝ) 1) :
     Tendsto (fun y => logSqrtDivRatio x y) (𝓝[>] (-1)) (𝓝 0) := by
   set a := sqrtDivOneAdd x
@@ -335,7 +317,7 @@ private theorem tendsto_logSqrtDivRatio_left {x : ℝ} (hx : x ∈ Ioo (-1 : ℝ
     rw [logSqrtDivRatio]
   rwa [hfun] at hlog
 
-/-- GAPS entry 9.12: the antiderivative tends to `0` at the right endpoint. -/
+/-- GAPS and Synopsis 9.12: the antiderivative tends to `0` at the right endpoint. -/
 private theorem tendsto_logSqrtDivRatio_right {x : ℝ} (hx : x ∈ Ioo (-1 : ℝ) 1) :
     Tendsto (fun y => logSqrtDivRatio x y) (𝓝[<] 1) (𝓝 0) := by
   set a := sqrtDivOneAdd x
@@ -376,7 +358,7 @@ private theorem tendsto_logSqrtDivRatio_right {x : ℝ} (hx : x ∈ Ioo (-1 : �
     rw [logSqrtDivRatio]
   rwa [hfun] at hlog
 
-/-- GAPS entry 9.12: ratio of the squared shifts across `x`. -/
+/-- GAPS and Synopsis 9.12: ratio of the squared shifts across `x`. -/
 private theorem sq_sqrtDivOneAdd_shift_ratio {x ε : ℝ} (hx : x ∈ Ioo (-1 : ℝ) 1)
     (hε : 0 < ε) (hεx : ε < 1 - x) (hεn : ε < 1 + x) :
     (sqrtDivOneAdd (x + ε) ^ 2 - sqrtDivOneAdd x ^ 2) /
@@ -403,7 +385,7 @@ private theorem sq_sqrtDivOneAdd_shift_ratio {x ε : ℝ} (hx : x ∈ Ioo (-1 : 
     _ = -((1 + x - ε) / (1 + x + ε)) := by
         rw [neg_one_mul]
 
-/-- GAPS entry 9.12: closed form of the antiderivative increment across `x`. -/
+/-- GAPS and Synopsis 9.12: closed form of the antiderivative increment across `x`. -/
 private theorem logSqrtDivRatio_sub_eq {x ε : ℝ} (hx : x ∈ Ioo (-1 : ℝ) 1) (hε : 0 < ε)
     (hεx : ε < 1 - x) (hεn : ε < 1 + x) :
     logSqrtDivRatio x (x + ε) - logSqrtDivRatio x (x - ε) =
@@ -445,7 +427,7 @@ private theorem logSqrtDivRatio_sub_eq {x ε : ℝ} (hx : x ∈ Ioo (-1 : ℝ) 1
   rw [logSqrtDivRatio, logSqrtDivRatio, ← Real.log_div hArg hBne, hquot, Real.log_neg_eq_log,
     Real.log_mul hu.ne' (pow_ne_zero 2 hv.ne'), pow_two, Real.log_mul hv.ne' hv.ne', two_mul]
 
-/-- GAPS entry 9.12: the antiderivative increment tends to `0` with the truncation. -/
+/-- GAPS and Synopsis 9.12: the antiderivative increment tends to `0` with the truncation. -/
 private theorem tendsto_logSqrtDivRatio_sub {x : ℝ} (hx : x ∈ Ioo (-1 : ℝ) 1) :
     Tendsto (fun ε => logSqrtDivRatio x (x + ε) - logSqrtDivRatio x (x - ε))
       (𝓝[>] 0) (𝓝 0) := by
@@ -493,8 +475,8 @@ private theorem tendsto_logSqrtDivRatio_sub {x : ℝ} (hx : x ∈ Ioo (-1 : ℝ)
   exact (logSqrtDivRatio_sub_eq hx hε (lt_of_lt_of_le hεm (min_le_left _ _))
     (lt_of_lt_of_le hεm (min_le_right _ _))).symm
 
-/-- GAPS entry 9.12: `(√(1 - y²))⁻¹` is interval integrable on `(-1, 1)`. -/
-private theorem intervalIntegrable_inv_sqrt_one_sub_sq :
+/-- GAPS and Synopsis 9.12: `(√(1 - y²))⁻¹` is interval integrable on `(-1, 1)`. -/
+theorem intervalIntegrable_inv_sqrt_one_sub_sq :
     IntervalIntegrable (fun y => (√(1 - y ^ 2))⁻¹) volume (-1) 1 := by
   refine intervalIntegrable_deriv_of_nonneg (g := Real.arcsin)
     (g' := fun y => (√(1 - y ^ 2))⁻¹)
@@ -507,8 +489,8 @@ private theorem intervalIntegrable_inv_sqrt_one_sub_sq :
   · intro _ _
     exact inv_nonneg.2 (sqrt_nonneg _)
 
-/-- GAPS entry 9.12: `∫_{-1}^1 (√(1 - y²))⁻¹ dy = π`. -/
-private theorem integral_inv_sqrt_one_sub_sq :
+/-- GAPS and Synopsis 9.12: `∫_{-1}^1 (√(1 - y²))⁻¹ dy = π`. -/
+theorem integral_inv_sqrt_one_sub_sq :
     ∫ y in (-1 : ℝ)..1, (√(1 - y ^ 2))⁻¹ = π := by
   rw [integral_eq_sub_of_hasDerivAt_of_tendsto (by norm_num : (-1 : ℝ) < 1)
     (fun y hy => (hasDerivAt_arcsin (by linarith [hy.1]) (by linarith [hy.2])).congr_deriv
@@ -519,7 +501,7 @@ private theorem integral_inv_sqrt_one_sub_sq :
     Real.arcsin_one, Real.arcsin_neg_one]
   ring
 
-/-- GAPS entry 9.12: the singular weight is integrable on the left truncation. -/
+/-- GAPS and Synopsis 9.12: the singular weight is integrable on the left truncation. -/
 private theorem intervalIntegrable_invSqrt_div_left {x ε : ℝ} (hx : x ∈ Ioo (-1 : ℝ) 1)
     (hε : 0 < ε) (hεn : ε < 1 + x) :
     IntervalIntegrable (fun y => (√(1 - y ^ 2))⁻¹ / (x - y)) volume (-1) (x - ε) := by
@@ -535,7 +517,7 @@ private theorem intervalIntegrable_invSqrt_div_left {x ε : ℝ} (hx : x ∈ Ioo
   simpa [div_eq_mul_inv] using
     (intervalIntegrable_inv_sqrt_one_sub_sq.mono_set hsub).mul_continuousOn hcont
 
-/-- GAPS entry 9.12: the singular weight is integrable on the right truncation. -/
+/-- GAPS and Synopsis 9.12: the singular weight is integrable on the right truncation. -/
 private theorem intervalIntegrable_invSqrt_div_right {x ε : ℝ} (hx : x ∈ Ioo (-1 : ℝ) 1)
     (hε : 0 < ε) (hεx : ε < 1 - x) :
     IntervalIntegrable (fun y => (√(1 - y ^ 2))⁻¹ / (x - y)) volume (x + ε) 1 := by
@@ -551,15 +533,15 @@ private theorem intervalIntegrable_invSqrt_div_right {x ε : ℝ} (hx : x ∈ Io
   simpa [div_eq_mul_inv] using
     (intervalIntegrable_inv_sqrt_one_sub_sq.mono_set hsub).mul_continuousOn hcont
 
-/-- GAPS entry 9.12: `0 < √(1 - x²)` for `x ∈ (-1, 1)`. -/
-private theorem sqrt_one_sub_sq_pos {x : ℝ} (hx : x ∈ Ioo (-1 : ℝ) 1) :
+/-- GAPS and Synopsis 9.12: `0 < √(1 - x²)` for `x ∈ (-1, 1)`. -/
+theorem sqrt_one_sub_sq_pos {x : ℝ} (hx : x ∈ Ioo (-1 : ℝ) 1) :
     0 < √(1 - x ^ 2) := by
   refine sqrt_pos.2 ?_
   have h : 0 < (1 - x) * (1 + x) := mul_pos (by linarith [hx.2]) (by linarith [hx.1])
   have hsq : 1 - x ^ 2 = (1 - x) * (1 + x) := by ring
   linarith
 
-/-- GAPS entry 9.12: left truncated integral of the inverse square root. -/
+/-- GAPS and Synopsis 9.12: left truncated integral of the inverse square root. -/
 private theorem integral_invSqrt_div_left {x ε : ℝ} (hx : x ∈ Ioo (-1 : ℝ) 1) (hε : 0 < ε)
     (hεn : ε < 1 + x) :
     ∫ y in (-1 : ℝ)..(x - ε), (√(1 - y ^ 2))⁻¹ / (x - y) =
@@ -593,7 +575,7 @@ private theorem integral_invSqrt_div_left {x ε : ℝ} (hx : x ∈ Ioo (-1 : ℝ
   rw [heq2, intervalIntegral.integral_const_mul, hftc, sub_zero]
   field_simp [hsqrt]
 
-/-- GAPS entry 9.12: right truncated integral of the inverse square root. -/
+/-- GAPS and Synopsis 9.12: right truncated integral of the inverse square root. -/
 private theorem integral_invSqrt_div_right {x ε : ℝ} (hx : x ∈ Ioo (-1 : ℝ) 1) (hε : 0 < ε)
     (hεx : ε < 1 - x) :
     ∫ y in (x + ε)..1, (√(1 - y ^ 2))⁻¹ / (x - y) =
@@ -629,7 +611,7 @@ private theorem integral_invSqrt_div_right {x ε : ℝ} (hx : x ∈ Ioo (-1 : �
   field_simp [hsqrt]
   ring
 
-/-- GAPS entry 9.12: the two truncated pieces of `{|x - y| > ε} ∩ (-1, 1)`. -/
+/-- GAPS and Synopsis 9.12: the two truncated pieces of `{|x - y| > ε} ∩ (-1, 1)`. -/
 private theorem truncationSet_eq_two_Ioo {x ε : ℝ} (hε : 0 < ε) (hεx : ε < 1 - x)
     (hεn : ε < 1 + x) :
     {y : ℝ | ε < |x - y|} ∩ Ioo (-1) 1 = Ioo (-1) (x - ε) ∪ Ioo (x + ε) 1 := by
@@ -644,7 +626,7 @@ private theorem truncationSet_eq_two_Ioo {x ε : ℝ} (hε : 0 < ε) (hεx : ε 
     · exact ⟨Or.inl (by linarith), hy1, by linarith⟩
     · exact ⟨Or.inr (by linarith), by linarith, hy2⟩
 
-/-- GAPS entry 9.12: truncated Hilbert integral of an indicator, split at `x ± ε`. -/
+/-- GAPS and Synopsis 9.12: truncated Hilbert integral of an indicator, split at `x ± ε`. -/
 private theorem hilbertTruncated_indicator_two_Ioo {g : ℝ → ℝ} {x ε : ℝ} (hε : 0 < ε)
     (hεx : ε < 1 - x) (hεn : ε < 1 + x)
     (hgL : IntervalIntegrable (fun y => g y / (x - y)) volume (-1) (x - ε))
@@ -709,7 +691,7 @@ theorem hasHilbertTransformAt_indicator_inv_sqrt_one_sub_sq {x : ℝ} (hx : x �
   field_simp [hsqrt]
   ring
 
-/-- GAPS entry 9.12: algebraic reduction of the square-root kernel. -/
+/-- GAPS and Synopsis 9.12: algebraic reduction of the square-root kernel. -/
 private theorem sqrt_one_sub_sq_div_sub_eq {x y : ℝ} (hy : y ∈ Ioo (-1 : ℝ) 1) (hxy : y ≠ x) :
     √(1 - y ^ 2) / (x - y) =
       (x + y) / √(1 - y ^ 2) + (1 - x ^ 2) * ((√(1 - y ^ 2))⁻¹ / (x - y)) := by
@@ -718,7 +700,7 @@ private theorem sqrt_one_sub_sq_div_sub_eq {x y : ℝ} (hy : y ∈ Ioo (-1 : ℝ
   rw [sq_sqrt (le_of_lt (sqrt_pos.mp (sqrt_one_sub_sq_pos hy)))]
   ring
 
-/-- GAPS entry 9.12: derivative of `x arcsin y - √(1 - y²)`. -/
+/-- GAPS and Synopsis 9.12: derivative of `x arcsin y - √(1 - y²)`. -/
 private theorem hasDerivAt_mul_arcsin_sub_sqrt {x y : ℝ} (hy : y ∈ Ioo (-1 : ℝ) 1) :
     HasDerivAt (fun t => x * Real.arcsin t - √(1 - t ^ 2))
       ((x + y) / √(1 - y ^ 2)) y := by
@@ -740,14 +722,14 @@ private theorem hasDerivAt_mul_arcsin_sub_sqrt {x y : ℝ} (hy : y ∈ Ioo (-1 :
   field_simp [hs]
   ring
 
-/-- GAPS entry 9.12: `(x + y) / √(1 - y²)` is interval integrable on `(-1, 1)`. -/
+/-- GAPS and Synopsis 9.12: `(x + y) / √(1 - y²)` is interval integrable on `(-1, 1)`. -/
 private theorem intervalIntegrable_mul_id_div_sqrt (x : ℝ) :
     IntervalIntegrable (fun y => (x + y) / √(1 - y ^ 2)) volume (-1) 1 := by
   simpa [div_eq_mul_inv] using
     intervalIntegrable_inv_sqrt_one_sub_sq.continuousOn_mul
       ((continuous_id.const_add x).continuousOn.mono (subset_univ _))
 
-/-- GAPS entry 9.12: `x arcsin y - √(1 - y²)` tends to `x (-π/2)` at `-1`. -/
+/-- GAPS and Synopsis 9.12: `x arcsin y - √(1 - y²)` tends to `x (-π/2)` at `-1`. -/
 private theorem tendsto_mul_arcsin_sub_sqrt_left (x : ℝ) :
     Tendsto (fun t => x * Real.arcsin t - √(1 - t ^ 2)) (𝓝[>] (-1)) (𝓝 (x * -(π / 2))) := by
   have harc : Tendsto Real.arcsin (𝓝[>] (-1)) (𝓝 (Real.arcsin (-1))) :=
@@ -766,7 +748,7 @@ private theorem tendsto_mul_arcsin_sub_sqrt_left (x : ℝ) :
   rw [hlim] at hsub
   exact hsub
 
-/-- GAPS entry 9.12: `x arcsin y - √(1 - y²)` tends to `x (π/2)` at `1`. -/
+/-- GAPS and Synopsis 9.12: `x arcsin y - √(1 - y²)` tends to `x (π/2)` at `1`. -/
 private theorem tendsto_mul_arcsin_sub_sqrt_right (x : ℝ) :
     Tendsto (fun t => x * Real.arcsin t - √(1 - t ^ 2)) (𝓝[<] 1) (𝓝 (x * (π / 2))) := by
   have harc : Tendsto Real.arcsin (𝓝[<] (1 : ℝ)) (𝓝 (Real.arcsin 1)) :=
@@ -785,7 +767,7 @@ private theorem tendsto_mul_arcsin_sub_sqrt_right (x : ℝ) :
   rw [hlim] at hsub
   exact hsub
 
-/-- GAPS entry 9.12: `∫_{-1}^1 (x + y) / √(1 - y²) dy = π x`. -/
+/-- GAPS and Synopsis 9.12: `∫_{-1}^1 (x + y) / √(1 - y²) dy = π x`. -/
 private theorem integral_mul_id_div_sqrt (x : ℝ) :
     ∫ y in (-1 : ℝ)..1, (x + y) / √(1 - y ^ 2) = π * x := by
   rw [integral_eq_sub_of_hasDerivAt_of_tendsto (by norm_num : (-1 : ℝ) < 1)
@@ -793,7 +775,7 @@ private theorem integral_mul_id_div_sqrt (x : ℝ) :
     (tendsto_mul_arcsin_sub_sqrt_left x) (tendsto_mul_arcsin_sub_sqrt_right x)]
   ring
 
-/-- GAPS entry 9.12: the gap of `(x + y) / √(1 - y²)` around `x` is `O(ε)`. -/
+/-- GAPS and Synopsis 9.12: the gap of `(x + y) / √(1 - y²)` around `x` is `O(ε)`. -/
 private theorem tendsto_integral_gap_div_sqrt {x : ℝ} (hx : x ∈ Ioo (-1 : ℝ) 1) :
     Tendsto (fun ε => ∫ y in (x - ε)..(x + ε), (x + y) / √(1 - y ^ 2)) (𝓝[>] 0) (𝓝 0) := by
   set δ : ℝ := min (x + 1) (1 - x) / 2
@@ -829,7 +811,7 @@ private theorem tendsto_integral_gap_div_sqrt {x : ℝ} (hx : x ∈ Ioo (-1 : �
         (tendsto_id (x := 𝓝 (0 : ℝ)))).mono_left nhdsWithin_le_nhds
     rwa [mul_zero] at h
 
-/-- GAPS entry 9.12: square-root kernel on an interval that does not contain `x`. -/
+/-- GAPS and Synopsis 9.12: square-root kernel on an interval that does not contain `x`. -/
 private theorem integral_sqrt_div_on {x a b : ℝ} (hab : a ≤ b)
     (ha : -1 ≤ a) (hb : b ≤ 1) (hsep : ∀ y ∈ Ioo a b, y ≠ x)
     (hg : IntervalIntegrable (fun y => (√(1 - y ^ 2))⁻¹ / (x - y)) volume a b) :
@@ -849,7 +831,7 @@ private theorem integral_sqrt_div_on {x a b : ℝ} (hab : a ≤ b)
   rw [hcongr, intervalIntegral.integral_add hk (hg.const_mul (1 - x ^ 2)),
     intervalIntegral.integral_const_mul]
 
-/-- GAPS entry 9.12: excising a gap from `∫ (x + y) / √(1 - y²)`. -/
+/-- GAPS and Synopsis 9.12: excising a gap from `∫ (x + y) / √(1 - y²)`. -/
 private theorem integral_mul_id_div_sqrt_sub_gap {x ε : ℝ} (hx : x ∈ Ioo (-1 : ℝ) 1)
     (hε : 0 < ε) (hεx : ε < 1 - x) (hεn : ε < 1 + x) :
     (∫ y in (-1 : ℝ)..(x - ε), (x + y) / √(1 - y ^ 2)) +
@@ -877,7 +859,7 @@ private theorem integral_mul_id_div_sqrt_sub_gap {x ε : ℝ} (hx : x ∈ Ioo (-
       ← add_assoc, h1, h2]
   rw [eq_sub_of_add_eq hsum, integral_mul_id_div_sqrt x]
 
-/-- GAPS entry 9.12: the square-root kernel is integrable on the left truncation. -/
+/-- GAPS and Synopsis 9.12: the square-root kernel is integrable on the left truncation. -/
 private theorem intervalIntegrable_sqrt_div_left {x ε : ℝ} (hx : x ∈ Ioo (-1 : ℝ) 1)
     (hε : 0 < ε) (hεn : ε < 1 + x) :
     IntervalIntegrable (fun y => √(1 - y ^ 2) / (x - y)) volume (-1) (x - ε) := by
@@ -894,7 +876,7 @@ private theorem intervalIntegrable_sqrt_div_left {x ε : ℝ} (hx : x ∈ Ioo (-
   exact (sqrt_one_sub_sq_div_sub_eq ⟨by linarith, by linarith [hy.2, hx.2]⟩
     (by linarith [hy.2, hε])).symm
 
-/-- GAPS entry 9.12: the square-root kernel is integrable on the right truncation. -/
+/-- GAPS and Synopsis 9.12: the square-root kernel is integrable on the right truncation. -/
 private theorem intervalIntegrable_sqrt_div_right {x ε : ℝ} (hx : x ∈ Ioo (-1 : ℝ) 1)
     (hε : 0 < ε) (hεx : ε < 1 - x) :
     IntervalIntegrable (fun y => √(1 - y ^ 2) / (x - y)) volume (x + ε) 1 := by
@@ -948,451 +930,5 @@ theorem hasHilbertTransformAt_indicator_sqrt_one_sub_sq {x : ℝ} (hx : x ∈ Io
   rw [← integral_mul_id_div_sqrt_sub_gap hx hε hεx hεn]
   field_simp [hsqrt]
   ring
-
-/-- GAPS entry 9.12: `y ↦ (1 + y) ^ r` is interval integrable on `(-1, 1)` for `r > -1`. -/
-private theorem intervalIntegrable_one_add_rpow {r : ℝ} (hr : -1 < r) :
-    IntervalIntegrable (fun y => (1 + y) ^ r) volume (-1) 1 := by
-  have h := (intervalIntegrable_rpow' (a := (0 : ℝ)) (b := (2 : ℝ)) hr).comp_add_right (1 : ℝ)
-  have h0 : (0 : ℝ) - 1 = -1 := by ring
-  have h1 : (2 : ℝ) - 1 = 1 := by ring
-  rw [h0, h1] at h
-  have hfun : (fun y : ℝ => (y + 1) ^ r) = fun y => (1 + y) ^ r := by
-    ext y
-    rw [add_comm]
-  rwa [hfun] at h
-
-/-- GAPS entry 9.12: `y ↦ (1 - y) ^ r` is interval integrable on `(-1, 1)` for `r > -1`. -/
-private theorem intervalIntegrable_one_sub_rpow {r : ℝ} (hr : -1 < r) :
-    IntervalIntegrable (fun y => (1 - y) ^ r) volume (-1) 1 := by
-  have h := (intervalIntegrable_rpow' (a := (0 : ℝ)) (b := (2 : ℝ)) hr).comp_sub_left (1 : ℝ)
-  have h1 : (1 : ℝ) - 0 = 1 := by ring
-  have h2 : (1 : ℝ) - 2 = -1 := by ring
-  rw [h1, h2] at h
-  exact h.symm
-
-/-- GAPS entry 9.12: `y ↦ (1 - |y|) ^ r` is interval integrable on `(-1, 1)` for `r > -1`. -/
-private theorem intervalIntegrable_one_sub_abs_rpow {r : ℝ} (hr : -1 < r) :
-    IntervalIntegrable (fun y => (1 - |y|) ^ r) volume (-1) 1 := by
-  rw [intervalIntegrable_iff_integrableOn_Ioc_of_le (by norm_num : (-1 : ℝ) ≤ 1)]
-  have hL : IntegrableOn (fun y => (1 - |y|) ^ r) (Ioc (-1 : ℝ) 0) := by
-    have h0 : IntegrableOn (fun y => (1 + y) ^ r) (Ioc (-1 : ℝ) (0 : ℝ)) := by
-      rw [← intervalIntegrable_iff_integrableOn_Ioc_of_le (by norm_num : (-1 : ℝ) ≤ 0)]
-      exact (intervalIntegrable_one_add_rpow hr).mono_set (by
-        rw [uIcc_of_le (by norm_num), uIcc_of_le (by norm_num : (-1 : ℝ) ≤ 1)]
-        exact Icc_subset_Icc_right (by norm_num))
-    refine h0.congr_fun (fun y hy => ?_) measurableSet_Ioc
-    rw [mem_Ioc] at hy
-    rw [abs_of_nonpos hy.2, sub_neg_eq_add]
-  have hR : IntegrableOn (fun y => (1 - |y|) ^ r) (Ioc (0 : ℝ) 1) := by
-    have h0 : IntegrableOn (fun y => (1 - y) ^ r) (Ioc (0 : ℝ) (1 : ℝ)) := by
-      rw [← intervalIntegrable_iff_integrableOn_Ioc_of_le (by norm_num : (0 : ℝ) ≤ 1)]
-      exact (intervalIntegrable_one_sub_rpow hr).mono_set (by
-        rw [uIcc_of_le (by norm_num), uIcc_of_le (by norm_num : (-1 : ℝ) ≤ 1)]
-        exact Icc_subset_Icc_left (by norm_num))
-    refine h0.congr_fun (fun y hy => ?_) measurableSet_Ioc
-    rw [mem_Ioc] at hy
-    rw [abs_of_nonneg hy.1.le]
-  rw [← Set.Ioc_union_Ioc_eq_Ioc (a := (-1 : ℝ)) (b := (0 : ℝ)) (c := (1 : ℝ))
-    (by norm_num) (by norm_num)]
-  exact hL.union hR
-
-/-- GAPS entry 9.12: the inverse-square-root power is bounded by `(1 - |y|)^{-q/2}`. -/
-private theorem inv_sqrt_norm_rpow_le {q y : ℝ} (hy : y ∈ Ioo (-1 : ℝ) 1) (hq : 0 ≤ q) :
-    ‖‖(√(1 - y ^ 2))⁻¹‖ ^ q‖ ≤ (1 - |y|) ^ (-q / 2) := by
-  rw [Real.norm_eq_abs, abs_of_nonneg (Real.rpow_nonneg (norm_nonneg _) q),
-    Real.norm_eq_abs, abs_of_nonneg (inv_nonneg.2 (sqrt_nonneg _)), Real.sqrt_eq_rpow,
-    ← Real.rpow_neg (le_of_lt (sqrt_pos.mp (sqrt_one_sub_sq_pos hy))) (1 / 2),
-    ← Real.rpow_mul (le_of_lt (sqrt_pos.mp (sqrt_one_sub_sq_pos hy))) (-(1 / 2)) q]
-  have hbase : 0 < 1 - |y| := by
-    rw [sub_pos]
-    exact abs_lt.2 ⟨hy.1, hy.2⟩
-  have hle : 1 - |y| ≤ 1 - y ^ 2 := by
-    have hfac : 1 - y ^ 2 = (1 - |y|) * (1 + |y|) := by
-      rw [← sq_abs]
-      ring
-    rw [hfac]
-    nlinarith [abs_nonneg y]
-  have hexp : -(1 / 2) * q = -q / 2 := by ring
-  rw [hexp]
-  exact Real.rpow_le_rpow_of_nonpos hbase hle (by linarith : -q / 2 ≤ 0)
-
-/-- GAPS entry 9.12: `(1 - y²)^{-1/2}` lies in `L^p(-1, 1)` for every `p < 2`, including `p = 0`. -/
-private theorem memLp_inv_sqrt_one_sub_sq {p : ℝ≥0∞} (hp : p < 2) :
-    MemLp (fun y => (√(1 - y ^ 2))⁻¹) p (volume.restrict (Ioo (-1 : ℝ) (1 : ℝ))) := by
-  have hcont : ContinuousOn (fun y => (√(1 - y ^ 2))⁻¹) (Ioo (-1 : ℝ) (1 : ℝ)) := by
-    refine ContinuousOn.inv₀ (Real.continuous_sqrt.comp_continuousOn
-      (continuousOn_const.sub (continuousOn_id.pow 2))) ?_
-    intro y hy
-    exact (sqrt_one_sub_sq_pos hy).ne'
-  by_cases hp0 : p = 0
-  · rw [hp0, memLp_zero_iff_aestronglyMeasurable]
-    exact hcont.aestronglyMeasurable measurableSet_Ioo
-  · have hp_top : p ≠ ∞ := (lt_of_lt_of_le hp le_top).ne
-    have hq0 : 0 < p.toReal := ENNReal.toReal_pos hp0 hp_top
-    have h2 : (2 : ℝ) = (2 : ℝ≥0∞).toReal := by simp
-    have hq2 : p.toReal < 2 := by
-      rw [h2]
-      exact (ENNReal.toReal_lt_toReal hp_top (by simp)).2 hp
-    set q := p.toReal
-    have hint := intervalIntegrable_one_sub_abs_rpow (r := -q / 2) (by linarith)
-    rw [← integrable_norm_rpow_iff (hcont.aestronglyMeasurable measurableSet_Ioo) hp0 hp_top]
-    have hdom : Integrable (fun y : ℝ => (1 - |y|) ^ (-q / 2))
-        (volume.restrict (Ioo (-1 : ℝ) (1 : ℝ))) := by
-      rw [intervalIntegrable_iff_integrableOn_Ioo_of_le (by norm_num : (-1 : ℝ) ≤ 1)
-        (by finiteness) (by finiteness)] at hint
-      exact hint.integrable
-    have hφ : AEStronglyMeasurable (fun y : ℝ => ‖(√(1 - y ^ 2))⁻¹‖ ^ q)
-        (volume.restrict (Ioo (-1 : ℝ) (1 : ℝ))) := by
-      have hrpow := hcont.rpow_const (p := q)
-        fun y hy => Or.inl (inv_ne_zero (sqrt_one_sub_sq_pos hy).ne')
-      refine (hrpow.aestronglyMeasurable measurableSet_Ioo).congr ?_
-      filter_upwards [ae_restrict_mem measurableSet_Ioo] with y _
-      rw [Real.norm_eq_abs, abs_of_nonneg (inv_nonneg.2 (sqrt_nonneg _))]
-    refine hdom.mono' hφ ?_
-    filter_upwards [ae_restrict_mem measurableSet_Ioo] with y hy
-    exact inv_sqrt_norm_rpow_le hy hq0.le
-
-/-- Synopsis 9.12: `𝒯` is not injective on `L^p(-1, 1)` for `1 ≤ p < 2`: there is a nonzero
-`f ∈ L^p(-1, 1)` (namely `(1 - y²)^{-1/2}`) with `𝒯f = 0` on `(-1, 1)`. GAPS entry 9.12; King,
-*Hilbert Transforms*, Vol. 1, §11.2, p. 523. -/
-theorem not_injective_finiteHilbertTransform {p : ℝ≥0∞} (hp : p < 2) :
-    ∃ f : ℝ → ℝ, MemLp f p (volume.restrict (Ioo (-1) 1)) ∧
-      ¬ (f =ᵐ[volume.restrict (Ioo (-1) 1)] 0) ∧
-      ∀ x ∈ Ioo (-1 : ℝ) 1, HasHilbertTransformAt ((Ioo (-1 : ℝ) 1).indicator f) 0 x := by
-  refine ⟨fun y => (√(1 - y ^ 2))⁻¹, memLp_inv_sqrt_one_sub_sq hp, ?_, fun x hx =>
-    hasHilbertTransformAt_indicator_inv_sqrt_one_sub_sq hx⟩
-  intro h0
-  have hint := integral_eq_zero_of_ae h0
-  have heq : ∫ y in Ioo (-1 : ℝ) 1, (√(1 - y ^ 2))⁻¹ =
-      ∫ y in (-1 : ℝ)..1, (√(1 - y ^ 2))⁻¹ := by
-    rw [intervalIntegral.integral_of_le (by norm_num : (-1 : ℝ) ≤ 1), integral_Ioc_eq_integral_Ioo]
-  exact Real.pi_ne_zero <| by
-    rw [← integral_inv_sqrt_one_sub_sq, ← heq]
-    exact hint
-
-/-! ### Synopsis 9.13 -/
-
-/-- GAPS entry 9.13, synopsis 9.13: a continuous numerator over `√(1 - y²)` is interval
-integrable on `(-1, 1)`. -/
-private theorem intervalIntegrable_div_sqrt_of_continuousOn {g : ℝ → ℝ}
-    (hg : ContinuousOn g [[(-1 : ℝ), 1]]) :
-    IntervalIntegrable (fun y => g y / √(1 - y ^ 2)) volume (-1) 1 := by
-  simpa [div_eq_mul_inv] using intervalIntegrable_inv_sqrt_one_sub_sq.continuousOn_mul hg
-
-/-- GAPS entry 9.13, synopsis 9.13: the indicator of that quotient is integrable on `ℝ`. -/
-private theorem integrable_indicator_div_sqrt_of_continuousOn {g : ℝ → ℝ}
-    (hg : ContinuousOn g [[(-1 : ℝ), 1]]) :
-    Integrable ((Ioo (-1 : ℝ) 1).indicator fun y => g y / √(1 - y ^ 2)) := by
-  rw [integrable_indicator_iff measurableSet_Ioo]
-  exact (intervalIntegrable_iff_integrableOn_Ioo_of_le (by norm_num : (-1 : ℝ) ≤ 1)).1
-    (intervalIntegrable_div_sqrt_of_continuousOn hg)
-
-/-- GAPS entry 9.13, synopsis 9.13: `∫_{-1}^1 T_n(y) (1 - y²)^{-1/2} dy = 0` for `n ≠ 0`. -/
-private theorem integral_chebyshevT_div_sqrt_of_ne_zero {n : ℤ} (hn : n ≠ 0) :
-    ∫ y in (-1 : ℝ)..1, (Chebyshev.T ℝ n).eval y / √(1 - y ^ 2) = 0 := by
-  have hEq : (fun y => (Chebyshev.T ℝ n).eval y / √(1 - y ^ 2)) =
-      fun y => (Chebyshev.T ℝ n).eval y * √(1 - y ^ 2)⁻¹ := by
-    ext y
-    rw [div_eq_mul_inv, ← Real.sqrt_inv]
-  rw [hEq, ← Chebyshev.integral_measureT]
-  exact Chebyshev.integral_eval_T_real_measureT_of_ne_zero hn
-
-/-- GAPS entry 9.13, synopsis 9.13: `T_{n+2}(y) = 2 y T_{n+1}(y) - T_n(y)`. -/
-private theorem chebyshevT_eval_add_two (n : ℤ) (y : ℝ) :
-    (Chebyshev.T ℝ (n + 2)).eval y =
-      2 * y * (Chebyshev.T ℝ (n + 1)).eval y - (Chebyshev.T ℝ n).eval y := by
-  rw [Chebyshev.T_add_two]
-  simp
-
-/-- GAPS entry 9.13, synopsis 9.13: `U_{n+1}(y) = 2 y U_n(y) - U_{n-1}(y)`. -/
-private theorem chebyshevU_eval_add_one (n : ℤ) (y : ℝ) :
-    (Chebyshev.U ℝ (n + 1)).eval y =
-      2 * y * (Chebyshev.U ℝ n).eval y - (Chebyshev.U ℝ (n - 1)).eval y := by
-  rw [Chebyshev.U_add_one]
-  simp
-
-/-- GAPS entry 9.13, synopsis 9.13: `2 T_{n+1}(x) = U_{n+1}(x) - U_{n-1}(x)`. -/
-private theorem two_mul_chebyshevT_eval_eq_U_sub (n : ℤ) (x : ℝ) :
-    2 * (Chebyshev.T ℝ (n + 1)).eval x =
-      (Chebyshev.U ℝ (n + 1)).eval x - (Chebyshev.U ℝ (n - 1)).eval x := by
-  have h := congr_arg (fun p : ℝ[X] => p.eval x)
-    (Chebyshev.two_mul_T_eq_U_sub_U ℝ (n - 1))
-  simp only [eval_mul, eval_sub, eval_ofNat] at h
-  have hidx : n - 1 + 2 = n + 1 := by ring
-  rw [hidx] at h
-  exact h
-
-/-- GAPS entry 9.13, synopsis 9.13: `√(1 - y²) U_n(y) = (T_n(y) - T_{n+2}(y)) / (2 √(1 - y²))`
-on `(-1, 1)`. -/
-private theorem sqrt_mul_chebyshevU_eq {n : ℤ} {y : ℝ} (hy : y ∈ Ioo (-1 : ℝ) 1) :
-    √(1 - y ^ 2) * (Chebyshev.U ℝ n).eval y =
-      ((Chebyshev.T ℝ n).eval y - (Chebyshev.T ℝ (n + 2)).eval y) /
-        (2 * √(1 - y ^ 2)) := by
-  have hs : √(1 - y ^ 2) ≠ 0 := (sqrt_one_sub_sq_pos hy).ne'
-  have hsq : √(1 - y ^ 2) * √(1 - y ^ 2) = 1 - y ^ 2 := by
-    rw [← sq, sq_sqrt (le_of_lt (sqrt_pos.mp (sqrt_one_sub_sq_pos hy)))]
-  have hT : 2 * (y * (Chebyshev.T ℝ (n + 1)).eval y) =
-      (Chebyshev.T ℝ (n + 2)).eval y + (Chebyshev.T ℝ n).eval y := by
-    have h := congr_arg (fun p : ℝ[X] => p.eval y) (Chebyshev.T_mul_T ℝ (n + 1) 1)
-    simp only [Chebyshev.T_one, eval_add, eval_mul, eval_ofNat, eval_X, mul_assoc] at h
-    have hsum : n + 1 + 1 = n + 2 := by ring
-    have hdiff : n + 1 - 1 = n := by ring
-    rw [hsum, hdiff, mul_comm ((Chebyshev.T ℝ (n + 1)).eval y) y] at h
-    exact h
-  have hlin : y * (Chebyshev.T ℝ (n + 1)).eval y =
-      ((Chebyshev.T ℝ (n + 2)).eval y + (Chebyshev.T ℝ n).eval y) / 2 := by
-    rw [← mul_div_cancel_left₀ (y * (Chebyshev.T ℝ (n + 1)).eval y) two_ne_zero, hT]
-  have hU : (1 - y ^ 2) * (Chebyshev.U ℝ n).eval y =
-      y * (Chebyshev.T ℝ (n + 1)).eval y - (Chebyshev.T ℝ (n + 2)).eval y := by
-    simpa using congr_arg (fun p : ℝ[X] => p.eval y)
-      (Chebyshev.one_sub_X_sq_mul_U_eq_pol_in_T ℝ n)
-  have hpoly : √(1 - y ^ 2) * √(1 - y ^ 2) * (Chebyshev.U ℝ n).eval y =
-      ((Chebyshev.T ℝ n).eval y - (Chebyshev.T ℝ (n + 2)).eval y) / 2 := by
-    rw [hsq, hU, hlin]
-    ring
-  refine mul_left_cancel₀ hs ?_
-  calc
-    √(1 - y ^ 2) * (√(1 - y ^ 2) * (Chebyshev.U ℝ n).eval y) =
-        ((Chebyshev.T ℝ n).eval y - (Chebyshev.T ℝ (n + 2)).eval y) / 2 := by
-      rw [← mul_assoc, hpoly]
-    _ = √(1 - y ^ 2) * (((Chebyshev.T ℝ n).eval y -
-        (Chebyshev.T ℝ (n + 2)).eval y) / (2 * √(1 - y ^ 2))) := by
-      field_simp [hs]
-
-/-- GAPS entry 9.13, synopsis 9.13: `𝒯[y (1 - y²)^{-1/2}](x) = -1`, the `n = 1` Chebyshev case. -/
-private theorem hasHilbertTransformAt_id_div_sqrt {x : ℝ} (hx : x ∈ Ioo (-1 : ℝ) 1) :
-    HasHilbertTransformAt ((Ioo (-1 : ℝ) 1).indicator fun y => y / √(1 - y ^ 2)) (-1) x := by
-  have hint : IntegrableOn (fun y => (√(1 - y ^ 2))⁻¹) (Ioo (-1) 1) :=
-    (intervalIntegrable_iff_integrableOn_Ioo_of_le (by norm_num : (-1 : ℝ) ≤ 1)).1
-      intervalIntegrable_inv_sqrt_one_sub_sq
-  have h := HasHilbertTransformAt.indicator_mul_id hint
-    (hasHilbertTransformAt_indicator_inv_sqrt_one_sub_sq hx)
-  have hval : x * 0 - π⁻¹ * ∫ y in (-1 : ℝ)..1, (√(1 - y ^ 2))⁻¹ = -1 := by
-    rw [integral_inv_sqrt_one_sub_sq, mul_zero, zero_sub, inv_mul_cancel₀ Real.pi_ne_zero]
-  rw [hval] at h
-  simpa [div_eq_mul_inv] using h
-
-/-- GAPS entry 9.13, synopsis 9.13: the Chebyshev recurrence on the indicator of the cut. -/
-private theorem indicator_chebyshevT_add_two (n : ℕ) :
-    ((2 : ℝ) • (Ioo (-1 : ℝ) 1).indicator fun y =>
-        y * (Chebyshev.T ℝ (n + 1)).eval y / √(1 - y ^ 2)) +
-      -((Ioo (-1 : ℝ) 1).indicator fun y =>
-        (Chebyshev.T ℝ n).eval y / √(1 - y ^ 2)) =
-      (Ioo (-1 : ℝ) 1).indicator fun y =>
-        (Chebyshev.T ℝ (n + 2)).eval y / √(1 - y ^ 2) := by
-  ext y
-  by_cases hy : y ∈ Ioo (-1 : ℝ) 1
-  · simp only [Pi.add_apply, Pi.neg_apply, Pi.smul_apply, indicator_of_mem hy, smul_eq_mul]
-    rw [chebyshevT_eval_add_two (n : ℤ) y]
-    field_simp [(sqrt_one_sub_sq_pos hy).ne']
-    ring
-  · simp only [Pi.add_apply, Pi.neg_apply, Pi.smul_apply, indicator_of_notMem hy, smul_zero,
-      neg_zero, add_zero]
-
-/-- GAPS entry 9.13, synopsis 9.13: the Chebyshev recurrence lifts through `𝒯`. -/
-private theorem hasHilbertTransformAt_chebyshevT_div_sqrt_succ {n : ℕ} {x : ℝ}
-    (h0 : HasHilbertTransformAt ((Ioo (-1 : ℝ) 1).indicator fun y =>
-        (Chebyshev.T ℝ n).eval y / √(1 - y ^ 2))
-      (-(Chebyshev.U ℝ ((n : ℤ) - 1)).eval x) x)
-    (h1 : HasHilbertTransformAt ((Ioo (-1 : ℝ) 1).indicator fun y =>
-        (Chebyshev.T ℝ (n + 1)).eval y / √(1 - y ^ 2))
-      (-(Chebyshev.U ℝ ((n + 1 : ℤ) - 1)).eval x) x) :
-    HasHilbertTransformAt ((Ioo (-1 : ℝ) 1).indicator fun y =>
-        (Chebyshev.T ℝ (n + 2)).eval y / √(1 - y ^ 2))
-      (-(Chebyshev.U ℝ ((n + 2 : ℤ) - 1)).eval x) x := by
-  have hidx1 : (n + 1 : ℤ) - 1 = n := by omega
-  have hidx2 : (n + 2 : ℤ) - 1 = (n : ℤ) + 1 := by omega
-  rw [hidx1] at h1
-  rw [hidx2]
-  set f1 : ℝ → ℝ := fun y => (Chebyshev.T ℝ (n + 1)).eval y / √(1 - y ^ 2)
-  have hc1 : ContinuousOn (fun y => (Chebyshev.T ℝ (n + 1)).eval y) [[(-1 : ℝ), 1]] :=
-    (Chebyshev.T ℝ (n + 1)).continuous.continuousOn.mono (subset_univ _)
-  have hc0 : ContinuousOn (fun y => (Chebyshev.T ℝ n).eval y) [[(-1 : ℝ), 1]] :=
-    (Chebyshev.T ℝ n).continuous.continuousOn.mono (subset_univ _)
-  have hyc : ContinuousOn (fun y => y * (Chebyshev.T ℝ (n + 1)).eval y) [[(-1 : ℝ), 1]] :=
-    (continuous_id.mul (Chebyshev.T ℝ (n + 1)).continuous).continuousOn.mono (subset_univ _)
-  have hmul := HasHilbertTransformAt.indicator_mul_id
-    ((intervalIntegrable_iff_integrableOn_Ioo_of_le (by norm_num : (-1 : ℝ) ≤ 1)).1
-      (intervalIntegrable_div_sqrt_of_continuousOn hc1)) h1
-  have hint1 : ∫ y in (-1 : ℝ)..1, f1 y = 0 := by
-    simpa [f1] using integral_chebyshevT_div_sqrt_of_ne_zero (n := (n + 1 : ℤ)) (by omega)
-  rw [hint1, mul_zero, sub_zero] at hmul
-  have hyf : (fun y => y * f1 y) =
-      fun y => y * (Chebyshev.T ℝ (n + 1)).eval y / √(1 - y ^ 2) := by
-    ext y
-    simp only [f1, mul_div_assoc]
-  rw [hyf] at hmul
-  have h2 := hmul.const_smul (2 : ℝ)
-  have hadd := h2.add_of_memLp (le_rfl : (1 : ℝ≥0∞) ≤ 1) ENNReal.one_ne_top le_rfl
-    ENNReal.one_ne_top
-    (memLp_one_iff_integrable.2
-      ((integrable_indicator_div_sqrt_of_continuousOn hyc).smul (2 : ℝ)))
-    (memLp_one_iff_integrable.2
-      ((integrable_indicator_div_sqrt_of_continuousOn hc0).neg)) h0.neg
-  rw [indicator_chebyshevT_add_two n] at hadd
-  simp only [smul_eq_mul, neg_neg] at hadd
-  have hval : 2 * (x * -(Chebyshev.U ℝ (n : ℤ)).eval x) +
-      (Chebyshev.U ℝ ((n : ℤ) - 1)).eval x =
-      -(Chebyshev.U ℝ ((n : ℤ) + 1)).eval x := by
-    rw [chebyshevU_eval_add_one (n : ℤ) x]
-    ring
-  rw [hval] at hadd
-  exact hadd
-
-/-- GAPS entry 9.13, synopsis 9.13: `𝒯[T_n (1 - y²)^{-1/2}](x) = -U_{n-1}(x)` for every `n`,
-with the `n = 0` case the inverse-square-root weight. -/
-private theorem hasHilbertTransformAt_chebyshevT_div_sqrt_nat (n : ℕ) {x : ℝ}
-    (hx : x ∈ Ioo (-1 : ℝ) 1) :
-    HasHilbertTransformAt ((Ioo (-1 : ℝ) 1).indicator fun y =>
-        (Chebyshev.T ℝ n).eval y / √(1 - y ^ 2))
-      (-(Chebyshev.U ℝ ((n : ℤ) - 1)).eval x) x := by
-  induction n using Nat.strongRecOn with
-  | ind n ih =>
-    match n with
-    | 0 =>
-      simpa [Chebyshev.T_zero, Chebyshev.U_neg_one, eval_one, eval_zero, one_div] using
-        hasHilbertTransformAt_indicator_inv_sqrt_one_sub_sq hx
-    | 1 =>
-      simpa [Chebyshev.T_one, Chebyshev.U_zero, eval_X, eval_one] using
-        hasHilbertTransformAt_id_div_sqrt hx
-    | n + 2 =>
-      exact hasHilbertTransformAt_chebyshevT_div_sqrt_succ (ih n (by omega))
-        (ih (n + 1) (by omega))
-
-/-- Synopsis 9.13: `𝒯[T_n(y)(1 - y²)^{-1/2}](x) = -U_{n-1}(x)` for `n ≥ 1`, `-1 < x < 1`.
-GAPS entry 9.13; King, *Hilbert Transforms*, Vol. 1, (11.14), p. 523. -/
-theorem hasHilbertTransformAt_chebyshevT_div_sqrt {n : ℕ} (hn : 1 ≤ n) {x : ℝ}
-    (hx : x ∈ Ioo (-1 : ℝ) 1) :
-    HasHilbertTransformAt ((Ioo (-1 : ℝ) 1).indicator fun y =>
-        (Chebyshev.T ℝ n).eval y / √(1 - y ^ 2))
-      (-(Chebyshev.U ℝ (n - 1 : ℤ)).eval x) x := by
-  cases n with
-  | zero => cases hn
-  | succ n =>
-    exact hasHilbertTransformAt_chebyshevT_div_sqrt_nat (n + 1) hx
-
-/-- GAPS entry 9.13, synopsis 9.13: `√(1 - y²) U_m` as a difference of weighted `T` on the cut. -/
-private theorem indicator_sqrt_mul_chebyshevU (m : ℕ) :
-    ((1 : ℝ) / 2) • ((Ioo (-1 : ℝ) 1).indicator (fun y =>
-        (Chebyshev.T ℝ m).eval y / √(1 - y ^ 2)) +
-      -((Ioo (-1 : ℝ) 1).indicator fun y =>
-        (Chebyshev.T ℝ (m + 2)).eval y / √(1 - y ^ 2))) =
-      (Ioo (-1 : ℝ) 1).indicator fun y =>
-        √(1 - y ^ 2) * (Chebyshev.U ℝ (m : ℤ)).eval y := by
-  ext y
-  by_cases hy : y ∈ Ioo (-1 : ℝ) 1
-  · simp only [Pi.smul_apply, Pi.add_apply, Pi.neg_apply, indicator_of_mem hy, smul_eq_mul]
-    rw [sqrt_mul_chebyshevU_eq (n := (m : ℤ)) hy]
-    field_simp [(sqrt_one_sub_sq_pos hy).ne']
-    ring
-  · simp only [Pi.smul_apply, Pi.add_apply, Pi.neg_apply, indicator_of_notMem hy, smul_zero,
-      neg_zero, add_zero]
-
-/-- Synopsis 9.13: `𝒯[(1 - y²)^{1/2} U_{n-1}(y)](x) = T_n(x)` for `n ≥ 1`, `-1 < x < 1`.
-GAPS entry 9.13; King, *Hilbert Transforms*, Vol. 1, (11.15), p. 523. -/
-theorem hasHilbertTransformAt_sqrt_mul_chebyshevU {n : ℕ} (hn : 1 ≤ n) {x : ℝ}
-    (hx : x ∈ Ioo (-1 : ℝ) 1) :
-    HasHilbertTransformAt ((Ioo (-1 : ℝ) 1).indicator fun y =>
-        √(1 - y ^ 2) * (Chebyshev.U ℝ (n - 1 : ℤ)).eval y)
-      ((Chebyshev.T ℝ n).eval x) x := by
-  set m : ℕ := n - 1
-  have hmZ : (m : ℤ) = (n : ℤ) - 1 := by rw [Nat.cast_sub hn]; simp
-  have hca : ContinuousOn (fun y => (Chebyshev.T ℝ m).eval y) [[(-1 : ℝ), 1]] :=
-    (Chebyshev.T ℝ m).continuous.continuousOn.mono (subset_univ _)
-  have hcb : ContinuousOn (fun y => (Chebyshev.T ℝ (m + 2)).eval y) [[(-1 : ℝ), 1]] :=
-    (Chebyshev.T ℝ (m + 2)).continuous.continuousOn.mono (subset_univ _)
-  have ha := hasHilbertTransformAt_chebyshevT_div_sqrt_nat m hx
-  have hb := hasHilbertTransformAt_chebyshevT_div_sqrt_nat (m + 2) hx
-  have hsub := ha.add_of_memLp (le_rfl : (1 : ℝ≥0∞) ≤ 1) ENNReal.one_ne_top le_rfl
-    ENNReal.one_ne_top
-    (memLp_one_iff_integrable.2 (integrable_indicator_div_sqrt_of_continuousOn hca))
-    (memLp_one_iff_integrable.2 (integrable_indicator_div_sqrt_of_continuousOn hcb).neg) hb.neg
-  have hhalf := hsub.const_smul ((1 : ℝ) / 2)
-  rw [indicator_sqrt_mul_chebyshevU m] at hhalf
-  simp only [smul_eq_mul, neg_neg] at hhalf
-  have hidx : ((m + 2 : ℕ) : ℤ) - 1 = (m : ℤ) + 1 := by omega
-  rw [hidx] at hhalf
-  have hval : ((1 : ℝ) / 2) * (-(Chebyshev.U ℝ ((m : ℤ) - 1)).eval x +
-      (Chebyshev.U ℝ ((m : ℤ) + 1)).eval x) =
-      (Chebyshev.T ℝ ((m : ℤ) + 1)).eval x := by
-    have hcheb := two_mul_chebyshevT_eval_eq_U_sub (m : ℤ) x
-    have hcomm : -(Chebyshev.U ℝ ((m : ℤ) - 1)).eval x +
-        (Chebyshev.U ℝ ((m : ℤ) + 1)).eval x =
-        (Chebyshev.U ℝ ((m : ℤ) + 1)).eval x -
-          (Chebyshev.U ℝ ((m : ℤ) - 1)).eval x := by
-      ring
-    rw [hcomm, ← hcheb]
-    ring
-  rw [hval] at hhalf
-  have hm1Z : (m : ℤ) + 1 = (n : ℤ) := by omega
-  rw [hm1Z] at hhalf
-  rw [← hmZ]
-  exact hhalf
-
-/-- Synopsis 9.13 (Neumann-type formula on the cut): for a polynomial `p` of degree `≤ n` and
-`-1 < x < 1`, `𝒯[p P_n](x) = (2/π) p(x) 𝖰_n(x)` with
-`𝖰_n(x) = ½ P_n(x) log((1 + x)/(1 - x)) - W_{n-1}(x)`,
-`W_{n-1} = ∑_{j=1}^n P_{j-1} P_{n-j}/j`. The case `p = 1` is
-`𝖰_n(x) = ½ p.v.∫_{-1}^1 P_n(t)/(x - t) dt`. GAPS entry 9.13; King, *Hilbert Transforms*,
-Vol. 1, (11.16)–(11.17), pp. 523–524. -/
-theorem hasHilbertTransformAt_mul_legendreP (n : ℕ) {p : ℝ[X]} (hp : p.natDegree ≤ n) {x : ℝ}
-    (hx : x ∈ Ioo (-1 : ℝ) 1) :
-    HasHilbertTransformAt ((Ioo (-1 : ℝ) 1).indicator fun t => (p * legendreP n).eval t)
-      (2 / π * p.eval x * (1 / 2 * (legendreP n).eval x * Real.log ((1 + x) / (1 - x)) -
-        ∑ j ∈ Finset.Icc 1 n, (legendreP (j - 1)).eval x * (legendreP (n - j)).eval x / j)) x := by
-  sorry
-
-/-! ### Synopsis 9.15 -/
-
-/-- Synopsis 9.15 (Tricomi, existence): for `g ∈ L^q(-1, 1)`, `q > 4/3`, and every `C`, the
-function `f = C/√(1 - x²) - 𝒯[√(1 - s²) g]/√(1 - x²)` lies in `L^p(-1, 1)` for every
-`1 < p < 4/3` and solves the airfoil equation `𝒯f = g` a.e. on `(-1, 1)`. GAPS entry 9.15;
-King, *Hilbert Transforms*, Vol. 1, §11.4, (11.53)–(11.58), pp. 530–531. -/
-theorem finiteHilbertTransform_airfoilSolution {q : ℝ≥0∞} (hq : 4 / 3 < q) {g : ℝ → ℝ}
-    (hg : MemLp g q (volume.restrict (Ioo (-1) 1))) (C : ℝ) :
-    (∀ p : ℝ≥0∞, 1 < p → p < 4 / 3 →
-        MemLp (airfoilSolution C g) p (volume.restrict (Ioo (-1) 1))) ∧
-      finiteHilbertTransform (airfoilSolution C g) =ᵐ[volume.restrict (Ioo (-1) 1)] g := by
-  sorry
-
-/-- Synopsis 9.15 (Tricomi, uniqueness up to the null solution): if `f ∈ L^p(-1, 1)`, `p > 1`,
-and `𝒯f = g` a.e. on `(-1, 1)`, then `f` is the airfoil solution with
-`C = π⁻¹ ∫_{-1}^1 f`. GAPS entry 9.15; King, *Hilbert Transforms*, Vol. 1, §11.4, (11.59),
-p. 531. -/
-theorem eq_airfoilSolution_of_finiteHilbertTransform_eq {p : ℝ≥0∞} (hp : 1 < p)
-    {f g : ℝ → ℝ} (hf : MemLp f p (volume.restrict (Ioo (-1) 1)))
-    (hfg : finiteHilbertTransform f =ᵐ[volume.restrict (Ioo (-1) 1)] g) :
-    f =ᵐ[volume.restrict (Ioo (-1) 1)] airfoilSolution (π⁻¹ * ∫ x in (-1)..1, f x) g := by
-  sorry
-
-/-- Synopsis 9.15 (Kutta form bounded at `-1`): for `g ∈ L^q(-1, 1)`, `q > 4/3`, the function
-`f = -√((1 + x)/(1 - x)) 𝒯[√((1 - y)/(1 + y)) g]` is an airfoil solution, with constant
-`C = π⁻¹ ∫_{-1}^1 √((1 - y)/(1 + y)) g(y) dy`. GAPS entry 9.15; King, *Hilbert Transforms*,
-Vol. 1, (11.60)–(11.62), p. 531. -/
-theorem kutta_eq_airfoilSolution {q : ℝ≥0∞} (hq : 4 / 3 < q) {g : ℝ → ℝ}
-    (hg : MemLp g q (volume.restrict (Ioo (-1) 1))) :
-    (fun x => -√((1 + x) / (1 - x)) *
-        finiteHilbertTransform (fun y => √((1 - y) / (1 + y)) * g y) x) =ᵐ[volume.restrict
-      (Ioo (-1) 1)] airfoilSolution (π⁻¹ * ∫ y in (-1)..1, √((1 - y) / (1 + y)) * g y) g := by
-  sorry
-
-/-- Synopsis 9.15: if `f ∈ L^p(-1, 1)` with `p ≥ 2` and `𝒯f = g` a.e., then
-`∫_{-1}^1 g (1 - y²)^{-1/2} = 0` and `f = -√(1 - x²) 𝒯[g (1 - y²)^{-1/2}]` a.e. on `(-1, 1)`.
-GAPS entry 9.15; King, *Hilbert Transforms*, Vol. 1, (11.63), p. 531. -/
-theorem integral_div_sqrt_eq_zero_and_eq_of_two_le {p : ℝ≥0∞} (hp : 2 ≤ p) {f g : ℝ → ℝ}
-    (hf : MemLp f p (volume.restrict (Ioo (-1) 1)))
-    (hfg : finiteHilbertTransform f =ᵐ[volume.restrict (Ioo (-1) 1)] g) :
-    ∫ y in (-1 : ℝ)..1, g y / √(1 - y ^ 2) = 0 ∧
-      f =ᵐ[volume.restrict (Ioo (-1) 1)] fun x =>
-        -√(1 - x ^ 2) * finiteHilbertTransform (fun y => g y / √(1 - y ^ 2)) x := by
-  sorry
-
-/-- Synopsis 9.15: `𝒯` is injective on `L^p(-1, 1)` for `p ≥ 2`. GAPS entry 9.15; King,
-*Hilbert Transforms*, Vol. 1, §11.4, p. 531. -/
-theorem ae_eq_zero_of_finiteHilbertTransform_eq_zero {p : ℝ≥0∞} (hp : 2 ≤ p) {f : ℝ → ℝ}
-    (hf : MemLp f p (volume.restrict (Ioo (-1) 1)))
-    (h0 : finiteHilbertTransform f =ᵐ[volume.restrict (Ioo (-1) 1)] 0) :
-    f =ᵐ[volume.restrict (Ioo (-1) 1)] 0 := by
-  sorry
 
 end SFIT.Stieltjes

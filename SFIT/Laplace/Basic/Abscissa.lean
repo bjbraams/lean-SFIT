@@ -52,22 +52,22 @@ section Definitions
 /-- The abscissa of convergence `σ_c(f) ∈ [-∞, ∞]` of the Laplace integral: the infimum of the
 real `x` at which the Laplace integral of `f` converges. No junk value: `sInf ∅ = ⊤` means
 "convergent at no real point" and `⊥` means "convergent at every real point". Doetsch, §3,
-p. 16; ABHN, §1.4, p. 28, where it is written `abs(f)`. Synopsis 4.2. -/
+p. 16; ABHN, §1.4, p. 28, where it is written `abs(f)`. Synopsis 4.2. GAPS 4.1. -/
 @[expose] def laplaceAbscissaOfConv (f : ℝ → E) : EReal :=
   sInf (Real.toEReal '' {x : ℝ | LaplaceConvergent f x})
 
-/-- The defining formula of `laplaceAbscissaOfConv`. -/
+/-- The defining formula of `laplaceAbscissaOfConv`. GAPS and Synopsis 4.1. -/
 theorem laplaceAbscissaOfConv_def (f : ℝ → E) :
     laplaceAbscissaOfConv f = sInf (Real.toEReal '' {x : ℝ | LaplaceConvergent f x}) :=
   rfl
 
 /-- The abscissa of absolute convergence `σ_a(f) ∈ [-∞, ∞]` of the Laplace integral: the
 infimum of the real `x` at which `e^{-xt} f(t)` is integrable on `(0, ∞)`. No junk value, as for
-`laplaceAbscissaOfConv`. Doetsch, §3, p. 13. Synopsis 4.1(iii). -/
+`laplaceAbscissaOfConv`. Doetsch, §3, p. 13. Synopsis 4.1(iii). GAPS 4.1. -/
 @[expose] def laplaceAbscissaOfAbsConv (f : ℝ → E) : EReal :=
   sInf (Real.toEReal '' {x : ℝ | LaplaceIntegrable f x})
 
-/-- The defining formula of `laplaceAbscissaOfAbsConv`. -/
+/-- The defining formula of `laplaceAbscissaOfAbsConv`. GAPS and Synopsis 4.1. -/
 theorem laplaceAbscissaOfAbsConv_def (f : ℝ → E) :
     laplaceAbscissaOfAbsConv f = sInf (Real.toEReal '' {x : ℝ | LaplaceIntegrable f x}) :=
   rfl
@@ -75,23 +75,24 @@ theorem laplaceAbscissaOfAbsConv_def (f : ℝ → E) :
 /-- The exponential growth bound `ω(g) ∈ [-∞, ∞]` of `g` on `[0, ∞)`: the infimum of the real
 `ω` for which `‖g(t)‖ ≤ C e^{ωt}` for all `t ≥ 0` and some `C`. It is `⊤` when `g` has no
 exponential bound and `⊥` when it is bounded by every exponential (for example when `g` vanishes
-on `[0, ∞)`). ABHN, §1.4, p. 29. Synopsis 4.3. -/
+on `[0, ∞)`). ABHN, §1.4, p. 29. Synopsis 4.3. GAPS 4.3. -/
 @[expose] def expGrowthBound {F : Type*} [Norm F] (g : ℝ → F) : EReal :=
   sInf (Real.toEReal '' {ω : ℝ | ∃ C, ∀ t, 0 ≤ t → ‖g t‖ ≤ C * Real.exp (ω * t)})
 
-/-- The defining formula of `expGrowthBound`. -/
+/-- The defining formula of `expGrowthBound`. GAPS and Synopsis 4.3. -/
 theorem expGrowthBound_def {F : Type*} [Norm F] (g : ℝ → F) :
     expGrowthBound g =
       sInf (Real.toEReal '' {ω : ℝ | ∃ C, ∀ t, 0 ≤ t → ‖g t‖ ≤ C * Real.exp (ω * t)}) :=
   rfl
 
-/-- An exponential bound `‖g(t)‖ ≤ C e^{ωt}` on `[0, ∞)` gives `ω(g) ≤ ω`. -/
+/-- An exponential bound `‖g(t)‖ ≤ C e^{ωt}` on `[0, ∞)` gives `ω(g) ≤ ω`.
+GAPS and Synopsis 4.3. -/
 theorem expGrowthBound_le {F : Type*} [Norm F] {g : ℝ → F} {ω C : ℝ}
     (h : ∀ t, 0 ≤ t → ‖g t‖ ≤ C * Real.exp (ω * t)) : expGrowthBound g ≤ ω :=
   sInf_le ⟨ω, ⟨C, h⟩, rfl⟩
 
 /-- Below the exponential growth bound there is an exponential bound: if `ω(g) < α` there are
-`ω < α` and `C` with `‖g(t)‖ ≤ C e^{ωt}` for `t ≥ 0`. -/
+`ω < α` and `C` with `‖g(t)‖ ≤ C e^{ωt}` for `t ≥ 0`. GAPS and Synopsis 4.3. -/
 theorem exists_bound_of_expGrowthBound_lt {F : Type*} [Norm F] {g : ℝ → F} {α : EReal}
     (h : expGrowthBound g < α) :
     ∃ ω : ℝ, (ω : EReal) < α ∧ ∃ C, ∀ t, 0 ≤ t → ‖g t‖ ≤ C * Real.exp (ω * t) := by
@@ -104,72 +105,77 @@ section Order
 
 variable {f : ℝ → E} {s : ℂ}
 
-/-- Convergence at a real point `x` gives `σ_c(f) ≤ x`. -/
+/-- Convergence at a real point `x` gives `σ_c(f) ≤ x`. GAPS and Synopsis 4.1. -/
 theorem laplaceAbscissaOfConv_le_of_laplaceConvergent {x : ℝ}
     (h : LaplaceConvergent f x) : laplaceAbscissaOfConv f ≤ x :=
   sInf_le ⟨x, h, rfl⟩
 
-/-- Absolute convergence at a real point `x` gives `σ_a(f) ≤ x`. -/
+/-- Absolute convergence at a real point `x` gives `σ_a(f) ≤ x`. GAPS and Synopsis 4.1. -/
 theorem laplaceAbscissaOfAbsConv_le_of_laplaceIntegrable {x : ℝ}
     (h : LaplaceIntegrable f x) : laplaceAbscissaOfAbsConv f ≤ x :=
   sInf_le ⟨x, h, rfl⟩
 
-/-- If the Laplace integral converges at every real `x > a`, then `σ_c(f) ≤ a`. -/
+/-- If the Laplace integral converges at every real `x > a`, then `σ_c(f) ≤ a`.
+GAPS and Synopsis 4.1. -/
 theorem laplaceAbscissaOfConv_le_of_forall_lt {a : EReal}
     (h : ∀ x : ℝ, a < x → LaplaceConvergent f x) : laplaceAbscissaOfConv f ≤ a :=
   EReal.le_of_forall_lt_iff_le.1 fun x hx ↦ laplaceAbscissaOfConv_le_of_laplaceConvergent (h x hx)
 
-/-- If the Laplace integral converges absolutely at every real `x > a`, then `σ_a(f) ≤ a`. -/
+/-- If the Laplace integral converges absolutely at every real `x > a`, then `σ_a(f) ≤ a`.
+GAPS and Synopsis 4.1. -/
 theorem laplaceAbscissaOfAbsConv_le_of_forall_lt {a : EReal}
     (h : ∀ x : ℝ, a < x → LaplaceIntegrable f x) : laplaceAbscissaOfAbsConv f ≤ a :=
   EReal.le_of_forall_lt_iff_le.1 fun x hx ↦
     laplaceAbscissaOfAbsConv_le_of_laplaceIntegrable (h x hx)
 
 /-- `σ_c ≤ σ_a`: absolute convergence implies convergence (Doetsch, §3, p. 16). Synopsis
-4.1(iii). -/
+4.1(iii). GAPS 4.1. -/
 theorem laplaceAbscissaOfConv_le_abscissaOfAbsConv (f : ℝ → E) :
     laplaceAbscissaOfConv f ≤ laplaceAbscissaOfAbsConv f :=
   sInf_le_sInf (image_mono fun _ hx ↦ LaplaceIntegrable.laplaceConvergent hx)
 
-/-- Absolute convergence at `s` gives `σ_a(f) ≤ re s`. -/
+/-- Absolute convergence at `s` gives `σ_a(f) ≤ re s`. GAPS and Synopsis 4.1. -/
 theorem LaplaceIntegrable.laplaceAbscissaOfAbsConv_le (h : LaplaceIntegrable f s) :
     laplaceAbscissaOfAbsConv f ≤ s.re :=
   laplaceAbscissaOfAbsConv_le_of_laplaceIntegrable (laplaceIntegrable_iff_re.1 h)
 
 /-- **Half-plane of absolute convergence** (Doetsch, Theorem 3.1, p. 13): the Laplace integral
-converges absolutely for `re s > σ_a(f)`. Synopsis 4.1(iii). -/
+converges absolutely for `re s > σ_a(f)`. Synopsis 4.1(iii). GAPS 4.1. -/
 theorem laplaceIntegrable_of_abscissaOfAbsConv_lt
     (h : laplaceAbscissaOfAbsConv f < (s.re : EReal)) : LaplaceIntegrable f s := by
   obtain ⟨_, ⟨x, hx, rfl⟩, hlt⟩ := sInf_lt_iff.1 h
   exact LaplaceIntegrable.of_re_le hx (by simpa using (EReal.coe_lt_coe_iff.1 hlt).le)
 
-/-- The Laplace integral does not converge absolutely for `re s < σ_a(f)`. Synopsis 4.1(iii). -/
+/-- The Laplace integral does not converge absolutely for `re s < σ_a(f)`. Synopsis 4.1(iii).
+GAPS 4.1. -/
 theorem not_laplaceIntegrable_of_lt_abscissaOfAbsConv
     (h : (s.re : EReal) < laplaceAbscissaOfAbsConv f) : ¬ LaplaceIntegrable f s :=
   fun hs ↦ (hs.laplaceAbscissaOfAbsConv_le.trans_lt h).false
 
 variable [CompleteSpace E]
 
-/-- Convergence at `s` gives `σ_c(f) ≤ re s` (by persistence of convergence to the right). -/
+/-- Convergence at `s` gives `σ_c(f) ≤ re s` (by persistence of convergence to the right).
+GAPS and Synopsis 4.1. -/
 theorem LaplaceConvergent.laplaceAbscissaOfConv_le (h : LaplaceConvergent f s) :
     laplaceAbscissaOfConv f ≤ s.re :=
   laplaceAbscissaOfConv_le_of_forall_lt fun x hx ↦
     h.of_re_lt (by simpa using EReal.coe_lt_coe_iff.1 hx)
 
 /-- **Half-plane of convergence** (Doetsch, Theorem 3.4, p. 16): the Laplace integral converges
-for `re s > σ_c(f)`. Synopsis 4.1(ii). -/
+for `re s > σ_c(f)`. Synopsis 4.1(ii). GAPS 4.1. -/
 theorem laplaceConvergent_of_abscissaOfConv_lt
     (h : laplaceAbscissaOfConv f < (s.re : EReal)) : LaplaceConvergent f s := by
   obtain ⟨_, ⟨x, hx, rfl⟩, hlt⟩ := sInf_lt_iff.1 h
   exact LaplaceConvergent.of_re_lt hx (by simpa using EReal.coe_lt_coe_iff.1 hlt)
 
 /-- The Laplace integral diverges for `re s < σ_c(f)` (Doetsch, Theorem 3.4, p. 16). Synopsis
-4.1(ii). -/
+4.1(ii). GAPS 4.1. -/
 theorem not_laplaceConvergent_of_lt_abscissaOfConv
     (h : (s.re : EReal) < laplaceAbscissaOfConv f) : ¬ LaplaceConvergent f s :=
   fun hs ↦ (hs.laplaceAbscissaOfConv_le.trans_lt h).false
 
-/-- The junk value of `laplace` to the left of the abscissa of convergence is `0`. -/
+/-- The junk value of `laplace` to the left of the abscissa of convergence is `0`.
+GAPS and Synopsis 4.1. -/
 theorem laplace_of_lt_abscissaOfConv (h : (s.re : EReal) < laplaceAbscissaOfConv f) :
     laplace f s = 0 :=
   laplace_of_not_convergent (not_laplaceConvergent_of_lt_abscissaOfConv h)
@@ -179,7 +185,7 @@ end Order
 section Nonnegative
 
 /-- For a real function `f ≥ 0` a.e. on `(0, ∞)`, convergence of the Laplace integral at a real
-point is absolute convergence there. Synopsis 4.1(iii). -/
+point is absolute convergence there. Synopsis 4.1(iii). GAPS 4.1. -/
 theorem LaplaceConvergent.laplaceIntegrable_ofReal_of_nonneg {f : ℝ → ℝ}
     (hf : 0 ≤ᵐ[volume.restrict (Ioi 0)] f) {x : ℝ}
     (h : LaplaceConvergent (fun t ↦ (f t : ℂ)) x) :
@@ -212,7 +218,7 @@ theorem LaplaceConvergent.laplaceIntegrable_ofReal_of_nonneg {f : ℝ → ℝ}
 
 /-- **`σ_c = σ_a` for nonnegative functions**: for a real function `f ≥ 0` a.e. on `(0, ∞)`,
 the abscissae of convergence and of absolute convergence of its Laplace integral coincide.
-Synopsis 4.1(iii) (immediate from the definitions, as noted in the reference guide). -/
+Synopsis 4.1(iii) (immediate from the definitions, as noted in the reference guide). GAPS 4.1. -/
 theorem laplaceAbscissaOfConv_ofReal_of_nonneg {f : ℝ → ℝ}
     (hf : 0 ≤ᵐ[volume.restrict (Ioi 0)] f) :
     laplaceAbscissaOfConv (fun t ↦ (f t : ℂ)) =

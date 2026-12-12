@@ -46,7 +46,7 @@ open scoped ContDiff
 
 namespace SFIT.FractionalIntegral
 
-/-- Squaring sends `(0, t)` onto `(0, t ^ 2)`. GAPS entry 13.9(iii). -/
+/-- Squaring sends `(0, t)` onto `(0, t ^ 2)`. GAPS and Synopsis 13.9(iii). -/
 private theorem image_sq_Ioo {t : ℝ} (ht : 0 < t) :
     (fun r : ℝ ↦ r ^ 2) '' Ioo 0 t = Ioo 0 (t ^ 2) := by
   ext u
@@ -60,7 +60,7 @@ private theorem image_sq_Ioo {t : ℝ} (ht : 0 < t) :
     rw [mem_Ioo, ← Real.sqrt_sq ht.le]
     exact ⟨Real.sqrt_pos.mpr hu.1, Real.sqrt_lt_sqrt hu.1.le hu.2⟩
 
-/-- Squaring sends `(t, ∞)` onto `(t ^ 2, ∞)`. GAPS entry 13.9(iii). -/
+/-- Squaring sends `(t, ∞)` onto `(t ^ 2, ∞)`. GAPS and Synopsis 13.9(iii). -/
 private theorem image_sq_Ioi {t : ℝ} (ht : 0 < t) :
     (fun r : ℝ ↦ r ^ 2) '' Ioi t = Ioi (t ^ 2) := by
   ext u
@@ -78,7 +78,7 @@ private theorem image_sq_Ioi {t : ℝ} (ht : 0 < t) :
 variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] [CompleteSpace E]
 
 omit [CompleteSpace E] in
-/-- The factor `2r` supplies the extra `r` in the quadratic kernel. GAPS entry 13.9(iii). -/
+/-- The factor `2r` supplies the extra `r` in the quadratic kernel. GAPS and Synopsis 13.9(iii). -/
 private theorem smul_two_mul_r {c : ℂ} {r : ℝ} (hr : 0 < r) (v : E) :
     |(2 : ℝ) * r ^ (2 - 1)| • (c • v) = (2 : ℂ) • ((c * (r : ℂ)) • v) := by
   rw [pow_one, abs_of_pos (mul_pos zero_lt_two hr), RCLike.real_smul_eq_coe_smul (K := ℂ),
@@ -92,7 +92,7 @@ private theorem smul_two_mul_r {c : ℂ} {r : ℝ} (hr : 0 < r) (v : E) :
       ring
 
 omit [CompleteSpace E] in
-/-- Change of variables `u = r ^ 2` on `(0, t)`. GAPS entry 13.9(iii). -/
+/-- Change of variables `u = r ^ 2` on `(0, t)`. GAPS and Synopsis 13.9(iii). -/
 private theorem integral_cpow_sq_Ioo (α : ℂ) {t : ℝ} (ht : 0 < t) (f : ℝ → E) :
     ∫ u in Ioo 0 (t ^ 2), (((t ^ 2 - u : ℝ) : ℂ) ^ (α - 1)) • f (Real.sqrt u) =
       (2 : ℂ) • ∫ r in Ioo 0 t,
@@ -112,7 +112,7 @@ private theorem integral_cpow_sq_Ioo (α : ℂ) {t : ℝ} (ht : 0 < t) (f : ℝ 
   rw [setIntegral_congr_fun measurableSet_Ioo hpt, integral_smul]
 
 omit [CompleteSpace E] in
-/-- Change of variables `u = r ^ 2` on `(t, ∞)`. GAPS entry 13.9(iii). -/
+/-- Change of variables `u = r ^ 2` on `(t, ∞)`. GAPS and Synopsis 13.9(iii). -/
 private theorem integral_cpow_sq_Ioi (α : ℂ) {t : ℝ} (ht : 0 < t) (f : ℝ → E) :
     ∫ u in Ioi (t ^ 2), (((u - t ^ 2 : ℝ) : ℂ) ^ (α - 1)) • f (Real.sqrt u) =
       (2 : ℂ) • ∫ r in Ioi t,
@@ -133,7 +133,8 @@ private theorem integral_cpow_sq_Ioi (α : ℂ) {t : ℝ} (ht : 0 < t) (f : ℝ 
   rw [setIntegral_congr_fun measurableSet_Ioi hpt, integral_smul]
 
 omit [CompleteSpace E] in
-/-- Translation `s ↦ t ^ 2 + s` moves the Weyl kernel onto `(t ^ 2, ∞)`. GAPS entry 13.9(iii). -/
+/-- Translation `s ↦ t ^ 2 + s` moves the Weyl kernel onto `(t ^ 2, ∞)`. GAPS entry 13.9(iii).
+Synopsis 13.9. -/
 private theorem integral_weyl_sq_shift (α : ℂ) (t : ℝ) (f : ℝ → E) :
     ∫ s in Ioi 0, ((s : ℝ) : ℂ) ^ (α - 1) • f (Real.sqrt ((t ^ 2) + s)) =
       ∫ u in Ioi (t ^ 2), ((u - t ^ 2 : ℝ) : ℂ) ^ (α - 1) • f (Real.sqrt u) := by
@@ -155,7 +156,7 @@ private theorem integral_weyl_sq_shift (α : ℂ) (t : ℝ) (f : ℝ → E) :
   rw [abs_one, hsub, one_smul]
 
 omit [CompleteSpace E] in
-/-- `(√u) ^ μ = u ^ (μ / 2)` for `u > 0`, on the principal branch. GAPS entry 13.9(ii). -/
+/-- `(√u) ^ μ = u ^ (μ / 2)` for `u > 0`, on the principal branch. GAPS and Synopsis 13.9(ii). -/
 private theorem ofReal_sqrt_cpow {u : ℝ} (hu : 0 < u) (μ : ℂ) :
     ((Real.sqrt u : ℝ) : ℂ) ^ μ = (u : ℂ) ^ (μ / 2) := by
   have hhalf : ((1 / 2 : ℝ) : ℂ) = 1 / 2 := by
@@ -173,7 +174,7 @@ private theorem ofReal_sqrt_cpow {u : ℝ} (hu : 0 < u) (μ : ℂ) :
     exact Real.pi_nonneg
 
 omit [CompleteSpace E] in
-/-- `(t ^ 2) ^ γ = t ^ (2γ)` for `t > 0`. GAPS entry 13.9(ii). -/
+/-- `(t ^ 2) ^ γ = t ^ (2γ)` for `t > 0`. GAPS and Synopsis 13.9(ii). -/
 private theorem ofReal_sq_cpow {t : ℝ} (ht : 0 < t) (γ : ℂ) :
     ((t ^ 2 : ℝ) : ℂ) ^ γ = ((t : ℝ) : ℂ) ^ (2 * γ) := by
   have him : (Complex.log (t : ℂ) * ((2 : ℕ) : ℂ)).im = 0 := by
@@ -188,13 +189,13 @@ private theorem ofReal_sq_cpow {t : ℝ} (ht : 0 < t) (γ : ℂ) :
     exact Real.pi_nonneg
 
 omit [CompleteSpace E] in
-/-- Multiply a power of `t` by a power of `t ^ 2`. GAPS entry 13.9(ii). -/
+/-- Multiply a power of `t` by a power of `t ^ 2`. GAPS and Synopsis 13.9(ii). -/
 private theorem ofReal_cpow_mul_sq_cpow {t : ℝ} (ht : 0 < t) (δ γ : ℂ) :
     ((t : ℝ) : ℂ) ^ δ * ((t ^ 2 : ℝ) : ℂ) ^ γ = ((t : ℝ) : ℂ) ^ (δ + 2 * γ) := by
   rw [ofReal_sq_cpow ht, ← Complex.cpow_add _ _ (by exact_mod_cast ht.ne')]
 
 /-- The Erdélyi–Kober power weight is the quadratic integral of `r ^ (2η + λ)`.
-GAPS entry 13.9(ii). -/
+GAPS and Synopsis 13.9(ii). -/
 private theorem erdelyiKoberIntegral_eq_smul_sq {α η lam : ℂ} (t : ℝ) :
     erdelyiKoberIntegral α η (fun r ↦ ((r : ℝ) : ℂ) ^ lam) t =
       ((t : ℝ) : ℂ) ^ (-2 * α - 2 * η) •
@@ -213,7 +214,7 @@ private theorem erdelyiKoberIntegral_eq_smul_sq {α η lam : ℂ} (t : ℝ) :
           rw [← Complex.cpow_add _ _ hr0]
       _ = ((t ^ 2 - r ^ 2 : ℝ) : ℂ) ^ (α - 1) * (r : ℂ) ^ (1 + (2 * η + lam)) := by
           congr 1
-          ring
+          ring_nf
       _ = ((t ^ 2 - r ^ 2 : ℝ) : ℂ) ^ (α - 1) *
             ((r : ℂ) ^ (1 : ℂ) * (r : ℂ) ^ (2 * η + lam)) := by
           rw [Complex.cpow_add _ _ hr0]
@@ -221,14 +222,14 @@ private theorem erdelyiKoberIntegral_eq_smul_sq {α η lam : ℂ} (t : ℝ) :
           rw [Complex.cpow_one]
           ring
 
+omit [CompleteSpace E] in
 /-- The quadratic Riemann–Liouville operator is conjugate to `I^α_{0+}` by `A f (t) = f (√t)`:
-for `0 < re α` and `t > 0`, `I^α_{+,2} f (t) = I^α_{0+} (f ∘ √) (t²)`, both sides as Bochner
+for any `α` and `t > 0`, `I^α_{+,2} f (t) = I^α_{0+} (f ∘ √) (t²)`, both sides as Bochner
 integrals. Synopsis 13.9; GAPS entry 13.9(iii); Rubin, (2.6.9), p. 65. -/
-theorem riemannLiouvilleIntegralSq_eq {α : ℂ} (hα : 0 < α.re) (f : ℝ → E) {t : ℝ}
+theorem riemannLiouvilleIntegralSq_eq (α : ℂ) (f : ℝ → E) {t : ℝ}
     (ht : 0 < t) :
     riemannLiouvilleIntegralSq α f t =
       riemannLiouvilleIntegral α 0 (fun u ↦ f (Real.sqrt u)) (t ^ 2) := by
-  have _hα : 0 < α.re := hα
   rw [riemannLiouvilleIntegralSq_def, riemannLiouvilleIntegral_def,
     intervalIntegral.integral_of_le (sq_nonneg t), integral_Ioc_eq_integral_Ioo,
     integral_cpow_sq_Ioo α ht, smul_smul]
@@ -244,7 +245,7 @@ theorem erdelyiKoberIntegral_cpow {α η lam : ℂ} (hα : 0 < α.re) (hηl : -1
       Complex.Gamma (η + lam / 2 + 1) / Complex.Gamma (η + lam / 2 + 1 + α) *
         ((t : ℝ) : ℂ) ^ lam := by
   rw [erdelyiKoberIntegral_eq_smul_sq t,
-    riemannLiouvilleIntegralSq_eq (f := fun r ↦ ((r : ℝ) : ℂ) ^ (2 * η + lam)) hα ht]
+    riemannLiouvilleIntegralSq_eq (f := fun r ↦ ((r : ℝ) : ℂ) ^ (2 * η + lam)) α ht]
   set β : ℂ := η + lam / 2 + 1 with hβeq
   have hβ : 0 < β.re := by
     rw [hβeq, Complex.add_re, Complex.one_re]
@@ -280,7 +281,7 @@ theorem erdelyiKoberIntegral_cpow {α η lam : ℂ} (hα : 0 < α.re) (hηl : -1
 
 omit [CompleteSpace E] in
 /-- Multiplication by `r^μ` preserves continuity and compact support in `(0, ∞)`.
-GAPS entry 13.9. -/
+GAPS and Synopsis 13.9. -/
 private theorem continuous_cpow_smul {μ : ℂ} {f : ℝ → E} (hf : Continuous f)
     (hc : HasCompactSupport f) (hs : tsupport f ⊆ Ioi 0) :
     Continuous (fun r ↦ ((r : ℝ) : ℂ) ^ μ • f r) ∧
@@ -297,7 +298,7 @@ private theorem continuous_cpow_smul {μ : ℂ} {f : ℝ → E} (hf : Continuous
     HasCompactSupport.smul_left (f := fun r : ℝ ↦ ((r : ℝ) : ℂ) ^ μ) (f' := f) hc⟩
 
 omit [CompleteSpace E] in
-/-- `(t - r)^σ` is integrable on `(0, t)` for `-1 < σ`. GAPS entry 13.9. -/
+/-- `(t - r)^σ` is integrable on `(0, t)` for `-1 < σ`. GAPS and Synopsis 13.9. -/
 private theorem integrableOn_sub_left_rpow {σ : ℝ} (hσ : -1 < σ) {t : ℝ} (ht : 0 < t) :
     IntegrableOn (fun r ↦ (t - r) ^ σ) (Ioo 0 t) := by
   have hInt := (intervalIntegral.intervalIntegrable_rpow' (a := 0) (b := t) hσ).comp_sub_left t
@@ -305,7 +306,7 @@ private theorem integrableOn_sub_left_rpow {σ : ℝ} (hσ : -1 < σ) {t : ℝ} 
   exact (intervalIntegrable_iff_integrableOn_Ioo_of_le ht.le).mp hInt.symm
 
 omit [CompleteSpace E] in
-/-- `(r - t)^σ` is integrable on `(t, R)` for `-1 < σ`. GAPS entry 13.9. -/
+/-- `(r - t)^σ` is integrable on `(t, R)` for `-1 < σ`. GAPS and Synopsis 13.9. -/
 private theorem integrableOn_sub_right_rpow {σ : ℝ} (hσ : -1 < σ) {t R : ℝ} (htR : t < R) :
     IntegrableOn (fun r ↦ (r - t) ^ σ) (Ioo t R) := by
   have hInt :=
@@ -315,7 +316,7 @@ private theorem integrableOn_sub_right_rpow {σ : ℝ} (hσ : -1 < σ) {t R : �
 
 omit [CompleteSpace E] in
 /-- `(t² - r²)^σ` is integrable on `(0, t)` for `-1 < σ`: the factor `(t + r)^σ` is bounded and
-`(t - r)^σ` is integrable. GAPS entry 13.9. -/
+`(t - r)^σ` is integrable. GAPS and Synopsis 13.9. -/
 private theorem integrableOn_Ioo_sqDiff_rpow {σ : ℝ} (hσ : -1 < σ) {t : ℝ} (ht : 0 < t) :
     IntegrableOn (fun r ↦ (t ^ 2 - r ^ 2) ^ σ) (Ioo 0 t) := by
   set B : ℝ := max (t ^ σ) ((2 * t) ^ σ)
@@ -346,7 +347,7 @@ private theorem integrableOn_Ioo_sqDiff_rpow {σ : ℝ} (hσ : -1 < σ) {t : ℝ
 
 omit [CompleteSpace E] in
 /-- The weight `(t² - r²)^σ r ‖r^μ • f r‖` is integrable on `(0, t)` for `-1 < σ`.
-GAPS entry 13.9. -/
+GAPS and Synopsis 13.9. -/
 private theorem integrableOn_Ioo_sqDiff_pow_smul {σ : ℝ} (hσ : -1 < σ) {μ : ℂ} {t : ℝ}
     (ht : 0 < t) {f : ℝ → E} (hf : Continuous f) (hc : HasCompactSupport f)
     (hs : tsupport f ⊆ Ioi 0) :
@@ -376,11 +377,11 @@ private theorem integrableOn_Ioo_sqDiff_pow_smul {σ : ℝ} (hσ : -1 < σ) {μ 
           exact mul_le_mul hr.2.le (hC r) (norm_nonneg _) ht.le
       _ = (t * C) * (t ^ 2 - r ^ 2) ^ σ := by ring
 
-omit [CompleteSpace E] in
-/-- On `t < r < R`, `(r² - t²)^σ r ‖r^μ • v‖` is at most a constant times `(r - t)^σ`.
-GAPS entry 13.9. -/
+omit [CompleteSpace E] [NormedSpace ℂ E] in
+/-- On `t < r < R`, `(r² - t²)^σ r ‖v‖` is at most a constant times `(r - t)^σ`.
+GAPS and Synopsis 13.9. -/
 private theorem sqDiff_rpow_mul_norm_le {σ : ℝ} {t R C : ℝ} {v : E} (ht : 0 < t)
-    (hR : t < R) (hC : 0 ≤ C) {r : ℝ} (hr : t < r) (hrR : r < R) (hv : ‖v‖ ≤ C) :
+    {r : ℝ} (hr : t < r) (hrR : r < R) (hv : ‖v‖ ≤ C) :
     (r ^ 2 - t ^ 2) ^ σ * r * ‖v‖ ≤
       (R * C * max ((2 * t) ^ σ) ((R + t) ^ σ)) * (r - t) ^ σ := by
   set B : ℝ := max ((2 * t) ^ σ) ((R + t) ^ σ)
@@ -397,7 +398,7 @@ private theorem sqDiff_rpow_mul_norm_le {σ : ℝ} {t R C : ℝ} {v : E} (ht : 0
         (Real.rpow_le_rpow_of_nonpos (by linarith : 0 < 2 * t) hlo (le_of_not_ge hσ0))
   have hB0 : 0 ≤ B := (Real.rpow_nonneg (by positivity) σ).trans (le_max_left _ _)
   have hrc : r * ‖v‖ ≤ R * C :=
-    mul_le_mul hrR.le hv (norm_nonneg _) (ht.trans hR).le
+    mul_le_mul hrR.le hv (norm_nonneg _) ((ht.trans hr).trans hrR).le
   have hp : 0 ≤ (r - t) ^ σ := Real.rpow_nonneg hdiff σ
   calc
     (r ^ 2 - t ^ 2) ^ σ * r * ‖v‖ = (r - t) ^ σ * ((r + t) ^ σ * (r * ‖v‖)) := by
@@ -409,7 +410,7 @@ private theorem sqDiff_rpow_mul_norm_le {σ : ℝ} {t R C : ℝ} {v : E} (ht : 0
 
 omit [CompleteSpace E] in
 /-- The weight `(r² - t²)^σ r ‖r^μ • f r‖` is integrable on `(t, ∞)` for `-1 < σ`.
-GAPS entry 13.9. -/
+GAPS and Synopsis 13.9. -/
 private theorem integrableOn_Ioi_sqDiff_pow_smul {σ : ℝ} (hσ : -1 < σ) {μ : ℂ} {t : ℝ}
     (ht : 0 < t) {f : ℝ → E} (hf : Continuous f) (hc : HasCompactSupport f)
     (hs : tsupport f ⊆ Ioi 0) :
@@ -419,7 +420,6 @@ private theorem integrableOn_Ioi_sqDiff_pow_smul {σ : ℝ} (hσ : -1 < σ) {μ 
   obtain ⟨hg, hgc⟩ : Continuous g ∧ HasCompactSupport g := by
     simpa [g] using continuous_cpow_smul (μ := μ) hf hc hs
   obtain ⟨C, hC⟩ := hg.bounded_above_of_compact_support hgc
-  have hC0 : 0 ≤ C := (norm_nonneg (g 0)).trans (hC 0)
   obtain ⟨R, hR0, hR⟩ := hgc.exists_pos_le_norm
   by_cases hRt : R ≤ t
   · refine integrableOn_zero.congr_fun (fun r hr ↦ ?_) measurableSet_Ioi
@@ -454,7 +454,7 @@ private theorem integrableOn_Ioi_sqDiff_pow_smul {σ : ℝ} (hσ : -1 < σ) {μ 
       unfold major
       by_cases hlr : r < R
       · rw [indicator_of_mem (s := Ioo t R) ⟨hr0, hlr⟩]
-        simpa [g, K, B] using sqDiff_rpow_mul_norm_le (v := g r) ht hRt hC0 hr0 hlr (hC r)
+        simpa [g, K, B] using sqDiff_rpow_mul_norm_le (v := g r) ht hr0 hlr (hC r)
       · rw [indicator_of_notMem (s := Ioo t R) fun hrI ↦ hlr hrI.2]
         have hrg : g r = 0 := hR r <| by
           rw [Real.norm_eq_abs, abs_of_pos (ht.trans hr0)]
@@ -462,7 +462,7 @@ private theorem integrableOn_Ioi_sqDiff_pow_smul {σ : ℝ} (hσ : -1 < σ) {μ 
         rw [hrg, norm_zero, mul_zero]
 
 omit [CompleteSpace E] in
-/-- `I^α_η f (t) = t^{-2α-2η} • I^α_{+,2} (r ↦ r^{2η} • f r) (t)`. GAPS entry 13.9. -/
+/-- `I^α_η f (t) = t^{-2α-2η} • I^α_{+,2} (r ↦ r^{2η} • f r) (t)`. GAPS and Synopsis 13.9. -/
 private theorem erdelyiKoberIntegral_eq_smul_riemannLiouvilleIntegralSq (α η : ℂ) (f : ℝ → E)
     (t : ℝ) :
     erdelyiKoberIntegral α η f t =
@@ -482,7 +482,7 @@ private theorem erdelyiKoberIntegral_eq_smul_riemannLiouvilleIntegralSq (α η :
     ring
 
 omit [CompleteSpace E] in
-/-- For `r > 0`, `r^{2(η+α)}` cancels the prefactor of `I^α_η`. GAPS entry 13.9. -/
+/-- For `r > 0`, `r^{2(η+α)}` cancels the prefactor of `I^α_η`. GAPS and Synopsis 13.9. -/
 private theorem smul_erdelyiKoberIntegral_eq_riemannLiouvilleIntegralSq (α η : ℂ) (f : ℝ → E)
     {r : ℝ} (hr : 0 < r) :
     ((r : ℝ) : ℂ) ^ (2 * (η + α)) • erdelyiKoberIntegral α η f r =
@@ -493,7 +493,7 @@ private theorem smul_erdelyiKoberIntegral_eq_riemannLiouvilleIntegralSq (α η :
   rw [hexp, Complex.cpow_zero, one_smul]
 
 omit [CompleteSpace E] in
-/-- `K^α_η f (t) = t^{2η} • I^α_{-,2} (r ↦ r^{-2α-2η} • f r) (t)`. GAPS entry 13.9. -/
+/-- `K^α_η f (t) = t^{2η} • I^α_{-,2} (r ↦ r^{-2α-2η} • f r) (t)`. GAPS and Synopsis 13.9. -/
 private theorem erdelyiKoberIntegralRight_eq_smul_weylIntegralSq (α η : ℂ) (f : ℝ → E) {t : ℝ}
     (ht : 0 ≤ t) :
     erdelyiKoberIntegralRight α η f t =
@@ -515,7 +515,7 @@ private theorem erdelyiKoberIntegralRight_eq_smul_weylIntegralSq (α η : ℂ) (
     ring
 
 omit [CompleteSpace E] in
-/-- For `r > 0`, `r^{-2α-2η}` cancels the prefactor of `K^β_{η+α}`. GAPS entry 13.9. -/
+/-- For `r > 0`, `r^{-2α-2η}` cancels the prefactor of `K^β_{η+α}`. GAPS and Synopsis 13.9. -/
 private theorem smul_erdelyiKoberIntegralRight_eq_weylIntegralSq {α β η : ℂ} (f : ℝ → E) {r : ℝ}
     (hr : 0 < r) :
     ((r : ℝ) : ℂ) ^ (-2 * α - 2 * η) • erdelyiKoberIntegralRight β (η + α) f r =
@@ -542,12 +542,12 @@ theorem exists_differentiable_erdelyiKoberIntegral (η : ℂ) {f : ℝ → ℂ}
   -- BLOCKED: the entire continuation in the order is not a consequence of the power formula.
   sorry
 
-/-- The quadratic Weyl operator is conjugate to `I^α_-` by `A f (t) = f (√t)`: for `0 < re α`
+omit [CompleteSpace E] in
+/-- The quadratic Weyl operator is conjugate to `I^α_-` by `A f (t) = f (√t)` for any `α`
 and `t > 0`, `I^α_{-,2} f (t) = I^α_- (f ∘ √) (t²)`, both sides as Bochner integrals.
 Synopsis 13.9; GAPS entry 13.9(iii); Rubin, (2.6.9), p. 65. -/
-theorem weylIntegralSq_eq {α : ℂ} (hα : 0 < α.re) (f : ℝ → E) {t : ℝ} (ht : 0 < t) :
+theorem weylIntegralSq_eq (α : ℂ) (f : ℝ → E) {t : ℝ} (ht : 0 < t) :
     weylIntegralSq α f t = weylIntegral α (fun u ↦ f (Real.sqrt u)) (t ^ 2) := by
-  have _hα : 0 < α.re := hα
   rw [weylIntegralSq_def, weylIntegral_def, integral_weyl_sq_shift α t f,
     integral_cpow_sq_Ioi α ht, smul_smul]
   congr 1
@@ -589,21 +589,23 @@ private theorem aestronglyMeasurable_comp_sqrt {f : ℝ → E} (hm : AEStronglyM
     rw [hgu] at hne
     exact ⟨Real.sqrt u, hne.symm, Real.sq_sqrt hpos.le⟩
 
+omit [CompleteSpace E] in
 /-- For `u > 0`, `I^β_{+,2} f (√u) = I^β_{0+} (f ∘ √) (u)`. The identity is only used on `(0, t²)`,
 where `√` is not the junk value `0`. GAPS entry 13.9; synopsis 13.9. -/
-private theorem riemannLiouvilleIntegralSq_comp_sqrt {β : ℂ} (hβ : 0 < β.re) (f : ℝ → E)
+private theorem riemannLiouvilleIntegralSq_comp_sqrt (β : ℂ) (f : ℝ → E)
     {u : ℝ} (hu : 0 < u) :
     riemannLiouvilleIntegralSq β f (Real.sqrt u) =
       riemannLiouvilleIntegral β 0 (fun v ↦ f (Real.sqrt v)) u := by
-  rw [riemannLiouvilleIntegralSq_eq (f := f) hβ (t := Real.sqrt u) (Real.sqrt_pos.mpr hu),
+  rw [riemannLiouvilleIntegralSq_eq (f := f) β (t := Real.sqrt u) (Real.sqrt_pos.mpr hu),
     Real.sq_sqrt hu.le]
 
+omit [CompleteSpace E] in
 /-- For `t² < u`, `I^β_{-,2} f (√u) = I^β_- (f ∘ √) (u)`. GAPS entry 13.9; synopsis 13.9. -/
-private theorem weylIntegralSq_comp_sqrt {β : ℂ} (hβ : 0 < β.re) (f : ℝ → E) {t u : ℝ}
+private theorem weylIntegralSq_comp_sqrt (β : ℂ) (f : ℝ → E) {t u : ℝ}
     (ht : 0 < t) (hu : t ^ 2 < u) :
     weylIntegralSq β f (Real.sqrt u) = weylIntegral β (fun v ↦ f (Real.sqrt v)) u := by
   have hu0 : 0 < u := (sq_pos_of_pos ht).trans hu
-  rw [weylIntegralSq_eq (f := f) hβ (t := Real.sqrt u) (Real.sqrt_pos.mpr hu0),
+  rw [weylIntegralSq_eq (f := f) β (t := Real.sqrt u) (Real.sqrt_pos.mpr hu0),
     Real.sq_sqrt hu0.le]
 
 omit [CompleteSpace E] [NormedSpace ℂ E] in
@@ -673,9 +675,6 @@ theorem riemannLiouvilleIntegralSq_riemannLiouvilleIntegralSq {α β : ℂ} (hα
     riemannLiouvilleIntegralSq α (riemannLiouvilleIntegralSq β f) t =
       riemannLiouvilleIntegralSq (α + β) f t := by
   set g : ℝ → E := fun u ↦ f (Real.sqrt u)
-  have hαβ : 0 < (α + β).re := by
-    rw [Complex.add_re]
-    exact add_pos hα hβ
   have hweight : IntegrableOn (fun u ↦ (t ^ 2 - u) ^ (α.re + β.re - 1) * ‖g u‖)
       (Ioo 0 (t ^ 2)) := by
     simpa [g] using integrableOn_sqWeight_Ioo ht f hf
@@ -684,12 +683,12 @@ theorem riemannLiouvilleIntegralSq_riemannLiouvilleIntegralSq {α β : ℂ} (hα
   have hagree : (fun u ↦ riemannLiouvilleIntegralSq β f (Real.sqrt u)) =ᵐ[
       volume.restrict (Ioo 0 (t ^ 2))] fun u ↦ riemannLiouvilleIntegral β 0 g u := by
     filter_upwards [ae_restrict_mem measurableSet_Ioo] with u hu
-    simpa [g] using riemannLiouvilleIntegralSq_comp_sqrt hβ f hu.1
-  rw [riemannLiouvilleIntegralSq_eq (f := riemannLiouvilleIntegralSq β f) hα ht,
+    simpa [g] using riemannLiouvilleIntegralSq_comp_sqrt β f hu.1
+  rw [riemannLiouvilleIntegralSq_eq (f := riemannLiouvilleIntegralSq β f) α ht,
     riemannLiouvilleIntegral_congr_ae hagree ⟨sq_nonneg t, le_rfl⟩,
     riemannLiouvilleIntegral_riemannLiouvilleIntegral_of_integrableOn hα hβ (sq_nonneg t)
       hm_g hweight]
-  simpa [g] using (riemannLiouvilleIntegralSq_eq (f := f) hαβ ht).symm
+  simpa [g] using (riemannLiouvilleIntegralSq_eq (f := f) (α + β) ht).symm
 
 /-- The semigroup law of `I_{-,2}`: for `0 < re α`, `0 < re β`, `t > 0` and an a.e. strongly
 measurable `f` such that `r ↦ (r² - t²)^{re (α+β) - 1} r ‖f(r)‖` is integrable on `(t, ∞)`,
@@ -700,9 +699,6 @@ theorem weylIntegralSq_weylIntegralSq {α β : ℂ} (hα : 0 < α.re) (hβ : 0 <
     (hf : IntegrableOn (fun r ↦ (r ^ 2 - t ^ 2) ^ (α.re + β.re - 1) * r * ‖f r‖) (Ioi t)) :
     weylIntegralSq α (weylIntegralSq β f) t = weylIntegralSq (α + β) f t := by
   set g : ℝ → E := fun u ↦ f (Real.sqrt u)
-  have hαβ : 0 < (α + β).re := by
-    rw [Complex.add_re]
-    exact add_pos hα hβ
   have hweight : IntegrableOn (fun s ↦ s ^ (α.re + β.re - 1) * ‖g (t ^ 2 + s)‖) (Ioi 0) := by
     simpa [g] using integrableOn_sqWeight_Ioi ht f hf
   have hint : weylIntegral α (fun u ↦ weylIntegralSq β f (Real.sqrt u)) (t ^ 2) =
@@ -710,11 +706,11 @@ theorem weylIntegralSq_weylIntegralSq {α β : ℂ} (hα : 0 < α.re) (hβ : 0 <
     rw [weylIntegral_def, weylIntegral_def]
     refine congrArg (fun z : E ↦ (Complex.Gamma α)⁻¹ • z) ?_
     refine setIntegral_congr_fun measurableSet_Ioi fun s hs ↦ ?_
-    rw [weylIntegralSq_comp_sqrt hβ f ht (lt_add_of_pos_right _ (mem_Ioi.mp hs))]
-  rw [weylIntegralSq_eq (f := weylIntegralSq β f) hα ht, hint,
-    weylIntegral_weylIntegral hα hβ (sq_pos_of_pos ht)
+    rw [weylIntegralSq_comp_sqrt β f ht (lt_add_of_pos_right _ (mem_Ioi.mp hs))]
+  rw [weylIntegralSq_eq (f := weylIntegralSq β f) α ht, hint,
+    weylIntegral_weylIntegral hα hβ
       (by simpa [g] using aestronglyMeasurable_comp_sqrt hm) hweight]
-  simpa [g] using (weylIntegralSq_eq (f := f) hαβ ht).symm
+  simpa [g] using (weylIntegralSq_eq (f := f) (α + β) ht).symm
 
 /-- The semigroup law of the Erdélyi–Kober operators: for `0 < re α`, `0 < re β`, any `η`, a
 smooth `f` with compact support in `(0, ∞)` and `t > 0`,

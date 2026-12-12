@@ -15,7 +15,7 @@ public import SFIT.Laplace.Basic.TwoSided
 public import SFIT.Laplace.Basic.Widder
 
 /-!
-# The Laplace transform (synopsis sections 4–5): foundational layer
+# The Laplace transform (GAPS and Synopsis sections 4–5)
 
 Definitions and their basic API for this area, all fully proved:
 

@@ -41,7 +41,7 @@ variable {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V]
 /-- **Integrability of a radial function** (Synopsis 1.11): if
 `∫₀^∞ |φ(r)| r^{n-1} dr < ∞`, `n = dim V ≥ 1`, then `x ↦ φ(‖x‖)` is integrable on `V`. This is
 Mathlib's `integrable_fun_norm_addHaar`. Grafakos, *Classical Fourier Analysis*, Appendix B.5,
-p. 577. -/
+p. 577. GAPS 1.11. -/
 theorem integrable_radial [Nontrivial V] {φ : ℝ → ℂ}
     (hφ : IntegrableOn (fun r => φ r * r ^ (finrank ℝ V - 1)) (Ioi 0)) :
     Integrable (fun x : V => φ ‖x‖) := by
@@ -52,7 +52,7 @@ theorem integrable_radial [Nontrivial V] {φ : ℝ → ℂ}
 hypothesis of `SFIT.Fourier.integrable_radial` and for `ξ ≠ 0`,
 `r ↦ φ(r) J_{n/2-1}(2πr‖ξ‖) r^{n/2}` is integrable on `(0, ∞)`, since
 `|J_{n/2-1}(t)| t^{1-n/2}` is bounded on `(0, ∞)` for `n ≥ 1`. Grafakos, *Classical Fourier
-Analysis*, Appendix B.5, p. 577. -/
+Analysis*, Appendix B.5, p. 577. GAPS 1.11. -/
 theorem integrableOn_radial_besselJ [Nontrivial V] {φ : ℝ → ℂ}
     (hφ : IntegrableOn (fun r => φ r * r ^ (finrank ℝ V - 1)) (Ioi 0)) {ξ : V} (hξ : ξ ≠ 0) :
     IntegrableOn (fun r : ℝ => φ r *

@@ -9,7 +9,7 @@ public import SFIT.Stieltjes.Basic.Transform
 public import SFIT.Stieltjes.Basic.FiniteHilbert
 
 /-!
-# The Stieltjes transform and the finite Hilbert transform (synopsis section 9): foundational layer
+# Stieltjes and finite Hilbert transforms (GAPS and Synopsis section 9)
 
 Definitions and their basic API for this area, all fully proved:
 

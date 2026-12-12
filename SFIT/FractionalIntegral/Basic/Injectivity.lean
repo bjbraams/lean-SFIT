@@ -45,7 +45,8 @@ namespace SFIT.FractionalIntegral
 /-! ### Complex-valued absolutely continuous functions -/
 
 /-- A complex-valued function absolutely continuous on `[a, b]` is differentiable almost
-everywhere there, with derivative assembled from those of its real and imaginary parts. -/
+everywhere there, with derivative assembled from those of its real and imaginary parts.
+GAPS and Synopsis 13.6. -/
 theorem ae_hasDerivAt_of_absolutelyContinuousOnInterval {g : ℝ → ℂ} {a b : ℝ}
     (hg : AbsolutelyContinuousOnInterval g a b) :
     ∀ᵐ x, x ∈ uIcc a b → HasDerivAt g
@@ -63,7 +64,7 @@ theorem ae_hasDerivAt_of_absolutelyContinuousOnInterval {g : ℝ → ℂ} {a b :
   exact (Complex.re_add_im (g y)).symm
 
 /-- The derivative of a complex-valued function absolutely continuous on `[a, b]` is interval
-integrable on `a..b`. -/
+integrable on `a..b`. GAPS and Synopsis 13.6. -/
 theorem intervalIntegrable_deriv_of_absolutelyContinuousOnInterval {g : ℝ → ℂ} {a b : ℝ}
     (hg : AbsolutelyContinuousOnInterval g a b) :
     IntervalIntegrable (deriv g) volume a b := by
@@ -83,7 +84,7 @@ theorem intervalIntegrable_deriv_of_absolutelyContinuousOnInterval {g : ℝ → 
   exact (hx (uIoc_subset_uIcc hxI)).deriv.symm
 
 /-- The fundamental theorem of calculus for complex-valued absolutely continuous functions:
-`∫ x in a..b, deriv g x = g b - g a`. -/
+`∫ x in a..b, deriv g x = g b - g a`. GAPS and Synopsis 13.6. -/
 theorem integral_deriv_eq_sub_of_absolutelyContinuousOnInterval {g : ℝ → ℂ} {a b : ℝ}
     (hg : AbsolutelyContinuousOnInterval g a b) :
     ∫ x in a..b, deriv g x = g b - g a := by
@@ -106,7 +107,7 @@ theorem integral_deriv_eq_sub_of_absolutelyContinuousOnInterval {g : ℝ → ℂ
 
 /-- The primitive of a complex-valued interval-integrable function is absolutely continuous:
 the complex analogue of Mathlib's
-`IntervalIntegrable.absolutelyContinuousOnInterval_intervalIntegral`. -/
+`IntervalIntegrable.absolutelyContinuousOnInterval_intervalIntegral`. GAPS and Synopsis 13.6. -/
 theorem absolutelyContinuousOnInterval_intervalIntegral {f : ℝ → ℂ} {a b c : ℝ}
     (h : IntervalIntegrable f volume a b) (hc : c ∈ uIcc a b) :
     AbsolutelyContinuousOnInterval (fun x ↦ ∫ v in c..x, f v) a b := by
@@ -133,14 +134,14 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E]
 
 /-! ### Linearity -/
 
-/-- `I^α_{a+} (c • f) = c • I^α_{a+} f` everywhere. -/
+/-- `I^α_{a+} (c • f) = c • I^α_{a+} f` everywhere. GAPS and Synopsis 13.6. -/
 theorem riemannLiouvilleIntegral_smul (α c : ℂ) (a : ℝ) (f : ℝ → E) (x : ℝ) :
     riemannLiouvilleIntegral α a (c • f) x = c • riemannLiouvilleIntegral α a f x := by
   simp only [riemannLiouvilleIntegral_def, Pi.smul_apply, smul_comm _ c,
     intervalIntegral.integral_smul]
 
 /-- `I^α_{a+} (f - g) = I^α_{a+} f - I^α_{a+} g` almost everywhere on `(a, b)`, for `0 < re α`
-and `f`, `g` integrable on `(a, b)`. -/
+and `f`, `g` integrable on `(a, b)`. GAPS and Synopsis 13.6. -/
 theorem riemannLiouvilleIntegral_sub_ae {α : ℂ} (hα : 0 < α.re) {a b : ℝ} {f g : ℝ → E}
     (hf : IntegrableOn f (Ioo a b)) (hg : IntegrableOn g (Ioo a b)) :
     riemannLiouvilleIntegral α a (f - g) =ᵐ[volume.restrict (Ioo a b)]
@@ -154,7 +155,7 @@ theorem riemannLiouvilleIntegral_sub_ae {α : ℂ} (hα : 0 < α.re) {a b : ℝ}
     ((intervalIntegrable_iff_integrableOn_Ioo_of_le hx.1.le).mpr h2), smul_sub]
 
 /-- `I^α_{a+} (f + g) = I^α_{a+} f + I^α_{a+} g` almost everywhere on `(a, b)`, for `0 < re α`
-and `f`, `g` integrable on `(a, b)`. -/
+and `f`, `g` integrable on `(a, b)`. GAPS and Synopsis 13.6. -/
 theorem riemannLiouvilleIntegral_add_ae {α : ℂ} (hα : 0 < α.re) {a b : ℝ} {f g : ℝ → E}
     (hf : IntegrableOn f (Ioo a b)) (hg : IntegrableOn g (Ioo a b)) :
     riemannLiouvilleIntegral α a (f + g) =ᵐ[volume.restrict (Ioo a b)]
@@ -167,7 +168,8 @@ theorem riemannLiouvilleIntegral_add_ae {α : ℂ} (hα : 0 < α.re) {a b : ℝ}
     ((intervalIntegrable_iff_integrableOn_Ioo_of_le hx.1.le).mpr h1)
     ((intervalIntegrable_iff_integrableOn_Ioo_of_le hx.1.le).mpr h2), smul_add]
 
-/-- The power `(x - a) ^ (β - 1)` is integrable on `(a, b)` for `0 < re β`. -/
+/-- The power `(x - a) ^ (β - 1)` is integrable on `(a, b)` for `0 < re β`.
+GAPS and Synopsis 13.6. -/
 theorem integrableOn_sub_cpow {β : ℂ} (hβ : 0 < β.re) (a b : ℝ) :
     IntegrableOn (fun x : ℝ ↦ ((x - a : ℝ) : ℂ) ^ (β - 1)) (Ioo a b) := by
   rcases le_or_gt b a with hba | hab
@@ -182,7 +184,7 @@ variable [CompleteSpace E]
 /-! ### Injectivity -/
 
 /-- If the primitive `x ↦ ∫ y in a..x, u y` of a function integrable on `(a, b)` vanishes almost
-everywhere on `(a, b)`, then `u = 0` almost everywhere on `(a, b)`. -/
+everywhere on `(a, b)`, then `u = 0` almost everywhere on `(a, b)`. GAPS and Synopsis 13.6. -/
 theorem ae_eq_zero_of_riemannLiouvilleIntegral_one {a b : ℝ} (hab : a < b) {u : ℝ → E}
     (hu : IntegrableOn u (Ioo a b))
     (hz : riemannLiouvilleIntegral 1 a u =ᵐ[volume.restrict (Ioo a b)] 0) :
@@ -211,7 +213,7 @@ theorem ae_eq_zero_of_riemannLiouvilleIntegral_one {a b : ℝ} (hab : a < b) {u 
 
 /-- Injectivity of `I^β_{a+}` on `L¹(a, b)` for `0 < re β < 1`: if `I^β_{a+} u = 0` almost
 everywhere on `(a, b)`, then `u = 0` almost everywhere on `(a, b)`. Synopsis 13.6; Rubin,
-Theorem 2.5, p. 38. -/
+Theorem 2.5, p. 38. GAPS 13.6. -/
 theorem ae_eq_zero_of_riemannLiouvilleIntegral {β : ℂ} (hβ : 0 < β.re) (hβ1 : β.re < 1)
     {a b : ℝ} (hab : a < b) {u : ℝ → E} (hu : IntegrableOn u (Ioo a b))
     (hz : riemannLiouvilleIntegral β a u =ᵐ[volume.restrict (Ioo a b)] 0) :

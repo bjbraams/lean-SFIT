@@ -35,7 +35,7 @@ GAPS.md, entries 7.3 and 7.5 (synopsis 7.3, 7.5, 7.6): PK, (3.3.1)–(3.3.6), pp
 * `SFIT.Mellin.integral_Gamma_add_mul_Gamma_sub_mul_rpow`: the beta integral for real
   `x > 0` (proved, from lean-DLMF); `..._cpow` for `z` in the slit plane (admitted).
 * `SFIT.Mellin.integral_Gamma_mul_Gamma_sub_mul_rpow`: `Γ(a)(1+x)^{-a}` for real `x > 0`
-  (proved); `..._cpow` in the slit plane (proved from the complex beta integral).
+  (proved); `..._cpow` in the slit plane depends on the admitted complex beta integral.
 * `SFIT.Mellin.integral_Gamma_add_mul_Gamma_add_mul_cpow`: the Macdonald integral (admitted).
 * `SFIT.Mellin.barnes_first_lemma`: Barnes' first lemma on separating contours (proved, from
   lean-DLMF); `SFIT.Mellin.barnes_first_lemma_vertical` on a straight line (proved).

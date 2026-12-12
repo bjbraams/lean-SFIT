@@ -48,7 +48,8 @@ section Bromwich
 /-- **Complex inversion of the two-sided transform** (Doetsch, Theorem 24.3, p. 157): if
 `e^{-xu} f(u)` is integrable on `ℝ` and `f` has bounded variation near `t` with one-sided limits
 `f(t+) = a`, `f(t-) = b`, then
-`∫_{-T}^{T} e^{(x + 2πiξ)t} 𝓛_II f (x + 2πiξ) dξ → (a + b)/2` as `T → ∞`. Synopsis 4.12(i). -/
+`∫_{-T}^{T} e^{(x + 2πiξ)t} 𝓛_II f (x + 2πiξ) dξ → (a + b)/2` as `T → ∞`. Synopsis 4.12(i).
+GAPS 4.12. -/
 theorem tendsto_bromwich_twoSidedLaplace {f : ℝ → E} {x t : ℝ} {a b : E}
     (hf : Integrable (fun u ↦ Real.exp (-(x * u)) • f u))
     (hbv : ∃ ε > 0, BoundedVariationOn f (Icc (t - ε) (t + ε)))
@@ -62,7 +63,7 @@ theorem tendsto_bromwich_twoSidedLaplace {f : ℝ → E} {x t : ℝ} {a b : E}
 /-- **Complex inversion of the one-sided transform at a point `t > 0`** (Doetsch, Theorem 24.4,
 pp. 157–158): if the Laplace integral of `f` converges absolutely at the real point `x₀`,
 `x ≥ x₀`, and `f` has bounded variation near `t > 0` with one-sided limits `a`, `b`, then
-`∫_{-T}^{T} e^{(x + 2πiξ)t} 𝓛 f (x + 2πiξ) dξ → (a + b)/2`. Synopsis 4.12(ii). -/
+`∫_{-T}^{T} e^{(x + 2πiξ)t} 𝓛 f (x + 2πiξ) dξ → (a + b)/2`. Synopsis 4.12(ii). GAPS 4.12. -/
 theorem LaplaceIntegrable.tendsto_bromwich_laplace {f : ℝ → E} {x₀ x t : ℝ} {a b : E}
     (hf : LaplaceIntegrable f x₀) (hx : x₀ ≤ x) (ht : 0 < t)
     (hbv : ∃ ε > 0, BoundedVariationOn f (Icc (t - ε) (t + ε)))
@@ -74,7 +75,7 @@ theorem LaplaceIntegrable.tendsto_bromwich_laplace {f : ℝ → E} {x₀ x t : �
 
 /-- **Complex inversion of the one-sided transform at `t = 0`** (Doetsch, Theorem 24.4, p. 158):
 under absolute convergence at `x₀ ≤ x`, if `f` has bounded variation on some `(0, δ)` and
-`f(0+) = a`, the Bromwich integrals at `t = 0` tend to `a / 2`. Synopsis 4.12(ii). -/
+`f(0+) = a`, the Bromwich integrals at `t = 0` tend to `a / 2`. Synopsis 4.12(ii). GAPS 4.12. -/
 theorem LaplaceIntegrable.tendsto_bromwich_laplace_zero {f : ℝ → E} {x₀ x : ℝ} {a : E}
     (hf : LaplaceIntegrable f x₀) (hx : x₀ ≤ x)
     (hbv : ∃ δ > 0, BoundedVariationOn f (Ioo 0 δ)) (ha : Tendsto f (𝓝[>] 0) (𝓝 a)) :
@@ -85,7 +86,7 @@ theorem LaplaceIntegrable.tendsto_bromwich_laplace_zero {f : ℝ → E} {x₀ x 
 
 /-- **Complex inversion of the one-sided transform at `t < 0`** (Doetsch, Theorem 24.4, p. 158):
 under absolute convergence at `x₀ ≤ x`, the Bromwich integrals at `t < 0` tend to `0`.
-Synopsis 4.12(ii). -/
+Synopsis 4.12(ii). GAPS 4.12. -/
 theorem LaplaceIntegrable.tendsto_bromwich_laplace_of_neg {f : ℝ → E} {x₀ x t : ℝ}
     (hf : LaplaceIntegrable f x₀) (hx : x₀ ≤ x) (ht : t < 0) :
     Tendsto (fun T : ℝ ↦ ∫ ξ in -T..T, cexp ((x + 2 * π * ξ * I) * t) •
@@ -99,7 +100,7 @@ continuous and locally of bounded variation on `(0, ∞)` with Laplace integral 
 convergent at `x₀`, and let `F` be holomorphic off a finite set `Z`, equal to `𝓛 f` on
 `re s > x₀`, with `‖F(s)‖ ≤ M |s|^{-p}` for `|s| ≥ R`, `p > 0`. Then for `t > 0`,
 `f(t) = ∑_{w ∈ Z} (2πi)⁻¹ ∮_{|u - w| = r} e^{tu} F(u) du`, the discs being disjoint. The points
-of `Z` may be poles or essential singularities. Synopsis 4.12(iii). -/
+of `Z` may be poles or essential singularities. Synopsis 4.12(iii). GAPS 4.12. -/
 theorem eq_sum_circleIntegral_of_laplace {f : ℝ → ℂ} {F : ℂ → ℂ} {Z : Finset ℂ}
     {x₀ p M R r t : ℝ} (hfc : ContinuousOn f (Ioi 0))
     (hbv : LocallyBoundedVariationOn f (Ioi 0)) (hf : LaplaceIntegrable f x₀)
@@ -114,7 +115,7 @@ theorem eq_sum_circleIntegral_of_laplace {f : ℝ → ℂ} {F : ℂ → ℂ} {Z 
 /-- **Integrated inversion** (Doetsch, Theorem 27.1, p. 179): if the Laplace integral of `f`
 converges at a real `x₀ ≥ 0` and `x > x₀`, then
 `(2π)⁻¹ ∫_{-T}^{T} e^{(x + iy)t} 𝓛 f (x + iy) / (x + iy) dy` tends to `∫₀^t f` for `t ≥ 0` and to
-`0` for `t < 0`. Synopsis 4.13. -/
+`0` for `t < 0`. Synopsis 4.13. GAPS 4.12. -/
 theorem LaplaceConvergent.tendsto_bromwich_div {f : ℝ → E} {x₀ x t : ℝ} (hx₀ : 0 ≤ x₀)
     (hf : LaplaceConvergent f x₀) (hx : x₀ < x) :
     Tendsto (fun T : ℝ ↦ (2 * π : ℂ)⁻¹ • ∫ y in -T..T, cexp ((x + y * I) * t) •
@@ -131,7 +132,7 @@ section PostWidder
 /-- **Post–Widder real inversion** (ABHN, Theorem 1.7.7, p. 42): if the Laplace integral of `f`
 converges somewhere and `t > 0` is a Lebesgue point of `f`, then
 `(-1)^k / k! (k/t)^{k+1} F^{(k)}(k/t) → f(t)` as `k → ∞`, where `F(x) = 𝓛 f (x)` for real `x`.
-Synopsis 4.15. -/
+Synopsis 4.15. GAPS 4.15. -/
 theorem LaplaceConvergent.tendsto_postWidder {f : ℝ → E} {s₀ : ℂ}
     (hf : LaplaceConvergent f s₀) {t : ℝ} (ht : 0 < t)
     (hleb : Tendsto (fun h : ℝ ↦ ⨍ u in Icc (t - h) (t + h), ‖f u - f t‖) (𝓝[>] 0) (𝓝 0)) :
@@ -143,7 +144,7 @@ theorem LaplaceConvergent.tendsto_postWidder {f : ℝ → E} {s₀ : ℂ}
 
 /-- **Post–Widder real inversion almost everywhere** (ABHN, Theorem 1.7.7, p. 42): if the
 Laplace integral of `f` converges somewhere, the Post–Widder approximants converge to `f(t)` for
-a.e. `t > 0`. Synopsis 4.15. -/
+a.e. `t > 0`. Synopsis 4.15. GAPS 4.15. -/
 theorem LaplaceConvergent.ae_tendsto_postWidder {f : ℝ → E} {s₀ : ℂ}
     (hf : LaplaceConvergent f s₀) :
     ∀ᵐ t ∂(volume.restrict (Ioi 0)), Tendsto (fun k : ℕ ↦

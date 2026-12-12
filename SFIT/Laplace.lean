@@ -21,10 +21,12 @@ public import SFIT.Laplace.Singularity
 public import SFIT.Laplace.BoundedFunctions
 public import SFIT.Laplace.Pairs
 public import SFIT.Laplace.BesselPairs
+public import SFIT.Laplace.HalfKernel
 public import SFIT.Laplace.HeatKernel
+public import SFIT.Laplace.HeatConvolution
 
 /-!
-# The Laplace transform (synopsis sections 4–5)
+# The Laplace transform (GAPS and Synopsis sections 4–5)
 
 Area umbrella: imports the foundational layer `SFIT.Laplace.Basic` and the theorem-layer files:
 the half-plane of convergence and the growth of the primitive (`HalfPlane`, synopsis 4.1–4.3),
@@ -34,5 +36,5 @@ uniqueness and bounded support (`Uniqueness`, 4.7, 4.14), linear substitutions (
 the two-sided transform and Parseval (`TwoSidedFourier`, 4.11, 4.16), inversion (`Inversion`,
 4.12, 4.13, 4.15), Abelian and Tauberian theorems (`Abelian`, `Tauberian`, 5.1–5.6), the leading
 singularity (`Singularity`, 5.7), Widder's theorem (`BoundedFunctions`, 5.9), and transform pairs
-(`Pairs`, `BesselPairs`, `HeatKernel`, 5.11–5.16).
+(`Pairs`, `BesselPairs`, `HalfKernel`, `HeatKernel`, `HeatConvolution`, 5.11–5.16).
 -/

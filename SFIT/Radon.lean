@@ -10,10 +10,11 @@ public import SFIT.Radon.Elementary
 public import SFIT.Radon.Backprojection
 public import SFIT.Radon.Range
 public import SFIT.Radon.Explicit
+public import SFIT.Radon.Radial
 public import SFIT.Radon.XRayFunk
 
 /-!
-# The Radon transform (synopsis section 14)
+# The Radon transform (GAPS and Synopsis section 14)
 
 Area umbrella: imports the foundational layer `SFIT.Radon.Basic` and the theorem-layer files:
 elementary properties and the projection-slice theorem (14.1, 14.2), backprojection, inversion

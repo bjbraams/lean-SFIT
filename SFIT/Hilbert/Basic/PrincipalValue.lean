@@ -66,24 +66,24 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]
 /-- The truncated Hilbert integral `H^{(ε)} f (x) = π⁻¹ ∫_{|x - y| > ε} f(y)/(x - y) dy` with the
 synopsis kernel `1/(π(x - y))`. It is a Bochner integral: its junk value is `0` when
 `y ↦ (x - y)⁻¹ • f y` is not integrable on `{y | ε < |x - y|}`. Synopsis 8.1; Grafakos,
-(5.1.5), p. 315. -/
+(5.1.5), p. 315. GAPS 8.1. -/
 @[expose]
 def hilbertTruncated (f : ℝ → E) (ε x : ℝ) : E :=
   π⁻¹ • ∫ y in {y : ℝ | ε < |x - y|}, (x - y)⁻¹ • f y
 
-/-- The defining formula of `hilbertTruncated`. -/
+/-- The defining formula of `hilbertTruncated`. GAPS and Synopsis 8.1. -/
 theorem hilbertTruncated_def (f : ℝ → E) (ε x : ℝ) :
     hilbertTruncated f ε x = π⁻¹ • ∫ y in {y : ℝ | ε < |x - y|}, (x - y)⁻¹ • f y :=
   rfl
 
 /-- `HasHilbertTransformAt f L x`: the principal value defining the Hilbert transform of `f`
 exists at `x` and equals `L`, i.e. `H^{(ε)} f (x) → L` as `ε → 0+`. Synopsis 8.1; Grafakos,
-Definition 5.1.1, p. 314. -/
+Definition 5.1.1, p. 314. GAPS 8.1. -/
 @[expose]
 def HasHilbertTransformAt (f : ℝ → E) (L : E) (x : ℝ) : Prop :=
   Tendsto (fun ε => hilbertTruncated f ε x) (𝓝[>] 0) (𝓝 L)
 
-/-- The defining property of `HasHilbertTransformAt`. -/
+/-- The defining property of `HasHilbertTransformAt`. GAPS and Synopsis 8.1. -/
 theorem hasHilbertTransformAt_iff {f : ℝ → E} {L : E} {x : ℝ} :
     HasHilbertTransformAt f L x ↔
       Tendsto (fun ε => hilbertTruncated f ε x) (𝓝[>] 0) (𝓝 L) :=
@@ -94,12 +94,12 @@ open Classical in
 limit of `hilbertTruncated f ε x` as `ε → 0+` where it exists, and `0` where it does not.
 Because of this junk value, a statement `hilbertTransform f x = L` carries information only
 together with the existence of the principal value; value statements use
-`HasHilbertTransformAt`. Synopsis 8.1; Grafakos, Definition 5.1.1, p. 314. -/
+`HasHilbertTransformAt`. Synopsis 8.1; Grafakos, Definition 5.1.1, p. 314. GAPS 8.1. -/
 @[expose]
 def hilbertTransform (f : ℝ → E) (x : ℝ) : E :=
   if h : ∃ L, HasHilbertTransformAt f L x then h.choose else 0
 
-/-- The defining formula of `hilbertTransform`. -/
+/-- The defining formula of `hilbertTransform`. GAPS and Synopsis 8.1. -/
 theorem hilbertTransform_def (f : ℝ → E) (x : ℝ) [Decidable (∃ L, HasHilbertTransformAt f L x)] :
     hilbertTransform f x = if h : ∃ L, HasHilbertTransformAt f L x then h.choose else 0 := by
   unfold hilbertTransform
@@ -108,12 +108,12 @@ theorem hilbertTransform_def (f : ℝ → E) (x : ℝ) [Decidable (∃ L, HasHil
 /-- The doubly truncated Hilbert integral `π⁻¹ ∫_{ε < |x - y| ≤ R} f(y)/(x - y) dy`, used for
 bounded oscillatory functions such as `cos(a ·)`, whose truncated integrals over the unbounded
 set `{ε < |x - y|}` do not converge absolutely (the Bochner integral is then the junk `0`).
-Synopsis 8.15; King, *Hilbert Transforms*, Vol. 1, (3.105)–(3.115), pp. 102–103. -/
+Synopsis 8.15; King, *Hilbert Transforms*, Vol. 1, (3.105)–(3.115), pp. 102–103. GAPS 8.15. -/
 @[expose]
 def hilbertTruncatedSymm (f : ℝ → E) (ε R x : ℝ) : E :=
   π⁻¹ • ∫ y in {y : ℝ | ε < |x - y| ∧ |x - y| ≤ R}, (x - y)⁻¹ • f y
 
-/-- The defining formula of `hilbertTruncatedSymm`. -/
+/-- The defining formula of `hilbertTruncatedSymm`. GAPS and Synopsis 8.15. -/
 theorem hilbertTruncatedSymm_def (f : ℝ → E) (ε R x : ℝ) :
     hilbertTruncatedSymm f ε R x =
       π⁻¹ • ∫ y in {y : ℝ | ε < |x - y| ∧ |x - y| ≤ R}, (x - y)⁻¹ • f y :=
@@ -121,68 +121,74 @@ theorem hilbertTruncatedSymm_def (f : ℝ → E) (ε R x : ℝ) :
 
 /-- `HasHilbertTransformAtSymm f L x`: the Hilbert transform of `f` at `x` exists as the double
 limit `ε → 0+`, `R → ∞` of the doubly truncated integrals, with value `L`. This is the sense in
-which `H(cos a·) = sin a·` holds. Synopsis 8.15. -/
+which `H(cos a·) = sin a·` holds. Synopsis 8.15. GAPS 8.15. -/
 @[expose]
 def HasHilbertTransformAtSymm (f : ℝ → E) (L : E) (x : ℝ) : Prop :=
   Tendsto (fun p : ℝ × ℝ => hilbertTruncatedSymm f p.1 p.2 x) (𝓝[>] 0 ×ˢ atTop) (𝓝 L)
 
-/-- The defining property of `HasHilbertTransformAtSymm`. -/
+/-- The defining property of `HasHilbertTransformAtSymm`. GAPS and Synopsis 8.15. -/
 theorem hasHilbertTransformAtSymm_iff {f : ℝ → E} {L : E} {x : ℝ} :
     HasHilbertTransformAtSymm f L x ↔
       Tendsto (fun p : ℝ × ℝ => hilbertTruncatedSymm f p.1 p.2 x) (𝓝[>] 0 ×ˢ atTop) (𝓝 L) :=
   Iff.rfl
 
-/-- The doubly truncated limit is unique. -/
+/-- The doubly truncated limit is unique. GAPS and Synopsis 8.15. -/
 theorem HasHilbertTransformAtSymm.unique {f : ℝ → E} {L M : E} {x : ℝ}
     (hL : HasHilbertTransformAtSymm f L x) (hM : HasHilbertTransformAtSymm f M x) : L = M :=
   tendsto_nhds_unique hL hM
 
 /-! ### Elementary API of the principal value -/
 
-/-- The principal value is unique. -/
+/-- The principal value is unique. GAPS and Synopsis 8.1. -/
 theorem HasHilbertTransformAt.unique {f : ℝ → E} {L M : E} {x : ℝ}
     (hL : HasHilbertTransformAt f L x) (hM : HasHilbertTransformAt f M x) : L = M :=
   tendsto_nhds_unique hL hM
 
-/-- Elimination lemma: where the principal value exists, `hilbertTransform` is its value. -/
+/-- Elimination lemma: where the principal value exists, `hilbertTransform` is its value.
+GAPS and Synopsis 8.1. -/
 theorem HasHilbertTransformAt.hilbertTransform_eq {f : ℝ → E} {L : E} {x : ℝ}
     (h : HasHilbertTransformAt f L x) : hilbertTransform f x = L := by
   have hex : ∃ L, HasHilbertTransformAt f L x := ⟨L, h⟩
   rw [hilbertTransform, dite_eq_left_of_eq_true (eq_true hex)]
   exact hex.choose_spec.unique h
 
-/-- Introduction lemma: if the principal value exists, it is `hilbertTransform f x`. -/
+/-- Introduction lemma: if the principal value exists, it is `hilbertTransform f x`.
+GAPS and Synopsis 8.1. -/
 theorem hasHilbertTransformAt_hilbertTransform {f : ℝ → E} {x : ℝ}
     (h : ∃ L, HasHilbertTransformAt f L x) :
     HasHilbertTransformAt f (hilbertTransform f x) x := by
   obtain ⟨L, hL⟩ := h
   rwa [hL.hilbertTransform_eq]
 
-/-- The principal value exists at `x` iff `hilbertTransform f x` is its value. -/
+/-- The principal value exists at `x` iff `hilbertTransform f x` is its value.
+GAPS and Synopsis 8.1. -/
 theorem hasHilbertTransformAt_hilbertTransform_iff {f : ℝ → E} {x : ℝ} :
     HasHilbertTransformAt f (hilbertTransform f x) x ↔ ∃ L, HasHilbertTransformAt f L x :=
   ⟨fun h => ⟨_, h⟩, hasHilbertTransformAt_hilbertTransform⟩
 
-/-- `HasHilbertTransformAt f L x` iff the principal value exists and `hilbertTransform f x = L`. -/
+/-- `HasHilbertTransformAt f L x` iff the principal value exists and `hilbertTransform f x = L`.
+GAPS and Synopsis 8.1. -/
 theorem hasHilbertTransformAt_iff_exists_and_eq {f : ℝ → E} {L : E} {x : ℝ} :
     HasHilbertTransformAt f L x ↔
       (∃ M, HasHilbertTransformAt f M x) ∧ hilbertTransform f x = L :=
   ⟨fun h => ⟨⟨L, h⟩, h.hilbertTransform_eq⟩,
     fun ⟨h, he⟩ => he ▸ hasHilbertTransformAt_hilbertTransform h⟩
 
-/-- The junk value: where the principal value does not exist, `hilbertTransform f x = 0`. -/
+/-- The junk value: where the principal value does not exist, `hilbertTransform f x = 0`.
+GAPS and Synopsis 8.1. -/
 theorem hilbertTransform_eq_zero_of_not_exists {f : ℝ → E} {x : ℝ}
     (h : ¬ ∃ L, HasHilbertTransformAt f L x) : hilbertTransform f x = 0 := by
   rw [hilbertTransform, dite_eq_right_of_eq_false (eq_false h)]
 
-/-- An eventually equal family of truncations has the same principal value. -/
+/-- An eventually equal family of truncations has the same principal value.
+GAPS and Synopsis 8.1. -/
 theorem HasHilbertTransformAt.congr_hilbertTruncated {f g : ℝ → E} {L : E} {x : ℝ}
     (h : HasHilbertTransformAt f L x)
     (hfg : ∀ᶠ ε in 𝓝[>] (0 : ℝ), hilbertTruncated f ε x = hilbertTruncated g ε x) :
     HasHilbertTransformAt g L x :=
   Tendsto.congr' hfg h
 
-/-- Changing `f` on a null set does not change the truncated integrals. -/
+/-- Changing `f` on a null set does not change the truncated integrals. GAPS and Synopsis 8.1. -/
 theorem hilbertTruncated_congr_ae {f g : ℝ → E} (hfg : f =ᵐ[volume] g) (ε x : ℝ) :
     hilbertTruncated f ε x = hilbertTruncated g ε x := by
   rw [hilbertTruncated, hilbertTruncated]
@@ -190,12 +196,13 @@ theorem hilbertTruncated_congr_ae {f g : ℝ → E} (hfg : f =ᵐ[volume] g) (ε
   refine integral_congr_ae (ae_restrict_of_ae (hfg.mono fun y hy => ?_))
   simp only [hy]
 
-/-- Changing `f` on a null set does not change the principal value. -/
+/-- Changing `f` on a null set does not change the principal value. GAPS and Synopsis 8.1. -/
 theorem hasHilbertTransformAt_congr_ae {f g : ℝ → E} (hfg : f =ᵐ[volume] g) {L : E} {x : ℝ} :
     HasHilbertTransformAt f L x ↔ HasHilbertTransformAt g L x := by
   simp only [HasHilbertTransformAt, hilbertTruncated_congr_ae hfg]
 
-/-- Changing `f` on a null set does not change `hilbertTransform f`, at any point. -/
+/-- Changing `f` on a null set does not change `hilbertTransform f`, at any point.
+GAPS and Synopsis 8.1. -/
 theorem hilbertTransform_congr_ae {f g : ℝ → E} (hfg : f =ᵐ[volume] g) :
     hilbertTransform f = hilbertTransform g := by
   funext x
@@ -207,45 +214,47 @@ theorem hilbertTransform_congr_ae {f g : ℝ → E} (hfg : f =ᵐ[volume] g) :
 
 /-! ### Linearity -/
 
-/-- The truncations of the zero function vanish. -/
+/-- The truncations of the zero function vanish. GAPS and Synopsis 8.1. -/
 @[simp]
 theorem hilbertTruncated_zero (ε x : ℝ) : hilbertTruncated (0 : ℝ → E) ε x = 0 := by
   simp [hilbertTruncated]
 
-/-- The principal value of the zero function is `0`. -/
+/-- The principal value of the zero function is `0`. GAPS and Synopsis 8.1. -/
 theorem hasHilbertTransformAt_zero (x : ℝ) : HasHilbertTransformAt (0 : ℝ → E) 0 x := by
   simp only [HasHilbertTransformAt, hilbertTruncated_zero]
   exact tendsto_const_nhds
 
-/-- The Hilbert transform of the zero function is `0`. -/
+/-- The Hilbert transform of the zero function is `0`. GAPS and Synopsis 8.1. -/
 @[simp]
 theorem hilbertTransform_zero : hilbertTransform (0 : ℝ → E) = 0 := by
   funext x
   exact (hasHilbertTransformAt_zero x).hilbertTransform_eq
 
-/-- The truncations are odd in `f`. -/
+/-- The truncations are odd in `f`. GAPS and Synopsis 8.1. -/
 theorem hilbertTruncated_neg (f : ℝ → E) (ε x : ℝ) :
     hilbertTruncated (-f) ε x = -hilbertTruncated f ε x := by
   simp only [hilbertTruncated, Pi.neg_apply, smul_neg, integral_neg]
 
-/-- The principal value of `-f` is the negative of that of `f`. -/
+/-- The principal value of `-f` is the negative of that of `f`. GAPS and Synopsis 8.1. -/
 theorem HasHilbertTransformAt.neg {f : ℝ → E} {L : E} {x : ℝ}
     (h : HasHilbertTransformAt f L x) : HasHilbertTransformAt (-f) (-L) x := by
   simpa only [HasHilbertTransformAt, hilbertTruncated_neg] using Tendsto.neg h
 
-/-- The truncations commute with scalar multiplication (no integrability needed). -/
+/-- The truncations commute with scalar multiplication (no integrability needed).
+GAPS and Synopsis 8.1. -/
 theorem hilbertTruncated_const_smul {𝕜 : Type*} [NontriviallyNormedField 𝕜] [NormedSpace 𝕜 E]
     [SMulCommClass ℝ 𝕜 E] (c : 𝕜) (f : ℝ → E) (ε x : ℝ) :
     hilbertTruncated (c • f) ε x = c • hilbertTruncated f ε x := by
   simp only [hilbertTruncated, Pi.smul_apply, smul_comm _ c, integral_smul]
 
-/-- The principal value of `c • f` is `c` times that of `f`. -/
+/-- The principal value of `c • f` is `c` times that of `f`. GAPS and Synopsis 8.1. -/
 theorem HasHilbertTransformAt.const_smul {𝕜 : Type*} [NontriviallyNormedField 𝕜]
     [NormedSpace 𝕜 E] [SMulCommClass ℝ 𝕜 E] (c : 𝕜) {f : ℝ → E} {L : E} {x : ℝ}
     (h : HasHilbertTransformAt f L x) : HasHilbertTransformAt (c • f) (c • L) x := by
   simpa only [HasHilbertTransformAt, hilbertTruncated_const_smul] using Tendsto.const_smul h c
 
-/-- Additivity of the truncations when both truncated integrals converge absolutely. -/
+/-- Additivity of the truncations when both truncated integrals converge absolutely.
+GAPS and Synopsis 8.1. -/
 theorem hilbertTruncated_add {f g : ℝ → E} {ε x : ℝ}
     (hf : IntegrableOn (fun y => (x - y)⁻¹ • f y) {y | ε < |x - y|})
     (hg : IntegrableOn (fun y => (x - y)⁻¹ • g y) {y | ε < |x - y|}) :
@@ -253,7 +262,8 @@ theorem hilbertTruncated_add {f g : ℝ → E} {ε x : ℝ}
   simp only [hilbertTruncated, Pi.add_apply, smul_add, integral_add hf hg]
 
 /-- Additivity of the principal value, when the truncated integrals of `f` and `g` converge
-absolutely for all small `ε > 0` (for instance for `f, g ∈ Lᵖ`, `1 ≤ p < ∞`). -/
+absolutely for all small `ε > 0` (for instance for `f, g ∈ Lᵖ`, `1 ≤ p < ∞`).
+GAPS and Synopsis 8.1. -/
 theorem HasHilbertTransformAt.add {f g : ℝ → E} {L M : E} {x : ℝ}
     (hf : HasHilbertTransformAt f L x) (hg : HasHilbertTransformAt g M x)
     (hfi : ∀ᶠ ε in 𝓝[>] (0 : ℝ), IntegrableOn (fun y => (x - y)⁻¹ • f y) {y | ε < |x - y|})
@@ -265,12 +275,12 @@ theorem HasHilbertTransformAt.add {f g : ℝ → E} {L M : E} {x : ℝ}
 
 /-! ### The truncations as convolution integrals -/
 
-/-- The set `{y | ε < |x - y|}` is measurable. -/
+/-- The set `{y | ε < |x - y|}` is measurable. GAPS and Synopsis 8.1. -/
 theorem measurableSet_lt_abs_sub (ε x : ℝ) : MeasurableSet {y : ℝ | ε < |x - y|} :=
   measurableSet_lt measurable_const (by fun_prop)
 
 /-- The truncated integral as a convolution with the truncated kernel
-`k_ε(t) = t⁻¹ 𝟙_{|t| > ε}`. -/
+`k_ε(t) = t⁻¹ 𝟙_{|t| > ε}`. GAPS and Synopsis 8.1. -/
 theorem hilbertTruncated_eq_integral (f : ℝ → E) (ε x : ℝ) :
     hilbertTruncated f ε x =
       π⁻¹ • ∫ y, ({t : ℝ | ε < |t|}.indicator (fun t => t⁻¹) (x - y)) • f y := by
@@ -279,13 +289,14 @@ theorem hilbertTruncated_eq_integral (f : ℝ → E) (ε x : ℝ) :
   refine integral_congr_ae (Eventually.of_forall fun y => ?_)
   by_cases h : ε < |x - y| <;> simp [Set.indicator, h]
 
-/-- The truncated kernel is odd. -/
+/-- The truncated kernel is odd. GAPS and Synopsis 8.9. -/
 theorem indicator_inv_neg (ε t : ℝ) :
     {t : ℝ | ε < |t|}.indicator (fun t => t⁻¹) (-t) =
       -{t : ℝ | ε < |t|}.indicator (fun t => t⁻¹) t := by
   by_cases h : ε < |t| <;> simp [Set.indicator, h, abs_neg]
 
-/-- Scaling of the truncated kernel: `k_ε(u / a) = a • k_{aε}(u)` for `a > 0`. -/
+/-- Scaling of the truncated kernel: `k_ε(u / a) = a • k_{aε}(u)` for `a > 0`.
+GAPS and Synopsis 8.9. -/
 theorem indicator_inv_div {a : ℝ} (ha : 0 < a) (ε u : ℝ) :
     {t : ℝ | ε < |t|}.indicator (fun t => t⁻¹) (u / a) =
       a * {t : ℝ | a * ε < |t|}.indicator (fun t => t⁻¹) u := by
@@ -300,7 +311,7 @@ theorem indicator_inv_div {a : ℝ} (ha : 0 < a) (ε u : ℝ) :
 /-! ### Translations, dilations and reflection (GAPS entry 8.9) -/
 
 /-- The truncations commute with translations:
-`H^{(ε)}[f(· - a)](x) = H^{(ε)} f (x - a)`. -/
+`H^{(ε)}[f(· - a)](x) = H^{(ε)} f (x - a)`. GAPS and Synopsis 8.9. -/
 theorem hilbertTruncated_comp_sub (f : ℝ → E) (a ε x : ℝ) :
     hilbertTruncated (fun y => f (y - a)) ε x = hilbertTruncated f ε (x - a) := by
   rw [hilbertTruncated_eq_integral, hilbertTruncated_eq_integral]
@@ -312,14 +323,14 @@ theorem hilbertTruncated_comp_sub (f : ℝ → E) (a ε x : ℝ) :
 
 /-- Synopsis 8.9: the Hilbert transform commutes with translations,
 `H[f(· - a)](x) = Hf(x - a)`, pointwise at points of existence. King, *Hilbert Transforms*,
-Vol. 1, (4.64), p. 155. -/
+Vol. 1, (4.64), p. 155. GAPS 8.9. -/
 theorem HasHilbertTransformAt.comp_sub {f : ℝ → E} {L : E} {a x : ℝ}
     (h : HasHilbertTransformAt f L (x - a)) :
     HasHilbertTransformAt (fun y => f (y - a)) L x := by
   simpa only [HasHilbertTransformAt, hilbertTruncated_comp_sub] using h
 
 /-- The truncations under a dilation `a > 0`:
-`H^{(ε)}[f(a ·)](x) = H^{(aε)} f (a x)`. -/
+`H^{(ε)}[f(a ·)](x) = H^{(aε)} f (a x)`. GAPS and Synopsis 8.9. -/
 theorem hilbertTruncated_comp_mul_left (f : ℝ → E) {a : ℝ} (ha : 0 < a) (ε x : ℝ) :
     hilbertTruncated (fun y => f (a * y)) ε x = hilbertTruncated f (a * ε) (a * x) := by
   rw [hilbertTruncated_eq_integral, hilbertTruncated_eq_integral]
@@ -338,7 +349,7 @@ theorem hilbertTruncated_comp_mul_left (f : ℝ → E) {a : ℝ} (ha : 0 < a) (�
 
 /-- Synopsis 8.9: the Hilbert transform commutes with dilations `a > 0`,
 `H[f(a ·)](x) = Hf(a x)`, pointwise at points of existence. King, *Hilbert Transforms*,
-Vol. 1, (4.70), p. 156. -/
+Vol. 1, (4.70), p. 156. GAPS 8.9. -/
 theorem HasHilbertTransformAt.comp_mul_left {f : ℝ → E} {L : E} {a x : ℝ} (ha : 0 < a)
     (h : HasHilbertTransformAt f L (a * x)) :
     HasHilbertTransformAt (fun y => f (a * y)) L x := by
@@ -351,7 +362,8 @@ theorem HasHilbertTransformAt.comp_mul_left {f : ℝ → E} {L : E} {a x : ℝ} 
   simp only [Function.comp_def] at h'
   simpa only [HasHilbertTransformAt, hilbertTruncated_comp_mul_left f ha] using h'
 
-/-- The truncations anticommute with the reflection: `H^{(ε)}[f(-·)](x) = -H^{(ε)} f (-x)`. -/
+/-- The truncations anticommute with the reflection: `H^{(ε)}[f(-·)](x) = -H^{(ε)} f (-x)`.
+GAPS and Synopsis 8.9. -/
 theorem hilbertTruncated_comp_neg (f : ℝ → E) (ε x : ℝ) :
     hilbertTruncated (fun y => f (-y)) ε x = -hilbertTruncated f ε (-x) := by
   rw [hilbertTruncated_eq_integral, hilbertTruncated_eq_integral, ← smul_neg, ← integral_neg]
@@ -366,7 +378,7 @@ theorem hilbertTruncated_comp_neg (f : ℝ → E) (ε x : ℝ) :
 
 /-- Synopsis 8.9: the Hilbert transform anticommutes with the reflection,
 `H[f(-·)](x) = -Hf(-x)`, pointwise at points of existence. King, *Hilbert Transforms*, Vol. 1,
-(4.75), p. 156. -/
+(4.75), p. 156. GAPS 8.9. -/
 theorem HasHilbertTransformAt.comp_neg {f : ℝ → E} {L : E} {x : ℝ}
     (h : HasHilbertTransformAt f L (-x)) :
     HasHilbertTransformAt (fun y => f (-y)) (-L) x := by
@@ -375,7 +387,7 @@ theorem HasHilbertTransformAt.comp_neg {f : ℝ → E} {L : E} {x : ℝ}
 /-! ### Absolute convergence of the truncations on `Lᵖ` (GAPS entry 8.1(a)) -/
 
 /-- For `g ∈ Lᵖ`, `1 ≤ p < ∞`, and `ε > 0`, the function `t ↦ t⁻¹ • g t` is integrable on
-`(ε, ∞)`. -/
+`(ε, ∞)`. GAPS and Synopsis 8.2. -/
 theorem integrableOn_Ioi_inv_smul_of_memLp {g : ℝ → E} {p : ℝ≥0∞} (hp : 1 ≤ p) (hp' : p ≠ ∞)
     (hg : MemLp g p) {ε : ℝ} (hε : 0 < ε) :
     IntegrableOn (fun t => t⁻¹ • g t) (Ioi ε) := by
@@ -387,7 +399,7 @@ theorem integrableOn_Ioi_inv_smul_of_memLp {g : ℝ → E} {p : ℝ≥0∞} (hp 
   simp
 
 /-- The truncated kernel splits into its two half-line parts, the negative one written through
-the reflection `t ↦ -t`. -/
+the reflection `t ↦ -t`. GAPS and Synopsis 8.2. -/
 theorem indicator_inv_smul_eq (g : ℝ → E) {ε : ℝ} (hε : 0 ≤ ε) (t : ℝ) :
     ({t : ℝ | ε < |t|}.indicator (fun t => t⁻¹) t) • g t =
       (Ioi ε).indicator (fun s => s⁻¹ • g s) t -
@@ -410,7 +422,7 @@ theorem indicator_inv_smul_eq (g : ℝ → E) {ε : ℝ} (hε : 0 ≤ ε) (t : �
       zero_smul, sub_zero]
 
 /-- For `g ∈ Lᵖ`, `1 ≤ p < ∞`, and `ε > 0`, `t ↦ k_ε(t) • g t` is integrable, where
-`k_ε(t) = t⁻¹ 𝟙_{|t| > ε}`. -/
+`k_ε(t) = t⁻¹ 𝟙_{|t| > ε}`. GAPS and Synopsis 8.2. -/
 theorem integrable_indicator_inv_smul_of_memLp {g : ℝ → E} {p : ℝ≥0∞} (hp : 1 ≤ p)
     (hp' : p ≠ ∞) (hg : MemLp g p) {ε : ℝ} (hε : 0 < ε) :
     Integrable fun t => ({t : ℝ | ε < |t|}.indicator (fun t => t⁻¹) t) • g t := by
@@ -423,7 +435,8 @@ theorem integrable_indicator_inv_smul_of_memLp {g : ℝ → E} {p : ℝ≥0∞} 
   simp only [indicator_inv_smul_eq g hε.le]
   exact h₁.sub h₂
 
-/-- The indicator of the truncation set, as a convolution with the truncated kernel. -/
+/-- The indicator of the truncation set, as a convolution with the truncated kernel.
+GAPS and Synopsis 8.2. -/
 theorem indicator_lt_abs_sub_eq (f : ℝ → E) (ε x y : ℝ) :
     {y : ℝ | ε < |x - y|}.indicator (fun y => (x - y)⁻¹ • f y) y =
       ({t : ℝ | ε < |t|}.indicator (fun t => t⁻¹) (x - y)) • f y := by
@@ -442,14 +455,14 @@ theorem integrableOn_inv_sub_smul_of_memLp {f : ℝ → E} {p : ℝ≥0∞} (hp 
   simp only [sub_sub_cancel] at h
   exact h.congr (Eventually.of_forall fun y => (indicator_lt_abs_sub_eq f ε x y).symm)
 
-/-- The case `p = 1` of `integrableOn_inv_sub_smul_of_memLp`. -/
+/-- The case `p = 1` of `integrableOn_inv_sub_smul_of_memLp`. GAPS and Synopsis 8.2. -/
 theorem integrableOn_inv_sub_smul_of_integrable {f : ℝ → E} (hf : Integrable f) (x : ℝ)
     {ε : ℝ} (hε : 0 < ε) :
     IntegrableOn (fun y => (x - y)⁻¹ • f y) {y : ℝ | ε < |x - y|} :=
   integrableOn_inv_sub_smul_of_memLp le_rfl ENNReal.one_ne_top (memLp_one_iff_integrable.2 hf)
     x hε
 
-/-- Additivity of the principal value on `Lᵖ`, `1 ≤ p < ∞`. -/
+/-- Additivity of the principal value on `Lᵖ`, `1 ≤ p < ∞`. GAPS and Synopsis 8.2. -/
 theorem HasHilbertTransformAt.add_of_memLp {f g : ℝ → E} {L M : E} {x : ℝ} {p q : ℝ≥0∞}
     (hp : 1 ≤ p) (hp' : p ≠ ∞) (hq : 1 ≤ q) (hq' : q ≠ ∞) (hfp : MemLp f p) (hgq : MemLp g q)
     (hf : HasHilbertTransformAt f L x) (hg : HasHilbertTransformAt g M x) :
@@ -459,7 +472,8 @@ theorem HasHilbertTransformAt.add_of_memLp {f g : ℝ → E} {L M : E} {x : ℝ}
   · exact integrableOn_inv_sub_smul_of_memLp hq hq' hgq x hε
 
 /-- The symmetric-difference form of the truncations: for `f ∈ Lᵖ`, `1 ≤ p < ∞`, and `ε > 0`,
-`H^{(ε)} f (x) = π⁻¹ ∫_ε^∞ (f(x - t) - f(x + t))/t dt`. Grafakos, (5.1.5), p. 315. -/
+`H^{(ε)} f (x) = π⁻¹ ∫_ε^∞ (f(x - t) - f(x + t))/t dt`. Grafakos, (5.1.5), p. 315.
+GAPS and Synopsis 8.1. -/
 theorem hilbertTruncated_eq_integral_Ioi {f : ℝ → E} {p : ℝ≥0∞} (hp : 1 ≤ p) (hp' : p ≠ ∞)
     (hf : MemLp f p) (x : ℝ) {ε : ℝ} (hε : 0 < ε) :
     hilbertTruncated f ε x = π⁻¹ • ∫ t in Ioi ε, t⁻¹ • (f (x - t) - f (x + t)) := by
@@ -488,7 +502,7 @@ theorem hilbertTruncated_eq_integral_Ioi {f : ℝ → E} {p : ℝ≥0∞} (hp : 
 /-! ### Multiplication by powers of the variable (GAPS entry 8.9, synopsis 8.10) -/
 
 /-- For integrable `f`, the integrals of `f` over the truncation sets `{y | ε < |x - y|}` tend
-to `∫ f` as `ε → 0+`. -/
+to `∫ f` as `ε → 0+`. GAPS and Synopsis 8.1. -/
 theorem tendsto_setIntegral_lt_abs_sub {f : ℝ → E} (hf : Integrable f) (x : ℝ) :
     Tendsto (fun ε => ∫ y in {y : ℝ | ε < |x - y|}, f y) (𝓝[>] 0) (𝓝 (∫ y, f y)) := by
   simp only [← integral_indicator (measurableSet_lt_abs_sub _ x)]
@@ -504,7 +518,7 @@ theorem tendsto_setIntegral_lt_abs_sub {f : ℝ → E} (hf : Integrable f) (x : 
     exact (Set.indicator_of_mem (show y ∈ {y : ℝ | ε < |x - y|} from hε) f).symm
 
 /-- The truncations of `y • f y`: for integrable `f` and `ε > 0`,
-`H^{(ε)}[y f](x) = x H^{(ε)} f (x) - π⁻¹ ∫_{|x - y| > ε} f`. -/
+`H^{(ε)}[y f](x) = x H^{(ε)} f (x) - π⁻¹ ∫_{|x - y| > ε} f`. GAPS 8.9, Synopsis 8.10. -/
 theorem hilbertTruncated_smul_id {f : ℝ → E} (hf : Integrable f) (x : ℝ) {ε : ℝ}
     (hε : 0 < ε) :
     hilbertTruncated (fun y => y • f y) ε x =
@@ -524,7 +538,7 @@ theorem hilbertTruncated_smul_id {f : ℝ → E} (hf : Integrable f) (x : ℝ) {
 /-- Synopsis 8.10, first moment rule: if `f` is integrable and `Hf(x)` exists, then so does
 `H[y f](x)`, and `H[y f](x) = x Hf(x) - π⁻¹ ∫ f`. The source assumes in addition `f, x f ∈ Lᵖ`;
 pointwise only the integrability of `f` is needed. King, *Hilbert Transforms*, Vol. 1,
-(4.111), p. 160. -/
+(4.111), p. 160. GAPS 8.9. -/
 theorem HasHilbertTransformAt.smul_id {f : ℝ → E} {L : E} {x : ℝ} (hf : Integrable f)
     (h : HasHilbertTransformAt f L x) :
     HasHilbertTransformAt (fun y => y • f y) (x • L - π⁻¹ • ∫ y, f y) x := by
@@ -535,7 +549,7 @@ theorem HasHilbertTransformAt.smul_id {f : ℝ → E} {L : E} {x : ℝ} (hf : In
 
 /-- Synopsis 8.10, higher moment rule: if `t ↦ tᵐ f(t)` is integrable for every `m < n` and
 `Hf(x)` exists, then `H[tⁿ f](x) = xⁿ Hf(x) - π⁻¹ ∑_{k<n} xᵏ ∫ t^{n-1-k} f(t) dt`.
-King, *Hilbert Transforms*, Vol. 1, (4.113), p. 161. -/
+King, *Hilbert Transforms*, Vol. 1, (4.113), p. 161. GAPS 8.9. -/
 theorem HasHilbertTransformAt.pow_smul {f : ℝ → E} {L : E} {x : ℝ} {n : ℕ}
     (hf : ∀ m < n, Integrable fun t => t ^ m • f t) (h : HasHilbertTransformAt f L x) :
     HasHilbertTransformAt (fun t => t ^ n • f t)
@@ -560,26 +574,26 @@ theorem HasHilbertTransformAt.pow_smul {f : ℝ → E} {L : E} {x : ℝ} {n : �
 /-! ### The maximal Hilbert transform -/
 
 /-- The maximal Hilbert transform `H^{(*)} f (x) = sup_{ε > 0} |H^{(ε)} f (x)|`, extended-valued
-so that the supremum carries no junk value. Synopsis 8.2; Grafakos, (5.1.31), p. 323. -/
+so that the supremum carries no junk value. Synopsis 8.2; Grafakos, (5.1.31), p. 323. GAPS 8.2. -/
 @[expose]
 def maximalHilbertTransform (f : ℝ → E) (x : ℝ) : ℝ≥0∞ :=
   ⨆ ε > (0 : ℝ), ‖hilbertTruncated f ε x‖ₑ
 
-/-- The defining formula of `maximalHilbertTransform`. -/
+/-- The defining formula of `maximalHilbertTransform`. GAPS and Synopsis 8.2. -/
 theorem maximalHilbertTransform_def (f : ℝ → E) (x : ℝ) :
     maximalHilbertTransform f x = ⨆ ε > (0 : ℝ), ‖hilbertTruncated f ε x‖ₑ :=
   rfl
 
-/-- Each truncation is bounded by the maximal Hilbert transform. -/
-theorem enorm_hilbertTruncated_le_maximalHilbertTransform (f : ℝ → E) {ε : ℝ} (hε : 0 < ε)
+/-- Each truncation is bounded by the maximal Hilbert transform. GAPS and Synopsis 8.2. -/
+theorem eNorm_hilbertTruncated_le_maximalHilbertTransform (f : ℝ → E) {ε : ℝ} (hε : 0 < ε)
     (x : ℝ) : ‖hilbertTruncated f ε x‖ₑ ≤ maximalHilbertTransform f x :=
   le_iSup₂ (f := fun ε (_ : 0 < ε) => ‖hilbertTruncated f ε x‖ₑ) ε hε
 
 /-- At a point where the principal value exists, it is bounded by the maximal Hilbert
-transform. -/
-theorem HasHilbertTransformAt.enorm_le_maximalHilbertTransform {f : ℝ → E} {L : E} {x : ℝ}
+transform. GAPS and Synopsis 8.2. -/
+theorem HasHilbertTransformAt.eNorm_le_maximalHilbertTransform {f : ℝ → E} {L : E} {x : ℝ}
     (h : HasHilbertTransformAt f L x) : ‖L‖ₑ ≤ maximalHilbertTransform f x := by
   exact le_of_tendsto (Tendsto.eNorm h) (eventually_mem_nhdsWithin.mono fun ε (hε : 0 < ε) =>
-    enorm_hilbertTruncated_le_maximalHilbertTransform f hε x)
+    eNorm_hilbertTruncated_le_maximalHilbertTransform f hε x)
 
 end SFIT.Hilbert

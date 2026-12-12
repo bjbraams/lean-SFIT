@@ -48,7 +48,7 @@ open scoped Real FourierTransform RealInnerProductSpace
 
 namespace SFIT.Hankel
 
-/-- The constant polynomial `1` is a harmonic polynomial of degree `0`. -/
+/-- The constant polynomial `1` is a harmonic polynomial of degree `0`. GAPS and Synopsis 10.7. -/
 private theorem one_mem_harmonicSubmodule (n : ℕ) :
     (1 : MvPolynomial (Fin n) ℂ) ∈ MvPolynomial.harmonicSubmodule (Fin n) ℂ 0 :=
   MvPolynomial.mem_harmonicSubmodule_iff.mpr ⟨MvPolynomial.isHomogeneous_one _ _,

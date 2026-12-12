@@ -56,8 +56,8 @@ The Haar example is `SFIT.Wavelet.Haar`. The Mexican-hat and Morlet examples are
 admitted. Entry 15.11 (the Bessel wavelet transform) is deferred: it rests on the Hankel
 Plancherel theorem and Hankel translation of section 10 (GAPS items 10.4 and 10.14).
 
-Synopsis 15.1–15.9; GAPS entries 15.1, 15.2, 15.4 and 15.7. Debnath–Bhatta, §10.3,
-pp. 517–525, Theorems 10.3.1–10.3.3 and Examples 10.3.1–10.3.3.
+Synopsis 15.1–15.9; GAPS entries 15.1, 15.2, 15.4 and 15.7. Debnath–Bhatta, §19.2,
+pp. 594–600, Theorems 19.2.1–19.2.4.
 -/
 
 public noncomputable section
@@ -75,7 +75,7 @@ lemma fourier_zero_eq_integral (f : ℝ → ℂ) : 𝓕 f 0 = ∫ t, f t := by
 
 /-- `1 / |ξ|` has infinite integral on every interval `(0, δ)`. Synopsis 15.1; GAPS entry
 15.1(i). -/
-lemma lintegral_inv_enorm_Ioo_eq_top {δ : ℝ} (hδ : 0 < δ) :
+lemma lintegral_inv_eNorm_Ioo_eq_top {δ : ℝ} (hδ : 0 < δ) :
     ∫⁻ ξ in Set.Ioo (0 : ℝ) δ, ‖ξ‖ₑ⁻¹ = ⊤ := by
   by_contra hne
   have hlt : ∫⁻ ξ in Set.Ioo (0 : ℝ) δ, ‖ξ‖ₑ⁻¹ < ⊤ := lt_of_le_of_ne le_top hne
@@ -97,7 +97,7 @@ lemma lintegral_inv_enorm_Ioo_eq_top {δ : ℝ} (hδ : 0 < δ) :
 
 /-- A continuous function with a nonzero value at `0` makes `|g|² / |ξ|` non-integrable.
 Synopsis 15.1; GAPS entry 15.1(i). -/
-lemma lintegral_enorm_sq_div_enorm_eq_top {g : ℝ → ℂ} (hg : Continuous g) (h0 : g 0 ≠ 0) :
+lemma lintegral_eNorm_sq_div_eNorm_eq_top {g : ℝ → ℂ} (hg : Continuous g) (h0 : g 0 ≠ 0) :
     ∫⁻ ξ, ‖g ξ‖ₑ ^ 2 / ‖ξ‖ₑ = ⊤ := by
   have hpos : 0 < ‖g 0‖ := norm_pos_iff.mpr h0
   let c : ℝ := ‖g 0‖ / 2
@@ -126,7 +126,7 @@ lemma lintegral_enorm_sq_div_enorm_eq_top {g : ℝ → ℂ} (hg : Continuous g) 
       ⊤ = (ENNReal.ofReal c) ^ 2 * ⊤ :=
         (ENNReal.mul_top (pow_ne_zero 2 (ENNReal.ofReal_pos.mpr hc).ne')).symm
       _ = (ENNReal.ofReal c) ^ 2 * ∫⁻ ξ in s, ‖ξ‖ₑ⁻¹ := by
-        rw [lintegral_inv_enorm_Ioo_eq_top hδ']
+        rw [lintegral_inv_eNorm_Ioo_eq_top hδ']
       _ ≤ ∫⁻ ξ in s, (ENNReal.ofReal c) ^ 2 * ‖ξ‖ₑ⁻¹ := lintegral_const_mul_le _ _
       _ ≤ ∫⁻ ξ in s, ‖g ξ‖ₑ ^ 2 / ‖ξ‖ₑ := setLIntegral_mono' hs hpt
   exact top_le_iff.mp (hlow.trans (setLIntegral_le_lintegral s _))
@@ -167,7 +167,7 @@ lemma map_volume_sub_div {a b : ℝ} (ha : a ≠ 0) :
   rw [hcomp, ← Measure.map_map hdiv.measurable hsub.measurable, htr, hsc]
 
 /-- Admissibility forces mean zero: if `ψ ∈ L¹ ∩ L²` and `C_ψ < ∞`, then `∫ ψ = 𝓕 ψ (0) = 0`.
-Synopsis 15.1; GAPS entry 15.1(i); Debnath–Bhatta, §10.3, p. 517. -/
+Synopsis 15.1; GAPS entry 15.1(i); Debnath–Bhatta, §19.2, p. 600. -/
 theorem integral_eq_zero_of_waveletAdmissibility_lt_top {ψ : ℝ → ℂ} (h1 : Integrable ψ)
     (h2 : MemLp ψ 2) (hC : waveletAdmissibility (h2.toLp ψ) < ⊤) : ∫ t, ψ t = 0 := by
   by_contra hne
@@ -175,7 +175,7 @@ theorem integral_eq_zero_of_waveletAdmissibility_lt_top {ψ : ℝ → ℂ} (h1 :
   have hF : 𝓕 ψ 0 ≠ 0 := by
     rw [fourier_zero_eq_integral]
     exact hne
-  have htop := lintegral_enorm_sq_div_enorm_eq_top h1.continuous_fourier hF
+  have htop := lintegral_eNorm_sq_div_eNorm_eq_top h1.continuous_fourier hF
   rw [waveletAdmissibility_def] at hC
   have hint :
       ∫⁻ ξ, ‖((𝓕 (h2.toLp ψ) : Lp ℂ 2 (volume : Measure ℝ)) : ℝ → ℂ) ξ‖ₑ ^ 2 / ‖ξ‖ₑ =
@@ -243,7 +243,7 @@ lemma norm_fourier_le_mul_abs {ψ : ℝ → ℂ} (h1 : Integrable ψ)
     _ = 2 * π * |ξ| * ∫ t, ‖t * ψ t‖ := integral_const_mul _ _
 
 /-- `‖x‖ₑ² / ‖x‖ₑ = ‖x‖ₑ`. Synopsis 15.1; GAPS entry 15.1(ii). -/
-lemma sq_enorm_mul_inv (x : ℝ) : ‖x‖ₑ ^ 2 * ‖x‖ₑ⁻¹ = ‖x‖ₑ := by
+lemma sq_eNorm_mul_inv (x : ℝ) : ‖x‖ₑ ^ 2 * ‖x‖ₑ⁻¹ = ‖x‖ₑ := by
   rw [← ofReal_norm, pow_two]
   by_cases hx : x = 0
   · simp [hx, ENNReal.inv_zero]
@@ -252,7 +252,7 @@ lemma sq_enorm_mul_inv (x : ℝ) : ‖x‖ₑ ^ 2 * ‖x‖ₑ⁻¹ = ‖x‖ₑ
 
 /-- Mean zero and a first moment give `|𝓕 ψ(ξ)|² / |ξ| ≤ K² |ξ|`. Synopsis 15.1; GAPS entry
 15.1(ii). -/
-lemma enorm_sq_div_enorm_fourier_le {ψ : ℝ → ℂ} (h1 : Integrable ψ)
+lemma eNorm_sq_div_eNorm_fourier_le {ψ : ℝ → ℂ} (h1 : Integrable ψ)
     (hmom : Integrable fun t ↦ t * ψ t) (h0 : ∫ t, ψ t = 0) (ξ : ℝ) :
     ‖(𝓕 ψ) ξ‖ₑ ^ 2 / ‖ξ‖ₑ ≤
       (ENNReal.ofReal (2 * π * ∫ t, ‖t * ψ t‖)) ^ 2 * ‖ξ‖ₑ := by
@@ -272,11 +272,11 @@ lemma enorm_sq_div_enorm_fourier_le {ψ : ℝ → ℂ} (h1 : Integrable ψ)
         _ = ENNReal.ofReal K * ‖ξ‖ₑ := by rw [← Real.norm_eq_abs, ofReal_norm]
     simpa [mul_pow] using pow_le_pow_left' henn 2
   rw [div_eq_mul_inv]
-  exact (mul_le_mul' hsq le_rfl).trans_eq (by rw [mul_assoc, sq_enorm_mul_inv])
+  exact (mul_le_mul' hsq le_rfl).trans_eq (by rw [mul_assoc, sq_eNorm_mul_inv])
 
 /-- Mean zero and a first moment give admissibility: if `ψ ∈ L¹ ∩ L²`, `t ψ (t)` is integrable
-and `∫ ψ = 0`, then `C_ψ < ∞`. Synopsis 15.1; GAPS entry 15.1(ii); Debnath–Bhatta, §10.3,
-p. 518. -/
+and `∫ ψ = 0`, then `C_ψ < ∞`. Synopsis 15.1; GAPS entry 15.1(ii); a converse to the zero-mean
+condition in Debnath–Bhatta, §19.2, p. 600. -/
 theorem waveletAdmissibility_lt_top_of_integral_eq_zero {ψ : ℝ → ℂ} (h1 : Integrable ψ)
     (h2 : MemLp ψ 2) (hmom : Integrable fun t ↦ t * ψ t) (h0 : ∫ t, ψ t = 0) :
     waveletAdmissibility (h2.toLp ψ) < ⊤ := by
@@ -290,7 +290,7 @@ theorem waveletAdmissibility_lt_top_of_integral_eq_zero {ψ : ℝ → ℂ} (h1 :
   rw [hint]
   set K : ℝ := 2 * π * ∫ t, ‖t * ψ t‖
   have hpt : ∀ ξ, ‖(𝓕 ψ) ξ‖ₑ ^ 2 / ‖ξ‖ₑ ≤ (ENNReal.ofReal K) ^ 2 * ‖ξ‖ₑ :=
-    fun ξ ↦ enorm_sq_div_enorm_fourier_le h1 hmom h0 ξ
+    fun ξ ↦ eNorm_sq_div_eNorm_fourier_le h1 hmom h0 ξ
   let s : Set ℝ := Set.Icc (-1) 1
   have hs : MeasurableSet s := measurableSet_Icc
   have hnear : ∫⁻ ξ in s, ‖(𝓕 ψ) ξ‖ₑ ^ 2 / ‖ξ‖ₑ < ⊤ := by
@@ -331,7 +331,7 @@ theorem waveletAdmissibility_lt_top_of_integral_eq_zero {ψ : ℝ → ℂ} (h1 :
 
 /-- Convolution preserves admissibility: if `ψ ∈ L²` and `φ ∈ L¹`, then `ψ * φ ∈ L²` and
 `C_{ψ * φ} ≤ ‖φ‖₁² C_ψ` (the synopsis also assumes `φ` bounded, which is not needed).
-Synopsis 15.1; GAPS entry 15.1(iii); Debnath–Bhatta, §10.3, p. 518. -/
+Synopsis 15.1; GAPS entry 15.1(iii); Debnath–Bhatta, Theorem 19.2.1, p. 595. -/
 theorem waveletAdmissibility_convolution_le {ψ φ : ℝ → ℂ} (hψ : MemLp ψ 2)
     (hφ : Integrable φ) :
     ∃ h : MemLp (convolution ψ φ (ContinuousLinearMap.mul ℂ ℂ) volume) 2,
@@ -344,7 +344,7 @@ theorem waveletAdmissibility_convolution_le {ψ φ : ℝ → ℂ} (hψ : MemLp �
   sorry
 
 /-- The wavelet family has the norm of `ψ`: for `ψ ∈ L²` and `a ≠ 0`,
-`‖ψ_{a,b}‖₂ = ‖ψ‖₂`. Synopsis 15.2; GAPS entry 15.2(i); Debnath–Bhatta, §10.3, p. 517. -/
+`‖ψ_{a,b}‖₂ = ‖ψ‖₂`. Synopsis 15.2; GAPS entry 15.2(i); Debnath–Bhatta, (19.2.2), p. 594. -/
 theorem eLpNorm_waveletDilate (ψ : ℝ → ℂ) {a : ℝ} (ha : a ≠ 0) (b : ℝ) :
     eLpNorm (waveletDilate ψ a b) 2 volume = eLpNorm ψ 2 volume := by
   set φ : ℝ → ℝ := fun t ↦ (t - b) / a
@@ -369,7 +369,7 @@ theorem eLpNorm_waveletDilate (ψ : ℝ → ℂ) {a : ℝ} (ha : a ≠ 0) (b : �
 
 /-- The wavelet transform on the Fourier side: for `ψ, f ∈ L²`, `a ≠ 0` and every `b`,
 `W_ψ f (a, b) = |a|^{1/2} ∫ 𝓕 f (ξ) conj (𝓕 ψ (a ξ)) e^{2π i b ξ} dξ` with `L²` Fourier
-transforms. Synopsis 15.2–15.3; GAPS entry 15.2(ii); Debnath–Bhatta, (10.3.5), p. 518. -/
+transforms. Synopsis 15.2–15.3; GAPS entry 15.2(ii); Debnath–Bhatta, (19.2.6), p. 598. -/
 theorem waveletTransform_eq_integral_fourier {ψ f : ℝ → ℂ} (hψ : MemLp ψ 2) (hf : MemLp f 2)
     {a : ℝ} (ha : a ≠ 0) (b : ℝ) :
     waveletTransform ψ f a b = ((|a| ^ (1 / 2 : ℝ) : ℝ) : ℂ) *
@@ -381,7 +381,7 @@ theorem waveletTransform_eq_integral_fourier {ψ f : ℝ → ℂ} (hψ : MemLp �
   sorry
 
 /-- Continuity of the wavelet transform: for `ψ, f ∈ L²`, `(a, b) ↦ W_ψ f (a, b)` is continuous
-on `a ≠ 0`. Synopsis 15.2; GAPS entry 15.2(iii); Debnath–Bhatta, §10.3, p. 518. -/
+on `a ≠ 0`. Synopsis 15.2; GAPS entry 15.2(iii); Debnath–Bhatta, Definition 19.2.2, p. 597. -/
 theorem continuousOn_waveletTransform {ψ f : ℝ → ℂ} (hψ : MemLp ψ 2) (hf : MemLp f 2) :
     ContinuousOn (fun q : ℝ × ℝ ↦ waveletTransform ψ f q.1 q.2) {q | q.1 ≠ 0} := by
   -- BLOCKED: continuity in `(a, b)` needs dominated convergence for `waveletDilate`, or the
@@ -389,8 +389,8 @@ theorem continuousOn_waveletTransform {ψ f : ℝ → ℂ} (hψ : MemLp ψ 2) (h
   sorry
 
 /-- The Cauchy–Schwarz bound: for `ψ, f ∈ L²` and `a ≠ 0`,
-`|W_ψ f (a, b)| ≤ ‖f‖₂ ‖ψ‖₂`. Synopsis 15.2; GAPS entry 15.2(iii); Debnath–Bhatta, §10.3,
-p. 518. -/
+`|W_ψ f (a, b)| ≤ ‖f‖₂ ‖ψ‖₂`. Synopsis 15.2; GAPS entry 15.2(iii); Debnath–Bhatta, Definition
+19.2.2, p. 597. -/
 theorem norm_waveletTransform_le {ψ f : ℝ → ℂ} (hψ : MemLp ψ 2) (hf : MemLp f 2) {a : ℝ}
     (ha : a ≠ 0) (b : ℝ) :
     ‖waveletTransform ψ f a b‖ ≤
@@ -453,7 +453,7 @@ lemma star_waveletDilate_mul_scale {ψ : ℝ → ℂ} {s : ℝ} (hs : 0 < s) {a 
     _ = (r : ℂ) * z := by rw [hcast]
 
 /-- Translation covariance: `W_ψ [f (· - c)] (a, b) = W_ψ f (a, b - c)` for `a ≠ 0`.
-Synopsis 15.2; GAPS entry 15.2(iv); Debnath–Bhatta, §10.3, p. 519. -/
+Synopsis 15.2; GAPS entry 15.2(iv); Debnath–Bhatta, Theorem 19.2.4, p. 600. -/
 theorem waveletTransform_comp_sub (ψ f : ℝ → ℂ) {a : ℝ} (ha : a ≠ 0) (b c : ℝ) :
     waveletTransform ψ (fun t ↦ f (t - c)) a b = waveletTransform ψ f a (b - c) := by
   simp only [waveletTransform_def]
@@ -479,7 +479,7 @@ theorem waveletTransform_comp_sub (ψ f : ℝ → ℂ) {a : ℝ} (ha : a ≠ 0) 
 
 /-- Dilation covariance: for `s > 0` and `a ≠ 0`,
 `W_ψ [s^{-1/2} f (· / s)] (a, b) = W_ψ f (a / s, b / s)`. Synopsis 15.2; GAPS entry 15.2(iv);
-Debnath–Bhatta, §10.3, p. 519. -/
+Debnath–Bhatta, Theorem 19.2.4, p. 600. -/
 theorem waveletTransform_dilate (ψ f : ℝ → ℂ) {s : ℝ} (hs : 0 < s) {a : ℝ} (ha : a ≠ 0)
     (b : ℝ) :
     waveletTransform ψ (fun t ↦ ((s ^ (-(1 / 2 : ℝ)) : ℝ) : ℂ) * f (t / s)) a b =
@@ -504,7 +504,7 @@ theorem waveletTransform_dilate (ψ f : ℝ → ℂ) {s : ℝ} (hs : 0 < s) {a :
 /-- The Parseval formula: for `ψ ∈ L²` with `C_ψ < ∞` and `f, g ∈ L²`,
 `(a, b) ↦ W_ψ f (a, b) conj (W_ψ g (a, b)) a^{-2}` is integrable on `ℝ²` and its integral is
 `C_ψ ⟨f, g⟩ = C_ψ ∫ f conj g`. Synopsis 15.4–15.5; GAPS entry 15.4(i); Debnath–Bhatta,
-Theorem 10.3.1, p. 520. -/
+Theorem 19.2.2, p. 598. -/
 theorem integral_waveletTransform_mul_conj {ψ f g : ℝ → ℂ} (hψ : MemLp ψ 2)
     (hC : waveletAdmissibility (hψ.toLp ψ) < ⊤) (hf : MemLp f 2) (hg : MemLp g 2) :
     Integrable (fun q : ℝ × ℝ ↦ waveletTransform ψ f q.1 q.2 *
@@ -519,7 +519,7 @@ theorem integral_waveletTransform_mul_conj {ψ f g : ℝ → ℂ} (hψ : MemLp �
 /-- The Parseval formula over `a > 0`: if moreover
 `∫_0^∞ |𝓕 ψ (ξ)|² ξ⁻¹ dξ = ∫_0^∞ |𝓕 ψ (-ξ)|² ξ⁻¹ dξ` (for example `ψ` real), then the integral
 over `a > 0` is `(C_ψ / 2) ∫ f conj g`. Synopsis 15.4; GAPS entry 15.4(i); Debnath–Bhatta,
-(10.3.13), p. 521. -/
+positive-scale variant of Theorem 19.2.2, p. 598. -/
 theorem integral_waveletTransform_mul_conj_pos {ψ f g : ℝ → ℂ} (hψ : MemLp ψ 2)
     (hC : waveletAdmissibility (hψ.toLp ψ) < ⊤)
     (hsym : ∫⁻ ξ in Set.Ioi 0,
@@ -538,7 +538,8 @@ theorem integral_waveletTransform_mul_conj_pos {ψ f g : ℝ → ℂ} (hψ : Mem
 `a' ≠ 0`, `W_ψ f (a', b') = ∬ W_ψ f (a, b) K (a', b'; a, b) a^{-2} db da` with
 `K = C_ψ⁻¹ ⟨ψ_{a,b}, ψ_{a',b'}⟩ = C_ψ⁻¹ W_ψ ψ_{a,b} (a', b')`. This is the necessity half of the
 range characterization 15.4(iii); the closedness of the range and the converse are deferred.
-Synopsis 15.6; GAPS entry 15.4(iii); Debnath–Bhatta, Theorem 10.3.3, p. 523. -/
+Synopsis 15.6; GAPS entry 15.4(iii); by applying Debnath–Bhatta, Theorem 19.2.2, p. 598,
+to a translated and dilated wavelet. -/
 theorem waveletTransform_reproducing {ψ f : ℝ → ℂ} (hψ : MemLp ψ 2)
     (hC0 : waveletAdmissibility (hψ.toLp ψ) ≠ 0) (hC : waveletAdmissibility (hψ.toLp ψ) < ⊤)
     (hf : MemLp f 2) {a' : ℝ} (ha' : a' ≠ 0) (b' : ℝ) :

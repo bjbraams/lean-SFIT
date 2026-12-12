@@ -50,7 +50,7 @@ open scoped Nat Real Topology
 
 namespace SFIT.Hankel
 
-/-- Rescaling `∫₀^a g(r) dr = a ∫₀^1 g(at) dt`. -/
+/-- Rescaling `∫₀^a g(r) dr = a ∫₀^1 g(at) dt`. GAPS and Synopsis 10.15. -/
 private theorem integral_zero_a_eq {g : ℝ → ℂ} {a : ℝ} (ha : 0 < a) :
     ∫ r in (0 : ℝ)..a, g r = a * ∫ t in (0 : ℝ)..1, g (a * t) := by
   rw [intervalIntegral.integral_comp_mul_left _ ha.ne', mul_zero, mul_one, real_smul,
@@ -100,7 +100,8 @@ theorem tendsto_sum_finiteHankelTransform {ν : ℝ} (hν : -1 / 2 < ν) {a : �
           besselJ (ν + 1) (j i) ^ 2) atTop (𝓝 ((fm + fp) / 2)) := by
   sorry
 
-/-- GAPS entry 10.15. Shifting the lower parameter of `₀F₁` matches termwise differentiation. -/
+/-- GAPS entry 10.15. Shifting the lower parameter of `₀F₁` matches termwise differentiation.
+Synopsis 10.15. -/
 private theorem regularizedHGFunCoeff_zero_succ (c : ℂ) (n : ℕ) :
     ((n : ℂ) + 1) * regularizedHGFunCoeff 0 {c} (n + 1) =
       regularizedHGFunCoeff 0 {c + 1} n := by
@@ -116,14 +117,15 @@ private theorem regularizedHGFunCoeff_zero_succ (c : ℂ) (n : ℕ) :
   change a * (a * b)⁻¹ = b⁻¹
   rw [mul_comm a b, mul_inv_rev, ← mul_assoc, mul_inv_cancel₀ hn, one_mul]
 
-/-- GAPS entry 10.15. `d/dw ₀F₁(; c; w) = ₀F₁(; c + 1; w)`. -/
+/-- GAPS and Synopsis 10.15. `d/dw ₀F₁(; c; w) = ₀F₁(; c + 1; w)`. -/
 private theorem deriv_regularized0F1_eq (c w : ℂ) :
     deriv (regularizedHGFun 0 {c}) w = regularizedHGFun 0 {c + 1} w := by
   have hd := hasSum_deriv_regularizedHGFun (a := (0 : Multiset ℂ)) (b := {c}) (by simp) w
   have hs := hasSum_regularizedHGFun (a := (0 : Multiset ℂ)) (b := {c + 1}) (by simp) w
   exact (hd.congr_fun fun n => by rw [← regularizedHGFunCoeff_zero_succ, mul_assoc]).unique hs
 
-/-- GAPS entry 10.15. On the slit plane, `J_ν'(z) = (ν/z) J_ν(z) - J_{ν+1}(z)` (AAR (4.6.2)). -/
+/-- GAPS entry 10.15. On the slit plane, `J_ν'(z) = (ν/z) J_ν(z) - J_{ν+1}(z)` (AAR (4.6.2)).
+Synopsis 10.15. -/
 private theorem hasDerivAt_besselJ_rec {ν z : ℂ} (hz : z ∈ slitPlane) :
     HasDerivAt (besselJ ν) (ν / z * besselJ ν z - besselJ (ν + 1) z) z := by
   have hz0 : z ≠ 0 := slitPlane_ne_zero hz
@@ -159,7 +161,7 @@ private theorem hasDerivAt_besselJ_rec {ν z : ℂ} (hz : z ∈ slitPlane) :
   rw [cpow_add _ _ (div_ne_zero hz0 htwo), cpow_one]
   ring
 
-/-- GAPS entry 10.15. For real order `μ ≥ 0`, `J_μ(x) → J_μ(0)` as `x → 0⁺`. -/
+/-- GAPS and Synopsis 10.15. For real order `μ ≥ 0`, `J_μ(x) → J_μ(0)` as `x → 0⁺`. -/
 private theorem tendsto_besselJ_nhdsGT_zero {μ : ℝ} (hμ : 0 ≤ μ) :
     Tendsto (fun x : ℝ => besselJ μ x) (𝓝[>] (0 : ℝ)) (𝓝 (besselJ μ 0)) := by
   rcases hμ.eq_or_lt with rfl | hμ
@@ -186,7 +188,7 @@ private theorem tendsto_besselJ_nhdsGT_zero {μ : ℝ} (hμ : 0 ≤ μ) :
     filter_upwards with x
     rw [besselJ, div_pow]
 
-/-- GAPS entry 10.15. For `k > 0` and real order `μ ≥ 0`, `J_μ(kr) → J_μ(0)` as `r → 0⁺`. -/
+/-- GAPS and Synopsis 10.15. For `k > 0` and real order `μ ≥ 0`, `J_μ(kr) → J_μ(0)` as `r → 0⁺`. -/
 private theorem tendsto_besselJ_mul_nhdsGT_zero {μ : ℝ} (hμ : 0 ≤ μ) {k : ℝ} (hk : 0 < k) :
     Tendsto (fun r : ℝ => besselJ μ (k * r)) (𝓝[>] (0 : ℝ)) (𝓝 (besselJ μ 0)) := by
   have hmul : Tendsto (fun r : ℝ => k * r) (𝓝[>] (0 : ℝ)) (𝓝[>] (0 : ℝ)) := by
@@ -199,7 +201,7 @@ private theorem tendsto_besselJ_mul_nhdsGT_zero {μ : ℝ} (hμ : 0 ≤ μ) {k :
   filter_upwards with r
   simp [Function.comp_apply, ofReal_mul]
 
-/-- GAPS entry 10.15. Increment of `f` against the logarithmic term `L log(t/r)`. -/
+/-- GAPS and Synopsis 10.15. Increment of `f` against the logarithmic term `L log(t/r)`. -/
 private theorem sub_eq_integral_sub_log {a : ℝ} {f f' : ℝ → ℂ}
     (hf : ∀ r ∈ Ioc (0 : ℝ) a, HasDerivAt f (f' r) r)
     (hf'c : ContinuousOn f' (Ioc (0 : ℝ) a)) (L : ℂ) {r t : ℝ}
@@ -231,7 +233,7 @@ private theorem sub_eq_integral_sub_log {a : ℝ} {f f' : ℝ → ℂ}
     rw [intervalIntegral.integral_ofReal, integral_inv_of_pos hr0 (hr0.trans hrt)]
   rw [← hftc, hsplit, hinvint]
 
-/-- GAPS entry 10.15. Near `L`, `‖∫ (f' - L/x)‖` is at most half `log(t/r)`. -/
+/-- GAPS and Synopsis 10.15. Near `L`, `‖∫ (f' - L/x)‖` is at most half `log(t/r)`. -/
 private theorem norm_integral_deviation_le {f' : ℝ → ℂ} {L : ℂ} {r t ε : ℝ}
     (hr0 : 0 < r) (hrt : r < t) (htε : t < ε)
     (hclose : ∀ x, 0 < x → x < ε → ‖(x : ℂ) * f' x - L‖ ≤ ‖L‖ / 2) :
@@ -256,7 +258,7 @@ private theorem norm_integral_deviation_le {f' : ℝ → ℂ} {L : ℂ} {r t ε 
   rw [intervalIntegral.integral_const_mul, integral_inv_of_pos hr0 (hr0.trans hrt)] at hnormI
   exact hnormI
 
-/-- GAPS entry 10.15. `t / (t exp(-(N+1))) = exp(N+1)`. -/
+/-- GAPS and Synopsis 10.15. `t / (t exp(-(N+1))) = exp(N+1)`. -/
 private theorem div_mul_exp_neg_cancel {t N : ℝ} (ht : 0 < t) :
     t / (t * Real.exp (-(N + 1))) = Real.exp (N + 1) := by
   refine (div_eq_iff (by positivity)).mpr (Eq.symm ?_)
@@ -265,7 +267,7 @@ private theorem div_mul_exp_neg_cancel {t N : ℝ} (ht : 0 < t) :
     _ = t * Real.exp ((N + 1) + -(N + 1)) := by rw [← Real.exp_add]
     _ = t := by rw [add_neg_cancel, Real.exp_zero, mul_one]
 
-/-- GAPS entry 10.15. The scale `N = 2(2C+1)/‖L‖` makes the log bound contradictory. -/
+/-- GAPS and Synopsis 10.15. The scale `N = 2(2C+1)/‖L‖` makes the log bound contradictory. -/
 private theorem log_scale_bounds {L : ℂ} {C N : ℝ} (hL : L ≠ 0)
     (hN : N = 2 * (2 * C + 1) / ‖L‖) :
     ‖L‖ / 2 * (N + 1) = 2 * C + 1 + ‖L‖ / 2 ∧
@@ -275,7 +277,8 @@ private theorem log_scale_bounds {L : ℂ} {C N : ℝ} (hL : L ≠ 0)
   · simp only [hN]; field_simp [hLn]
   · simp only [hN]; field_simp [hLn]
 
-/-- GAPS entry 10.15. A function bounded near `0` cannot satisfy `r f' → L` unless `L = 0`. -/
+/-- GAPS entry 10.15. A function bounded near `0` cannot satisfy `r f' → L` unless `L = 0`.
+Synopsis 10.15. -/
 private theorem eq_zero_of_tendsto_mul_deriv {a : ℝ} (ha : 0 < a) {f f' : ℝ → ℂ}
     (hf : ∀ r ∈ Ioc (0 : ℝ) a, HasDerivAt f (f' r) r)
     (hf'c : ContinuousOn f' (Ioc (0 : ℝ) a)) {C δ : ℝ} (hδ : 0 < δ) (hC : 0 ≤ C)
@@ -331,7 +334,7 @@ private theorem eq_zero_of_tendsto_mul_deriv {a : ℝ} (ha : 0 < a) {f f' : ℝ 
   obtain ⟨hNid, hLmul⟩ := log_scale_bounds hL0 hNdef
   linarith [hkey, hNid, hLmul]
 
-/-- GAPS entry 10.15. Near `0`, `|J_0(kr)|` is at least `1/2`. -/
+/-- GAPS and Synopsis 10.15. Near `0`, `|J_0(kr)|` is at least `1/2`. -/
 private theorem exists_besselJ_zero_norm_ge {k a δ : ℝ} (hk : 0 < k) (ha : 0 < a) (hδ : 0 < δ) :
     ∃ ε, 0 < ε ∧ ε < a ∧ ε < δ ∧ ∀ r ∈ Ioc (0 : ℝ) ε, (1 / 2 : ℝ) ≤ ‖besselJ 0 (k * r)‖ := by
   have hJ : Tendsto (fun r : ℝ => besselJ 0 (k * r)) (𝓝[>] (0 : ℝ)) (𝓝 1) := by
@@ -356,7 +359,7 @@ private theorem exists_besselJ_zero_norm_ge {k a δ : ℝ} (hk : 0 < k) (ha : 0 
         norm_add_le (besselJ 0 (k * r)) ((1 : ℂ) - besselJ 0 (k * r))
     linarith
 
-/-- GAPS entry 10.15. Near `0`, `|J_0| ≥ 1/2` makes `(r f')'` integrable. -/
+/-- GAPS and Synopsis 10.15. Near `0`, `|J_0| ≥ 1/2` makes `(r f')'` integrable. -/
 private theorem integrableOn_id_mul_deriv {a k ε : ℝ} (hεa : ε ≤ a) {f' f'' : ℝ → ℂ}
     (hf' : ∀ r ∈ Ioc (0 : ℝ) a, HasDerivAt f' (f'' r) r)
     (hcont : ContinuousOn f'' (Ioc 0 a))
@@ -384,7 +387,7 @@ private theorem integrableOn_id_mul_deriv {a k ε : ℝ} (hεa : ε ≤ a) {f' f
     _ = 2 * ‖(r : ℂ) * besselJ 0 (k * r) * (f'' r + f' r / (r : ℂ))‖ := by
         rw [hmul, div_eq_mul_inv, inv_div, div_one, mul_comm]
 
-/-- GAPS entry 10.15. For order `0`, integrability of `r J_0 Δ_0 f` forces `r f' → 0`. -/
+/-- GAPS and Synopsis 10.15. For order `0`, integrability of `r J_0 Δ_0 f` forces `r f' → 0`. -/
 private theorem tendsto_mul_deriv_nhdsGT_zero {a k : ℝ} (ha : 0 < a) (hk : 0 < k)
     {f f' f'' : ℝ → ℂ} (hf : ∀ r ∈ Ioc (0 : ℝ) a, HasDerivAt f (f' r) r)
     (hf' : ∀ r ∈ Ioc (0 : ℝ) a, HasDerivAt f' (f'' r) r)
@@ -442,7 +445,7 @@ private theorem tendsto_mul_deriv_nhdsGT_zero {a k : ℝ} (ha : 0 < a) (hk : 0 <
     (fun r hr => (hbound r hr).1) hlimg
   simpa [hzero] using hlimg
 
-/-- GAPS entry 10.15. `r J_ν(kr) f(r)` is integrable on a short interval `(0, η]`. -/
+/-- GAPS and Synopsis 10.15. `r J_ν(kr) f(r)` is integrable on a short interval `(0, η]`. -/
 private theorem integrableOn_finiteHankel_kernel_near {ν : ℝ} {k η a δ : ℝ} (hk : 0 < k)
     (hη : 0 < η) (hηa : η ≤ a) (hηδ : η < δ) {f : ℝ → ℂ} (hf : ContinuousOn f (Ioc (0 : ℝ) a))
     {C : ℝ} (hbound : ∀ r ∈ Ioo (0 : ℝ) δ, ‖f r‖ ≤ C)
@@ -477,7 +480,7 @@ private theorem integrableOn_finiteHankel_kernel_near {ν : ℝ} {k η a δ : �
   exact Integrable.mono' hdom (hc.aestronglyMeasurable measurableSet_Ioc)
     (ae_restrict_of_forall_mem measurableSet_Ioc hle)
 
-/-- GAPS entry 10.15. `r J_ν(kr) f(r)` is integrable on `(0, a]` under the bound on `f`. -/
+/-- GAPS and Synopsis 10.15. `r J_ν(kr) f(r)` is integrable on `(0, a]` under the bound on `f`. -/
 private theorem integrableOn_finiteHankel_kernel {ν : ℝ} (hν : 0 ≤ ν) {a k : ℝ} (ha : 0 < a)
     (hk : 0 < k) {f f' : ℝ → ℂ} (hf : ContinuousOn f (Ioc (0 : ℝ) a))
     (hb₀ : ∃ C δ, 0 < δ ∧ ∀ r ∈ Ioo (0 : ℝ) δ, ‖f r‖ ≤ C ∧ ‖r * f' r‖ ≤ C) :
@@ -514,7 +517,7 @@ private theorem integrableOn_finiteHankel_kernel {ν : ℝ} (hν : 0 ≤ ν) {a 
   rw [← Ioc_union_Ioc_eq_Ioc hη.le hηa.le]
   exact hnear.union hfar
 
-/-- GAPS entry 10.15. Derivative of the weighted Wronskian `r (J f' - k J' f)`. -/
+/-- GAPS and Synopsis 10.15. Derivative of the weighted Wronskian `r (J f' - k J' f)`. -/
 private theorem hasDerivAt_finiteHankel_wronskian {ν : ℂ} {k r : ℝ} (hk : 0 < k) (hr : 0 < r)
     {f f' f'' : ℝ → ℂ} (hf : HasDerivAt f (f' r) r) (hf' : HasDerivAt f' (f'' r) r) :
     HasDerivAt (fun r : ℝ => (r : ℂ) • (besselJ ν (k * r) • f' r -
@@ -542,7 +545,7 @@ private theorem hasDerivAt_finiteHankel_wronskian {ν : ℂ} {k r : ℝ} (hk : 0
   rw [e1, e2]
   module
 
-/-- GAPS entry 10.15. At a positive zero of `J_ν`, `W(a) = a k f(a) J_{ν+1}(α)`. -/
+/-- GAPS and Synopsis 10.15. At a positive zero of `J_ν`, `W(a) = a k f(a) J_{ν+1}(α)`. -/
 private theorem finiteHankel_wronskian_endpoint {ν : ℝ} {a α : ℝ} (ha : 0 < a) (hα : 0 < α)
     (hzα : besselJ ν α = 0) (f f' : ℝ → ℂ) :
     (a : ℂ) • (besselJ ν α • f' a - (((α / a : ℝ) : ℂ) * deriv (besselJ ν) α) • f a) =
@@ -556,7 +559,7 @@ private theorem finiteHankel_wronskian_endpoint {ν : ℝ} {a α : ℝ} (ha : 0 
   rw [ofReal_div]
   field
 
-/-- GAPS entry 10.15. On `(0, ∞)`, `W = J_ν (r f' - ν f) + k r J_{ν+1} f`. -/
+/-- GAPS and Synopsis 10.15. On `(0, ∞)`, `W = J_ν (r f' - ν f) + k r J_{ν+1} f`. -/
 private theorem finiteHankel_wronskian_eqOn {ν k : ℝ} (hk : 0 < k) (f f' : ℝ → ℂ) :
     EqOn (fun r : ℝ => (r : ℂ) • (besselJ ν (k * r) • f' r -
         ((k : ℂ) * deriv (besselJ ν) (k * r)) • f r))
@@ -570,7 +573,7 @@ private theorem finiteHankel_wronskian_eqOn {ν k : ℝ} (hk : 0 < k) (f f' : �
   have hr0 : (r : ℂ) ≠ 0 := ofReal_ne_zero.mpr hr.ne'
   field
 
-/-- GAPS entry 10.15. The term `k r J_{ν+1}(kr) f(r)` tends to `0` as `r → 0⁺`. -/
+/-- GAPS and Synopsis 10.15. The term `k r J_{ν+1}(kr) f(r)` tends to `0` as `r → 0⁺`. -/
 private theorem tendsto_besselJ_succ_mul_f_zero {ν : ℝ} (hν : 0 ≤ ν) {k : ℝ} (hk : 0 < k)
     {f : ℝ → ℂ} {C δ : ℝ} (hδ : 0 < δ) (hbound : ∀ r ∈ Ioo (0 : ℝ) δ, ‖f r‖ ≤ C) :
     Tendsto (fun r : ℝ => (k : ℂ) * (r : ℂ) * besselJ (ν + 1) (k * r) * f r) (𝓝[>] 0) (𝓝 0) := by
@@ -592,7 +595,8 @@ private theorem tendsto_besselJ_succ_mul_f_zero {ν : ℝ} (hν : 0 ≤ ν) {k :
       rw [norm_mul, norm_mul, Complex.norm_real, Complex.norm_real, Real.norm_eq_abs,
         Real.norm_eq_abs]
 
-/-- GAPS entry 10.15. The weighted Wronskian of `f` and `J_ν(kr)` tends to `0` as `r → 0⁺`. -/
+/-- GAPS entry 10.15. The weighted Wronskian of `f` and `J_ν(kr)` tends to `0` as `r → 0⁺`.
+Synopsis 10.15. -/
 private theorem tendsto_finiteHankel_wronskian_zero {ν : ℝ} (hν : 0 ≤ ν) {a k : ℝ}
     (ha : 0 < a) (hk : 0 < k) {f f' f'' : ℝ → ℂ}
     (hf : ∀ r ∈ Ioc (0 : ℝ) a, HasDerivAt f (f' r) r)

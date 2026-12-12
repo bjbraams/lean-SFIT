@@ -21,6 +21,12 @@ public import SFIT.IndexTransforms.Plancherel
 /-!
 # Index transforms: Kontorovich–Lebedev, Mehler–Fock and Olevskii (synopsis sections 11–12)
 
-Area umbrella: imports the foundational layer `SFIT.IndexTransforms.Basic` and the
-theorem-layer files.
+The Kontorovich–Lebedev transform integrates against `K_{iτ}(x) dx` on the positive ray.
+The Lebedev–Skalskaya kernels use the real and imaginary parts at order `1/2 + iτ`.
+The Mehler–Fock transform uses `P_{-1/2+iτ}(x)` on `x > 1`. At parameter `1/2` the
+Olevskii kernel reduces to this conical function at `1 + 2y` (`olevskiiKernel_half`).
+
+GAPS and Synopsis 11–12 cover the kernel bounds, pointwise and regularized inversion,
+and isometric extensions with respect to the spectral measures. See Yakubovich (2.1),
+p. 40, and Sneddon (7-6-16), p. 392.
 -/

@@ -31,27 +31,27 @@ open scoped Nat
 namespace SFIT.Laplace
 
 /-- The Laguerre polynomial `L_n(t) = ∑_{k=0}^n binom(n, k) (-1)^k t^k / k!` (Schiff, p. 57),
-with `L_n(0) = 1`. Synopsis 5.16. -/
+with `L_n(0) = 1`. Synopsis 5.16. GAPS 5.11. -/
 @[expose] def laguerre (n : ℕ) : ℝ[X] :=
   ∑ k ∈ Finset.range (n + 1), C ((n.choose k : ℝ) * (-1) ^ k / k !) * X ^ k
 
-/-- The defining formula of `laguerre`. -/
+/-- The defining formula of `laguerre`. GAPS 5.11, Synopsis 5.16. -/
 theorem laguerre_def (n : ℕ) :
     laguerre n = ∑ k ∈ Finset.range (n + 1), C ((n.choose k : ℝ) * (-1) ^ k / k !) * X ^ k :=
   rfl
 
 /-- The values of the Laguerre polynomial:
-`L_n(t) = ∑_{k=0}^n binom(n, k) (-1)^k / k! · t^k`. -/
+`L_n(t) = ∑_{k=0}^n binom(n, k) (-1)^k / k! · t^k`. GAPS 5.11, Synopsis 5.16. -/
 theorem eval_laguerre (n : ℕ) (t : ℝ) :
     (laguerre n).eval t =
       ∑ k ∈ Finset.range (n + 1), (n.choose k : ℝ) * (-1) ^ k / k ! * t ^ k := by
   simp [laguerre, eval_finsetSum]
 
-/-- `L_0 = 1`. -/
+/-- `L_0 = 1`. GAPS 5.11, Synopsis 5.16. -/
 @[simp] theorem laguerre_zero : laguerre 0 = 1 := by
   simp [laguerre]
 
-/-- `L_n(0) = 1`. -/
+/-- `L_n(0) = 1`. GAPS 5.11, Synopsis 5.16. -/
 @[simp] theorem eval_zero_laguerre (n : ℕ) : (laguerre n).eval 0 = 1 := by
   rw [eval_laguerre, Finset.sum_eq_single 0 (fun k _ hk ↦ by simp [zero_pow hk])
     (fun h ↦ (h (by simp)).elim)]

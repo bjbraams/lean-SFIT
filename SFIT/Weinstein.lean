@@ -9,7 +9,7 @@ public import SFIT.Weinstein.Basic
 public import SFIT.Weinstein.Transform
 
 /-!
-# The Weinstein transform (synopsis section 16)
+# The Weinstein transform (GAPS and Synopsis section 16)
 
 Area umbrella: imports the foundational layer `SFIT.Weinstein.Basic` and the theorem-layer files:
 the normalized Bessel function, kernel, transform, inversion, Plancherel, translation and

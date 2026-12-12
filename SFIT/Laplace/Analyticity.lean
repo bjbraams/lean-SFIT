@@ -8,6 +8,8 @@ module
 public import SFIT.Laplace.Basic
 public import Mathlib.Analysis.Calculus.IteratedDeriv.Defs
 public import Mathlib.Analysis.Complex.Basic
+public import Mathlib.RingTheory.Polynomial.Pochhammer
+import Mathlib.Analysis.Calculus.Deriv.Polynomial
 import Mathlib.Analysis.Calculus.ParametricIntegral
 import Mathlib.Analysis.Calculus.ParametricIntervalIntegral
 import Mathlib.Analysis.SpecialFunctions.ExpDeriv
@@ -54,7 +56,7 @@ variable {E : Type*} [NormedAddCommGroup E] [NormedSpace ℂ E] [CompleteSpace E
 
 omit [CompleteSpace E] in
 /-- The Laplace integral `z ↦ ∫₀^∞ e^{-zt} φ(t) dt` of a bounded a.e. strongly measurable `φ` is
-holomorphic on `re z > 0` (differentiation under the integral sign). -/
+holomorphic on `re z > 0` (differentiation under the integral sign). GAPS and Synopsis 4.4. -/
 theorem differentiableOn_integral_cexp_smul_of_bound {φ : ℝ → E} {C : ℝ}
     (hφm : AEStronglyMeasurable φ (volume.restrict (Ioi 0))) (hφ : ∀ t, 0 < t → ‖φ t‖ ≤ C) :
     DifferentiableOn ℂ (fun z : ℂ ↦ ∫ t : ℝ in Ioi 0, cexp (-(z * t)) • φ t) {z | 0 < z.re} := by
@@ -103,7 +105,7 @@ theorem differentiableOn_integral_cexp_smul_of_bound {φ : ℝ → E} {C : ℝ}
 /-- **Holomorphy** (Doetsch, Theorem 6.1, p. 26; ABHN, Theorem 1.5.1, p. 32): the Laplace
 transform is holomorphic on the half-plane of convergence `re s > σ_c(f)` (an empty set when
 `σ_c = ⊤`). The proof uses the primitive representation `𝓛 f (s) = (s - x) 𝓛 φ (s - x)` with
-`φ` bounded. Synopsis 4.4. -/
+`φ` bounded. Synopsis 4.4. GAPS 4.4. -/
 theorem differentiableOn_laplace (f : ℝ → E) :
     DifferentiableOn ℂ (laplace f) {s : ℂ | laplaceAbscissaOfConv f < (s.re : EReal)} := by
   intro s hs
@@ -131,7 +133,7 @@ theorem differentiableOn_laplace (f : ℝ → E) :
 
 /-- **Derivatives** (Doetsch, Theorem 6.2, p. 28; ABHN, Theorem 1.5.1, p. 32): if the Laplace
 integral of `f` converges at `s₀` and `re s > re s₀`, then the Laplace integral of `(-t)^n f(t)`
-converges at `s` to `(𝓛 f)^{(n)}(s)`. Synopsis 4.4. -/
+converges at `s` to `(𝓛 f)^{(n)}(s)`. Synopsis 4.4. GAPS 4.4. -/
 theorem LaplaceConvergent.hasLaplace_pow_smul {f : ℝ → E} {s₀ s : ℂ}
     (hf : LaplaceConvergent f s₀) (hs : s₀.re < s.re) (n : ℕ) :
     HasLaplace (fun t : ℝ ↦ (-(t : ℂ)) ^ n • f t) s (iteratedDeriv n (laplace f) s) := by
@@ -162,13 +164,14 @@ theorem hasLaplace_of_ae_eq_zero {f : ℝ → E} {T : ℝ} (hf : LocallyIntegrab
 
 omit [CompleteSpace E] in
 /-- If `f` is locally integrable on `[0, ∞)` and vanishes a.e. on `(T, ∞)`, its Laplace
-integral converges everywhere (Doetsch, §3, p. 18). Synopsis 4.4. -/
+integral converges everywhere (Doetsch, §3, p. 18). Synopsis 4.4. GAPS 4.4. -/
 theorem laplaceConvergent_of_ae_eq_zero {f : ℝ → E} {T : ℝ} (hf : LocallyIntegrableOn f (Ici 0))
     (hT : ∀ᵐ t ∂(volume.restrict (Ioi T)), f t = 0) (s : ℂ) : LaplaceConvergent f s :=
   (hasLaplace_of_ae_eq_zero hf hT s).laplaceConvergent
 
+omit [CompleteSpace E] in
 /-- If `f` is locally integrable on `[0, ∞)` and vanishes a.e. on `(T, ∞)`, its Laplace
-transform is entire (Doetsch, Theorem 6.1, p. 26). Synopsis 4.4. -/
+transform is entire (Doetsch, Theorem 6.1, p. 26). Synopsis 4.4. GAPS 4.4. -/
 theorem differentiable_laplace_of_ae_eq_zero {f : ℝ → E} {T : ℝ}
     (hf : LocallyIntegrableOn f (Ici 0)) (hT : ∀ᵐ t ∂(volume.restrict (Ioi T)), f t = 0) :
     Differentiable ℂ (laplace f) := by
@@ -223,7 +226,7 @@ theorem differentiable_laplace_of_ae_eq_zero {f : ℝ → E} {T : ℝ}
 /-- **Landau's theorem** (ABHN, Theorem 1.5.3, p. 34, and Corollary 2.7.2, p. 90): for a real
 function `f ≥ 0` a.e. on `(0, ∞)` whose abscissa of convergence `σ` is finite, no function
 holomorphic on a disc around `σ` agrees with the Laplace transform on the part of the disc in
-`re s > σ`. Synopsis 4.5. -/
+`re s > σ`. Synopsis 4.5. GAPS 4.5. -/
 theorem not_exists_differentiableOn_ball_laplaceAbscissaOfConv {f : ℝ → ℝ}
     (hf : 0 ≤ᵐ[volume.restrict (Ioi 0)] f) {σ : ℝ}
     (hσ : laplaceAbscissaOfConv (fun t ↦ (f t : ℂ)) = σ) :
@@ -236,7 +239,7 @@ theorem not_exists_differentiableOn_ball_laplaceAbscissaOfConv {f : ℝ → ℝ}
 /-- `f(t) = e^t sin(e^t)` (ABHN, Example 1.5.2, p. 32). Synopsis 4.5; `GAPS.md` entry 4.5. -/
 @[expose] def expSinExp (t : ℝ) : ℂ := ((Real.exp t * Real.sin (Real.exp t) : ℝ) : ℂ)
 
-/-- The defining formula of `expSinExp`. -/
+/-- The defining formula of `expSinExp`. GAPS and Synopsis 4.5. -/
 theorem expSinExp_def (t : ℝ) :
     expSinExp t = ((Real.exp t * Real.sin (Real.exp t) : ℝ) : ℂ) := rfl
 
@@ -429,7 +432,7 @@ Synopsis 4.5; `GAPS.md` entry 4.5. -/
 @[expose] def oscTail (c s : ℂ) : ℂ :=
   ∫ u in Ioi (1 : ℝ), cexp (c * u) * (u : ℂ) ^ (-s)
 
-/-- The defining formula of `oscTail`. -/
+/-- The defining formula of `oscTail`. GAPS and Synopsis 4.5. -/
 theorem oscTail_def (c s : ℂ) :
     oscTail c s = ∫ u in Ioi (1 : ℝ), cexp (c * u) * (u : ℂ) ^ (-s) := rfl
 
@@ -518,45 +521,20 @@ theorem oscTail_succ {c s : ℂ} (hc0 : c ≠ 0) (hc : c.re = 0) (hs : 1 < s.re)
   rw [oscTail, oscTail]
   convert huniq using 1; ring_nf
 
-/-- The rising product `s (s + 1) ⋯ (s + n - 1)`, with value `1` at `n = 0`.
-Synopsis 4.5; `GAPS.md` entry 4.5. -/
-@[expose] def ascFactor (s : ℂ) : ℕ → ℂ
-  | 0 => 1
-  | n + 1 => ascFactor s n * (s + n)
-
-/-- `ascFactor s 0 = 1`. -/
-theorem ascFactor_zero (s : ℂ) : ascFactor s 0 = 1 := rfl
-
-/-- The successor formula for `ascFactor`. -/
-theorem ascFactor_succ (s : ℂ) (n : ℕ) : ascFactor s (n + 1) = ascFactor s n * (s + n) := rfl
-
-/-- Each rising product is an entire function of `s`. Synopsis 4.5; `GAPS.md` entry 4.5. -/
-theorem differentiable_ascFactor (n : ℕ) : Differentiable ℂ (fun s : ℂ ↦ ascFactor s n) := by
-  induction n with
-  | zero =>
-    simp only [ascFactor_zero]
-    exact differentiable_const 1
-  | succ n ih =>
-    intro s
-    refine ((ih.differentiableAt.mul
-      (differentiableAt_id.add_const (n : ℂ)))).congr_of_eventuallyEq ?_
-    filter_upwards with z
-    simp only [ascFactor_succ, Pi.mul_apply, id_eq]
-
 /-- The order-`n` integrated tail. At `n = 0` this is `oscTail`.
 Synopsis 4.5; `GAPS.md` entry 4.5. -/
 @[expose] def oscExt (c : ℂ) (n : ℕ) (s : ℂ) : ℂ :=
-  (-cexp c / c) * ∑ k ∈ Finset.range n, ascFactor s k / c ^ k +
-    ascFactor s n / c ^ n * oscTail c (s + n)
+  (-cexp c / c) * ∑ k ∈ Finset.range n, (ascPochhammer ℂ k).eval s / c ^ k +
+    (ascPochhammer ℂ n).eval s / c ^ n * oscTail c (s + n)
 
-/-- The defining formula of `oscExt`. -/
+/-- The defining formula of `oscExt`. GAPS and Synopsis 4.5. -/
 theorem oscExt_def (c : ℂ) (n : ℕ) (s : ℂ) : oscExt c n s =
-    (-cexp c / c) * ∑ k ∈ Finset.range n, ascFactor s k / c ^ k +
-      ascFactor s n / c ^ n * oscTail c (s + n) := rfl
+    (-cexp c / c) * ∑ k ∈ Finset.range n, (ascPochhammer ℂ k).eval s / c ^ k +
+      (ascPochhammer ℂ n).eval s / c ^ n * oscTail c (s + n) := rfl
 
 /-- `oscExt` at order `0` is the tail integral. Synopsis 4.5; `GAPS.md` entry 4.5. -/
 theorem oscExt_zero (c s : ℂ) : oscExt c 0 s = oscTail c s := by
-  simp [oscExt, ascFactor_zero]
+  simp [oscExt]
 
 /-- Raising the order of `oscExt` does not change the value once the tail converges.
 Synopsis 4.5; `GAPS.md` entry 4.5. -/
@@ -568,7 +546,7 @@ theorem oscExt_succ {c : ℂ} {n : ℕ} {s : ℂ} (hc0 : c ≠ 0) (hc : c.re = 0
     exact add_assoc s (↑n) 1
   rw [harg] at htail
   unfold oscExt
-  rw [Finset.sum_range_succ, ascFactor_succ, htail]
+  rw [Finset.sum_range_succ, ascPochhammer_succ_eval, htail]
   ring_nf
 
 /-- Orders at least `n` agree when `re (s + n) > 1`. Synopsis 4.5; `GAPS.md` entry 4.5. -/
@@ -591,7 +569,7 @@ Synopsis 4.5; `GAPS.md` entry 4.5. -/
 @[expose] def sinTailExt (n : ℕ) (s : ℂ) : ℂ :=
   (oscExt I n s - oscExt (-I) n s) / (2 * I)
 
-/-- The defining formula of `sinTailExt`. -/
+/-- The defining formula of `sinTailExt`. GAPS and Synopsis 4.5. -/
 theorem sinTailExt_def (n : ℕ) (s : ℂ) :
     sinTailExt n s = (oscExt I n s - oscExt (-I) n s) / (2 * I) := rfl
 
@@ -616,8 +594,9 @@ Synopsis 4.5; `GAPS.md` entry 4.5. -/
 theorem sinTailExt_one (s : ℂ) : sinTailExt 1 s =
     (Real.cos 1 : ℂ) - s * (oscTail I (s + 1) + oscTail (-I) (s + 1)) / 2 := by
   unfold sinTailExt oscExt
-  simp only [ascFactor_zero, ascFactor_succ, Finset.range_one, Finset.sum_singleton, pow_zero,
-    pow_one, div_one, Nat.cast_zero, add_zero, mul_one, one_mul]
+  simp only [ascPochhammer_zero, Polynomial.eval_one, ascPochhammer_one, Polynomial.eval_X,
+    Finset.range_one, Finset.sum_singleton, pow_zero,
+    pow_one, div_one, mul_one]
   rw [ofReal_cos, Complex.cos, ofReal_one]
   have hI (z : ℂ) : z / I = -(z * I) := div_I z
   have hNI (z : ℂ) : z / -I = z * I := by rw [div_neg, hI, neg_neg]
@@ -735,16 +714,13 @@ theorem differentiableOn_oscTail {c : ℂ} (hc : c.re = 0) :
 /-- `oscExt c n` is holomorphic on `re (s + n) > 1`. Synopsis 4.5; `GAPS.md` entry 4.5. -/
 theorem differentiableAt_oscExt {c : ℂ} {n : ℕ} {s : ℂ} (_hc0 : c ≠ 0) (hc : c.re = 0)
     (hs : 1 < (s + n).re) : DifferentiableAt ℂ (fun z ↦ oscExt c n z) s := by
-  have hterm (k : ℕ) : DifferentiableAt ℂ (fun z : ℂ ↦ ascFactor z k / c ^ k) s := by
-    have hmul : DifferentiableAt ℂ (fun z : ℂ ↦ ascFactor z k * (c ^ k)⁻¹) s :=
-      (differentiable_ascFactor k).differentiableAt.mul_const ((c ^ k)⁻¹ : ℂ)
-    refine hmul.congr_of_eventuallyEq ?_
-    filter_upwards with z
-    rw [div_eq_mul_inv]
+  have hterm (k : ℕ) : DifferentiableAt ℂ (fun z : ℂ ↦ (ascPochhammer ℂ k).eval z / c ^ k) s := by
+    exact (ascPochhammer ℂ k).differentiableAt.div_const _
   have hsum : DifferentiableAt ℂ
-      (fun z ↦ ∑ k ∈ Finset.range n, ascFactor z k / c ^ k) s := by
+      (fun z ↦ ∑ k ∈ Finset.range n, (ascPochhammer ℂ k).eval z / c ^ k) s := by
     refine (DifferentiableAt.sum (𝕜 := ℂ) (E := ℂ) (F := ℂ) (x := s) (u := Finset.range n)
-      (A := fun k (z : ℂ) ↦ ascFactor z k / c ^ k) fun k _ ↦ hterm k).congr_of_eventuallyEq ?_
+      (A := fun k (z : ℂ) ↦ (ascPochhammer ℂ k).eval z / c ^ k)
+      fun k _ ↦ hterm k).congr_of_eventuallyEq ?_
     filter_upwards with z
     simp only [Finset.sum_apply]
   have hmem : s + (n : ℂ) ∈ {w : ℂ | 1 < w.re} := hs
@@ -758,14 +734,8 @@ theorem differentiableAt_oscExt {c : ℂ} {n : ℕ} {s : ℂ} (_hc0 : c ≠ 0) (
       hAt hf).congr_of_eventuallyEq ?_
     filter_upwards with z
     simp only [Function.comp_apply]
-  have hcoeff : DifferentiableAt ℂ (fun z ↦ ascFactor z n / c ^ n) s := by
-    have hmul : DifferentiableAt ℂ (fun z : ℂ ↦ ascFactor z n * (c ^ n)⁻¹) s :=
-      (differentiable_ascFactor n).differentiableAt.mul_const ((c ^ n)⁻¹ : ℂ)
-    refine hmul.congr_of_eventuallyEq ?_
-    filter_upwards with z
-    rw [div_eq_mul_inv]
   refine ((((differentiableAt_const (-cexp c / c)).mul hsum).add
-    (hcoeff.mul htail))).congr_of_eventuallyEq ?_
+    ((hterm n).mul htail))).congr_of_eventuallyEq ?_
   filter_upwards with z
   simp only [oscExt, Pi.add_apply, Pi.mul_apply]
 
@@ -779,29 +749,30 @@ theorem differentiableAt_sinTailExt {n : ℕ} {s : ℂ} (hs : 1 < (s + n).re) :
   filter_upwards with z
   simp only [sinTailExt, Pi.sub_apply]
 
-/-- An order large enough that `re (s + nOf s) > 2`. Synopsis 4.5; `GAPS.md` entry 4.5. -/
-@[expose] def nOf (s : ℂ) : ℕ := Nat.floor (2 - s.re) + 1
+/-- An order large enough that `re (s + sinTailShift s) > 2`. Synopsis 4.5; `GAPS.md` entry 4.5. -/
+@[expose] def sinTailShift (s : ℂ) : ℕ := Nat.floor (2 - s.re) + 1
 
-/-- The defining formula of `nOf`. -/
-theorem nOf_def (s : ℂ) : nOf s = Nat.floor (2 - s.re) + 1 := rfl
+/-- The defining formula of `sinTailShift`. GAPS and Synopsis 4.5. -/
+theorem sinTailShift_def (s : ℂ) : sinTailShift s = Nat.floor (2 - s.re) + 1 := rfl
 
-/-- `re (s + nOf s) > 2`. Synopsis 4.5; `GAPS.md` entry 4.5. -/
-theorem two_lt_re_add_nOf (s : ℂ) : 2 < (s + nOf s).re := by
-  have hlt : 2 - s.re < (nOf s : ℝ) := by simpa [nOf] using Nat.lt_floor_add_one (2 - s.re)
+/-- `re (s + sinTailShift s) > 2`. Synopsis 4.5; `GAPS.md` entry 4.5. -/
+theorem two_lt_re_add_sinTailShift (s : ℂ) : 2 < (s + sinTailShift s).re := by
+  have hlt : 2 - s.re < (sinTailShift s : ℝ) := by
+    simpa [sinTailShift] using Nat.lt_floor_add_one (2 - s.re)
   rw [add_re, natCast_re]
   linarith
 
 /-- The entire continuation of `∫_1^∞ u^{-s} sin u du`. Synopsis 4.5; `GAPS.md` entry 4.5. -/
-@[expose] def sinTailEntire (s : ℂ) : ℂ := sinTailExt (nOf s) s
+@[expose] def sinTailEntire (s : ℂ) : ℂ := sinTailExt (sinTailShift s) s
 
-/-- The defining formula of `sinTailEntire`. -/
-theorem sinTailEntire_def (s : ℂ) : sinTailEntire s = sinTailExt (nOf s) s := rfl
+/-- The defining formula of `sinTailEntire`. GAPS and Synopsis 4.5. -/
+theorem sinTailEntire_def (s : ℂ) : sinTailEntire s = sinTailExt (sinTailShift s) s := rfl
 
 /-- `sinTailEntire` is entire. Synopsis 4.5; `GAPS.md` entry 4.5. -/
 theorem differentiable_sinTailEntire : Differentiable ℂ sinTailEntire := by
   intro s₀
-  set n : ℕ := nOf s₀
-  have hre0 : 2 < (s₀ + n).re := two_lt_re_add_nOf s₀
+  set n : ℕ := sinTailShift s₀
+  have hre0 : 2 < (s₀ + n).re := two_lt_re_add_sinTailShift s₀
   set δ : ℝ := ((s₀ + n).re - 1) / 2
   have hδ : 0 < δ := by unfold δ; linarith
   have hAt : DifferentiableAt ℂ (sinTailExt n) s₀ :=
@@ -817,10 +788,10 @@ theorem differentiable_sinTailEntire : Differentiable ℂ sinTailEntire := by
     have hsum : (s₀ + ↑n).re = s₀.re + ↑n := by rw [add_re, natCast_re]
     rw [hsum] at hlow
     linarith
-  have hmin : 1 < (s + min (nOf s) n).re := by
-    have ha : 1 < (s + nOf s).re := by linarith [two_lt_re_add_nOf s]
+  have hmin : 1 < (s + min (sinTailShift s) n).re := by
+    have ha : 1 < (s + sinTailShift s).re := by linarith [two_lt_re_add_sinTailShift s]
     have hb : 1 < (s + n).re := hre
-    have hminre : (s + min (nOf s) n).re = min (s + nOf s).re (s + n).re := by
+    have hminre : (s + min (sinTailShift s) n).re = min (s + sinTailShift s).re (s + n).re := by
       simp only [add_re, natCast_re, Nat.cast_min, min_add_add_left]
     rw [hminre]
     exact lt_min ha hb
@@ -881,7 +852,7 @@ theorem laplaceConvergent_expSinExp_of_re_pos {s : ℂ} (hs : 0 < s.re) :
 /-- `R_n = 2 π (n + 1)`. Synopsis 4.5; `GAPS.md` entry 4.5. -/
 @[expose] def cosOneRadius (n : ℕ) : ℝ := ↑(n + 1) * (2 * Real.pi)
 
-/-- The defining formula of `cosOneRadius`. -/
+/-- The defining formula of `cosOneRadius`. GAPS and Synopsis 4.5. -/
 theorem cosOneRadius_def (n : ℕ) : cosOneRadius n = ↑(n + 1) * (2 * Real.pi) := rfl
 
 /-- `1 ≤ R_n`. Synopsis 4.5; `GAPS.md` entry 4.5. -/
@@ -961,7 +932,7 @@ theorem not_laplaceConvergent_expSinExp_of_neg {x : ℝ} (hx : x < 0) :
 
 /-- **The abscissa of holomorphy can lie below `σ_c` without positivity** (ABHN, Example 1.5.2,
 p. 32): `f(t) = e^t sin e^t` has `σ_c = 0`, while its Laplace transform extends to an entire
-function. Synopsis 4.5. -/
+function. Synopsis 4.5. GAPS 4.5. -/
 theorem laplaceAbscissaOfConv_exp_mul_sin_exp :
     laplaceAbscissaOfConv (fun t : ℝ ↦ ((Real.exp t * Real.sin (Real.exp t) : ℝ) : ℂ)) = 0 := by
   apply le_antisymm
@@ -976,13 +947,13 @@ theorem laplaceAbscissaOfConv_exp_mul_sin_exp :
     exact EReal.coe_le_coe_iff.mpr hx0
 
 /-- The Laplace transform of `e^t sin e^t` extends from `re s > 0` to an entire function (ABHN,
-Example 1.5.2, p. 32). Synopsis 4.5. -/
+Example 1.5.2, p. 32). Synopsis 4.5. GAPS 4.5. -/
 theorem exists_differentiable_eq_laplace_exp_mul_sin_exp :
     ∃ G : ℂ → ℂ, Differentiable ℂ G ∧ ∀ s : ℂ, 0 < s.re →
       G s = laplace (fun t : ℝ ↦ ((Real.exp t * Real.sin (Real.exp t) : ℝ) : ℂ)) s := by
   refine ⟨sinTailEntire, differentiable_sinTailEntire, fun s hs ↦ ?_⟩
-  have hn : 1 ≤ nOf s := Nat.le_add_left 1 (Nat.floor (2 - s.re))
-  have hre : 1 < (s + min (nOf s) 1).re := by
+  have hn : 1 ≤ sinTailShift s := Nat.le_add_left 1 (Nat.floor (2 - s.re))
+  have hre : 1 < (s + min (sinTailShift s) 1).re := by
     rw [min_eq_right hn, add_re, natCast_re, Nat.cast_one]
     linarith
   rw [sinTailEntire, sinTailExt_eq_of_re hre]

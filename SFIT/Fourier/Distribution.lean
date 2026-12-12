@@ -13,6 +13,7 @@ public import Mathlib.Analysis.InnerProductSpace.PiL2
 public import Mathlib.RingTheory.MvPolynomial.Basic
 public import Mathlib.Algebra.MvPolynomial.Eval
 import TauCeti.Topology.Algebra.Module.Determinant
+import SFIT.Fourier.PaleyWiener
 
 /-!
 # Fourier analysis of tempered distributions
@@ -58,7 +59,7 @@ section Character
 
 variable {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V]
 
-/-- The character `ξ ↦ e^{-2πi⟪y, ξ⟫}` has temperate growth. -/
+/-- The character `ξ ↦ e^{-2πi⟪y, ξ⟫}` has temperate growth. GAPS and Synopsis 3.2. -/
 theorem hasTemperateGrowth_exp_neg_inner (y : V) :
     (fun ξ : V => Complex.exp (-(2 * π * Complex.I * inner ℝ y ξ))).HasTemperateGrowth := by
   have h : (fun ξ : V => Complex.exp (-(2 * π * Complex.I * inner ℝ y ξ))) =
@@ -70,12 +71,12 @@ theorem hasTemperateGrowth_exp_neg_inner (y : V) :
   rw [h]
   exact Complex.hasTemperateGrowth_exp_mul_I.comp (by fun_prop)
 
-/-- The character `ξ ↦ e^{2πi⟪y, ξ⟫}` has temperate growth. -/
+/-- The character `ξ ↦ e^{2πi⟪y, ξ⟫}` has temperate growth. GAPS and Synopsis 3.2. -/
 theorem hasTemperateGrowth_exp_inner (y : V) :
     (fun ξ : V => Complex.exp (2 * π * Complex.I * inner ℝ y ξ)).HasTemperateGrowth := by
   simpa [inner_neg_left] using hasTemperateGrowth_exp_neg_inner (-y)
 
-/-- `e^{-2πi⟪y, v⟫}` is the Fourier character `𝐞(-⟪v, y⟫)`. `GAPS.md` entry 3.2. -/
+/-- `e^{-2πi⟪y, v⟫}` is the Fourier character `𝐞(-⟪v, y⟫)`. `GAPS.md` entry 3.2. Synopsis 3.2. -/
 theorem exp_neg_two_pi_I_inner_eq_fourierChar (y v : V) :
     Complex.exp (-(2 * π * Complex.I * inner ℝ y v)) = (𝐞 (-inner ℝ v y) : ℂ) := by
   rw [Real.fourierChar_apply, real_inner_comm y v]
@@ -83,7 +84,7 @@ theorem exp_neg_two_pi_I_inner_eq_fourierChar (y v : V) :
   simp only [Complex.ofReal_neg, Complex.ofReal_mul, Complex.ofReal_ofNat]
   ring
 
-/-- `e^{2πi⟪y, v⟫}` is the Fourier character `𝐞(⟪v, y⟫)`. `GAPS.md` entry 3.2. -/
+/-- `e^{2πi⟪y, v⟫}` is the Fourier character `𝐞(⟪v, y⟫)`. `GAPS.md` entry 3.2. Synopsis 3.2. -/
 theorem exp_two_pi_I_inner_eq_fourierChar (y v : V) :
     Complex.exp (2 * π * Complex.I * inner ℝ y v) = (𝐞 (inner ℝ v y) : ℂ) := by
   rw [Real.fourierChar_apply, real_inner_comm y v]
@@ -97,7 +98,8 @@ variable {V : Type*} [NormedAddCommGroup V] [InnerProductSpace ℝ V]
   [FiniteDimensional ℝ V] [MeasurableSpace V] [BorelSpace V]
 
 omit [FiniteDimensional ℝ V] [MeasurableSpace V] [BorelSpace V] in
-/-- Translation has Jacobian determinant of absolute value one. `GAPS.md` entry 3.2. -/
+/-- Translation has Jacobian determinant of absolute value one. `GAPS.md` entry 3.2.
+Synopsis 3.2. -/
 theorem abs_det_fderiv_subRight (y x : V) :
     |(fderiv ℝ (⇑(Equiv.subRight y)) x).det| = 1 := by
   have hfun : (⇑(Equiv.subRight y) : V → V) = fun z => id z - y := by
@@ -107,7 +109,7 @@ theorem abs_det_fderiv_subRight (y x : V) :
 
 omit [FiniteDimensional ℝ V] [MeasurableSpace V] [BorelSpace V] in
 /-- The inverse translation has Jacobian determinant of absolute value one.
-`GAPS.md` entry 3.2. -/
+`GAPS.md` entry 3.2. Synopsis 3.2. -/
 theorem abs_det_fderiv_subRight_symm (y x : V) :
     |(fderiv ℝ (⇑(Equiv.subRight y).symm) x).det| = 1 := by
   have hfun : (⇑(Equiv.subRight y).symm : V → V) = fun z => id z + y := by
@@ -116,7 +118,7 @@ theorem abs_det_fderiv_subRight_symm (y x : V) :
   rw [hfun, fderiv_add_const, fderiv_id, ContinuousLinearMap.det_id, abs_one]
 
 omit [FiniteDimensional ℝ V] [MeasurableSpace V] [BorelSpace V] in
-/-- Negation has Jacobian determinant of absolute value one. `GAPS.md` entry 3.2. -/
+/-- Negation has Jacobian determinant of absolute value one. `GAPS.md` entry 3.2. Synopsis 3.2. -/
 theorem abs_det_fderiv_neg (x : V) : |(fderiv ℝ (fun z : V => -z) x).det| = 1 := by
   rw [show (fun z : V => -z) = fun z => -id z from rfl, fderiv_fun_neg, fderiv_id]
   have hsmul : (-ContinuousLinearMap.id ℝ V : V →L[ℝ] V) =
@@ -127,26 +129,29 @@ theorem abs_det_fderiv_neg (x : V) : |(fderiv ℝ (fun z : V => -z) x).det| = 1 
     abs_neg, abs_one, one_pow]
 
 omit [FiniteDimensional ℝ V] [MeasurableSpace V] [BorelSpace V] in
-/-- `Equiv.neg` has Jacobian determinant of absolute value one. `GAPS.md` entry 3.2. -/
+/-- `Equiv.neg` has Jacobian determinant of absolute value one. `GAPS.md` entry 3.2.
+Synopsis 3.2. -/
 theorem abs_det_fderiv_equiv_neg (x : V) : |(fderiv ℝ (⇑(Equiv.neg V)) x).det| = 1 := by
   have hfun : (⇑(Equiv.neg V) : V → V) = fun z => -z := by
     rw [Equiv.neg_apply]
   rw [hfun, abs_det_fderiv_neg]
 
 omit [FiniteDimensional ℝ V] [MeasurableSpace V] [BorelSpace V] in
-/-- Dilation by `a` has Jacobian determinant of absolute value `|a| ^ dim`. `GAPS.md` entry 3.2. -/
+/-- Dilation by `a` has Jacobian determinant of absolute value `|a| ^ dim`. `GAPS.md` entry 3.2.
+Synopsis 3.2. -/
 theorem abs_det_fderiv_const_smul (a : ℝ) (x : V) :
     |(fderiv ℝ (fun y : V => a • y) x).det| = |a| ^ finrank ℝ V := by
   rw [show (fun y : V => a • y) = fun y => a • id y from rfl,
     fderiv_fun_const_smul differentiableAt_id, fderiv_id, ContinuousLinearMap.det_smul,
     ContinuousLinearMap.det_id, mul_one, abs_pow]
 
-/-- `|a|⁻¹ ^ n = |a| ^ (-n)`. `GAPS.md` entry 3.2. -/
+/-- `|a|⁻¹ ^ n = |a| ^ (-n)`. `GAPS.md` entry 3.2. Synopsis 3.2. -/
 theorem abs_inv_pow_eq_rpow_neg (a : ℝ) (n : ℕ) : |a|⁻¹ ^ n = |a| ^ (-(n : ℝ)) := by
   rw [inv_pow, ← Real.rpow_natCast, ← Real.rpow_neg (abs_nonneg a)]
 
 omit [MeasurableSpace V] [BorelSpace V] in
-/-- Pushforward along `x ↦ x - y` is translation of the argument by `y`. `GAPS.md` entry 3.2. -/
+/-- Pushforward along `x ↦ x - y` is translation of the argument by `y`. `GAPS.md` entry 3.2.
+Synopsis 3.2. -/
 theorem pushforwardCLM_subRight_apply (y : V) (φ : 𝓢(V, ℂ)) (x : V) :
     SchwartzMap.pushforwardCLM ℂ (Equiv.subRight y) (hasTemperateGrowth_sub_const y)
       (hasTemperateGrowth_add_const y) φ x = φ (x + y) := by
@@ -159,7 +164,8 @@ theorem pushforwardCLM_subRight_apply (y : V) (φ : 𝓢(V, ℂ)) (x : V) :
   exact (one_smul ℂ _).trans (congrArg φ (Equiv.subRight_symm_apply y x))
 
 omit [MeasurableSpace V] [BorelSpace V] in
-/-- Pushforward along `x ↦ -x` is precomposition with negation. `GAPS.md` entry 3.2. -/
+/-- Pushforward along `x ↦ -x` is precomposition with negation. `GAPS.md` entry 3.2.
+Synopsis 3.2. -/
 theorem pushforwardCLM_neg_apply (φ : 𝓢(V, ℂ)) (x : V) :
     SchwartzMap.pushforwardCLM ℂ (Equiv.neg V) hasTemperateGrowth_neg hasTemperateGrowth_neg φ x =
       φ (-x) := by
@@ -174,7 +180,7 @@ theorem pushforwardCLM_neg_apply (φ : 𝓢(V, ℂ)) (x : V) :
 
 omit [MeasurableSpace V] [BorelSpace V] in
 /-- Pushforward along `x ↦ a x` multiplies by `|a|⁻¹ ^ dim` and dilates the argument.
-`GAPS.md` entry 3.2. -/
+`GAPS.md` entry 3.2. Synopsis 3.2. -/
 theorem pushforwardCLM_dilation_apply {a : ℝ} (ha : a ≠ 0) (φ : 𝓢(V, ℂ)) (x : V) :
     SchwartzMap.pushforwardCLM ℂ (dilationEquiv ha) (hasTemperateGrowth_const_smul a)
       (hasTemperateGrowth_const_smul a⁻¹) φ x =
@@ -189,7 +195,7 @@ theorem pushforwardCLM_dilation_apply {a : ℝ} (ha : a ≠ 0) (φ : 𝓢(V, ℂ
 
 omit [MeasurableSpace V] [BorelSpace V] in
 /-- Pushforward along `x ↦ a⁻¹ x` multiplies by `|a| ^ dim` and dilates by `a`.
-`GAPS.md` entry 3.2. -/
+`GAPS.md` entry 3.2. Synopsis 3.2. -/
 theorem pushforwardCLM_dilation_inv_apply {a : ℝ} (ha : a ≠ 0) (φ : 𝓢(V, ℂ)) (x : V) :
     SchwartzMap.pushforwardCLM ℂ (dilationEquiv (inv_ne_zero ha))
       (hasTemperateGrowth_const_smul a⁻¹) (hasTemperateGrowth_const_smul (a⁻¹)⁻¹) φ x =
@@ -203,7 +209,8 @@ theorem pushforwardCLM_dilation_inv_apply {a : ℝ} (ha : a ≠ 0) (φ : 𝓢(V,
   rw [hsymm, abs_det_fderiv_const_smul, inv_inv]
   rfl
 
-/-- Multiplication by `e^{-2πi⟪y, ·⟫}` shifts a Schwartz Fourier transform. `GAPS.md` entry 3.2. -/
+/-- Multiplication by `e^{-2πi⟪y, ·⟫}` shifts a Schwartz Fourier transform. `GAPS.md` entry 3.2.
+Synopsis 3.2. -/
 theorem fourier_smulLeftCLM_exp_neg_inner_apply (y : V) (φ : 𝓢(V, ℂ)) (ξ : V) :
     𝓕 (SchwartzMap.smulLeftCLM ℂ
       (fun v => Complex.exp (-(2 * π * Complex.I * inner ℝ y v))) φ) ξ = (𝓕 φ) (ξ + y) := by
@@ -220,7 +227,7 @@ theorem fourier_smulLeftCLM_exp_neg_inner_apply (y : V) (φ : 𝓢(V, ℂ)) (ξ 
   rw [← neg_add, inner_add_right]
 
 /-- The pushforward of a Fourier transform along a translation is modulation of the original.
-`GAPS.md` entry 3.2. -/
+`GAPS.md` entry 3.2. Synopsis 3.2. -/
 theorem pushforwardCLM_fourier_subRight (y : V) (φ : 𝓢(V, ℂ)) :
     SchwartzMap.pushforwardCLM ℂ (Equiv.subRight y) (hasTemperateGrowth_sub_const y)
       (hasTemperateGrowth_add_const y) (𝓕 φ) =
@@ -231,7 +238,7 @@ theorem pushforwardCLM_fourier_subRight (y : V) (φ : 𝓢(V, ℂ)) :
     (fourier_smulLeftCLM_exp_neg_inner_apply y φ ξ).symm
 
 /-- Translating a Schwartz function multiplies its Fourier transform by `e^{2πi⟪ξ, y⟫}`.
-`GAPS.md` entry 3.2. -/
+`GAPS.md` entry 3.2. Synopsis 3.2. -/
 theorem fourier_pushforwardCLM_subRight_apply (y : V) (φ : 𝓢(V, ℂ)) (ξ : V) :
     𝓕 (SchwartzMap.pushforwardCLM ℂ (Equiv.subRight y) (hasTemperateGrowth_sub_const y)
       (hasTemperateGrowth_add_const y) φ) ξ =
@@ -248,7 +255,7 @@ theorem fourier_pushforwardCLM_subRight_apply (y : V) (φ : 𝓢(V, ℂ)) (ξ : 
   rfl
 
 /-- Modulation of a Fourier transform is the Fourier transform of a translation.
-`GAPS.md` entry 3.2. -/
+`GAPS.md` entry 3.2. Synopsis 3.2. -/
 theorem smulLeftCLM_fourier_eq_fourier_pushforward_subRight (y : V) (φ : 𝓢(V, ℂ)) :
     SchwartzMap.smulLeftCLM ℂ (fun x => Complex.exp (2 * π * Complex.I * inner ℝ x y)) (𝓕 φ) =
       𝓕 (SchwartzMap.pushforwardCLM ℂ (Equiv.subRight y) (hasTemperateGrowth_sub_const y)
@@ -258,7 +265,8 @@ theorem smulLeftCLM_fourier_eq_fourier_pushforward_subRight (y : V) (φ : 𝓢(V
     simpa [real_inner_comm] using hasTemperateGrowth_exp_inner y),
     fourier_pushforwardCLM_subRight_apply]
 
-/-- The Fourier transform commutes with pushforward along negation. `GAPS.md` entry 3.2. -/
+/-- The Fourier transform commutes with pushforward along negation. `GAPS.md` entry 3.2.
+Synopsis 3.2. -/
 theorem fourier_pushforwardCLM_neg (φ : 𝓢(V, ℂ)) :
     𝓕 (SchwartzMap.pushforwardCLM ℂ (Equiv.neg V) hasTemperateGrowth_neg
       hasTemperateGrowth_neg φ) =
@@ -280,7 +288,8 @@ theorem fourier_pushforwardCLM_neg (φ : 𝓢(V, ℂ)) :
     (congrFun (LinearIsometryEquiv.coe_neg (R := ℝ)) ξ)).trans
     (pushforwardCLM_neg_apply (𝓕 φ) ξ).symm
 
-/-- The constant Jacobian `|a| ^ dim` cancels the Haar factor of dilation. `GAPS.md` entry 3.2. -/
+/-- The constant Jacobian `|a| ^ dim` cancels the Haar factor of dilation. `GAPS.md` entry 3.2.
+Synopsis 3.2. -/
 theorem fourier_abs_pow_smul_comp_smul {a : ℝ} (ha : a ≠ 0) (φ : V → ℂ) (ξ : V) :
     𝓕 (fun x => ((|a| ^ finrank ℝ V : ℝ) : ℂ) • φ (a • x)) ξ = (𝓕 φ) (a⁻¹ • ξ) := by
   set s : ℂ := ((|a| ^ finrank ℝ V : ℝ) : ℂ)
@@ -313,7 +322,7 @@ theorem fourier_abs_pow_smul_comp_smul {a : ℝ} (ha : a ≠ 0) (φ : V → ℂ)
   rw [one_smul]
 
 /-- Pushforward along dilation `a`, on the Fourier side, is the scalar times dilation by `a⁻¹`.
-`GAPS.md` entry 3.2. -/
+`GAPS.md` entry 3.2. Synopsis 3.2. -/
 theorem pushforwardCLM_fourier_dilation {a : ℝ} (ha : a ≠ 0) (φ : 𝓢(V, ℂ)) :
     SchwartzMap.pushforwardCLM ℂ (dilationEquiv ha) (hasTemperateGrowth_const_smul a)
         (hasTemperateGrowth_const_smul a⁻¹) (𝓕 φ) =
@@ -430,14 +439,15 @@ theorem fourier_dilate {a : ℝ} (ha : a ≠ 0) (u : 𝓢'(V, F)) :
 end Rules
 
 omit [MeasurableSpace V] [BorelSpace V] in
-/-- Translation sends the point mass at `x - y` to the point mass at `x`. `GAPS.md` entry 3.3. -/
+/-- Translation sends the point mass at `x - y` to the point mass at `x`. `GAPS.md` entry 3.3.
+Synopsis 3.3. -/
 theorem translate_delta (y x : V) : translate ℂ y (delta (x - y)) = delta x := by
   refine Eq.trans (TemperedDistribution.compCLM_delta (hasTemperateGrowth_sub_const y)
     (hasTemperateGrowth_add_const y) x) ?_
   rw [abs_det_fderiv_subRight, inv_one, Complex.ofReal_one, one_smul]
 
 /-- Multiplication of Lebesgue measure by a temperate function is that function's distribution.
-`GAPS.md` entry 3.3. -/
+`GAPS.md` entry 3.3. Synopsis 3.3. -/
 theorem smulLeftCLM_volume_toTemperedDistribution {g : V → ℂ} (hg : g.HasTemperateGrowth) :
     smulLeftCLM ℂ g (volume : Measure V).toTemperedDistribution = hg.toTemperedDistribution := by
   ext φ
@@ -556,7 +566,7 @@ theorem exists_mvPolynomial_of_dsupport_fourier_subset {ι : Type*} [Fintype ι]
 homogeneous of degree `-n - γ` iff `u` is homogeneous of degree `γ`, `n = dim V`. Grafakos,
 *Classical Fourier Analysis*, Exercise 2.3.9, pp. 132–133. -/
 theorem isHomogeneous_fourier_iff {F : Type*} [NormedAddCommGroup F] [NormedSpace ℂ F]
-    [CompleteSpace F] {u : 𝓢'(V, F)} {γ : ℂ} :
+    {u : 𝓢'(V, F)} {γ : ℂ} :
     IsHomogeneous (𝓕 u) (-(finrank ℝ V : ℂ) - γ) ↔ IsHomogeneous u γ := by
   have he (a : ℝ) (ha : 0 < a) :
       dilate F ha.ne' u = ((a : ℂ) ^ γ) • u ↔
@@ -601,11 +611,15 @@ theorem exists_differentiable_fourier_of_isCompact_dsupport {ι : Type*} [Fintyp
         𝓕 u = h.toTemperedDistribution := by
   sorry
 
-/-- **No nonzero Schwartz function and its transform both have compact support** (Synopsis 3.8;
-`GAPS.md` entry 3.8). Grafakos, *Classical Fourier Analysis*, Exercise 2.3.6, p. 132. -/
-theorem schwartzMap_eq_zero_of_hasCompactSupport_fourier (φ : 𝓢(V, ℂ))
+/-- **In positive dimension no nonzero Schwartz function and its transform both have compact
+support** (Synopsis 3.8, GAPS.md entry 3.8).
+Grafakos, *Classical Fourier Analysis*, Exercise 2.3.6, p. 132. -/
+theorem schwartzMap_eq_zero_of_hasCompactSupport_fourier [Nontrivial V] (φ : 𝓢(V, ℂ))
     (hφ : HasCompactSupport φ) (hφ' : HasCompactSupport (𝓕 (φ : V → ℂ))) : φ = 0 := by
-  sorry
+  have h := Measure.eq_of_ae_eq (ae_eq_zero_of_hasCompactSupport_fourier φ.integrable hφ hφ')
+    φ.continuous continuous_zero
+  ext x
+  exact congrFun h x
 
 /-- **The Paley–Wiener–Schwartz theorem** (Synopsis 3.9; `GAPS.md` entry 3.9): for `R > 0` and
 `F` entire, `F|ℝ` is the Fourier transform of a tempered distribution supported in `[-R, R]`
@@ -630,6 +644,8 @@ theorem norm_le_of_hasExponentialTypeLE_of_polynomial {R : ℝ} {F : ℂ → ℂ
 
 /-! ### Bernstein's inequality -/
 
+open scoped ContDiff
+
 /-- **Smoothness of band-limited bounded functions** (Synopsis 3.10; `GAPS.md` entry 3.10): if
 `f ∈ L^∞(V)` and the support of `𝓕 f` lies in the closed ball of radius `R`, then `f` agrees
 almost everywhere with a smooth function. Grafakos, *Classical Fourier Analysis*,
@@ -638,7 +654,7 @@ theorem exists_contDiff_ae_eq_of_dsupport_fourier_subset {f : V → ℂ} (hf : M
     (hs : Distribution.dsupport
       ⇑(𝓕 ((hf.toLp f : Lp ℂ ⊤ (volume : Measure V)) : 𝓢'(V, ℂ)) : 𝓢'(V, ℂ)) ⊆
       Metric.closedBall 0 R) :
-    ∃ g : V → ℂ, ContDiff ℝ ⊤ g ∧ f =ᵐ[volume] g := by
+    ∃ g : V → ℂ, ContDiff ℝ ∞ g ∧ f =ᵐ[volume] g := by
   sorry
 
 /-- **Bernstein's inequality** (Synopsis 3.10; `GAPS.md` entry 3.10): for every `k` there is a
@@ -651,7 +667,7 @@ theorem exists_norm_iteratedFDeriv_le_of_dsupport_fourier_subset (k : ℕ) :
       Distribution.dsupport
       ⇑(𝓕 ((hf.toLp f : Lp ℂ ⊤ (volume : Measure V)) : 𝓢'(V, ℂ)) : 𝓢'(V, ℂ)) ⊆
         Metric.closedBall 0 R →
-      ∀ g : V → ℂ, ContDiff ℝ ⊤ g → f =ᵐ[volume] g →
+      ∀ g : V → ℂ, ContDiff ℝ ∞ g → f =ᵐ[volume] g →
         ∀ x, ‖iteratedFDeriv ℝ k g x‖ ≤ C * R ^ k * (eLpNorm f ⊤ volume).toReal := by
   sorry
 

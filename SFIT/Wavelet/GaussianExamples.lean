@@ -39,8 +39,8 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Real
 /-!
 # The Mexican-hat and Morlet wavelets
 
-Synopsis 15.8–15.9; GAPS entries 15.7(ii) and 15.7(iii). Debnath–Bhatta, Examples 10.3.2
-and 10.3.3, pp. 518–519.
+Synopsis 15.8–15.9; GAPS entries 15.7(ii) and 15.7(iii). Debnath–Bhatta, §19.5,
+Exercise 2(b)–(c), pp. 612–613.
 
 The Mexican hat is the negated second derivative of `exp(-t²/2)`. The Morlet wavelet is not
 admissible; the corrected Morlet wavelet has mean zero. The general admissibility lemmas are
@@ -652,7 +652,7 @@ lemma integral_mexicanAdmissibilityDensity :
 
 /-- Pointwise bridge from the enorm quotient to the real Mexican-hat density. Synopsis 15.8;
 GAPS entry 15.7(ii). -/
-lemma enorm_sq_div_fourier_mexican (ξ : ℝ) :
+lemma eNorm_sq_div_fourier_mexican (ξ : ℝ) :
     ‖𝓕 mexicanHat ξ‖ₑ ^ 2 / ‖ξ‖ₑ = ENNReal.ofReal (2 * π * (2 * π) ^ 4 * |ξ| ^ 3 *
       Real.exp (-(2 * π * ξ) ^ 2)) := by
   by_cases hξ : ξ = 0
@@ -671,7 +671,7 @@ lemma enorm_sq_div_fourier_mexican (ξ : ℝ) :
 
 /-- The Mexican hat wavelet: `ψ = -(d/dt)² e^{-t²/2}`, `∫ ψ = ∫ t ψ = 0`,
 `∫ t² ψ = -2 √(2π)`, `𝓕 ψ (ξ) = √(2π) (2πξ)² e^{-2π² ξ²}` and `C_ψ = 2π`. Synopsis 15.8; GAPS
-entry 15.7(ii); Debnath–Bhatta, Example 10.3.2, p. 519. -/
+entry 15.7(ii); Debnath–Bhatta, §19.5, Exercise 2(b), p. 612. -/
 theorem mexicanHat_properties (h : MemLp mexicanHat 2) :
     (∀ t, mexicanHat t = -iteratedDeriv 2 (fun s : ℝ ↦ (Real.exp (-(s ^ 2) / 2) : ℂ)) t) ∧
       ∫ t, mexicanHat t = 0 ∧ ∫ t, t * mexicanHat t = 0 ∧
@@ -688,7 +688,7 @@ theorem mexicanHat_properties (h : MemLp mexicanHat 2) :
     refine lintegral_congr_ae ?_
     filter_upwards [hft] with ξ hξ
     rw [hξ]
-  rw [hint, lintegral_congr enorm_sq_div_fourier_mexican,
+  rw [hint, lintegral_congr eNorm_sq_div_fourier_mexican,
     ← ofReal_integral_eq_lintegral_ofReal integrable_mexicanAdmissibilityDensity
       (ae_of_all _ fun _ ↦ by positivity), integral_mexicanAdmissibilityDensity]
 
@@ -734,7 +734,7 @@ lemma integral_morlet_ne_zero (ω₀ : ℝ) : ∫ t, morlet ω₀ t ≠ 0 := by
   exact div_ne_zero (ofReal_ne_zero.mpr Real.pi_ne_zero) (by norm_num)
 
 /-- The Morlet function is not admissible: `𝓕 ψ (0) = √(2π) e^{-ω₀²/2} ≠ 0`, so `C_ψ = ∞`.
-Synopsis 15.9; GAPS entry 15.7(iii); Debnath–Bhatta, Example 10.3.3, p. 519. -/
+Synopsis 15.9; GAPS entry 15.7(iii); Debnath–Bhatta, §19.5, Exercise 2(c), p. 613. -/
 theorem waveletAdmissibility_morlet (ω₀ : ℝ) (h : MemLp (morlet ω₀) 2) :
     waveletAdmissibility (h.toLp (morlet ω₀)) = ⊤ := by
   by_contra hlt
@@ -863,7 +863,7 @@ lemma morletCorrected_ne_zero_iff (ω₀ : ℝ) : morletCorrected ω₀ ≠ 0 �
     · exact absurd htwo two_ne_zero
 
 /-- The corrected Morlet wavelet has mean zero and is admissible; it is nonzero exactly when
-`ω₀ ≠ 0`. Synopsis 15.9; GAPS entry 15.7(iii); Debnath–Bhatta, Example 10.3.3, p. 519. -/
+`ω₀ ≠ 0`. Synopsis 15.9; GAPS entry 15.7(iii); Debnath–Bhatta, §19.5, Exercise 2(c), p. 613. -/
 theorem morletCorrected_properties (ω₀ : ℝ) (h : MemLp (morletCorrected ω₀) 2) :
     ∫ t, morletCorrected ω₀ t = 0 ∧
       waveletAdmissibility (h.toLp (morletCorrected ω₀)) < ⊤ ∧
