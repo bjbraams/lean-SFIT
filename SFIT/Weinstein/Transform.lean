@@ -10,11 +10,14 @@ public import Mathlib.MeasureTheory.Function.LpSpace.Basic
 public import Mathlib.Analysis.Calculus.IteratedDeriv.Defs
 public import Mathlib.Analysis.Calculus.ContDiff.Defs
 public import Mathlib.Topology.Algebra.InfiniteSum.Basic
+public import Mathlib.Analysis.SpecialFunctions.SmoothTransition
 
 import DLMF.Bessel.ClassicalIntegralTransforms
 import SFIT.Weinstein.GaussianIntegral
 import Mathlib.Analysis.InnerProductSpace.Calculus
 import TauCeti.Analysis.SpecialFunctions.RegularizedHypergeometric
+import Mathlib.Analysis.Normed.Lp.SmoothApprox
+import Mathlib.Analysis.Calculus.ParametricIntervalIntegral
 
 /-!
 # The Weinstein transform: kernel, transform, translation and convolution
@@ -27,11 +30,11 @@ real `α > -1/2` unless stated otherwise.
 ## Main results
 
 * 16.1: `weinsteinMeasure_hasTemperateGrowth`, `memLp_of_mem_weinsteinSchwartz`,
-  `dense_weinsteinSchwartz` (admitted).
+  `dense_weinsteinSchwartz`.
 * 16.3: `besselJNormalized_eq_integral_cos` (the Poisson integral, lean-DLMF's
   `DLMF.Bessel.regularized0F1_eq_poisson_cos` times `Γ(α+1)`),
-  `norm_iteratedDeriv_besselJNormalized_le`, `forall_norm_besselJNormalized_le_one_iff`
-  (admitted).
+  `norm_iteratedDeriv_besselJNormalized_le` (by differentiating the Poisson integral),
+  `forall_norm_besselJNormalized_le_one_iff` (admitted).
 * 16.4: `eq_besselJNormalized_of_bessel_ode`, `norm_besselJNormalized_real_le_one`,
   `norm_weinsteinKernel_le_one`, `weinsteinOperator_weinsteinKernel` (admitted).
 * 16.5: `continuous_weinsteinTransform`, `norm_weinsteinTransform_le`,
@@ -60,7 +63,7 @@ pp. 29–42.
 public noncomputable section
 
 open MeasureTheory Set Filter Complex
-open scoped RealInnerProductSpace ENNReal Topology
+open scoped RealInnerProductSpace ENNReal Topology SchwartzMap ContDiff
 
 namespace SFIT.Weinstein
 
@@ -84,6 +87,21 @@ theorem weinsteinMeasure_snd_le_zero (α : ℝ) :
     rw [Measure.restrict_apply measurableSet_Iic, Set.inter_comm, Set.Ioi_inter_Iic,
       Ioc_eq_empty (lt_irrefl _), measure_empty]
   rw [hset, smul_apply, smul_eq_mul, Measure.prod_prod, hν, mul_zero, mul_zero]
+
+/-- `μ_α`-almost every point has `x_d > 0`. GAPS entry 16.1; Synopsis 16.1. -/
+theorem ae_weinsteinMeasure_snd_pos (α : ℝ) : ∀ᵐ x ∂weinsteinMeasure E α, 0 < x.2 := by
+  rw [ae_iff]
+  simpa only [not_lt] using weinsteinMeasure_snd_le_zero (E := E) α
+
+/-- For `α ≥ -1/2` the Weinstein measure is locally finite. GAPS entry 16.1; Synopsis 16.1. -/
+theorem isLocallyFiniteMeasure_weinsteinMeasure {α : ℝ} (hα : -1 / 2 ≤ α) :
+    IsLocallyFiniteMeasure (weinsteinMeasure E α) := by
+  have : IsLocallyFiniteMeasure ((volume.restrict (Ioi (0 : ℝ))).withDensity
+      fun t ↦ ENNReal.ofReal (t ^ (2 * α + 1))) :=
+    IsLocallyFiniteMeasure.withDensity_ofReal
+      (continuous_id.rpow_const fun _ ↦ Or.inr (by linarith))
+  rw [weinsteinMeasure_def]
+  exact Measure.isLocallyFiniteMeasure_smul _ ENNReal.ofReal_ne_top
 
 /-- For `α > -1/2` and `m > 2α + 2`, `(1 + |t|)^{-m}` is integrable against `t^{2α+1} dt` on
 `(0, ∞)`. The exponent `2α+1` is positive, so the weight is at most `(1 + t)^{2α+1}` and the
@@ -166,18 +184,6 @@ theorem weinsteinMeasure_hasTemperateGrowth {α : ℝ} (hα : -1 / 2 < α) :
     rw [Real.norm_eq_abs] at hsnd
     exact Real.rpow_le_rpow_of_nonpos (by positivity) (add_le_add le_rfl hsnd) (by simp)
 
-/-- Density of `𝒮_*`: for `α > -1/2` and `1 ≤ p < ∞`, the classes of elements of `𝒮_*` are
-dense in `L^p_α`. Synopsis 16.1; GAPS entry 16.1; Upadhyay–Sartaj, Theorem 4.1, p. 31. -/
-theorem dense_weinsteinSchwartz {α : ℝ} (hα : -1 / 2 < α) {p : ℝ≥0∞} [Fact (1 ≤ p)]
-    (hp : p ≠ ⊤) :
-    Dense {F : Lp ℂ p (weinsteinMeasure E α) |
-      ∃ φ ∈ weinsteinSchwartz E, (F : E × ℝ → ℂ) =ᵐ[weinsteinMeasure E α] φ} := by
-  -- BLOCKED: even Schwartz functions are the natural core, but neither Mathlib nor TauCeti
-  -- approximates `L^p` by smooth functions supported in `{x_d ≥ δ}` and reflected evenly across
-  -- `x_d = 0`. `Lp.dense_hasCompactSupport_contDiff` and `SchwartzMap.denseRange_toLpCLM` do not
-  -- produce a representative even in the last variable, so they do not land in `weinsteinSchwartz`.
-  sorry
-
 /-- Membership `𝒮_* ⊆ L^p_α`: for `α > -1/2` and every `p : ℝ≥0∞`, any `φ ∈ 𝒮_*` is in `L^p_α`.
 Synopsis 16.1; GAPS entry 16.1; Upadhyay–Sartaj, Lemma 4.1, p. 31. -/
 theorem memLp_of_mem_weinsteinSchwartz {α : ℝ} (hα : -1 / 2 < α) {p : ℝ≥0∞}
@@ -192,6 +198,138 @@ theorem memLp_of_mem_weinsteinSchwartz {α : ℝ} (hα : -1 / 2 < α) {p : ℝ�
   contrapose! hx
   exact (hg x hx).symm
 
+omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
+/-- A smooth compactly supported function `g` with support in `{x_d > 0}` agrees on `x_d > 0` with
+the Schwartz function `g (x', x_d) + g (x', -x_d)`, which is even in `x_d`. GAPS entry 16.1;
+Synopsis 16.1. -/
+theorem exists_schwartz_eq_of_tsupport_subset {g : E × ℝ → ℂ} (hg : ContDiff ℝ ∞ g)
+    (hgs : HasCompactSupport g) (hgU : tsupport g ⊆ {x | 0 < x.2}) :
+    ∃ G : 𝓢(E × ℝ, ℂ), (∀ x, G (x.1, -x.2) = G x) ∧ ∀ x, 0 < x.2 → G x = g x := by
+  let R : E × ℝ ≃ₜ E × ℝ := (Homeomorph.refl E).prodCongr (Homeomorph.neg ℝ)
+  have hR : ∀ x, R x = (x.1, -x.2) := fun _ ↦ rfl
+  have hcs : HasCompactSupport fun x : E × ℝ ↦ g x + g (x.1, -x.2) :=
+    hgs.add (by simpa [Function.comp_def, hR] using hgs.comp_homeomorph R)
+  have hsm : ContDiff ℝ ∞ fun x : E × ℝ ↦ g x + g (x.1, -x.2) := hg.add (hg.comp (by fun_prop))
+  refine ⟨hcs.toSchwartzMap hsm, fun x ↦ ?_, fun x hx ↦ ?_⟩
+  · simp only [HasCompactSupport.toSchwartzMap_toFun, neg_neg, add_comm]
+  · have h0 : g (x.1, -x.2) = 0 := image_eq_zero_of_notMem_tsupport fun h ↦ by
+      have := hgU h
+      simp only [mem_ofPred_eq] at this
+      linarith
+    simp [h0]
+
+omit [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
+/-- If `‖g‖ ≤ M` and `x_d > 0`, then with the cutoff `χ_n (s) = smoothTransition (2 (n+1) s - 1)`,
+which vanishes for `s ≤ 1/(2(n+1))` and equals `1` for `s ≥ 1/(n+1)`,
+`‖g (x) - χ_n (x_d) g (x)‖ ≤ M · 1_{tsupport g ∩ {0 < x_d ≤ 1/(n+1)}} (x)`. GAPS entry 16.1;
+Synopsis 16.1. -/
+theorem norm_sub_smoothTransition_smul_le {g : E × ℝ → ℂ} {M : ℝ} (hM : ∀ x, ‖g x‖ ≤ M)
+    (n : ℕ) {x : E × ℝ} (hx : 0 < x.2) :
+    ‖g x - Real.smoothTransition (2 * (n + 1) * x.2 - 1) • g x‖ ≤
+      (tsupport g ∩ ({y | 0 < y.2} ∩ {y | y.2 ≤ 1 / (n + 1)})).indicator (fun _ ↦ M) x := by
+  by_cases hs : x ∈ tsupport g ∩ ({y | 0 < y.2} ∩ {y | y.2 ≤ 1 / (n + 1)})
+  · rw [indicator_of_mem hs, ← one_smul ℝ (g x), smul_smul, mul_one, ← sub_smul, norm_smul,
+      Real.norm_of_nonneg (sub_nonneg.2 (Real.smoothTransition.le_one _))]
+    exact (mul_le_of_le_one_left (norm_nonneg _)
+      (by linarith [Real.smoothTransition.nonneg (2 * (n + 1) * x.2 - 1)])).trans (hM x)
+  · rw [indicator_of_notMem hs, norm_le_zero_iff, sub_eq_zero]
+    by_cases h : x ∈ tsupport g
+    · have h' : 1 / ((n : ℝ) + 1) < x.2 := lt_of_not_ge fun h'' ↦ hs ⟨h, hx, h''⟩
+      rw [div_lt_iff₀ (by positivity)] at h'
+      rw [Real.smoothTransition.one_of_one_le (by linarith), one_smul]
+    · rw [image_eq_zero_of_notMem_tsupport h, smul_zero]
+
+/-- Cutting off near `x_d = 0`: for `α ≥ -1/2`, `0 < p < ∞` and a continuous compactly supported
+`g`, the error `‖g - χ_n (x_d) g‖_{L^p_α}` is at most any given `η > 0` for some `n`, since
+`μ_α (tsupport g ∩ {0 < x_d ≤ 1/(n+1)}) → 0`. GAPS entry 16.1;
+Synopsis 16.1. -/
+theorem exists_eLpNorm_sub_smoothTransition_smul_le {α : ℝ} (hα : -1 / 2 ≤ α) {p : ℝ≥0∞}
+    (hp0 : p ≠ 0) (hp : p ≠ ⊤) {g : E × ℝ → ℂ} (hgc : Continuous g) (hgs : HasCompactSupport g)
+    {η : ℝ} (hη : 0 < η) : ∃ n : ℕ, eLpNorm (g - fun x ↦
+      Real.smoothTransition (2 * (n + 1) * x.2 - 1) • g x) p (weinsteinMeasure E α) ≤
+        ENNReal.ofReal η := by
+  have := isLocallyFiniteMeasure_weinsteinMeasure (E := E) hα
+  obtain ⟨M, hM⟩ := hgc.bounded_above_of_compact_support hgs
+  set S : ℕ → Set (E × ℝ) := fun n ↦ tsupport g ∩ ({y | 0 < y.2} ∩ {y | y.2 ≤ 1 / (n + 1)})
+  have hSm (n : ℕ) : MeasurableSet (S n) := (isClosed_tsupport g).measurableSet.inter
+    ((measurableSet_lt measurable_const measurable_snd).inter
+      (measurableSet_le measurable_snd measurable_const))
+  have hanti : Antitone S := fun m n hmn x hx ↦ ⟨hx.1, hx.2.1, hx.2.2.trans
+    (by gcongr : 1 / ((n : ℝ) + 1) ≤ 1 / ((m : ℝ) + 1))⟩
+  have hfin : weinsteinMeasure E α (S 0) ≠ ⊤ :=
+    ((measure_mono inter_subset_left).trans_lt hgs.isCompact.measure_lt_top).ne
+  have hempty : ⋂ n, S n = ∅ := eq_empty_of_forall_notMem fun x hx ↦ by
+    rw [mem_iInter] at hx
+    have h0 : 0 < x.2 := (hx 0).2.1
+    obtain ⟨n, hn⟩ := exists_nat_one_div_lt h0
+    exact absurd (hx n).2.2 (not_le.2 hn)
+  have ht := tendsto_measure_iInter_atTop (fun n ↦ (hSm n).nullMeasurableSet) hanti ⟨0, hfin⟩
+  rw [hempty, measure_empty] at ht
+  have hpos : 0 < 1 / p.toReal := by have := ENNReal.toReal_pos hp0 hp; positivity
+  have h1 := ((ENNReal.continuous_rpow_const (y := 1 / p.toReal)).tendsto 0).comp ht
+  rw [ENNReal.zero_rpow_of_pos hpos] at h1
+  have h2 := ENNReal.Tendsto.const_mul h1 (Or.inr (eNorm_ne_top (x := M)))
+  rw [mul_zero] at h2
+  obtain ⟨n, hn⟩ := (h2.eventually (gt_mem_nhds (ENNReal.ofReal_pos.2 hη))).exists
+  refine ⟨n, le_trans ?_ hn.le⟩
+  rw [Function.comp_apply, Function.comp_apply,
+    ← eLpNorm_indicator_const (c := M) (hSm n).nullMeasurableSet hp0 hp]
+  refine eLpNorm_mono_ae_real (hgc.sub ((Real.smoothTransition.continuous.comp
+    (by fun_prop)).smul hgc)).aestronglyMeasurable ?_
+  filter_upwards [ae_weinsteinMeasure_snd_pos α] with x hx
+  exact norm_sub_smoothTransition_smul_le hM n hx
+
+
+omit [InnerProductSpace ℝ E] [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
+/-- The cut-off function `χ_n (x_d) g (x)` has topological support in `{x_d > 0}`. GAPS entry 16.1;
+Synopsis 16.1. -/
+theorem tsupport_smoothTransition_smul_subset (g : E × ℝ → ℂ) (n : ℕ) :
+    tsupport (fun x : E × ℝ ↦ Real.smoothTransition (2 * (n + 1) * x.2 - 1) • g x) ⊆
+      {x | 0 < x.2} := by
+  refine (closure_minimal (fun x hx ↦ ?_) (isClosed_le continuous_const continuous_snd)).trans
+    fun x (hx : 1 / (2 * ((n : ℝ) + 1)) ≤ x.2) ↦ lt_of_lt_of_le (by positivity) hx
+  have h1 : Real.smoothTransition (2 * (n + 1) * x.2 - 1) ≠ 0 := fun h0 ↦ hx (by
+    simp only [h0, zero_smul])
+  rw [Ne, Real.smoothTransition.zero_iff_nonpos, not_le] at h1
+  rw [mem_ofPred_eq, div_le_iff₀ (by positivity)]
+  linarith
+
+/-- Density of `𝒮_*`: for `α > -1/2` and `1 ≤ p < ∞`, the classes of elements of `𝒮_*` are
+dense in `L^p_α`. A smooth compactly supported approximant (Mathlib's
+`MeasureTheory.MemLp.exist_eLpNorm_sub_le`) is cut off near `x_d = 0` and reflected evenly across
+`x_d = 0`. Synopsis 16.1; GAPS entry 16.1; Upadhyay–Sartaj, Theorem 4.1, p. 31. -/
+theorem dense_weinsteinSchwartz {α : ℝ} (hα : -1 / 2 < α) {p : ℝ≥0∞} [Fact (1 ≤ p)]
+    (hp : p ≠ ⊤) :
+    Dense {F : Lp ℂ p (weinsteinMeasure E α) |
+      ∃ φ ∈ weinsteinSchwartz E, (F : E × ℝ → ℂ) =ᵐ[weinsteinMeasure E α] φ} := by
+  have := isLocallyFiniteMeasure_weinsteinMeasure (E := E) hα.le
+  have hp1 : 1 ≤ p := Fact.out
+  have hp0 : p ≠ 0 := (zero_lt_one.trans_le hp1).ne'
+  refine Metric.dense_iff.2 fun F ε hε ↦ ?_
+  obtain ⟨g, hgs, hg, hFg⟩ := (Lp.memLp F).exist_eLpNorm_sub_le hp hp1 (ε := ε / 3)
+    (by positivity)
+  obtain ⟨n, hn⟩ := exists_eLpNorm_sub_smoothTransition_smul_le hα.le hp0 hp hg.continuous hgs
+    (η := ε / 3) (by positivity)
+  set h := fun x : E × ℝ ↦ Real.smoothTransition (2 * (n + 1) * x.2 - 1) • g x
+  have hsm : ContDiff ℝ ∞ h := (Real.smoothTransition.contDiff.comp (by fun_prop)).smul hg
+  have hhU : tsupport h ⊆ {x | 0 < x.2} := tsupport_smoothTransition_smul_subset g n
+  have hhs : HasCompactSupport h :=
+    hgs.smul_left (f := fun x : E × ℝ ↦ Real.smoothTransition (2 * (n + 1) * x.2 - 1))
+  obtain ⟨G, hGe, hGh⟩ := exists_schwartz_eq_of_tsupport_subset hsm hhs hhU
+  have hGm : MemLp G p (weinsteinMeasure E α) :=
+    memLp_of_mem_weinsteinSchwartz hα ⟨G, hGe, fun _ _ ↦ rfl⟩
+  refine ⟨hGm.toLp G, ?_, ⟨G, ⟨G, hGe, fun _ _ ↦ rfl⟩, hGm.coeFn_toLp⟩⟩
+  rw [Metric.mem_ball, dist_comm, Lp.dist_def]
+  have he : (⇑F - ⇑(hGm.toLp G)) =ᵐ[weinsteinMeasure E α] (⇑F - g) + (g - h) := by
+    filter_upwards [hGm.coeFn_toLp, ae_weinsteinMeasure_snd_pos α] with x h1 h2
+    simp only [Pi.sub_apply, Pi.add_apply, h1, hGh x h2]
+    abel
+  rw [eLpNorm_congr_ae he]
+  have hle := (eLpNorm_add_le (μ := weinsteinMeasure E α) (f := ⇑F - g) (g := g - h) hp1).trans
+    (add_le_add hFg hn)
+  rw [← ENNReal.ofReal_add (by positivity) (by positivity)] at hle
+  exact (ENNReal.toReal_le_of_le_ofReal (by positivity) hle).trans_lt (by linarith)
+
 /-- The Poisson integral: for `re α > -1/2` and every `z`,
 `𝒥_α (z) = 2 Γ(α+1) / (√π Γ(α+1/2)) ∫_0^1 (1 - t²)^{α-1/2} cos (z t) dt`. Synopsis 16.3; GAPS
 entry 16.3(i); Upadhyay–Sartaj, (4.16), p. 33; lean-DLMF
@@ -204,6 +342,166 @@ theorem besselJNormalized_eq_integral_cos {α : ℂ} (hα : -1 / 2 < α.re) (z :
     (DLMF.Bessel.regularized0F1_eq_poisson_cos hα z)).trans ?_
   ring
 
+/-- The `j`-th derivative of `cos`, `(i^j e^{iw} + (-i)^j e^{-iw}) / 2`.
+GAPS entry 16.3(iii); Synopsis 16.3. -/
+private noncomputable def cosDeriv (j : ℕ) (w : ℂ) : ℂ :=
+  (I ^ j * exp (I * w) + (-I) ^ j * exp (-(I * w))) / 2
+
+/-- The zeroth derivative of `cos` is `cos`. GAPS entry 16.3(iii); Synopsis 16.3. -/
+private theorem cosDeriv_zero : cosDeriv 0 = cos := by
+  funext w
+  simp only [cosDeriv, pow_zero, one_mul, Complex.cos]
+  ring_nf
+
+/-- The derivative of the `j`-th derivative of `cos` is the `(j+1)`-th.
+GAPS entry 16.3(iii); Synopsis 16.3. -/
+private theorem hasDerivAt_cosDeriv (j : ℕ) (w : ℂ) :
+    HasDerivAt (cosDeriv j) (cosDeriv (j + 1) w) w := by
+  have h1 : HasDerivAt (fun w ↦ exp (I * w)) (exp (I * w) * I) w := by
+    simpa using ((hasDerivAt_id w).const_mul I).cexp
+  have h2 : HasDerivAt (fun w ↦ exp (-(I * w))) (exp (-(I * w)) * -I) w := by
+    simpa using ((hasDerivAt_id w).const_mul I).neg.cexp
+  have h := ((h1.const_mul (I ^ j)).add (h2.const_mul ((-I) ^ j))).div_const 2
+  refine h.congr_deriv ?_
+  simp only [cosDeriv, pow_succ]
+  ring
+
+/-- Every derivative of `cos` is bounded by `e^{|im w|}`. GAPS entry 16.3(iii); Synopsis 16.3. -/
+private theorem norm_cosDeriv_le (j : ℕ) (w : ℂ) : ‖cosDeriv j w‖ ≤ Real.exp |w.im| := by
+  have h1 : ‖exp (I * w)‖ ≤ Real.exp |w.im| := by
+    rw [norm_exp]; gcongr
+    simp only [mul_re, I_re, I_im, zero_mul, one_mul, zero_sub]; exact neg_le_abs _
+  have h2 : ‖exp (-(I * w))‖ ≤ Real.exp |w.im| := by
+    rw [norm_exp]; gcongr
+    simp only [neg_re, mul_re, I_re, I_im, zero_mul, one_mul, zero_sub, neg_neg]
+    exact le_abs_self _
+  rw [cosDeriv, norm_div, Complex.norm_two]
+  calc ‖I ^ j * exp (I * w) + (-I) ^ j * exp (-(I * w))‖ / 2
+      ≤ (‖exp (I * w)‖ + ‖exp (-(I * w))‖) / 2 := by
+        gcongr
+        refine (norm_add_le _ _).trans ?_
+        simp only [norm_mul, norm_pow, norm_I, norm_neg, one_pow, one_mul, le_refl]
+    _ ≤ _ := by linarith
+
+/-- The derivatives of `cos` are continuous. GAPS entry 16.3(iii); Synopsis 16.3. -/
+private theorem continuous_cosDeriv (j : ℕ) : Continuous (cosDeriv j) :=
+  continuous_iff_continuousAt.2 fun w ↦ (hasDerivAt_cosDeriv j w).continuousAt
+
+/-- For real `α > -1/2` the Poisson weight `(1 - t²)^{α-1/2}` is interval integrable on `[0, 1]`:
+otherwise the Poisson integral at `z = 0` would give `𝒥_α (0) = 0`.
+GAPS entry 16.3(iii); Synopsis 16.3. -/
+theorem intervalIntegrable_poissonWeight {α : ℝ} (hα : -1 / 2 < α) :
+    IntervalIntegrable (fun t : ℝ ↦ (1 - (t : ℂ) ^ 2) ^ ((α : ℂ) - 1 / 2)) volume 0 1 := by
+  by_contra h
+  have h0 := besselJNormalized_eq_integral_cos (α := α) (by simpa using hα) 0
+  rw [besselJNormalized_zero_of_re (by simp only [ofReal_re]; linarith)] at h0
+  simp only [zero_mul, Complex.cos_zero, mul_one] at h0
+  rw [intervalIntegral.integral_undef h, mul_zero] at h0
+  exact one_ne_zero h0
+
+/-- For `0 < t ≤ 1`, `|(x t)^j cos^{(j)} (x w t)| ≤ |x|^j e^{|x| |im w|}`.
+GAPS entry 16.3(iii); Synopsis 16.3. -/
+private theorem norm_mul_pow_mul_cosDeriv_le (x : ℝ) (j : ℕ) (w : ℂ) {t : ℝ}
+    (ht : t ∈ Ioc 0 1) :
+    ‖((x : ℂ) * t) ^ j * cosDeriv j (x * w * t)‖ ≤ |x| ^ j * Real.exp (|x| * |w.im|) := by
+  rw [norm_mul, norm_pow, norm_mul, Complex.norm_real, Complex.norm_real, Real.norm_eq_abs,
+    Real.norm_eq_abs, abs_of_pos ht.1]
+  refine mul_le_mul (pow_le_pow_left₀ (mul_nonneg (abs_nonneg _) ht.1.le)
+    (mul_le_of_le_one_right (abs_nonneg _) ht.2) _) ((norm_cosDeriv_le _ _).trans ?_)
+    (norm_nonneg _) (by positivity)
+  gcongr
+  simp only [mul_im, ofReal_re, ofReal_im, zero_mul, add_zero, mul_zero, zero_add]
+  rw [abs_mul, abs_mul, abs_of_pos ht.1]
+  exact mul_le_of_le_one_right (by positivity) ht.2
+
+/-- The differentiated Poisson integral `∫_0^1 (1 - t²)^{α-1/2} (x t)^j cos^{(j)} (x w t) dt`.
+GAPS entry 16.3(iii); Synopsis 16.3. -/
+private noncomputable def poissonDerivIntegral (α x : ℝ) (j : ℕ) (w : ℂ) : ℂ :=
+  ∫ t in (0 : ℝ)..1, (1 - (t : ℂ) ^ 2) ^ ((α : ℂ) - 1 / 2) *
+    (((x : ℂ) * t) ^ j * cosDeriv j (x * w * t))
+
+/-- Differentiation under the Poisson integral: the derivative in `w` of the `j`-th
+differentiated Poisson integral is the `(j+1)`-th. GAPS entry 16.3(iii); Synopsis 16.3. -/
+private theorem hasDerivAt_poissonDerivIntegral {α : ℝ} (hα : -1 / 2 < α) (x : ℝ) (j : ℕ)
+    (ζ : ℂ) :
+    HasDerivAt (poissonDerivIntegral α x j) (poissonDerivIntegral α x (j + 1) ζ) ζ := by
+  have hρ := intervalIntegrable_poissonWeight hα
+  have hc (i : ℕ) (w : ℂ) : Continuous fun t : ℝ ↦ ((x : ℂ) * t) ^ i * cosDeriv i (x * w * t) :=
+    (by fun_prop : Continuous fun t : ℝ ↦ ((x : ℂ) * t) ^ i).mul
+      ((continuous_cosDeriv i).comp (by fun_prop))
+  have hint (i : ℕ) (w : ℂ) := hρ.mul_continuousOn (hc i w).continuousOn
+  refine (intervalIntegral.hasDerivAt_integral_of_dominated_loc_of_deriv_le
+    (F := fun w t ↦ (1 - (t : ℂ) ^ 2) ^ ((α : ℂ) - 1 / 2) *
+      (((x : ℂ) * t) ^ j * cosDeriv j (x * w * t)))
+    (F' := fun w t ↦ (1 - (t : ℂ) ^ 2) ^ ((α : ℂ) - 1 / 2) *
+      (((x : ℂ) * t) ^ (j + 1) * cosDeriv (j + 1) (x * w * t)))
+    (bound := fun t ↦ ‖(1 - (t : ℂ) ^ 2) ^ ((α : ℂ) - 1 / 2)‖ *
+      (|x| ^ (j + 1) * Real.exp (|x| * (|ζ.im| + 1))))
+    (Metric.ball_mem_nhds ζ one_pos)
+    (Eventually.of_forall fun w ↦ (hint j w).def'.aestronglyMeasurable)
+    (hint j ζ) (hint (j + 1) ζ).def'.aestronglyMeasurable ?_ (hρ.norm.mul_const _) ?_).2
+  · refine ae_of_all _ fun t ht w hw ↦ ?_
+    rw [uIoc_of_le zero_le_one] at ht
+    rw [norm_mul]
+    gcongr
+    refine (norm_mul_pow_mul_cosDeriv_le x (j + 1) w ht).trans ?_
+    have hw' : |w.im| ≤ |ζ.im| + 1 := by
+      have := abs_im_le_norm (w - ζ)
+      rw [Metric.mem_ball, dist_eq_norm] at hw
+      rw [sub_im] at this
+      linarith [abs_sub_abs_le_abs_sub w.im ζ.im]
+    gcongr
+  · refine ae_of_all _ fun t _ w _ ↦ ?_
+    have h := ((hasDerivAt_cosDeriv j (x * w * t)).comp w
+      (((hasDerivAt_id w).const_mul (x : ℂ)).mul_const (t : ℂ))).const_mul
+        ((1 - (t : ℂ) ^ 2) ^ ((α : ℂ) - 1 / 2) * ((x : ℂ) * t) ^ j)
+    convert h using 1
+    · funext v; simp only [Function.comp, id]; ring
+    · ring
+
+/-- The Poisson constant times the integral of the weight is `1`:
+`|2 Γ(α+1) / (√π Γ(α+1/2))| ∫_0^1 (1 - t²)^{α-1/2} dt = 1` for real `α > -1/2`, from `𝒥_α (0) = 1`.
+GAPS entry 16.3(iii); Synopsis 16.3. -/
+theorem norm_mul_integral_norm_poissonWeight {α : ℝ} (hα : -1 / 2 < α) :
+    ‖2 * Gamma (α + 1) / (Real.sqrt Real.pi * Gamma (α + 1 / 2))‖ *
+      ∫ t in (0 : ℝ)..1, ‖(1 - (t : ℂ) ^ 2) ^ ((α : ℂ) - 1 / 2)‖ = 1 := by
+  have h0 := besselJNormalized_eq_integral_cos (α := α) (by simpa using hα) 0
+  rw [besselJNormalized_zero_of_re (by simp only [ofReal_re]; linarith)] at h0
+  simp only [zero_mul, Complex.cos_zero, mul_one] at h0
+  have hr : ∀ t ∈ uIcc (0 : ℝ) 1, (1 - (t : ℂ) ^ 2) ^ ((α : ℂ) - 1 / 2) =
+      (((1 - t ^ 2) ^ (α - 1 / 2) : ℝ) : ℂ) := fun t ht ↦ by
+    rw [uIcc_of_le zero_le_one] at ht
+    rw [ofReal_cpow (by nlinarith [ht.1, ht.2])]
+    push_cast; rfl
+  have hn : 0 ≤ ∫ t in (0 : ℝ)..1, (1 - t ^ 2) ^ (α - 1 / 2) :=
+    intervalIntegral.integral_nonneg zero_le_one fun t ht ↦
+      Real.rpow_nonneg (by nlinarith [ht.1, ht.2]) _
+  rw [intervalIntegral.integral_congr hr, intervalIntegral.integral_ofReal] at h0
+  rw [intervalIntegral.integral_congr (g := fun t : ℝ ↦ (1 - t ^ 2) ^ (α - 1 / 2))
+    fun t ht ↦ by
+      rw [hr t ht, Complex.norm_real, Real.norm_of_nonneg]
+      rw [uIcc_of_le zero_le_one] at ht
+      exact Real.rpow_nonneg (by nlinarith [ht.1, ht.2]) _]
+  rw [← Real.norm_of_nonneg hn, ← Complex.norm_real, ← norm_mul, ← h0, norm_one]
+
+/-- The `k`-th derivative of `w ↦ 𝒥_α (x w)` is the Poisson constant times the `k`-th
+differentiated Poisson integral. GAPS entry 16.3(iii); Synopsis 16.3. -/
+private theorem iteratedDeriv_besselJNormalized_mul {α : ℝ} (hα : -1 / 2 < α) (x : ℝ)
+    (k : ℕ) :
+    iteratedDeriv k (fun w ↦ besselJNormalized α (x * w)) = fun w ↦
+      2 * Gamma (α + 1) / (Real.sqrt Real.pi * Gamma (α + 1 / 2)) *
+        poissonDerivIntegral α x k w := by
+  induction k with
+  | zero =>
+    funext w
+    rw [iteratedDeriv_zero, besselJNormalized_eq_integral_cos (by simpa using hα),
+      poissonDerivIntegral]
+    simp only [pow_zero, one_mul, cosDeriv_zero]
+  | succ k ih =>
+    rw [iteratedDeriv_succ, ih]
+    funext w
+    exact ((hasDerivAt_poissonDerivIntegral hα x k w).const_mul _).deriv
+
 /-- Derivative bounds: for real `α > -1/2`, `k ≥ 0`, real `x` and complex `ζ`,
 `|d^k/dζ^k 𝒥_α (x ζ)| ≤ |x|^k e^{|im ζ| |x|}`. Synopsis 16.3; GAPS entry 16.3(iii);
 Upadhyay–Sartaj, Proposition 4.1, p. 34. -/
@@ -211,9 +509,20 @@ theorem norm_iteratedDeriv_besselJNormalized_le {α : ℝ} (hα : -1 / 2 < α) (
     (ζ : ℂ) :
     ‖iteratedDeriv k (fun w ↦ besselJNormalized α (x * w)) ζ‖ ≤
       |x| ^ k * Real.exp (|ζ.im| * |x|) := by
-  -- Differentiating the cosine integral requires an integrable majorant uniform
-  -- in a neighborhood of each complex frequency.
-  sorry
+  rw [iteratedDeriv_besselJNormalized_mul hα, norm_mul, poissonDerivIntegral]
+  have hb := intervalIntegral.norm_integral_le_of_norm_le zero_le_one
+    (f := fun t : ℝ ↦ (1 - (t : ℂ) ^ 2) ^ ((α : ℂ) - 1 / 2) *
+      (((x : ℂ) * t) ^ k * cosDeriv k (x * ζ * t)))
+    (g := fun t ↦ ‖(1 - (t : ℂ) ^ 2) ^ ((α : ℂ) - 1 / 2)‖ * (|x| ^ k * Real.exp (|ζ.im| * |x|)))
+    (ae_of_all _ fun t ht ↦ by
+      rw [norm_mul, mul_comm |ζ.im|]
+      exact mul_le_mul_of_nonneg_left (norm_mul_pow_mul_cosDeriv_le x k ζ ht) (norm_nonneg _))
+    ((intervalIntegrable_poissonWeight hα).norm.mul_const _)
+  rw [intervalIntegral.integral_mul_const] at hb
+  calc _ ≤ ‖2 * Gamma (α + 1) / (Real.sqrt Real.pi * Gamma (α + 1 / 2))‖ *
+        ((∫ t in (0 : ℝ)..1, ‖(1 - (t : ℂ) ^ 2) ^ ((α : ℂ) - 1 / 2)‖) *
+          (|x| ^ k * Real.exp (|ζ.im| * |x|))) := by gcongr
+    _ = _ := by rw [← mul_assoc, norm_mul_integral_norm_poissonWeight hα, one_mul]
 
 /-- Boundedness characterizes real arguments: for real `α > -1/2`,
 `|𝒥_α (x ζ)| ≤ 1` for every real `x` if and only if `ζ` is real. Synopsis 16.3; GAPS entry

@@ -10,6 +10,8 @@ public import SFIT.Hankel.Inversion
 
 import Mathlib.Analysis.Distribution.AEEqOfIntegralContDiff
 import Mathlib.Analysis.Fourier.Inversion
+import Mathlib.Analysis.Normed.Operator.Extend
+import Mathlib.MeasureTheory.Function.L2Space
 
 /-!
 # Inversion and Plancherel for the Weinstein transform
@@ -26,15 +28,18 @@ Notation as in `SFIT.Weinstein.Basic.Kernel`: `x = (x', x_d) ∈ E × ℝ`, `d -
   `𝒮_*`.
 * `SFIT.Weinstein.weinsteinTransform_inversion` (16.6(i)): almost-everywhere inversion for
   `φ ∈ L¹_α` with `𝓕_α φ ∈ L¹_α`.
-* `SFIT.Weinstein.weinsteinTransform_mem_weinsteinSchwartz` (16.6(ii)) and
-  `SFIT.Weinstein.exists_linearIsometryEquiv_eq_weinsteinTransform` (16.6(iii)) are admitted.
+* `SFIT.Weinstein.exists_linearIsometryEquiv_eq_weinsteinTransform` (16.6(iii), Synopsis 16.8):
+  `𝓕_α` extends from `𝒮_*` to a linear isometry equivalence of `L²_α`.
+* `SFIT.Weinstein.weinsteinTransform_mem_weinsteinSchwartz` (16.6(ii)) is admitted.
 
 On `𝒮_*` the transform decays rapidly (`SFIT.Weinstein.Decay`), so Fubini splits the inversion
 integral into Fourier inversion in `x'` (Mathlib's `Integrable.fourierInv_fourier_eq`, after the
 rescaling `ξ' = 2π v`) and the inversion of the normalized Hankel transform in `x_d`
 (`SFIT.Hankel.integral_rpow_mul_besselJNormalized_mul_integral`, from Hankel's inversion theorem
 10.2 with `ν = α`). The `L¹` statement follows by duality against `𝒮_*` and the fundamental lemma
-of the calculus of variations.
+of the calculus of variations. The `L²` extension uses Mathlib's `LinearMap.extendOfIsometry` on
+the dense subspace `𝒮_*` (`SFIT.Weinstein.dense_weinsteinSchwartz`); it is onto because, by
+adjointness against `𝒮_*`, it maps the class of `ξ ↦ 𝓕_α ψ (-ξ', ξ_d)` to `[ψ]`.
 
 Synopsis 16.6 and 16.8; GAPS entry 16.6 (family 16.6, 16.8). Upadhyay–Sartaj, §4, pp. 34–38.
 -/
@@ -43,6 +48,7 @@ public section
 
 open MeasureTheory Set Filter Complex
 open scoped RealInnerProductSpace Topology SchwartzMap ContDiff FourierTransform
+  InnerProductSpace
 
 noncomputable section
 
@@ -471,16 +477,6 @@ theorem integral_mul_integral_conj_weinsteinKernel {α : ℝ} (hα : -1 / 2 < α
   filter_upwards [ae_weinsteinMeasure_snd_pos α] with x hx
   rw [weinsteinTransform_weinsteinTransform_neg_fst hα hψ hx]
 
-/-- For `α ≥ -1/2` the Weinstein measure is locally finite. GAPS entry 16.1; Synopsis 16.1. -/
-theorem isLocallyFiniteMeasure_weinsteinMeasure {α : ℝ} (hα : -1 / 2 ≤ α) :
-    IsLocallyFiniteMeasure (weinsteinMeasure E α) := by
-  have : IsLocallyFiniteMeasure ((volume.restrict (Ioi (0 : ℝ))).withDensity
-      fun t ↦ ENNReal.ofReal (t ^ (2 * α + 1))) :=
-    IsLocallyFiniteMeasure.withDensity_ofReal
-      (continuous_id.rpow_const fun _ ↦ Or.inr (by linarith))
-  rw [weinsteinMeasure_def]
-  exact Measure.isLocallyFiniteMeasure_smul _ ENNReal.ofReal_ne_top
-
 /-- For `α > -1/2` and `Φ ∈ L¹_α`, `x ↦ ∫ conj (Λ_α (x, ξ)) Φ (ξ) dμ_α (ξ)` is continuous. GAPS
 entry 16.6; Synopsis 16.6. -/
 theorem continuous_integral_conj_weinsteinKernel_mul {α : ℝ} (hα : -1 / 2 < α) {Φ : E × ℝ → ℂ}
@@ -495,28 +491,6 @@ theorem continuous_integral_conj_weinsteinKernel_mul {α : ℝ} (hα : -1 / 2 < 
     exact mul_le_of_le_one_left (norm_nonneg _) (norm_weinsteinKernel_le_one hα x ξ)
   · exact (continuous_conj.comp ((continuous_weinsteinKernel α).comp
       (continuous_id.prodMk continuous_const))).mul continuous_const
-
-omit [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] in
-/-- A smooth compactly supported real function `g` with support in `{x_d > 0}` agrees on
-`x_d > 0` with the Schwartz function `g (x', x_d) + g (x', -x_d)`, which is even in `x_d`. GAPS
-entry 16.6; Synopsis 16.6. -/
-theorem exists_schwartz_eq_of_tsupport_subset {g : E × ℝ → ℝ} (hg : ContDiff ℝ ∞ g)
-    (hgs : HasCompactSupport g) (hgU : tsupport g ⊆ {x | 0 < x.2}) :
-    ∃ G : 𝓢(E × ℝ, ℂ), (∀ x, G (x.1, -x.2) = G x) ∧ ∀ x, 0 < x.2 → G x = g x := by
-  let R : E × ℝ ≃ₜ E × ℝ := (Homeomorph.refl E).prodCongr (Homeomorph.neg ℝ)
-  have hR : ∀ x, R x = (x.1, -x.2) := fun _ ↦ rfl
-  have hcs : HasCompactSupport fun x : E × ℝ ↦ ((g x + g (x.1, -x.2) : ℝ) : ℂ) := by
-    refine HasCompactSupport.comp_left (g := ((↑) : ℝ → ℂ)) ?_ ofReal_zero
-    exact hgs.add (by simpa [Function.comp_def, hR] using hgs.comp_homeomorph R)
-  have hsm : ContDiff ℝ ∞ fun x : E × ℝ ↦ ((g x + g (x.1, -x.2) : ℝ) : ℂ) :=
-    ofRealCLM.contDiff.comp (hg.add (hg.comp (by fun_prop)))
-  refine ⟨hcs.toSchwartzMap hsm, fun x ↦ ?_, fun x hx ↦ ?_⟩
-  · simp only [HasCompactSupport.toSchwartzMap_toFun, neg_neg, add_comm]
-  · have h0 : g (x.1, -x.2) = 0 := image_eq_zero_of_notMem_tsupport fun h ↦ by
-      have := hgU h
-      simp only [mem_ofPred_eq] at this
-      linarith
-    simp [h0]
 
 /-- Inversion: for `α > -1/2`, `φ ∈ L¹_α` with `𝓕_α φ ∈ L¹_α`,
 `φ (x) = ∫ conj (Λ_α (x, ξ)) 𝓕_α φ (ξ) dμ_α (ξ)` for `μ_α`-almost every `x`. The difference of the
@@ -541,7 +515,9 @@ theorem weinsteinTransform_inversion {α : ℝ} (hα : -1 / 2 < α) {φ : E × �
   have hU : IsOpen {x : E × ℝ | 0 < x.2} := isOpen_lt continuous_const continuous_snd
   have hD := hU.ae_eq_zero_of_integral_contDiff_smul_eq_zero
     ((hφ.locallyIntegrable.sub hfc.locallyIntegrable).locallyIntegrableOn _) fun g hg hgs hgU ↦ by
-      obtain ⟨G, hGe, hGg⟩ := exists_schwartz_eq_of_tsupport_subset hg hgs hgU
+      obtain ⟨G, hGe, hGg⟩ := exists_schwartz_eq_of_tsupport_subset (g := fun x ↦ (g x : ℂ))
+        (ofRealCLM.contDiff.comp hg) (hgs.comp_left ofReal_zero)
+        ((tsupport_comp_subset ofReal_zero g).trans hgU)
       obtain ⟨C, hC⟩ := exists_norm_le_decay G 0 0
       have hGb : ∀ x, ‖G x‖ ≤ C := fun x ↦ by simpa using hC x
       have h1 : Integrable (fun x ↦ G x * φ x) (weinsteinMeasure E α) :=
@@ -568,11 +544,212 @@ theorem weinsteinTransform_mem_weinsteinSchwartz {α : ℝ} (hα : -1 / 2 < α) 
     (hφ : φ ∈ weinsteinSchwartz E) : weinsteinTransform α φ ∈ weinsteinSchwartz E := by
   -- BLOCKED: the candidate representative is `𝓕_α φ` itself, which is even in `ξ_d`, and
   -- `exists_norm_weinsteinTransform_le_decay` gives its decay, but not that of its derivatives.
-  -- Missing: smoothness of `𝓕_α φ` by differentiation under the integral, which needs the
-  -- derivative bounds `norm_iteratedDeriv_besselJNormalized_le` (16.3(iii), admitted), and
-  -- decay of every derivative, which needs the second operational rule
-  -- `Δ_{α,ξ} 𝓕_α φ = -𝓕_α (‖x‖² φ)` together with `𝒮_*`-stability of `x ↦ ‖x‖² φ (x)`.
+  -- Missing: (1) smoothness, by differentiating under the integral to every order; this needs a
+  -- bound `‖D^n_ξ Λ_α (x, ξ)‖ ≤ C_n (1 + ‖x‖)^n` on the Fréchet derivatives of the product
+  -- kernel (only the scalar `ξ_d`-bound `norm_iteratedDeriv_besselJNormalized_le` is available);
+  -- (2) rapid decay of every derivative, for which the derivative integrands are no longer of
+  -- kernel form: one needs `∂_{ξ_d} 𝒥_α (x_d ξ_d) = -x_d² ξ_d / (2(α+1)) 𝒥_{α+1} (x_d ξ_d)` to
+  -- rewrite `ξ_d`-derivatives through `𝓕_{α+1}` of `x_d^{2j} x'^β φ`, or the second operational
+  -- rule `Δ_{α,ξ} 𝓕_α φ = -𝓕_α (‖x‖² φ)`. The `L²` theory does not need this result.
   sorry
+
+/-- The `L²` inner product of two classes is `∫ conj f g dμ`. GAPS entry 16.6(iii);
+Synopsis 16.8. -/
+theorem inner_toLp_two {X : Type*} [MeasurableSpace X] {μ : Measure X} {f g : X → ℂ}
+    (hf : MemLp f 2 μ) (hg : MemLp g 2 μ) :
+    ⟪hf.toLp f, hg.toLp g⟫_ℂ = ∫ x, (starRingEnd ℂ) (f x) * g x ∂μ := by
+  rw [L2.inner_def]
+  refine integral_congr_ae ?_
+  filter_upwards [hf.coeFn_toLp, hg.coeFn_toLp] with x h1 h2
+  rw [h1, h2, RCLike.inner_apply, mul_comm]
+
+/-- An integrable bounded function is square integrable. GAPS entry 16.6(iii);
+Synopsis 16.8. -/
+theorem memLp_two_of_integrable_of_bound {X : Type*} [MeasurableSpace X] {μ : Measure X}
+    {f : X → ℂ} (hf : Integrable f μ) {C : ℝ} (hC : ∀ x, ‖f x‖ ≤ C) : MemLp f 2 μ := by
+  refine (memLp_two_iff_integrable_sq_norm hf.aestronglyMeasurable).2
+    ((hf.norm.const_mul C).mono' (hf.aestronglyMeasurable.norm.pow 2) (ae_of_all _ fun x ↦ ?_))
+  rw [Real.norm_eq_abs, abs_of_nonneg (by positivity), sq]
+  exact mul_le_mul_of_nonneg_right (hC x) (norm_nonneg _)
+
+/-- For `α > -1/2` and `φ ∈ 𝒮_*`, `𝓕_α φ ∈ L²_α`. GAPS entry 16.6(iii);
+Synopsis 16.8. -/
+theorem memLp_two_weinsteinTransform {α : ℝ} (hα : -1 / 2 < α) {φ : E × ℝ → ℂ}
+    (hφ : φ ∈ weinsteinSchwartz E) : MemLp (weinsteinTransform α φ) 2 (weinsteinMeasure E α) :=
+  memLp_two_of_integrable_of_bound (integrable_weinsteinTransform hα hφ)
+    (norm_weinsteinTransform_le hα
+      (memLp_one_iff_integrable.mp (memLp_of_mem_weinsteinSchwartz hα (p := 1) hφ)))
+
+/-- For `α > -1/2` and `φ ∈ 𝒮_*`, `ξ ↦ 𝓕_α φ (-ξ', ξ_d)` is in `L²_α`. GAPS entry 16.6(iii);
+Synopsis 16.8. -/
+theorem memLp_two_weinsteinTransform_neg_fst {α : ℝ} (hα : -1 / 2 < α) {φ : E × ℝ → ℂ}
+    (hφ : φ ∈ weinsteinSchwartz E) :
+    MemLp (fun ξ : E × ℝ ↦ weinsteinTransform α φ (-ξ.1, ξ.2)) 2 (weinsteinMeasure E α) :=
+  memLp_two_of_integrable_of_bound (integrable_weinsteinTransform_neg_fst hα hφ)
+    fun _ ↦ norm_weinsteinTransform_le hα
+      (memLp_one_iff_integrable.mp (memLp_of_mem_weinsteinSchwartz hα (p := 1) hφ)) _
+
+/-- `𝓕_α (conj χ) (x) = conj (𝓕_α χ (-x', x_d))` for real `α` and every `χ` (both sides are `0`
+when `χ` is not integrable). GAPS entry 16.6(iii);
+Synopsis 16.8. -/
+theorem weinsteinTransform_conj (α : ℝ) (χ : E × ℝ → ℂ) (x : E × ℝ) :
+    weinsteinTransform α (fun y ↦ (starRingEnd ℂ) (χ y)) x =
+      (starRingEnd ℂ) (weinsteinTransform α χ (-x.1, x.2)) := by
+  rw [weinsteinTransform_def, weinsteinTransform_def, ← integral_conj]
+  refine integral_congr_ae (ae_of_all _ fun y ↦ ?_)
+  have h := conj_weinsteinKernel_right α y (-x.1, x.2)
+  simp only [neg_neg] at h
+  simp only [map_mul, h]
+
+/-- `𝓕_α` is additive on `L¹_α`. GAPS entry 16.6(iii);
+Synopsis 16.8. -/
+theorem weinsteinTransform_add {α : ℝ} (hα : -1 / 2 < α) {φ ψ : E × ℝ → ℂ}
+    (hφ : Integrable φ (weinsteinMeasure E α)) (hψ : Integrable ψ (weinsteinMeasure E α)) :
+    weinsteinTransform α (φ + ψ) = weinsteinTransform α φ + weinsteinTransform α ψ := by
+  funext ξ
+  simp only [weinsteinTransform_def, Pi.add_apply, mul_add]
+  exact integral_add (integrable_weinsteinKernel_mul hα ξ hφ)
+    (integrable_weinsteinKernel_mul hα ξ hψ)
+
+/-- `𝓕_α` is homogeneous: `𝓕_α (c φ) = c 𝓕_α φ`. GAPS entry 16.6(iii);
+Synopsis 16.8. -/
+theorem weinsteinTransform_smul (α : ℝ) (c : ℂ) (φ : E × ℝ → ℂ) :
+    weinsteinTransform α (c • φ) = c • weinsteinTransform α φ := by
+  funext ξ
+  simp only [weinsteinTransform_def, Pi.smul_apply, smul_eq_mul, mul_left_comm _ c]
+  exact integral_const_mul c _
+
+
+/-- Adjointness on `L¹_α × 𝒮_*`: for `α > -1/2`, `φ ∈ L¹_α` and `χ ∈ 𝒮_*`,
+`∫ conj χ 𝓕_α φ dμ_α = ∫ conj (𝓕_α χ (-x', x_d)) φ dμ_α`, by the multiplication formula.
+GAPS entry 16.6(iii);
+Synopsis 16.8. -/
+theorem integral_conj_mul_weinsteinTransform {α : ℝ} (hα : -1 / 2 < α) {φ χ : E × ℝ → ℂ}
+    (hφ : Integrable φ (weinsteinMeasure E α)) (hχ : χ ∈ weinsteinSchwartz E) :
+    ∫ ξ, (starRingEnd ℂ) (χ ξ) * weinsteinTransform α φ ξ ∂weinsteinMeasure E α =
+      ∫ x, (starRingEnd ℂ) (weinsteinTransform α χ (-x.1, x.2)) * φ x ∂weinsteinMeasure E α := by
+  have hχi := memLp_one_iff_integrable.mp (memLp_of_mem_weinsteinSchwartz hα (p := 1) hχ)
+  have h := integral_weinsteinTransform_mul hα hφ
+    (conjCLE.toContinuousLinearMap.integrable_comp hχi)
+  simp only [ContinuousLinearEquiv.coe_coe, conjCLE_apply, weinsteinTransform_conj] at h
+  simp only [mul_comm ((starRingEnd ℂ) _)]
+  exact h
+
+variable (E) in
+/-- The class map `𝒮_* → L²_α`, `φ ↦ [φ]`. GAPS entry 16.6(iii);
+Synopsis 16.8. -/
+private noncomputable def weinsteinSchwartzToLp {α : ℝ} (hα : -1 / 2 < α) :
+    weinsteinSchwartz E →ₗ[ℂ] Lp ℂ 2 (weinsteinMeasure E α) where
+  toFun φ := (memLp_of_mem_weinsteinSchwartz hα φ.2).toLp φ
+  map_add' _ _ := MemLp.toLp_add _ _
+  map_smul' c _ := MemLp.toLp_const_smul c _
+
+/-- The class of `𝓕_α (φ + ψ)` is the sum of the classes, for `φ, ψ ∈ 𝒮_*`. GAPS entry 16.6(iii);
+Synopsis 16.8. -/
+theorem toLp_weinsteinTransform_add {α : ℝ} (hα : -1 / 2 < α) {φ ψ : E × ℝ → ℂ}
+    (hφ : φ ∈ weinsteinSchwartz E) (hψ : ψ ∈ weinsteinSchwartz E)
+    (hφψ : φ + ψ ∈ weinsteinSchwartz E) :
+    (memLp_two_weinsteinTransform hα hφψ).toLp (weinsteinTransform α (φ + ψ)) =
+      (memLp_two_weinsteinTransform hα hφ).toLp (weinsteinTransform α φ) +
+        (memLp_two_weinsteinTransform hα hψ).toLp (weinsteinTransform α ψ) := by
+  rw [← MemLp.toLp_add]
+  refine MemLp.toLp_congr _ _ (ae_of_all _ (congrFun (weinsteinTransform_add hα ?_ ?_)))
+  · exact memLp_one_iff_integrable.mp (memLp_of_mem_weinsteinSchwartz hα (p := 1) hφ)
+  · exact memLp_one_iff_integrable.mp (memLp_of_mem_weinsteinSchwartz hα (p := 1) hψ)
+
+/-- The class of `𝓕_α (c φ)` is `c` times the class of `𝓕_α φ`, for `φ ∈ 𝒮_*`. GAPS entry 16.6(iii);
+Synopsis 16.8. -/
+theorem toLp_weinsteinTransform_smul {α : ℝ} (hα : -1 / 2 < α) (c : ℂ) {φ : E × ℝ → ℂ}
+    (hφ : φ ∈ weinsteinSchwartz E) (hcφ : c • φ ∈ weinsteinSchwartz E) :
+    (memLp_two_weinsteinTransform hα hcφ).toLp (weinsteinTransform α (c • φ)) =
+      c • (memLp_two_weinsteinTransform hα hφ).toLp (weinsteinTransform α φ) := by
+  rw [← MemLp.toLp_const_smul]
+  exact MemLp.toLp_congr _ _ (ae_of_all _ (congrFun (weinsteinTransform_smul α c φ)))
+
+variable (E) in
+/-- The transform `𝒮_* → L²_α`, `φ ↦ [𝓕_α φ]`. GAPS entry 16.6(iii);
+Synopsis 16.8. -/
+private noncomputable def weinsteinTransformToLp {α : ℝ} (hα : -1 / 2 < α) :
+    weinsteinSchwartz E →ₗ[ℂ] Lp ℂ 2 (weinsteinMeasure E α) where
+  toFun φ := (memLp_two_weinsteinTransform hα φ.2).toLp (weinsteinTransform α φ)
+  map_add' φ ψ := toLp_weinsteinTransform_add hα φ.2 ψ.2 (add_mem φ.2 ψ.2)
+  map_smul' c φ := toLp_weinsteinTransform_smul hα c φ.2 (Submodule.smul_mem _ c φ.2)
+
+/-- Plancherel on `𝒮_*` in `L²_α` form: `‖[𝓕_α φ]‖ = ‖[φ]‖`. GAPS entry 16.6(iii);
+Synopsis 16.8. -/
+private theorem norm_weinsteinTransformToLp {α : ℝ} (hα : -1 / 2 < α)
+    (φ : weinsteinSchwartz E) :
+    ‖weinsteinTransformToLp E hα φ‖ = ‖weinsteinSchwartzToLp E hα φ‖ := by
+  have e1 : ⟪weinsteinTransformToLp E hα φ, weinsteinTransformToLp E hα φ⟫_ℂ =
+      ∫ ξ, (starRingEnd ℂ) (weinsteinTransform α φ ξ) * weinsteinTransform α φ ξ
+        ∂weinsteinMeasure E α :=
+    inner_toLp_two (memLp_two_weinsteinTransform hα φ.2) (memLp_two_weinsteinTransform hα φ.2)
+  have e2 : ⟪weinsteinSchwartzToLp E hα φ, weinsteinSchwartzToLp E hα φ⟫_ℂ =
+      ∫ x, (starRingEnd ℂ) ((φ : E × ℝ → ℂ) x) * (φ : E × ℝ → ℂ) x ∂weinsteinMeasure E α :=
+    inner_toLp_two (memLp_of_mem_weinsteinSchwartz hα φ.2) (memLp_of_mem_weinsteinSchwartz hα φ.2)
+  have h := (integral_congr_ae (ae_of_all _ fun x ↦ mul_comm _ _)).trans
+    ((integral_mul_conj_weinsteinTransform hα φ.2 φ.2).trans
+      (integral_congr_ae (ae_of_all _ fun x ↦ mul_comm _ _)))
+  have h2 : ‖weinsteinTransformToLp E hα φ‖ ^ 2 = ‖weinsteinSchwartzToLp E hα φ‖ ^ 2 := by
+    rw [norm_sq_eq_re_inner (𝕜 := ℂ), norm_sq_eq_re_inner (𝕜 := ℂ), e1, e2, h]
+  exact (pow_left_inj₀ (norm_nonneg _) (norm_nonneg _) two_ne_zero).1 h2
+
+
+/-- The classes of `𝒮_*` are dense in `L²_α`. GAPS entry 16.6(iii);
+Synopsis 16.8. -/
+private theorem denseRange_weinsteinSchwartzToLp {α : ℝ} (hα : -1 / 2 < α) :
+    DenseRange (weinsteinSchwartzToLp E hα) := by
+  refine (dense_weinsteinSchwartz hα (p := 2) ENNReal.ofNat_ne_top).mono ?_
+  rintro F ⟨φ, hφ, hFφ⟩
+  exact ⟨⟨φ, hφ⟩, Lp.ext ((MemLp.coeFn_toLp (memLp_of_mem_weinsteinSchwartz hα hφ)).trans
+    hFφ.symm)⟩
+
+/-- For a linear isometry `U` extending `𝓕_α` from `𝒮_*`, `⟪[χ], U F⟫ = ⟪[𝓕_α χ (-ξ', ξ_d)], F⟫`
+for `χ ∈ 𝒮_*` and every `F ∈ L²_α`. GAPS entry 16.6(iii);
+Synopsis 16.8. -/
+private theorem inner_weinsteinSchwartzToLp_apply {α : ℝ} (hα : -1 / 2 < α)
+    {U : Lp ℂ 2 (weinsteinMeasure E α) →ₗᵢ[ℂ] Lp ℂ 2 (weinsteinMeasure E α)}
+    (hU : ∀ φ, U (weinsteinSchwartzToLp E hα φ) = weinsteinTransformToLp E hα φ)
+    (χ : weinsteinSchwartz E) (F : Lp ℂ 2 (weinsteinMeasure E α)) :
+    ⟪weinsteinSchwartzToLp E hα χ, U F⟫_ℂ =
+      ⟪(memLp_two_weinsteinTransform_neg_fst hα χ.2).toLp _, F⟫_ℂ := by
+  refine (denseRange_weinsteinSchwartzToLp hα).induction_on F
+    (isClosed_eq (continuous_const.inner U.continuous) (continuous_const.inner continuous_id))
+    fun φ ↦ ?_
+  rw [hU]
+  exact (inner_toLp_two (memLp_of_mem_weinsteinSchwartz hα χ.2)
+    (memLp_two_weinsteinTransform hα φ.2)).trans
+    ((integral_conj_mul_weinsteinTransform hα (memLp_one_iff_integrable.mp
+      (memLp_of_mem_weinsteinSchwartz hα (p := 1) φ.2)) χ.2).trans
+    (inner_toLp_two _ (memLp_of_mem_weinsteinSchwartz hα φ.2)).symm)
+
+/-- A linear isometry `U` of `L²_α` extending `𝓕_α` from `𝒮_*` is surjective: it maps the class of
+`ξ ↦ 𝓕_α ψ (-ξ', ξ_d)` to `[ψ]` for `ψ ∈ 𝒮_*`, so its closed range is dense. GAPS entry 16.6(iii);
+Synopsis 16.8. -/
+private theorem surjective_of_apply_weinsteinSchwartzToLp {α : ℝ} (hα : -1 / 2 < α)
+    {U : Lp ℂ 2 (weinsteinMeasure E α) →ₗᵢ[ℂ] Lp ℂ 2 (weinsteinMeasure E α)}
+    (hU : ∀ φ, U (weinsteinSchwartzToLp E hα φ) = weinsteinTransformToLp E hα φ) :
+    Function.Surjective U := by
+  have hsub : range (weinsteinSchwartzToLp E hα) ⊆ range U := by
+    rintro _ ⟨ψ, rfl⟩
+    refine ⟨(memLp_two_weinsteinTransform_neg_fst hα ψ.2).toLp _, ?_⟩
+    rw [← sub_eq_zero]
+    refine (denseRange_weinsteinSchwartzToLp hα).eq_zero_of_inner_right ℂ fun χ ↦ ?_
+    have e : ⟪weinsteinSchwartzToLp E hα χ, weinsteinSchwartzToLp E hα ψ⟫_ℂ =
+        ∫ x, (starRingEnd ℂ) ((χ : E × ℝ → ℂ) x) * (ψ : E × ℝ → ℂ) x ∂weinsteinMeasure E α :=
+      inner_toLp_two (memLp_of_mem_weinsteinSchwartz hα χ.2)
+        (memLp_of_mem_weinsteinSchwartz hα ψ.2)
+    rw [inner_sub_right, inner_weinsteinSchwartzToLp_apply hα hU, sub_eq_zero, e,
+      inner_toLp_two, integral_weinsteinMeasure_neg_fst α
+        fun ξ ↦ (starRingEnd ℂ) (weinsteinTransform α (χ : E × ℝ → ℂ) ξ) *
+          weinsteinTransform α (ψ : E × ℝ → ℂ) ξ]
+    exact (integral_congr_ae (ae_of_all _ fun x ↦ mul_comm _ _)).trans
+      ((integral_mul_conj_weinsteinTransform hα ψ.2 χ.2).symm.trans
+        (integral_congr_ae (ae_of_all _ fun x ↦ mul_comm _ _)))
+  have hd := (denseRange_weinsteinSchwartzToLp hα).mono hsub
+  intro F
+  rw [← mem_range, ← U.isometry.isClosedEmbedding.isClosed_range.closure_eq]
+  exact hd F
 
 /-- The `L²` extension: `𝓕_α` extends from `𝒮_*` to a linear isometry equivalence of `L²_α`.
 Synopsis 16.8; GAPS entry 16.6(iii); Upadhyay–Sartaj, Theorem 4.3, p. 38. -/
@@ -580,10 +757,14 @@ theorem exists_linearIsometryEquiv_eq_weinsteinTransform {α : ℝ} (hα : -1 / 
     ∃ U : Lp ℂ 2 (weinsteinMeasure E α) ≃ₗᵢ[ℂ] Lp ℂ 2 (weinsteinMeasure E α),
       ∀ φ ∈ weinsteinSchwartz E, ∀ hφ : MemLp φ 2 (weinsteinMeasure E α),
         (U (hφ.toLp φ) : E × ℝ → ℂ) =ᵐ[weinsteinMeasure E α] weinsteinTransform α φ := by
-  -- BLOCKED: `integral_mul_conj_weinsteinTransform` makes `𝓕_α` isometric on `𝒮_*`, but extending
-  -- it to `L²_α` needs the density of `𝒮_*` (`dense_weinsteinSchwartz`, 16.1, admitted), and
-  -- surjectivity needs a dense image, for which `weinsteinTransform_mem_weinsteinSchwartz`
-  -- (admitted) together with `weinsteinTransform_weinsteinTransform_neg_fst` would suffice.
-  sorry
+  set U₀ := (weinsteinTransformToLp E hα).extendOfIsometry (denseRange_weinsteinSchwartzToLp hα)
+    (norm_weinsteinTransformToLp hα)
+  have hU₀ : ∀ φ, U₀ (weinsteinSchwartzToLp E hα φ) = weinsteinTransformToLp E hα φ :=
+    LinearMap.extendOfIsometry_eq _ _ _
+  refine ⟨LinearIsometryEquiv.ofSurjective U₀ (surjective_of_apply_weinsteinSchwartzToLp hα hU₀),
+    fun φ hφ hφ2 ↦ ?_⟩
+  have he : hφ2.toLp φ = weinsteinSchwartzToLp E hα ⟨φ, hφ⟩ := rfl
+  rw [LinearIsometryEquiv.coe_ofSurjective, he, hU₀]
+  exact MemLp.coeFn_toLp (memLp_two_weinsteinTransform hα hφ)
 
 end SFIT.Weinstein

@@ -459,11 +459,6 @@ theorem weinsteinOperator_eq_of_eqOn {α : ℝ} {φ : E × ℝ → ℂ} {g : �
   rw [weinsteinOperator_def, h1, laplacian_schwartz_slice, h2.deriv_eq, h2.eq_of_nhds,
     (hasDerivAt_schwartz_snd _ x.1 x.2).deriv, add_assoc]
 
-/-- `μ_α`-almost every point has `x_d > 0`. GAPS entry 16.1; Synopsis 16.1. -/
-theorem ae_weinsteinMeasure_snd_pos (α : ℝ) : ∀ᵐ x ∂weinsteinMeasure E α, 0 < x.2 := by
-  rw [ae_iff]
-  simpa only [not_lt] using weinsteinMeasure_snd_le_zero (E := E) α
-
 /-- For `α > -1/2`, real `ξ` and `f ∈ L¹_α`, `Λ_α(·, ξ) f ∈ L¹_α`. GAPS entry 16.5; Synopsis 16.5.
 -/
 theorem integrable_weinsteinKernel_mul {α : ℝ} (hα : -1 / 2 < α) (ξ : E × ℝ) {f : E × ℝ → ℂ}
