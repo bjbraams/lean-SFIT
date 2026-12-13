@@ -17,7 +17,7 @@ import Mathlib.Analysis.InnerProductSpace.Calculus
 import TauCeti.Analysis.SpecialFunctions.RegularizedHypergeometric
 
 /-!
-# The Weinstein transform: kernel, transform, inversion, translation and convolution
+# The Weinstein transform: kernel, transform, translation and convolution
 
 Notation as in `SFIT.Weinstein.Basic.Kernel`: `E` is a finite-dimensional real inner product
 space, `x = (x', x_d) ∈ E × ℝ`, `μ_α = weinsteinMeasure E α`, `Λ_α = weinsteinKernel α`,
@@ -36,9 +36,7 @@ real `α > -1/2` unless stated otherwise.
   `norm_weinsteinKernel_le_one`, `weinsteinOperator_weinsteinKernel` (admitted).
 * 16.5: `continuous_weinsteinTransform`, `norm_weinsteinTransform_le`,
   `integral_weinsteinTransform_mul`, `tendsto_weinsteinTransform_cocompact` (admitted).
-* 16.6 and 16.8 (admitted): `weinsteinTransform_inversion`,
-  `weinsteinTransform_mem_weinsteinSchwartz`, `weinsteinTransform_weinsteinTransform_neg_fst`,
-  `integral_mul_conj_weinsteinTransform`, `exists_linearIsometryEquiv_eq_weinsteinTransform`.
+* 16.6 and 16.8 (inversion and Plancherel) are in `SFIT.Weinstein.Inversion`.
 * 16.7: `weinsteinTransform_gaussian`, by Fubini from the two factors in
   `SFIT.Weinstein.GaussianIntegral`. The operational rule 16.9 is in
   `SFIT.Weinstein.Operational`.
@@ -429,49 +427,6 @@ theorem integral_weinsteinTransform_mul {α : ℝ} (hα : -1 / 2 < α) {φ ψ : 
 theorem tendsto_weinsteinTransform_cocompact {α : ℝ} (hα : -1 / 2 < α) {φ : E × ℝ → ℂ}
     (hφ : Integrable φ (weinsteinMeasure E α)) :
     Tendsto (weinsteinTransform α φ) (cocompact (E × ℝ) ⊓ 𝓟 {ξ | 0 ≤ ξ.2}) (𝓝 0) := by
-  sorry
-
-/-- Inversion: for `α > -1/2`, `φ ∈ L¹_α` with `𝓕_α φ ∈ L¹_α`,
-`φ (x) = ∫ conj (Λ_α (x, ξ)) 𝓕_α φ (ξ) dμ_α (ξ)` for `μ_α`-almost every `x`. Synopsis 16.6;
-GAPS entry 16.6(i); Upadhyay–Sartaj, (4.18), p. 34. -/
-theorem weinsteinTransform_inversion {α : ℝ} (hα : -1 / 2 < α) {φ : E × ℝ → ℂ}
-    (hφ : Integrable φ (weinsteinMeasure E α))
-    (hFφ : Integrable (weinsteinTransform α φ) (weinsteinMeasure E α)) :
-    ∀ᵐ x ∂weinsteinMeasure E α, φ x =
-      ∫ ξ, (starRingEnd ℂ) (weinsteinKernel α x (ξ.1, (ξ.2 : ℂ))) * weinsteinTransform α φ ξ
-        ∂weinsteinMeasure E α := by
-  sorry
-
-/-- `𝓕_α` maps `𝒮_*` into itself. Synopsis 16.6; GAPS entry 16.6(ii); Upadhyay–Sartaj,
-Theorem 4.2, p. 37. -/
-theorem weinsteinTransform_mem_weinsteinSchwartz {α : ℝ} (hα : -1 / 2 < α) {φ : E × ℝ → ℂ}
-    (hφ : φ ∈ weinsteinSchwartz E) : weinsteinTransform α φ ∈ weinsteinSchwartz E := by
-  sorry
-
-/-- Inversion on `𝒮_*`: the inverse transform is `𝓕_α⁻¹ φ (ξ) = 𝓕_α φ (-ξ', ξ_d)`, so
-`𝓕_α (ξ ↦ 𝓕_α φ (-ξ', ξ_d)) = φ` on `x_d > 0`. Together with
-`weinsteinTransform_mem_weinsteinSchwartz` this makes `𝓕_α` a bijection of `𝒮_*`. Synopsis 16.6;
-GAPS entry 16.6(ii); Upadhyay–Sartaj, Theorem 4.2, p. 37. -/
-theorem weinsteinTransform_weinsteinTransform_neg_fst {α : ℝ} (hα : -1 / 2 < α)
-    {φ : E × ℝ → ℂ} (hφ : φ ∈ weinsteinSchwartz E) {x : E × ℝ} (hx : 0 < x.2) :
-    weinsteinTransform α (fun ξ ↦ weinsteinTransform α φ (-ξ.1, ξ.2)) x = φ x := by
-  sorry
-
-/-- Plancherel on `𝒮_*`: `∫ φ conj ψ dμ_α = ∫ 𝓕_α φ conj (𝓕_α ψ) dμ_α`. Synopsis 16.8; GAPS
-entry 16.6(iii); Upadhyay–Sartaj, Proposition 4.6, p. 37. -/
-theorem integral_mul_conj_weinsteinTransform {α : ℝ} (hα : -1 / 2 < α) {φ ψ : E × ℝ → ℂ}
-    (hφ : φ ∈ weinsteinSchwartz E) (hψ : ψ ∈ weinsteinSchwartz E) :
-    ∫ x, φ x * (starRingEnd ℂ) (ψ x) ∂weinsteinMeasure E α =
-      ∫ ξ, weinsteinTransform α φ ξ * (starRingEnd ℂ) (weinsteinTransform α ψ ξ)
-        ∂weinsteinMeasure E α := by
-  sorry
-
-/-- The `L²` extension: `𝓕_α` extends from `𝒮_*` to a linear isometry equivalence of `L²_α`.
-Synopsis 16.8; GAPS entry 16.6(iii); Upadhyay–Sartaj, Theorem 4.3, p. 38. -/
-theorem exists_linearIsometryEquiv_eq_weinsteinTransform {α : ℝ} (hα : -1 / 2 < α) :
-    ∃ U : Lp ℂ 2 (weinsteinMeasure E α) ≃ₗᵢ[ℂ] Lp ℂ 2 (weinsteinMeasure E α),
-      ∀ φ ∈ weinsteinSchwartz E, ∀ hφ : MemLp φ 2 (weinsteinMeasure E α),
-        (U (hφ.toLp φ) : E × ℝ → ℂ) =ᵐ[weinsteinMeasure E α] weinsteinTransform α φ := by
   sorry
 
 /-- The Gaussian: for `α > -1/2`, `t > 0` and real `ξ`,

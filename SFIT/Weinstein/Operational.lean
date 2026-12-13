@@ -188,17 +188,25 @@ theorem integral_rpow_mul_besselOperator {α : ℝ} (hα : -1 / 2 < α) (η : �
 variable {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]
   [MeasurableSpace E] [BorelSpace E]
 
-/-- `∫_E e^{-i ⟪u, w⟫} f(u) du` is Mathlib's Fourier transform `𝓕 f` at `w / (2π)`. GAPS entry 16.9;
-Synopsis 16.9. -/
-theorem integral_cexp_inner_mul_eq_fourier (f : 𝓢(E, ℂ)) (w : E) :
+/-- For any `f : E → ℂ`, `∫_E e^{-i ⟪u, w⟫} f(u) du` is Mathlib's Fourier transform `𝓕 f` at
+`w / (2π)` (both sides are `0` when `f` is not integrable). GAPS entries 16.6 and 16.9; Synopsis
+16.6 and 16.9. -/
+theorem integral_cexp_inner_mul_eq_fourier_apply (f : E → ℂ) (w : E) :
     ∫ u, exp (-(I * ⟪u, w⟫)) * f u = 𝓕 f ((2 * Real.pi)⁻¹ • w) := by
-  rw [SchwartzMap.fourier_coe, Real.fourier_eq']
+  rw [Real.fourier_eq']
   refine integral_congr_ae (ae_of_all _ fun u ↦ ?_)
   dsimp only
   rw [smul_eq_mul, inner_smul_right]
   congr 2
   push_cast
   field_simp
+
+/-- `∫_E e^{-i ⟪u, w⟫} f(u) du` is Mathlib's Fourier transform `𝓕 f` at `w / (2π)`. GAPS entry 16.9;
+Synopsis 16.9. -/
+theorem integral_cexp_inner_mul_eq_fourier (f : 𝓢(E, ℂ)) (w : E) :
+    ∫ u, exp (-(I * ⟪u, w⟫)) * f u = 𝓕 f ((2 * Real.pi)⁻¹ • w) := by
+  rw [SchwartzMap.fourier_coe]
+  exact integral_cexp_inner_mul_eq_fourier_apply f w
 
 /-- The Fourier rule for the Laplacian with kernel `e^{-i ⟪u, w⟫}`: for a Schwartz function `f` on
 `E`, `∫ e^{-i ⟪u, w⟫} Δf(u) du = -‖w‖² ∫ e^{-i ⟪u, w⟫} f(u) du`, from Mathlib's
